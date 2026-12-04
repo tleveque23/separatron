@@ -60,3 +60,4 @@ The bama plugin has a skill for each step: `mac-design` (design rules),
 ## Git
 
 - Commit after each working change, with a message that says what the user can now do.
+- The repository is on GitHub: `origin` = git@github.com:tleveque23/separatron.git, branch `master`. Push after committing.
