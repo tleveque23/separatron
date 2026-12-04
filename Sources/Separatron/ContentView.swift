@@ -24,7 +24,7 @@ struct ContentView: View {
         }
         .searchable(text: $model.searchText, placement: .toolbar, prompt: "Title or artist")
         .sheet(isPresented: Binding(get: { !model.importDrafts.isEmpty }, set: { if !$0 { model.cancelImport() } })) {
-            ImportSheet()
+            ImportSheet(drafts: model.importDrafts)
                 .environment(model)
         }
         .sheet(item: $model.editingSong) { song in

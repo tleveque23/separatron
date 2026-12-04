@@ -6,13 +6,20 @@ import SeparatronKit
 /// separates them, one at a time.
 struct ImportSheet: View {
     @Environment(AppModel.self) private var model
+    /// The sheet's own copy of the files: Import empties the model's list
+    /// while these fields are still on screen.
+    @State private var drafts: [ImportDraft]
+
+    init(drafts: [ImportDraft]) {
+        _drafts = State(initialValue: drafts)
+    }
 
     var body: some View {
         @Bindable var model = model
-        let ready = model.importDrafts.allSatisfy { !LibraryRules.cleanText($0.title).isEmpty }
+        let ready = drafts.allSatisfy { !LibraryRules.cleanText($0.title).isEmpty }
         VStack(spacing: 0) {
             Form {
-                ForEach($model.importDrafts) { $draft in
+                ForEach($drafts) { $draft in
                     Section {
                         TextField("Title", text: $draft.title)
                         ArtistField(text: $draft.artist)
@@ -41,8 +48,8 @@ struct ImportSheet: View {
                 Spacer()
                 Button("Cancel", role: .cancel) { model.cancelImport() }
                     .keyboardShortcut(.cancelAction)
-                Button(model.importDrafts.count == 1 ? "Import and Separate" : "Import \(model.importDrafts.count) Songs and Separate") {
-                    model.confirmImport()
+                Button(drafts.count == 1 ? "Import and Separate" : "Import \(drafts.count) Songs and Separate") {
+                    model.confirmImport(drafts)
                 }
                 .buttonStyle(.borderedProminent)
                 .keyboardShortcut(.defaultAction)

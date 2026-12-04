@@ -380,8 +380,11 @@ final class AppModel {
     }
 
     /// The import sheet's Import button: adds the songs, then separates each one.
-    func confirmImport() {
-        let drafts = importDrafts
+    /// Imports the drafts as the sheet edited them, then separates them.
+    /// The sheet passes its own copy: emptying `importDrafts` closes it, and a
+    /// field still bound into that list would read past its end.
+    func confirmImport(_ edited: [ImportDraft]? = nil) {
+        let drafts = edited ?? importDrafts
         let preset = importPreset
         importDrafts = []
         Task {

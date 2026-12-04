@@ -1,5 +1,6 @@
 import AppKit
 import IOKit.pwr_mgt
+import SwiftData
 import SwiftUI
 
 /// Screenshot mode for agents.
@@ -8,7 +9,7 @@ import SwiftUI
 /// settings-<tab>-light.png and settings-<tab>-dark.png for every Settings tab, then quits.
 /// Each PNG gets a <page>-<mode>-layout.json with the grid probes (tools/check-layout.swift).
 /// APP_SNAPSHOT_PAGES=all,starred limits the pages. Add "settings" to include Settings,
-/// "export" for the export sheet, "importsheet" for the import sheet, "addsongs" for a playlist's Add Songs sheet, "editsong" for the Edit Song sheet and its artist suggestions, "playlist" for the first playlist. APP_SNAPSHOT_IMPORT=<audio file> imports it and captures the list.
+/// "export" for the export sheet, "importsheet" for the import sheet, "addsongs" for a playlist's Add Songs sheet, "editsong" for the Edit Song sheet and its artist suggestions, "playlist" for the first playlist. APP_SNAPSHOT_IMPORT=<audio file> imports it and captures the list. APP_SNAPSHOT_SEPARATE=<audio file> imports it with Fast, separates it, and captures the song.
 /// Add APP_ACCENT=<id> to see the pages in another accent.
 enum Snapshot {
     static func runIfRequested(model: AppModel, openSettings: OpenSettingsAction) {
@@ -20,6 +21,8 @@ enum Snapshot {
             NSApp.terminate(nil)
             return
         }
+        // One line at a time, so a log file shows how far a stuck run got.
+        setvbuf(stdout, nil, _IOLBF, 0)
         let only = env["APP_SNAPSHOT_PAGES"].map { Set($0.split(separator: ",").map(String.init)) }
         Task {
             // A sleeping display gives screencapture nothing. Declaring user
@@ -51,6 +54,30 @@ enum Snapshot {
                     capture(to: "\(dir)/import-\(mode).png")
                 }
             }
+            // APP_SNAPSHOT_SEPARATE=<audio file>: the whole import, as a person does it.
+            // The sheet with the file, Fast, Import, then the separation to the end.
+            if let file = env["APP_SNAPSHOT_SEPARATE"], !file.isEmpty {
+                model.sidebar = .all
+                await model.requestImport([URL(fileURLWithPath: file)])
+                model.importPreset = .fast
+                try? await Task.sleep(for: .seconds(1))
+                model.confirmImport()
+                var waited = 0
+                while waited < 600 {
+                    try? await Task.sleep(for: .seconds(2))
+                    waited += 2
+                    let songs = (try? model.container.mainContext.fetch(FetchDescriptor<Song>())) ?? []
+                    if let song = songs.first(where: { $0.sourceFileName == URL(fileURLWithPath: file).lastPathComponent }) {
+                        if model.selection != song.id { model.selection = song.id }
+                        if song.state == .separated || song.state == .failed {
+                            print("SNAPSHOT separation ended: \(song.state) \(song.lastError ?? "")")
+                            break
+                        }
+                    }
+                }
+                try? await Task.sleep(for: .seconds(3))
+                capture(to: "\(dir)/separate.png")
+            }
             // The import sheet, with two files.
             if only?.contains("importsheet") == true {
                 model.sidebar = .all
@@ -65,8 +92,28 @@ enum Snapshot {
                     try? await Task.sleep(for: .seconds(0.8))
                     capture(to: "\(dir)/importsheet-\(mode).png", window: NSApp.windows.first(where: \.isSheet))
                 }
-                model.cancelImport()
-                try? await Task.sleep(for: .seconds(0.5))
+                // Import closes the sheet while a field is being edited.
+                // The app must survive it (it once crashed with Index out of range).
+                if let sheet = NSApp.windows.first(where: \.isSheet),
+                   let artist = textFields(in: sheet.contentView).dropFirst().first {
+                    sheet.makeFirstResponder(artist)
+                    (sheet.firstResponder as? NSTextView)?.insertText("e", replacementRange: NSRange(location: NSNotFound, length: 0))
+                    try? await Task.sleep(for: .seconds(0.5))
+                }
+                print("SNAPSHOT typed in the artist field")
+                // Down arrow and Return pick the first suggestion.
+                if let sheet = NSApp.windows.first(where: \.isSheet) {
+                    press(125, "\u{F701}", in: sheet)
+                    try? await Task.sleep(for: .seconds(0.5))
+                    press(36, "\r", in: sheet)
+                    try? await Task.sleep(for: .seconds(0.5))
+                    let artist = textFields(in: sheet.contentView).dropFirst().first?.stringValue ?? "?"
+                    print("SNAPSHOT artist after picking a suggestion: \(artist)")
+                }
+                // Import empties the drafts while the artist field is still being edited.
+                model.confirmImport()
+                try? await Task.sleep(for: .seconds(1))
+                print("SNAPSHOT after Import: drafts \(model.importDrafts.count), visible sheets \(NSApp.windows.filter { $0.isSheet && $0.isVisible }.map { "\($0.className) \($0.frame.size)" })")
             }
             // The Add Songs sheet of the first playlist.
             if only?.contains("addsongs") == true, let playlist = model.playlists.first {
@@ -146,6 +193,17 @@ enum Snapshot {
     /// permission for the app that started this one (your terminal, or Claude).
     /// Without it, falls back to drawing the view hierarchy, which leaves
     /// sidebars and glass blank.
+    /// A key press, as the keyboard sends it.
+    private static func press(_ keyCode: UInt16, _ characters: String, in window: NSWindow) {
+        for type in [NSEvent.EventType.keyDown, .keyUp] {
+            if let event = NSEvent.keyEvent(with: type, location: .zero, modifierFlags: [], timestamp: ProcessInfo.processInfo.systemUptime,
+                                            windowNumber: window.windowNumber, context: nil, characters: characters,
+                                            charactersIgnoringModifiers: characters, isARepeat: false, keyCode: keyCode) {
+                NSApp.sendEvent(event)
+            }
+        }
+    }
+
     /// The text fields of a view, in order.
     private static func textFields(in view: NSView?) -> [NSTextField] {
         guard let view else { return [] }

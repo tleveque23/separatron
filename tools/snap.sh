@@ -6,6 +6,7 @@
 #        APP_SNAPSHOT_PAGES=all,settings tools/snap.sh
 #        APP_LANGUAGE=fr tools/snap.sh   in French (English by default)
 #        APP_SNAPSHOT_IMPORT=song.flac tools/snap.sh   also imports it and captures the list (import-*.png)
+#        APP_SNAPSHOT_SEPARATE=song.flac APP_SNAPSHOT_PAGES=none tools/snap.sh   imports it with Fast, separates it to the end (separate.png)
 set -u
 app=~/Applications/Separatron.app/Contents/MacOS/Separatron
 store=/tmp/Separatron-test.store
