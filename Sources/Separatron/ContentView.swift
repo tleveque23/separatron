@@ -158,35 +158,6 @@ struct PlaylistRow: View {
     }
 }
 
-/// Above a playlist's songs: its name, and + on the right to add library songs.
-struct PlaylistHeader: View {
-    @Environment(AppModel.self) private var model
-    let playlist: Playlist
-
-    var body: some View {
-        VStack(spacing: 0) {
-            HStack(spacing: Space.md) {
-                Text(playlist.name)
-                    .font(.title2.bold())
-                    .lineLimit(1)
-                Spacer()
-                // Round and glassy, like the toolbar buttons.
-                Button("Add Songs", systemImage: "plus") { model.addingSongsTo = playlist }
-                    .labelStyle(.iconOnly)
-                    .buttonStyle(.glass)
-                    .buttonBorderShape(.circle)
-                    .controlSize(.extraLarge)
-                    .help("Add songs from the library (⇧⌘A)")
-            }
-            .padding(.horizontal, Space.lg)
-            // Lines up with the playback bar beside it.
-            .padding(.vertical, Space.sm)
-            Divider()
-        }
-        .background(.bar)
-    }
-}
-
 /// The playlists a song can join, and a new playlist that starts with it.
 struct AddToPlaylistMenu: View {
     @Environment(AppModel.self) private var model
@@ -279,20 +250,18 @@ struct SongList: View {
                 emptyState
             }
         }
-        .safeAreaInset(edge: .top, spacing: 0) {
-            if let playlist = model.selectedPlaylist {
-                PlaylistHeader(playlist: playlist)
-            }
-        }
-        // A playlist's name is in its header, so the toolbar leaves it out.
-        .navigationTitle(model.selectedPlaylist == nil ? page.title : "")
+        .navigationTitle(model.selectedPlaylist?.name ?? page.title)
         .toolbar {
             ToolbarItem {
                 if model.importsInProgress > 0 {
                     ProgressView()
                         .controlSize(.small)
                         .help("Importing")
-                } else if model.selectedPlaylist == nil {
+                } else if let playlist = model.selectedPlaylist {
+                    // In a playlist, + adds songs already in the library.
+                    Button("Add Songs", systemImage: "plus") { model.addingSongsTo = playlist }
+                        .help("Add songs from the library (⇧⌘A)")
+                } else {
                     Button("Import", systemImage: "plus") { model.chooseFilesToImport() }
                         .help("Import songs (⌘O)")
                 }
