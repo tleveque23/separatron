@@ -103,6 +103,12 @@ enum SeedData {
         context.insert(practice)
         practice.songs = fetched.filter { ["Bohemian Rhapsody", "Take Five"].contains($0.title) }
         try? context.save()
+        // APP_SEED_DRUMS=open or folded shows the drum parts or folds them, whatever the Mac remembers.
+        switch ProcessInfo.processInfo.environment["APP_SEED_DRUMS"] {
+        case "open": model.drumsExpanded = true
+        case "folded": model.drumsExpanded = false
+        default: break
+        }
         // APP_SEED_SELECT=<title> picks the song shown in the detail, to snapshot its state.
         // APP_SEED_SELECT=none chooses no song.
         let wanted = ProcessInfo.processInfo.environment["APP_SEED_SELECT"]

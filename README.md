@@ -8,15 +8,15 @@ The app is in English and French. It follows the system language, and you can ch
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/screenshot-dark.png">
-  <img alt="A song split into 12 tracks, with their waveforms" src="docs/screenshot-light.png">
+  <img alt="A song split into 12 tracks: the play bar on top, then each track with its switch, volume, pan, and waveform, the drum parts under a Drums group" src="docs/screenshot-light.png">
 </picture>
 
 ## What it does
 
-- **Library**: import audio files (MP3, WAV, AIFF, M4A, FLAC, CAF) from the menu or by dragging them into the window. A sheet asks for the title, the artist, and the separation preset, then the separation starts. Edit a song's title and artist (Edit Song, with the library's artists suggested as you type), edit notes in the inspector, search, and delete (with undo).
+- **Library**: import audio files (MP3, WAV, AIFF, M4A, FLAC, CAF) from the menu or by dragging them into the window. A sheet asks for the title, the artist (with the library's artists suggested as you type), and the separation preset, then the separation starts. Edit a song's title and artist (Edit Song, with the library's artists suggested as you type), edit notes in the inspector, search, and delete (with undo).
 - **Playlists**: make your own lists in the sidebar, and add songs from a song's menu, by dragging them onto a list, or with the + button of a list, which offers the library songs not in it yet. A song can be in several lists; taking it out of a list keeps it in the library.
-- **Separation** with three presets, chosen at import, one song at a time, with progress for each step and cancel.
-- **Multitrack player**, in sync: volume, pan, and an on/off switch (M) for each track, all tracks on or off in one click, loop, seeking, and playback speed from 50 % to 150 % with the same pitch. Double-click the pan slider to center it. The drum parts (kick, snare…) fold under one Drums row with its own switch.
+- **Separation** with three presets, chosen at import, one song at a time, with progress for each step and cancel. Separate a song again with another preset from the toolbar.
+- **Multitrack player**, in sync, with the play bar above the tracks: volume, pan, and an on/off switch (M) for each track, all tracks on or off in one click, loop, seeking, and playback speed from 50 % to 150 % with the same pitch. Double-click the pan slider to center it. The drum parts (kick, snare…) fold under one Drums row with its own switch.
 - **Waveforms** for each track, with zoom (pinch or ⌘+/⌘-) and scrolling.
 - **Export** the tracks one by one, or the mix as you hear it, as 24-bit WAV, FLAC, or AAC.
 - **Settings**: language, default preset, export format, engine status, downloaded models and the space they use, accent color.
