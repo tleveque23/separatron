@@ -51,6 +51,8 @@ struct WaveformLane: View {
     let audio: URL
     let cache: URL
     let color: Color
+    /// The track name VoiceOver reads.
+    var title = ""
 
     var body: some View {
         let duration = model.player.duration
@@ -78,8 +80,16 @@ struct WaveformLane: View {
             peaks = await model.peaks.peaks(for: audio, cache: cache)
         }
         .accessibilityElement()
-        .accessibilityLabel("Forme d'onde")
-        .accessibilityHint("Cliquez pour placer la tête de lecture")
+        .accessibilityLabel(title.isEmpty ? "Forme d'onde" : "Forme d'onde \(title)")
+        .accessibilityValue("Tête de lecture à \(MixRules.timecode(model.player.position)) sur \(MixRules.timecode(duration))")
+        .accessibilityHint("Cliquez pour placer la tête de lecture. Balayez vers le haut ou le bas pour avancer ou reculer de 5 secondes.")
+        .accessibilityAdjustableAction { direction in
+            switch direction {
+            case .increment: model.player.skip(by: 5)
+            case .decrement: model.player.skip(by: -5)
+            @unknown default: break
+            }
+        }
     }
 
     /// Click to move the playhead, drag to scrub. Playback pauses while dragging.

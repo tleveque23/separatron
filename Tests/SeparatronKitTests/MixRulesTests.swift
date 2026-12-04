@@ -32,3 +32,11 @@ func gain(_ volume: Double, _ muted: Bool, _ soloed: Bool, _ anySolo: Bool, _ ex
 func timecodes(_ seconds: Double, _ expected: String) {
     #expect(MixRules.timecode(seconds) == expected)
 }
+
+@Test("Pan in words")
+func panInWords() {
+    #expect(MixRules.panDescription(0) == "Centre")
+    #expect(MixRules.panDescription(0.01) == "Centre")
+    #expect(MixRules.panDescription(-0.4) == "Gauche 40 %")
+    #expect(MixRules.panDescription(1.5) == "Droite 100 %")
+}

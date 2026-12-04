@@ -79,6 +79,9 @@ enum SeedData {
             song.createdAt = Date.now.addingTimeInterval(-sample.daysAgo * 86_400 - Double(index) * 60)
             if sample.state == .failed { song.lastError = "Le modèle n'a pas pu être téléchargé." }
             context.insert(song)
+            // Every song gets an original, so the player has something to load.
+            song.sourceExtension = "flac"
+            writeSampleTrack(.other, seconds: sample.seconds, to: song.folder.original(extension: "flac"))
             if sample.state == .separated, let preset = sample.preset {
                 song.processingSeconds = preset == .maximum ? 312 : 104
                 for kind in preset.finalStems {
@@ -99,6 +102,8 @@ enum SeedData {
         let songs = (try? context.fetch(FetchDescriptor<Song>(sortBy: [SortDescriptor(\.createdAt, order: .reverse)]))) ?? []
         if let song = songs.first(where: { $0.title == wanted }) ?? songs.first {
             model.selection = song.id
+            // A chosen track, to show its highlight.
+            model.selectedStem = song.orderedStems.dropFirst(2).first?.kind
         }
     }
 }

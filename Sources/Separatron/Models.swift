@@ -66,6 +66,77 @@ final class Stem {
     var title: String { kind?.displayName ?? kindRaw }
 }
 
+/// A deleted song's fields, kept so Edit > Undo can put it back.
+struct DeletedSong {
+    struct Track {
+        let kindRaw: String
+        let volume: Double
+        let pan: Double
+        let isMuted: Bool
+        let isSoloed: Bool
+    }
+
+    let uuid: UUID
+    let title: String
+    let artist: String
+    let notes: String
+    let createdAt: Date
+    let sourceFileName: String
+    let sourceExtension: String
+    let duration: Double
+    let stateRaw: String
+    let presetRaw: String?
+    let lastError: String?
+    let processingSeconds: Double?
+    let tracks: [Track]
+
+    init(_ song: Song) {
+        uuid = song.uuid
+        title = song.title
+        artist = song.artist
+        notes = song.notes
+        createdAt = song.createdAt
+        sourceFileName = song.sourceFileName
+        sourceExtension = song.sourceExtension
+        duration = song.duration
+        // A separation stopped by the deletion comes back as not separated.
+        let state = song.state
+        stateRaw = (state == .queued || state == .separating ? SeparationState.notSeparated : state).rawValue
+        presetRaw = song.presetRaw
+        lastError = song.lastError
+        processingSeconds = song.processingSeconds
+        tracks = song.stems.map { Track(kindRaw: $0.kindRaw, volume: $0.volume, pan: $0.pan, isMuted: $0.isMuted, isSoloed: $0.isSoloed) }
+    }
+
+    func makeSong() -> Song {
+        let song = Song(title: title)
+        song.uuid = uuid
+        song.artist = artist
+        song.notes = notes
+        song.createdAt = createdAt
+        song.sourceFileName = sourceFileName
+        song.sourceExtension = sourceExtension
+        song.duration = duration
+        song.stateRaw = stateRaw
+        song.presetRaw = presetRaw
+        song.lastError = lastError
+        song.processingSeconds = processingSeconds
+        return song
+    }
+
+    func makeStems() -> [Stem] {
+        tracks.compactMap { track in
+            guard let kind = StemKind(rawValue: track.kindRaw) else { return nil }
+            let stem = Stem(kind: kind)
+            stem.volume = track.volume
+            stem.pan = track.pan
+            stem.isMuted = track.isMuted
+            stem.isSoloed = track.isSoloed
+            return stem
+        }
+    }
+}
+
 /// The library filters at the top of the sidebar. Snapshot mode walks through every case.
 enum SidebarItem: String, CaseIterable, Identifiable {
     case all, recent, separated
@@ -126,6 +197,10 @@ final class AppModel {
     var timeline = TimelineWindow()
     /// Width of a waveform lane in points, for scroll and zoom.
     @ObservationIgnored var laneWidth: CGFloat = 600
+    /// The track the Track menu and the M and S keys act on.
+    var selectedStem: StemKind?
+    /// The window's undo manager, for undoing a deletion.
+    @ObservationIgnored weak var undoManager: UndoManager?
 
     /// Zooms around the playhead when it is in view, else around the middle.
     func zoom(by factor: Double) {
@@ -153,6 +228,38 @@ final class AppModel {
         guard let selection else { return nil }
         let song = context.registeredModel(for: selection) as Song?
         return song?.isDeleted == false ? song : nil
+    }
+
+    // MARK: Tracks
+
+    /// The selected track of the selected song, when it has tracks.
+    var selectedStemRecord: Stem? {
+        guard let kind = selectedStem, let song = selectedSong, song.state == .separated else { return nil }
+        return song.stems.first { $0.kind == kind }
+    }
+
+    /// Selects the track above (-1) or below (+1). Starts at the first one.
+    func moveStemSelection(by offset: Int) {
+        guard let song = selectedSong, song.state == .separated else { return }
+        let kinds = song.orderedStems.compactMap(\.kind)
+        guard !kinds.isEmpty else { return }
+        if let current = selectedStem, let index = kinds.firstIndex(of: current) {
+            selectedStem = kinds[min(max(index + offset, 0), kinds.count - 1)]
+        } else {
+            selectedStem = offset < 0 ? kinds.last : kinds.first
+        }
+    }
+
+    /// Turns off every mute and solo of the selected song.
+    func unmuteAll() {
+        for stem in selectedSong?.stems ?? [] {
+            stem.isMuted = false
+            stem.isSoloed = false
+        }
+    }
+
+    var hasMuteOrSolo: Bool {
+        selectedSong?.stems.contains { $0.isMuted || $0.isSoloed } ?? false
     }
 
     // MARK: Import
@@ -225,17 +332,41 @@ final class AppModel {
     }
 
     /// Deletes a song, its tracks, and its folder (to the Trash). Clears the
-    /// selection first, so no view reads a deleted song.
+    /// selection first, so no view reads a deleted song. Edit > Undo puts it back.
     func delete(_ song: Song) {
         separation.cancel(song)
         if player.songID == song.id { player.load(nil) }
+        let saved = DeletedSong(song)
         let folder = song.folder.url
         if selection == song.id { selection = nil }
         if renaming == song.id { renaming = nil }
         pendingDeletion = nil
         context.delete(song)
         try? context.save()
-        LibraryFiles.discard(folder)
+        let trashed = LibraryFiles.discard(folder)
+        undoManager?.registerUndo(withTarget: self) { model in
+            MainActor.assumeIsolated { model.restore(saved, from: trashed) }
+        }
+        undoManager?.setActionName("Supprimer « \(saved.title) »")
+    }
+
+    /// Puts a deleted song back, with its folder from the Trash.
+    func restore(_ saved: DeletedSong, from trashed: URL?) {
+        let song = saved.makeSong()
+        if let trashed, FileManager.default.fileExists(atPath: trashed.path) {
+            try? FileManager.default.moveItem(at: trashed, to: song.folder.url)
+        }
+        context.insert(song)
+        for stem in saved.makeStems() {
+            context.insert(stem)
+            stem.song = song
+        }
+        try? context.save()
+        selection = song.id
+        undoManager?.registerUndo(withTarget: self) { model in
+            MainActor.assumeIsolated { model.delete(song) }
+        }
+        undoManager?.setActionName("Supprimer « \(saved.title) »")
     }
 
     // MARK: Export

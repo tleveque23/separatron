@@ -54,14 +54,24 @@ nonisolated enum LibraryFiles {
         return info
     }
 
-    /// Removes a song folder. It goes to the Trash, so it can be put back,
-    /// except in test runs (APP_STORE), which delete it for good.
-    static func discard(_ folder: URL) {
-        guard FileManager.default.fileExists(atPath: folder.path) else { return }
+    /// Removes a song folder and returns where it went, for undo. It goes to
+    /// the Trash. Test runs (APP_STORE) move it to a `.trash` folder next to
+    /// the library instead, so they never touch the real Trash.
+    @discardableResult
+    static func discard(_ folder: URL) -> URL? {
+        guard FileManager.default.fileExists(atPath: folder.path) else { return nil }
         if Store.isOverridden {
+            let bin = Store.libraryRoot.deletingLastPathComponent().appending(path: Store.libraryRoot.lastPathComponent + ".trash")
+            try? FileManager.default.createDirectory(at: bin, withIntermediateDirectories: true)
+            let target = bin.appending(path: folder.lastPathComponent)
+            try? FileManager.default.removeItem(at: target)
+            if (try? FileManager.default.moveItem(at: folder, to: target)) != nil { return target }
             try? FileManager.default.removeItem(at: folder)
-        } else if (try? FileManager.default.trashItem(at: folder, resultingItemURL: nil)) == nil {
-            try? FileManager.default.removeItem(at: folder)
+            return nil
         }
+        var trashed: NSURL?
+        if (try? FileManager.default.trashItem(at: folder, resultingItemURL: &trashed)) != nil { return trashed as URL? }
+        try? FileManager.default.removeItem(at: folder)
+        return nil
     }
 }

@@ -41,6 +41,10 @@ final class EngineRuntime {
     static var root: URL { Store.supportRoot.appending(path: "runtime", directoryHint: .isDirectory) }
     static var models: URL { Store.supportRoot.appending(path: "models", directoryHint: .isDirectory) }
     private var venv: URL { Self.root.appending(path: "venv", directoryHint: .isDirectory) }
+    /// True when the Python environment exists. A quick look, not a full check.
+    static var looksInstalled: Bool {
+        FileManager.default.isExecutableFile(atPath: root.appending(path: "venv/bin/python").path)
+    }
     private var python: URL { venv.appending(path: "bin/python") }
 
     /// Packages the worker needs. audioread is missing from audio-separator's own list.

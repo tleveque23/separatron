@@ -92,6 +92,34 @@ struct SeparatronApp: App {
                 Toggle("Lire en boucle", isOn: Binding(get: { model.player.isLooping }, set: { model.player.isLooping = $0 }))
                     .keyboardShortcut("l")
             }
+            CommandMenu("Piste") {
+                Button("Piste précédente") { model.moveStemSelection(by: -1) }
+                    .keyboardShortcut(.upArrow, modifiers: [.option])
+                    .disabled(model.selectedSong?.state != .separated)
+                Button("Piste suivante") { model.moveStemSelection(by: 1) }
+                    .keyboardShortcut(.downArrow, modifiers: [.option])
+                    .disabled(model.selectedSong?.state != .separated)
+                Divider()
+                Toggle("Sourdine", isOn: Binding(
+                    get: { model.selectedStemRecord?.isMuted ?? false },
+                    set: { value in
+                        // M in a text field types an M.
+                        if !TextInput.type("m") { model.selectedStemRecord?.isMuted = value }
+                    }))
+                    .keyboardShortcut("m", modifiers: [])
+                    .disabled(model.selectedStemRecord == nil)
+                Toggle("Solo", isOn: Binding(
+                    get: { model.selectedStemRecord?.isSoloed ?? false },
+                    set: { value in
+                        if !TextInput.type("s") { model.selectedStemRecord?.isSoloed = value }
+                    }))
+                    .keyboardShortcut("s", modifiers: [])
+                    .disabled(model.selectedStemRecord == nil)
+                Divider()
+                Button("Réactiver toutes les pistes") { model.unmuteAll() }
+                    .keyboardShortcut("m", modifiers: [.command, .shift])
+                    .disabled(!model.hasMuteOrSolo)
+            }
             CommandMenu("Morceau") {
                 Button("Séparer") {
                     if let song = model.selectedSong {
@@ -139,6 +167,16 @@ struct SeparatronApp: App {
                 .themed()
         }
         .windowResizability(.contentSize)
+    }
+}
+
+/// Plain-letter shortcuts give the letter back to a text field being edited.
+enum TextInput {
+    /// Types `text` when a text field has focus and returns true.
+    static func type(_ text: String) -> Bool {
+        guard let field = NSApp.keyWindow?.firstResponder as? NSTextView else { return false }
+        field.insertText(text, replacementRange: field.selectedRange())
+        return true
     }
 }
 

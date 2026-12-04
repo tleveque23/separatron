@@ -19,6 +19,13 @@ public enum MixRules {
         return min(max(seconds, 0), duration)
     }
 
+    /// Pan in words for VoiceOver: "Centre", "Gauche 40 %", "Droite 100 %".
+    public static func panDescription(_ pan: Double) -> String {
+        let percent = Int((min(max(pan, -1), 1) * 100).rounded())
+        if abs(percent) < 2 { return "Centre" }
+        return percent < 0 ? "Gauche \(-percent) %" : "Droite \(percent) %"
+    }
+
     /// "1:05" or "1:05:09" for long recordings. Rounds down to the second.
     public static func timecode(_ seconds: Double) -> String {
         let total = Int(max(0, seconds.isFinite ? seconds : 0))

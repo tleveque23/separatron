@@ -5,6 +5,7 @@ import SeparatronKit
 struct ContentView: View {
     @Environment(AppModel.self) private var model
     @Environment(\.openSettings) private var openSettings
+    @Environment(\.undoManager) private var undoManager
 
     var body: some View {
         @Bindable var model = model
@@ -33,7 +34,7 @@ struct ContentView: View {
             Button("Supprimer", role: .destructive) { model.delete(song) }
             Button("Annuler", role: .cancel) {}
         } message: { _ in
-            Text("Le fichier et ses pistes vont dans la corbeille.")
+            Text("Le fichier et ses pistes vont dans la corbeille. Édition > Annuler le remet en place.")
         }
         .alert(
             model.importFailures.count == 1 ? "Un fichier n'a pas pu être importé" : "\(model.importFailures.count) fichiers n'ont pas pu être importés",
@@ -43,6 +44,7 @@ struct ContentView: View {
         } message: {
             Text("Seuls les fichiers audio lisibles (MP3, WAV, AIFF, M4A, FLAC, CAF) sont acceptés.\n\n" + model.importFailures.prefix(8).joined(separator: "\n"))
         }
+        .onChange(of: undoManager, initial: true) { _, manager in model.undoManager = manager }
         .task {
             SeedData.insertIfRequested(into: model)
             SelfTest.runIfRequested(model: model)
@@ -220,6 +222,7 @@ struct StateBadge: View {
             ProgressView()
                 .controlSize(.mini)
                 .help(state.displayName)
+                .accessibilityLabel(state.displayName)
         case .failed:
             Image(systemName: "exclamationmark.triangle.fill")
                 .foregroundStyle(.orange)
@@ -271,9 +274,11 @@ struct SongDetail: View {
             .onChange(of: PlayerKey(song: song), initial: true) { old, new in
                 model.player.load(song)
                 if old.id != new.id || old.stems != new.stems { model.timeline.showAll() }
+                if old.id != new.id { model.selectedStem = nil }
             }
         } else {
-            ContentUnavailableView("Aucune sélection", systemImage: "music.note")
+            ContentUnavailableView("Aucun morceau choisi", systemImage: "music.note",
+                                   description: Text("Choisissez un morceau dans la liste pour voir et mixer ses pistes."))
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .onAppear { model.player.load(nil) }
         }
@@ -319,6 +324,8 @@ struct SeparateMenu: View {
 struct SeparateView: View {
     @Environment(AppModel.self) private var model
     @State private var preset: SeparationPreset?
+    /// Model files already downloaded.
+    @State private var present: Set<String>?
     let song: Song
 
     var body: some View {
@@ -352,14 +359,37 @@ struct SeparateView: View {
                 }
                 .buttonStyle(.borderedProminent)
                 .controlSize(.large)
+                if let note = firstUseNote(chosen) {
+                    Text(note)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .multilineTextAlignment(.center)
+                        .frame(maxWidth: 360)
+                }
             }
         }
+        .task {
+            let files = (try? FileManager.default.contentsOfDirectory(atPath: EngineRuntime.models.path)) ?? []
+            present = Set(files)
+        }
+    }
+
+    /// What the first run of a preset downloads, so a long wait is expected.
+    private func firstUseNote(_ preset: SeparationPreset) -> String? {
+        guard let present else { return nil }
+        let missing = preset.downloadSize(present: present)
+        let engine = EngineRuntime.looksInstalled && model.engine.status != .missing ? nil : "le moteur (environ 1 Go)"
+        let models = missing > 0 ? "les modèles (\(missing.formatted(.byteCount(style: .file))))" : nil
+        let parts = [engine, models].compactMap(\.self)
+        guard !parts.isEmpty else { return nil }
+        return "La première fois, Separatron télécharge \(parts.joined(separator: " et ")). Cela peut prendre quelques minutes."
     }
 }
 
 /// A song waiting in the queue or being separated.
 struct SeparationProgressView: View {
     @Environment(AppModel.self) private var model
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     let song: Song
 
     var body: some View {
@@ -369,7 +399,8 @@ struct SeparationProgressView: View {
             Image(systemName: "square.3.layers.3d")
                 .font(.system(size: 40))
                 .foregroundStyle(.secondary)
-                .symbolEffect(.pulse, isActive: isCurrent)
+                .symbolEffect(.pulse, isActive: isCurrent && !reduceMotion)
+                .accessibilityHidden(true)
             Text(isCurrent ? "Séparation en cours" : "En attente")
                 .font(.title2.bold())
             if isCurrent {
@@ -412,7 +443,8 @@ struct StemList: View {
             }
             .listRowSeparator(.hidden)
             ForEach(song.orderedStems) { stem in
-                StemRow(stem: stem, song: song, silencedBySolo: anySolo && !stem.isSoloed)
+                StemRow(stem: stem, song: song, silencedBySolo: anySolo && !stem.isSoloed,
+                        isSelected: stem.kind != nil && stem.kind == model.selectedStem)
             }
         }
         .listStyle(.inset)
@@ -444,18 +476,28 @@ struct StemRow: View {
     let song: Song
     /// True when another track is soloed and this one is not.
     let silencedBySolo: Bool
+    /// The track the M and S keys act on.
+    let isSelected: Bool
 
     var body: some View {
         let audible = !stem.isMuted && !silencedBySolo
         HStack(spacing: Space.md) {
             header(audible: audible)
             if let kind = stem.kind {
-                WaveformLane(audio: song.folder.stem(kind), cache: song.folder.peaks(kind), color: kind.color)
+                WaveformLane(audio: song.folder.stem(kind), cache: song.folder.peaks(kind), color: kind.color, title: stem.title)
                     .frame(minWidth: 80, maxWidth: .infinity, minHeight: 48, maxHeight: 48)
                     .opacity(audible ? 1 : 0.35)
             }
         }
         .padding(.vertical, Space.xs)
+        .listRowBackground(
+            RoundedRectangle(cornerRadius: Space.sm, style: .continuous)
+                .fill(isSelected ? AnyShapeStyle(Palette.accent.opacity(0.14)) : AnyShapeStyle(.clear))
+                .padding(.horizontal, Space.xs)
+        )
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel("Piste \(stem.title)")
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 
     private func header(audible: Bool) -> some View {
@@ -464,6 +506,11 @@ struct StemRow: View {
                 .lineLimit(1)
                 .frame(width: 120, alignment: .leading)
                 .opacity(audible ? 1 : 0.45)
+                .contentShape(Rectangle())
+                .onTapGesture { model.selectedStem = stem.kind }
+                .help("Cliquez pour choisir la piste des touches M et S")
+                .accessibilityAddTraits(.isButton)
+                .accessibilityHint("Choisit la piste des touches M et S")
             Slider(value: $stem.volume, in: 0...1)
                 .frame(width: 80)
                 .accessibilityLabel("Volume \(stem.title)")
@@ -472,10 +519,11 @@ struct StemRow: View {
             Slider(value: $stem.pan, in: -1...1)
                 .frame(width: 48)
                 .accessibilityLabel("Panoramique \(stem.title)")
+                .accessibilityValue(MixRules.panDescription(stem.pan))
                 .help("Panoramique : double-cliquez pour centrer")
                 .onTapGesture(count: 2) { stem.pan = 0 }
-            MixToggle(letter: "M", label: "Sourdine \(stem.title)", help: "Sourdine", tint: .orange, isOn: $stem.isMuted)
-            MixToggle(letter: "S", label: "Solo \(stem.title)", help: "Solo", tint: .yellow, isOn: $stem.isSoloed)
+            MixToggle(letter: "M", label: "Sourdine \(stem.title)", help: "Sourdine (M sur la piste choisie)", tint: .orange, isOn: $stem.isMuted)
+            MixToggle(letter: "S", label: "Solo \(stem.title)", help: "Solo (S sur la piste choisie)", tint: .yellow, isOn: $stem.isSoloed)
         }
         .frame(width: Self.headerWidth, alignment: .leading)
     }

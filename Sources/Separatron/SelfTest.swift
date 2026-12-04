@@ -127,6 +127,26 @@ enum SelfTest {
         }
         check("deleting removes the song folder", !FileManager.default.fileExists(atPath: folder.path))
         check("deleting clears the pending question", model.pendingDeletion == nil)
+
+        // Edit > Undo puts the song, its fields, and its folder back; Redo deletes it again.
+        let undo = UndoManager()
+        model.undoManager = undo
+        if let victim = fromFolder.first {
+            victim.artist = "Artiste test"
+            let (uuid, victimFolder) = (victim.uuid, victim.folder.url)
+            model.delete(victim)
+            check("delete can be undone", undo.canUndo && !FileManager.default.fileExists(atPath: victimFolder.path))
+            undo.undo()
+            let all = (try? model.container.mainContext.fetch(FetchDescriptor<Song>())) ?? []
+            let back = all.first { $0.uuid == uuid }
+            check("undo brings the song back", back?.artist == "Artiste test" && model.selectedSong?.uuid == uuid)
+            check("undo brings its folder back", FileManager.default.fileExists(atPath: victimFolder.path))
+            undo.redo()
+            let after = (try? model.container.mainContext.fetch(FetchDescriptor<Song>())) ?? []
+            check("redo deletes it again", !after.contains { $0.uuid == uuid } && !FileManager.default.fileExists(atPath: victimFolder.path))
+        }
+        model.undoManager = nil
+        for other in fromFolder.dropFirst() { model.delete(other) }
         for other in fromFolder { model.delete(other) }
     }
 
@@ -247,6 +267,25 @@ enum SelfTest {
         bass.pan = -1
         try? await Task.sleep(for: .milliseconds(50))
         check("unsoloing brings the tracks back", player.gain(of: drums) == 1 && player.gain(of: bass) == 0.25)
+
+        // Track menu: choose a track, then M and S act on it.
+        let order = song.orderedStems.compactMap(\.kind)
+        model.selectedStem = nil
+        model.moveStemSelection(by: 1)
+        check("Next Track starts at the first track", model.selectedStem == order.first)
+        model.moveStemSelection(by: 1)
+        model.moveStemSelection(by: 5)
+        check("Next Track stops at the last track", model.selectedStem == order.last)
+        model.moveStemSelection(by: -1)
+        check("Previous Track goes up", model.selectedStem == order.first)
+        model.selectedStemRecord?.isMuted = true
+        check("M mutes the chosen track", model.selectedStemRecord?.isMuted == true && model.hasMuteOrSolo)
+        model.moveStemSelection(by: 1)
+        model.selectedStemRecord?.isSoloed = true
+        check("S soloes the chosen track", song.stems.filter(\.isSoloed).map(\.kind) == [order.last])
+        model.unmuteAll()
+        check("Unmute All clears every mute and solo", !model.hasMuteOrSolo)
+        try? await Task.sleep(for: .milliseconds(50))
 
         player.seek(to: 1.6)
         player.play()
