@@ -158,6 +158,32 @@ struct PlaylistRow: View {
     }
 }
 
+/// Above a playlist's songs: its name, and + on the right to add library songs.
+struct PlaylistHeader: View {
+    @Environment(AppModel.self) private var model
+    let playlist: Playlist
+
+    var body: some View {
+        VStack(spacing: 0) {
+            HStack(spacing: Space.md) {
+                Text(playlist.name)
+                    .font(.title2.bold())
+                    .lineLimit(1)
+                Spacer()
+                Button("Add Songs", systemImage: "plus") { model.addingSongsTo = playlist }
+                    .labelStyle(.iconOnly)
+                    .buttonStyle(.borderless)
+                    .font(.title2)
+                    .help("Add songs from the library (⇧⌘A)")
+            }
+            .padding(.horizontal, Space.lg)
+            .padding(.vertical, Space.md)
+            Divider()
+        }
+        .background(.bar)
+    }
+}
+
 /// The playlists a song can join, and a new playlist that starts with it.
 struct AddToPlaylistMenu: View {
     @Environment(AppModel.self) private var model
@@ -250,6 +276,11 @@ struct SongList: View {
                 emptyState
             }
         }
+        .safeAreaInset(edge: .top, spacing: 0) {
+            if let playlist = model.selectedPlaylist {
+                PlaylistHeader(playlist: playlist)
+            }
+        }
         .navigationTitle(model.selectedPlaylist?.name ?? page.title)
         .toolbar {
             ToolbarItem {
@@ -257,10 +288,7 @@ struct SongList: View {
                     ProgressView()
                         .controlSize(.small)
                         .help("Importing")
-                } else if let playlist = model.selectedPlaylist {
-                    Button("Add Songs", systemImage: "plus") { model.addingSongsTo = playlist }
-                        .help("Add songs from the library (⇧⌘A)")
-                } else {
+                } else if model.selectedPlaylist == nil {
                     Button("Import", systemImage: "plus") { model.chooseFilesToImport() }
                         .help("Import songs (⌘O)")
                 }
