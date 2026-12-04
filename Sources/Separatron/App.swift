@@ -116,6 +116,9 @@ struct SeparatronApp: App {
                     .keyboardShortcut("s", modifiers: [])
                     .disabled(model.selectedStemRecord == nil)
                 Divider()
+                Button("Mute All Tracks") { model.muteAll() }
+                    .keyboardShortcut("m", modifiers: [.command, .shift, .option])
+                    .disabled(!model.hasUnmutedTrack)
                 Button("Unmute All Tracks") { model.unmuteAll() }
                     .keyboardShortcut("m", modifiers: [.command, .shift])
                     .disabled(!model.hasMuteOrSolo)

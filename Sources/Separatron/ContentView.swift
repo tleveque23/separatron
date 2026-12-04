@@ -443,7 +443,16 @@ struct StemList: View {
         let anySolo = song.stems.contains(where: \.isSoloed)
         List {
             HStack(spacing: Space.md) {
-                Color.clear.frame(width: StemRow.headerWidth, height: 1)
+                HStack(spacing: Space.sm) {
+                    Button("Mute All", systemImage: "speaker.slash") { model.muteAll() }
+                        .disabled(!model.hasUnmutedTrack)
+                        .help("Mute every track (⌥⇧⌘M)")
+                    Button("Unmute All", systemImage: "speaker.wave.2") { model.unmuteAll() }
+                        .disabled(!model.hasMuteOrSolo)
+                        .help("Turn every mute and solo off (⇧⌘M)")
+                }
+                .controlSize(.small)
+                .frame(width: StemRow.headerWidth, alignment: .leading)
                 TimeRuler()
             }
             .listRowSeparator(.hidden)

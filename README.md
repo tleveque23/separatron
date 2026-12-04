@@ -84,7 +84,8 @@ The scheme turns off Metal API validation: it stops PyTorch on the GPU.
 | Loop | ⌘L |
 | Previous / next track | ⌥↑ / ⌥↓ |
 | Mute / solo the chosen track | M / S |
-| Unmute all tracks | ⇧⌘M |
+| Mute all tracks | ⌥⇧⌘M |
+| Unmute all tracks (mutes and solos) | ⇧⌘M |
 | Zoom in / out / whole song | ⌘+ / ⌘- / ⌘0 |
 | Show inspector | ⌥⌘I |
 

@@ -1059,6 +1059,36 @@
         }
       }
     },
+    "Mute All" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tout couper"
+          }
+        }
+      }
+    },
+    "Mute All Tracks" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couper toutes les pistes"
+          }
+        }
+      }
+    },
+    "Mute every track (⌥⇧⌘M)" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couper le son de toutes les pistes (⌥⇧⌘M)"
+          }
+        }
+      }
+    },
     "Next Track" : {
       "localizations" : {
         "fr" : {
@@ -2007,6 +2037,16 @@
         }
       }
     },
+    "Turn every mute and solo off (⇧⌘M)" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enlever toutes les sourdines et tous les solos (⇧⌘M)"
+          }
+        }
+      }
+    },
     "Unknown error" : {
       "localizations" : {
         "fr" : {
@@ -2023,6 +2063,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Résultat inconnu."
+          }
+        }
+      }
+    },
+    "Unmute All" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tout réactiver"
           }
         }
       }

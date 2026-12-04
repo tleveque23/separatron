@@ -283,6 +283,10 @@ enum SelfTest {
         model.moveStemSelection(by: 1)
         model.selectedStemRecord?.isSoloed = true
         check("S soloes the chosen track", song.stems.filter(\.isSoloed).map(\.kind) == [order.last])
+        model.muteAll()
+        try? await Task.sleep(for: .milliseconds(50))
+        check("Mute All mutes every track", song.stems.allSatisfy(\.isMuted) && !model.hasUnmutedTrack)
+        check("Mute All silences the player", song.stems.allSatisfy { player.gain(of: $0) == 0 })
         model.unmuteAll()
         check("Unmute All clears every mute and solo", !model.hasMuteOrSolo)
         try? await Task.sleep(for: .milliseconds(50))

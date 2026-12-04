@@ -258,6 +258,16 @@ final class AppModel {
         }
     }
 
+    /// Mutes every track of the selected song. Solos stay, so Unmute All brings the mix back.
+    func muteAll() {
+        for stem in selectedSong?.stems ?? [] { stem.isMuted = true }
+    }
+
+    /// True when the selected song has a track that is not muted.
+    var hasUnmutedTrack: Bool {
+        selectedSong?.stems.contains { !$0.isMuted } ?? false
+    }
+
     var hasMuteOrSolo: Bool {
         selectedSong?.stems.contains { $0.isMuted || $0.isSoloed } ?? false
     }
