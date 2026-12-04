@@ -170,14 +170,17 @@ struct PlaylistHeader: View {
                     .font(.title2.bold())
                     .lineLimit(1)
                 Spacer()
+                // Round and glassy, like the toolbar buttons.
                 Button("Add Songs", systemImage: "plus") { model.addingSongsTo = playlist }
                     .labelStyle(.iconOnly)
-                    .buttonStyle(.borderless)
-                    .font(.title2)
+                    .buttonStyle(.glass)
+                    .buttonBorderShape(.circle)
+                    .controlSize(.extraLarge)
                     .help("Add songs from the library (⇧⌘A)")
             }
             .padding(.horizontal, Space.lg)
-            .padding(.vertical, Space.md)
+            // Lines up with the playback bar beside it.
+            .padding(.vertical, Space.sm)
             Divider()
         }
         .background(.bar)
@@ -281,7 +284,8 @@ struct SongList: View {
                 PlaylistHeader(playlist: playlist)
             }
         }
-        .navigationTitle(model.selectedPlaylist?.name ?? page.title)
+        // A playlist's name is in its header, so the toolbar leaves it out.
+        .navigationTitle(model.selectedPlaylist == nil ? page.title : "")
         .toolbar {
             ToolbarItem {
                 if model.importsInProgress > 0 {
