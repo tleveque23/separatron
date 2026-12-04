@@ -8,7 +8,7 @@ import SwiftUI
 /// settings-<tab>-light.png and settings-<tab>-dark.png for every Settings tab, then quits.
 /// Each PNG gets a <page>-<mode>-layout.json with the grid probes (tools/check-layout.swift).
 /// APP_SNAPSHOT_PAGES=all,starred limits the pages. Add "settings" to include Settings,
-/// "export" for the export sheet.
+/// "export" for the export sheet. APP_SNAPSHOT_IMPORT=<audio file> imports it and captures the list.
 /// Add APP_ACCENT=<id> to see the pages in another accent.
 enum Snapshot {
     static func runIfRequested(model: AppModel, openSettings: OpenSettingsAction) {
@@ -37,6 +37,16 @@ enum Snapshot {
                     model.sidebar = page
                     try? await Task.sleep(for: .seconds(0.8))
                     capture(to: "\(dir)/\(page.rawValue)-\(mode).png")
+                }
+            }
+            // A song just imported, at the top of the list (APP_SNAPSHOT_IMPORT=<audio file>).
+            if let file = env["APP_SNAPSHOT_IMPORT"], !file.isEmpty {
+                model.sidebar = .all
+                for mode in ["light", "dark"] {
+                    NSApp.appearance = NSAppearance(named: mode == "light" ? .aqua : .darkAqua)
+                    await model.importFiles([URL(fileURLWithPath: file)])
+                    try? await Task.sleep(for: .seconds(1.5))
+                    capture(to: "\(dir)/import-\(mode).png")
                 }
             }
             // The export sheet, on the selected song (APP_SEED_SELECT picks it).

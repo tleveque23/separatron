@@ -100,6 +100,9 @@ struct SongList: View {
                     Button("Delete…", role: .destructive) { model.requestDelete(song) }
                 }
         }
+        // A song added at the top sometimes gets a one-line row, with its second line cut off.
+        // Building the list again when the top song changes sizes every row afresh.
+        .id(visible.first?.id)
         .onKeyPress(.return) {
             guard model.renaming == nil, let id = model.selection else { return .ignored }
             model.renaming = id
