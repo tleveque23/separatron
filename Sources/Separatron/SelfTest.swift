@@ -26,21 +26,37 @@ enum SelfTest {
         Task {
             try? await Task.sleep(for: .seconds(0.5))
             let context = model.container.mainContext
-            func items() -> [Item] { (try? context.fetch(FetchDescriptor<Item>())) ?? [] }
+            func songs() -> [Song] { (try? context.fetch(FetchDescriptor<Song>())) ?? [] }
+            func stems() -> [Stem] { (try? context.fetch(FetchDescriptor<Stem>())) ?? [] }
 
-            let before = items().count
-            model.addItem()
-            check("New Item adds one item", items().count == before + 1)
-            check("the new item is selected", model.selection != nil)
+            let missing = StemKind.allCases.filter { NSImage(systemSymbolName: $0.symbol, accessibilityDescription: nil) == nil }
+            check("every track kind has an SF Symbol", missing.isEmpty, missing.map(\.symbol).joined(separator: ", "))
 
-            if let item = items().first(where: { $0.id == model.selection }) {
-                item.isStarred.toggle()
-                check("starring an item marks it starred", item.isStarred)
-                context.delete(item)
-                try? context.save()
-                check("deleting the item removes it", items().count == before)
+            check("the library root is outside the real Application Support", Store.libraryRoot.path.hasPrefix("/tmp") || Store.libraryRoot.path.hasPrefix("/private/tmp"), Store.libraryRoot.path)
+
+            let songsBefore = songs().count
+            let stemsBefore = stems().count
+            let song = Song(title: "Test")
+            context.insert(song)
+            for kind in SeparationPreset.maximum.finalStems {
+                let stem = Stem(kind: kind)
+                context.insert(stem)
+                stem.song = song
             }
-            check("titles are cleaned", ItemTitle.clean("  Buy   milk ") == "Buy milk")
+            song.state = .separated
+            try? context.save()
+            check("a song keeps its 12 tracks", song.stems.count == 12)
+            check("tracks come in mixer order", song.orderedStems.compactMap(\.kind) == SeparationPreset.maximum.finalStems)
+            check("the Separated filter shows it", SidebarItem.separated.includes(song))
+            check("the Recent filter shows a new song", SidebarItem.recent.includes(song))
+
+            model.selection = song.id
+            check("the selected song is found", model.selectedSong?.uuid == song.uuid)
+
+            model.delete(song)
+            check("deleting the selected song clears the selection", model.selection == nil && model.selectedSong == nil)
+            check("deleting a song removes it", songs().count == songsBefore)
+            check("deleting a song removes its tracks", stems().count == stemsBefore)
 
             print(failures == 0 ? "SELFTEST PASS \(count) checks" : "SELFTEST FAIL \(failures) of \(count) checks")
             finish(code: failures == 0 ? 0 : 1)

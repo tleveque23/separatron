@@ -1,10 +1,10 @@
 import Foundation
 import SwiftData
+import SeparatronKit
 
 /// Sample data for snapshots: APP_SEED=1 with APP_STORE in /tmp fills an empty
-/// store with realistic items (short and long titles, starred and not).
-/// Replace these with your app's own types. Seed only what a person can
-/// create in the app, or the snapshots show features no one can use.
+/// store with songs in every state (short and long titles, separated and not).
+/// The songs have no audio files: they only show how the library looks.
 @MainActor
 enum SeedData {
     static func insertIfRequested(into model: AppModel) {
@@ -14,23 +14,38 @@ enum SeedData {
             return
         }
         let context = model.container.mainContext
-        guard ((try? context.fetchCount(FetchDescriptor<Item>())) ?? 0) == 0 else { return }
-        let samples: [(String, Bool)] = [
-            ("Book the dentist", false),
-            ("Read the article about local-first software and write down three ideas worth trying", true),
-            ("Renew passport", false),
-            ("Plan the weekend trip", true),
-            ("Call Anna", false),
-            ("Back up the photo library to the external drive before the trip", false),
-            ("Groceries", false),
-            ("Draft the quarterly review", true),
+        guard ((try? context.fetchCount(FetchDescriptor<Song>())) ?? 0) == 0 else { return }
+        let samples: [(title: String, artist: String, seconds: Double, preset: SeparationPreset?, state: SeparationState, daysAgo: Double)] = [
+            ("Bohemian Rhapsody", "Queen", 355, .maximum, .separated, 0),
+            ("Hotel California", "Eagles", 391, .standard, .separated, 1),
+            ("Une très longue prise de répétition enregistrée au local le mardi soir", "", 1_284, nil, .notSeparated, 2),
+            ("Superstition", "Stevie Wonder", 266, .fast, .separating, 3),
+            ("Take Five", "The Dave Brubeck Quartet", 324, .standard, .failed, 12),
+            ("Clair de lune", "Claude Debussy", 300, nil, .notSeparated, 30),
         ]
         for (index, sample) in samples.enumerated() {
-            let item = Item(title: sample.0)
-            item.isStarred = sample.1
-            item.createdAt = Date.now.addingTimeInterval(Double(-index) * 3_600)
-            context.insert(item)
+            let song = Song(title: sample.title)
+            song.artist = sample.artist
+            song.duration = sample.seconds
+            song.sourceFileName = "\(sample.title).mp3"
+            song.sourceExtension = "mp3"
+            song.preset = sample.preset
+            song.state = sample.state
+            song.createdAt = Date.now.addingTimeInterval(-sample.daysAgo * 86_400 - Double(index) * 60)
+            if sample.state == .failed { song.lastError = "Le modèle n'a pas pu être téléchargé." }
+            context.insert(song)
+            if sample.state == .separated, let preset = sample.preset {
+                song.processingSeconds = preset == .maximum ? 312 : 104
+                for kind in preset.finalStems {
+                    let stem = Stem(kind: kind)
+                    context.insert(stem)
+                    stem.song = song
+                }
+            }
         }
         try? context.save()
+        if let first = try? context.fetch(FetchDescriptor<Song>(sortBy: [SortDescriptor(\.createdAt, order: .reverse)])).first {
+            model.selection = first.id
+        }
     }
 }

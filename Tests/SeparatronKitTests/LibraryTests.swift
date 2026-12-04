@@ -1,0 +1,27 @@
+import Foundation
+import Testing
+@testable import SeparatronKit
+
+@Test("Titles from file names", arguments: [
+    ("Hotel California.mp3", "Hotel California"),
+    ("01_My  Song.flac", "01 My Song"),
+    ("  .wav", "Sans titre"),
+    ("No Extension", "No Extension"),
+])
+func titles(_ name: String, expected: String) {
+    #expect(LibraryRules.title(fromFileName: name) == expected)
+}
+
+@Test func acceptsAudioFilesOnly() {
+    #expect(LibraryRules.isAudioFile(URL(fileURLWithPath: "/a/b.MP3")))
+    #expect(LibraryRules.isAudioFile(URL(fileURLWithPath: "/a/b.flac")))
+    #expect(!LibraryRules.isAudioFile(URL(fileURLWithPath: "/a/b.pdf")))
+}
+
+@Test func songFolderLayout() {
+    let id = UUID(uuidString: "00000000-0000-0000-0000-000000000001")!
+    let folder = SongFolder(root: URL(fileURLWithPath: "/lib"), id: id)
+    #expect(folder.original(extension: "MP3").path == "/lib/songs/\(id.uuidString)/original.mp3")
+    #expect(folder.stem(.bass).path == "/lib/songs/\(id.uuidString)/stems/bass.flac")
+    #expect(folder.peaks(.kick).path == "/lib/songs/\(id.uuidString)/peaks/kick.bin")
+}

@@ -1,3 +1,4 @@
+import SeparatronKit
 import SwiftUI
 
 /// The Settings window (Command-Comma). One tab per topic, at most about
@@ -40,8 +41,8 @@ enum SettingsTab: String, CaseIterable, Identifiable {
 
     var title: String {
         switch self {
-        case .general: "General"
-        case .appearance: "Appearance"
+        case .general: "Général"
+        case .appearance: "Apparence"
         }
     }
 
@@ -55,10 +56,23 @@ enum SettingsTab: String, CaseIterable, Identifiable {
 
 struct GeneralSettings: View {
     @AppStorage("confirmDelete") private var confirmDelete = true
+    @AppStorage("defaultPreset") private var defaultPreset = SeparationPreset.standard
 
     var body: some View {
-        Section("Items") {
-            Toggle("Ask before deleting items", isOn: $confirmDelete)
+        Section("Bibliothèque") {
+            Toggle("Demander avant de supprimer un morceau", isOn: $confirmDelete)
+        }
+        Section {
+            Picker("Préréglage par défaut", selection: $defaultPreset) {
+                ForEach(SeparationPreset.allCases) { preset in
+                    Text(preset.displayName).tag(preset)
+                }
+            }
+        } header: {
+            Text("Séparation")
+        } footer: {
+            Text(defaultPreset.summary)
+                .foregroundStyle(.secondary)
         }
     }
 }

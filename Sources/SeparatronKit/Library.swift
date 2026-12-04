@@ -1,0 +1,47 @@
+import Foundation
+
+/// Rules for the song library: titles, accepted files, and where files live.
+public enum LibraryRules {
+    /// Audio files the app imports.
+    public static let audioExtensions: Set<String> = ["mp3", "wav", "aif", "aiff", "m4a", "flac", "caf"]
+
+    public static func isAudioFile(_ url: URL) -> Bool {
+        audioExtensions.contains(url.pathExtension.lowercased())
+    }
+
+    /// Title from a file name: no extension, underscores as spaces, single spaces.
+    /// "01_My  Song.mp3" gives "01 My Song". Empty gives "Sans titre".
+    public static func title(fromFileName name: String) -> String {
+        let base = (name as NSString).deletingPathExtension.replacingOccurrences(of: "_", with: " ")
+        return cleanTitle(base)
+    }
+
+    /// Trims spaces, collapses inner runs, and falls back to "Sans titre".
+    public static func cleanTitle(_ text: String) -> String {
+        let words = text.split(whereSeparator: \.isWhitespace)
+        return words.isEmpty ? "Sans titre" : words.joined(separator: " ")
+    }
+}
+
+/// Folder layout of one song inside the library root:
+///   <root>/songs/<uuid>/original.<ext>
+///   <root>/songs/<uuid>/stems/<kind>.flac
+///   <root>/songs/<uuid>/peaks/<kind>.bin
+public struct SongFolder: Sendable, Equatable {
+    public let url: URL
+
+    public init(root: URL, id: UUID) {
+        url = root.appending(path: "songs", directoryHint: .isDirectory)
+            .appending(path: id.uuidString, directoryHint: .isDirectory)
+    }
+
+    public func original(extension ext: String) -> URL {
+        url.appending(path: "original.\(ext.lowercased())")
+    }
+
+    public var stems: URL { url.appending(path: "stems", directoryHint: .isDirectory) }
+    public var peaks: URL { url.appending(path: "peaks", directoryHint: .isDirectory) }
+
+    public func stem(_ kind: StemKind) -> URL { stems.appending(path: kind.fileName) }
+    public func peaks(_ kind: StemKind) -> URL { peaks.appending(path: "\(kind.rawValue).bin") }
+}
