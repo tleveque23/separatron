@@ -16,8 +16,8 @@ nonisolated enum Exporter {
 
         var errorDescription: String? {
             switch self {
-            case .nothingAudible: "Aucune piste n'est audible : vérifiez la sourdine et le solo."
-            case .render(let detail): "Le rendu du mixage a échoué. \(detail)"
+            case .nothingAudible: String(localized: "No track is audible: check mute and solo.")
+            case .render(let detail): String(localized: "Rendering the mix failed. \(detail)")
             }
         }
     }
@@ -63,7 +63,7 @@ nonisolated enum Exporter {
         guard !audible.isEmpty else { throw Failure.nothingAudible }
         let files = try audible.map { try AVAudioFile(forReading: $0.url) }
         let sampleRate = files.map(\.processingFormat.sampleRate).max() ?? 44_100
-        guard let stereo = AVAudioFormat(standardFormatWithSampleRate: sampleRate, channels: 2) else { throw Failure.render("Format invalide.") }
+        guard let stereo = AVAudioFormat(standardFormatWithSampleRate: sampleRate, channels: 2) else { throw Failure.render(String(localized: "Invalid format.")) }
 
         let engine = AVAudioEngine()
         try engine.enableManualRenderingMode(.offline, format: stereo, maximumFrameCount: 4_096)
@@ -86,7 +86,7 @@ nonisolated enum Exporter {
         let output = try AVAudioFile(forWriting: destination, settings: settings(format, sampleRate: sampleRate, channels: 2),
                                      commonFormat: .pcmFormatFloat32, interleaved: false)
         guard let buffer = AVAudioPCMBuffer(pcmFormat: engine.manualRenderingFormat, frameCapacity: engine.manualRenderingMaximumFrameCount) else {
-            throw Failure.render("Mémoire insuffisante.")
+            throw Failure.render(String(localized: "Not enough memory."))
         }
         var lastReport = 0.0
         while engine.manualRenderingSampleTime < total {
@@ -99,9 +99,9 @@ nonisolated enum Exporter {
             case .insufficientDataFromInputNode, .cannotDoInCurrentContext:
                 continue
             case .error:
-                throw Failure.render("Erreur du moteur audio.")
+                throw Failure.render(String(localized: "Audio engine error."))
             @unknown default:
-                throw Failure.render("Résultat inconnu.")
+                throw Failure.render(String(localized: "Unknown result."))
             }
             let done = Double(engine.manualRenderingSampleTime) / Double(max(total, 1))
             if done - lastReport > 0.01 {

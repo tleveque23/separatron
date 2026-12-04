@@ -5,4 +5,5 @@ rm -rf ~/Library/Saved\ Application\ State/com.separatron.app.savedState
 store=/tmp/Separatron-self.store
 rm -f $store $store-shm $store-wal
 rm -rf ${store:r}.library ${store:r}.library.trash
-APP_STORE=$store ~/Applications/Separatron.app/Contents/MacOS/Separatron --selftest
+# In English, so the checks compare known words.
+APP_STORE=$store ~/Applications/Separatron.app/Contents/MacOS/Separatron -AppleLanguages "(en)" --selftest

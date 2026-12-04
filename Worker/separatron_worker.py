@@ -212,14 +212,14 @@ def run(job):
             made = run_step(spec)
         except StepFailed as failure:
             if not failure.crashed:
-                raise RuntimeError(f"Le modèle {step['model']} a échoué.\n{failure}")
+                raise RuntimeError(f"The model {step['model']} failed.\n{failure}")
             # The GPU path crashed (a PyTorch MPS bug). Run the step again on the processor.
             logging.warning("step %d crashed on the GPU, retrying on the CPU: %s", index, failure)
             emit(event="step", index=index, count=len(steps), model=step["model"], device="cpu")
             try:
                 made = run_step(dict(spec, device="cpu"))
             except StepFailed as again:
-                raise RuntimeError(f"Le modèle {step['model']} a échoué, sur le GPU puis sur le processeur.\n{again}")
+                raise RuntimeError(f"The model {step['model']} failed, on the GPU and then on the CPU.\n{again}")
         for kind, path in made.items():
             target = os.path.join(work, f"{kind}.flac")
             shutil.move(path, target)
@@ -227,7 +227,7 @@ def run(job):
 
     missing = [kind for kind in job["keep"] if kind not in tracks]
     if missing:
-        raise RuntimeError("Pistes manquantes : " + ", ".join(missing))
+        raise RuntimeError("Missing tracks: " + ", ".join(missing))
     for kind in job["keep"]:
         target = os.path.join(stems_dir, f"{kind}.flac")
         shutil.move(tracks[kind], target)

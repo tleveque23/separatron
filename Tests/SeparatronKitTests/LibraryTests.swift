@@ -5,7 +5,7 @@ import Testing
 @Test("Titles from file names", arguments: [
     ("Hotel California.mp3", "Hotel California"),
     ("01_My  Song.flac", "01 My Song"),
-    ("  .wav", "Sans titre"),
+    ("  .wav", "Untitled"),
     ("No Extension", "No Extension"),
 ])
 func titles(_ name: String, expected: String) {

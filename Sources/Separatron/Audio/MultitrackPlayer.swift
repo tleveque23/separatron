@@ -86,8 +86,8 @@ final class MultitrackPlayer {
         }
         if !missing.isEmpty {
             loadError = missing.count == sources.count
-                ? "Les fichiers audio de ce morceau sont introuvables."
-                : "Fichiers introuvables : " + missing.joined(separator: ", ")
+                ? String(localized: "The audio files of this song can’t be found.")
+                : String(localized: "Files not found: \(missing.joined(separator: ", "))")
         }
         duration = tracks.map { Double($0.file.length) / $0.file.processingFormat.sampleRate }.max() ?? 0
         observeMix(for: songID)
@@ -136,7 +136,7 @@ final class MultitrackPlayer {
         do {
             if !engine.isRunning { try engine.start() }
         } catch {
-            loadError = "La sortie audio ne répond pas : \(error.localizedDescription)"
+            loadError = String(localized: "The audio output doesn’t respond: \(error.localizedDescription)")
             return
         }
         generation += 1

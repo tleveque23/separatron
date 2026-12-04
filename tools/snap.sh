@@ -3,6 +3,7 @@
 # Usage: tools/snap.sh            all pages
 #        APP_SEED_SELECT="Take Five" tools/snap.sh   show that song in the detail
 #        APP_SNAPSHOT_PAGES=all,settings tools/snap.sh
+#        APP_LANGUAGE=fr tools/snap.sh   in French (English by default)
 set -u
 app=~/Applications/Separatron.app/Contents/MacOS/Separatron
 store=/tmp/Separatron-test.store
@@ -13,4 +14,4 @@ rm -rf ~/Library/Saved\ Application\ State/com.separatron.app.savedState
 rm -f $store $store-shm $store-wal
 rm -rf ${store:r}.library ${store:r}.library.trash
 rm -rf $shots
-APP_STORE=$store APP_SEED=1 APP_SNAPSHOT=$shots $app
+APP_STORE=$store APP_SEED=1 APP_SNAPSHOT=$shots $app -AppleLanguages "(${APP_LANGUAGE:-en})"

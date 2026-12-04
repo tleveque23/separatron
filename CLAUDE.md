@@ -35,6 +35,14 @@ SwiftData database and no server.
 - Then check the grid: `tools/grid-lint.sh` and `swift tools/check-layout.swift /tmp/Separatron-shots/*-layout.json`. Both print PASS.
 - A change is done when the build has no errors, the grid checks pass, and you looked at the light and dark snapshots.
 
+## Languages
+
+- The app is in English (source) and French. `Localization/Localizable.xcstrings` holds every string; `build.sh` compiles it into `<lang>.lproj`.
+- Write UI text in English. SwiftUI literals (`Text("…")`, `Button("…")`, `.help("…")`) are localized on their own. A `String` that reaches the screen (enum labels, errors, panel titles, model and Kit values) uses `String(localized: "…")`.
+- After adding or changing text, run `tools/sync-strings.sh`, then add the French for each key it lists (`localizations.fr.stringUnit`, state `translated`).
+- The language follows the Mac, or Settings > General > Language (`AppLanguage.swift`, this app's `AppleLanguages`, applied at the next launch).
+- Snapshots are in English; `APP_LANGUAGE=fr tools/snap.sh` takes them in French. The self-test always runs in English.
+
 ## Design rules
 
 - Use Apple's controls and system styles. Only the accent color is custom: `UI/Theme.swift` (`ThemeStore.defaultID`). People change it, and light or dark mode, in Settings > Appearance.

@@ -4,8 +4,8 @@ import Testing
 @Test("Safe file names", arguments: [
     ("AC/DC: Back in Black", "AC DC Back in Black"),
     ("  Hello\n\tWorld  ", "Hello World"),
-    ("...", "Sans titre"),
-    ("", "Sans titre"),
+    ("...", "Untitled"),
+    ("", "Untitled"),
 ])
 func safeNames(_ input: String, _ expected: String) {
     #expect(ExportNaming.safe(input) == expected)
@@ -13,8 +13,8 @@ func safeNames(_ input: String, _ expected: String) {
 
 @Test func exportNames() {
     #expect(ExportNaming.trackFile(song: "Hotel California", track: "Basse", format: .wav) == "Hotel California - Basse.wav")
-    #expect(ExportNaming.mixFile(song: "Take 5", format: .aac) == "Take 5 (mixage).m4a")
-    #expect(ExportNaming.folder(song: "A/B") == "A B - pistes")
+    #expect(ExportNaming.mixFile(song: "Take 5", format: .aac) == "Take 5 (mix).m4a")
+    #expect(ExportNaming.folder(song: "A/B") == "A B - tracks")
     #expect(ExportNaming.safe(String(repeating: "x", count: 300)).count == 120)
 }
 

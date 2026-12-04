@@ -145,9 +145,9 @@ enum SidebarItem: String, CaseIterable, Identifiable {
 
     var title: String {
         switch self {
-        case .all: "Tous"
-        case .recent: "Récents"
-        case .separated: "Séparés"
+        case .all: String(localized: "All")
+        case .recent: String(localized: "Recent")
+        case .separated: String(localized: "Separated")
         }
     }
 
@@ -267,8 +267,8 @@ final class AppModel {
     /// Shows the open panel and imports the chosen files and folders.
     func chooseFilesToImport() {
         let panel = NSOpenPanel()
-        panel.title = "Importer des morceaux"
-        panel.prompt = "Importer"
+        panel.title = String(localized: "Import Songs")
+        panel.prompt = String(localized: "Import")
         panel.allowedContentTypes = [.audio, .folder]
         panel.allowsMultipleSelection = true
         panel.canChooseDirectories = true
@@ -347,7 +347,7 @@ final class AppModel {
         undoManager?.registerUndo(withTarget: self) { model in
             MainActor.assumeIsolated { model.restore(saved, from: trashed) }
         }
-        undoManager?.setActionName("Supprimer « \(saved.title) »")
+        undoManager?.setActionName(String(localized: "Delete “\(saved.title)”"))
     }
 
     /// Puts a deleted song back, with its folder from the Trash.
@@ -366,7 +366,7 @@ final class AppModel {
         undoManager?.registerUndo(withTarget: self) { model in
             MainActor.assumeIsolated { model.delete(song) }
         }
-        undoManager?.setActionName("Supprimer « \(saved.title) »")
+        undoManager?.setActionName(String(localized: "Delete “\(saved.title)”"))
     }
 
     // MARK: Export

@@ -1,46 +1,48 @@
 # Separatron
 
-Une app macOS native qui sépare un morceau de musique en pistes (voix, chœurs, batterie, basse, guitare, piano…), puis les fait écouter ensemble avec une forme d'onde, un volume, un panoramique, une sourdine et un solo par piste.
+A native macOS app that splits a song into tracks (vocals, backing vocals, drums, bass, guitar, piano…), then plays them back together with a waveform, volume, pan, mute, and solo for each track.
 
-Tout se fait sur le Mac, sans service en ligne : les modèles d'IA tournent en local sur le GPU d'Apple Silicon.
+Everything runs on your Mac, with no online service: the AI models run locally on the Apple Silicon GPU.
+
+The app is in English and French. It follows the system language, and you can change it in Settings > General.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/screenshot-dark.png">
-  <img alt="Un morceau séparé en 12 pistes, avec leurs formes d'onde" src="docs/screenshot-light.png">
+  <img alt="A song split into 12 tracks, with their waveforms" src="docs/screenshot-light.png">
 </picture>
 
-## Ce que fait l'app
+## What it does
 
-- **Bibliothèque** : importez des fichiers audio (MP3, WAV, AIFF, M4A, FLAC, CAF) par le menu ou en les glissant dans la fenêtre. Renommez, modifiez titre, artiste et notes dans l'inspecteur, cherchez, supprimez (avec annulation).
-- **Séparation** en trois préréglages, une séparation à la fois, avec progression par étape et annulation.
-- **Lecteur multipiste** synchronisé : volume, panoramique, sourdine (M) et solo (S) par piste, boucle, déplacement dans le morceau.
-- **Formes d'onde** par piste, avec zoom (pincement ou ⌘+/⌘-) et défilement.
-- **Export** des pistes une par une, ou du mixage tel qu'on l'entend, en WAV 24 bits, FLAC ou AAC.
-- **Réglages** : préréglage par défaut, format d'export, état du moteur, modèles téléchargés et place utilisée, couleur d'accentuation.
+- **Library**: import audio files (MP3, WAV, AIFF, M4A, FLAC, CAF) from the menu or by dragging them into the window. Rename them, edit title, artist, and notes in the inspector, search, and delete (with undo).
+- **Separation** with three presets, one song at a time, with progress for each step and cancel.
+- **Multitrack player**, in sync: volume, pan, mute (M), and solo (S) for each track, loop, and seeking.
+- **Waveforms** for each track, with zoom (pinch or ⌘+/⌘-) and scrolling.
+- **Export** the tracks one by one, or the mix as you hear it, as 24-bit WAV, FLAC, or AAC.
+- **Settings**: language, default preset, export format, engine status, downloaded models and the space they use, accent color.
 
-## Préréglages
+## Presets
 
-| Préréglage | Pistes | Modèles | Téléchargement au premier usage |
+| Preset | Tracks | Models | Download on first use |
 |---|---|---|---|
-| Rapide | 6 : voix, batterie, basse, guitare, piano, autres | HTDemucs 6s | 55 Mo |
-| Standard | 6 : les mêmes, avec une voix de meilleure qualité | BS-RoFormer, puis HTDemucs 6s sur l'instrumental | 695 Mo |
-| Maximum | 12 : voix principale, chœurs, grosse caisse, caisse claire, toms, charleston, ride, crash, basse, guitare, piano, autres | BS-RoFormer, Mel-RoFormer Karaoke, HTDemucs 6s, MDX23C DrumSep | 2 Go |
+| Fast | 6: vocals, drums, bass, guitar, piano, other | HTDemucs 6s | 55 MB |
+| Standard | 6: the same, with better vocals | BS-RoFormer, then HTDemucs 6s on the instrumental | 695 MB |
+| Maximum | 12: lead vocals, backing vocals, kick, snare, toms, hi-hat, ride, crash, bass, guitar, piano, other | BS-RoFormer, Mel-RoFormer Karaoke, HTDemucs 6s, MDX23C DrumSep | 2 GB |
 
-Sur un Mac M2 Max, un morceau de 4 minutes prend environ 30 secondes en Rapide. Pour 5 minutes de musique, Standard a pris un peu moins de 7 minutes, et Maximum demande encore plus (RoFormer est le modèle le plus lent).
+On an M2 Max, a 4-minute song takes about 30 seconds with Fast. For 5 minutes of music, Standard took just under 7 minutes, and Maximum takes longer still (RoFormer is the slowest model).
 
-## Configuration requise
+## Requirements
 
-- macOS 26 ou plus récent, sur un Mac Apple Silicon.
-- [Homebrew](https://brew.sh) avec `uv` et `ffmpeg` :
+- macOS 26 or later, on an Apple Silicon Mac.
+- [Homebrew](https://brew.sh) with `uv` and `ffmpeg`:
 
   ```bash
   brew install uv ffmpeg
   ```
 
-- Xcode 26 ou plus récent (ou ses outils en ligne de commande) pour compiler.
-- Environ 1 Go pour le moteur, plus la taille des modèles utilisés.
+- Xcode 26 or later (or its command line tools) to build.
+- About 1 GB for the engine, plus the size of the models you use.
 
-## Installer
+## Install
 
 ```bash
 git clone git@github.com:tleveque23/separatron.git
@@ -48,77 +50,79 @@ cd separatron
 ./build.sh --open
 ```
 
-`build.sh` compile l'app, la signe (avec votre certificat Apple Development s'il existe, sinon pour ce Mac seulement) et l'installe dans `~/Applications/Separatron.app`.
+`build.sh` builds the app, signs it (with your Apple Development certificate if you have one, otherwise for this Mac only), and installs it in `~/Applications/Separatron.app`.
 
-À la première séparation, l'app installe son moteur (Python 3.12, PyTorch et [audio-separator](https://github.com/nomadkaraoke/python-audio-separator), environ 1 Go, avec `uv`), puis télécharge les modèles dont le préréglage a besoin. On peut aussi l'installer à l'avance dans Réglages > Moteur.
+On the first separation, the app installs its engine (Python 3.12, PyTorch, and [audio-separator](https://github.com/nomadkaraoke/python-audio-separator), about 1 GB, with `uv`), then downloads the models the preset needs. You can also install it ahead of time in Settings > Engine.
 
-### Avec Xcode
+### With Xcode
 
 ```bash
 open Separatron.xcodeproj
 ```
 
-Le projet est généré par [XcodeGen](https://github.com/yonaskolb/XcodeGen) à partir de `project.yml`. Après avoir ajouté, déplacé ou supprimé des fichiers :
+The project is generated by [XcodeGen](https://github.com/yonaskolb/XcodeGen) from `project.yml`. After you add, move, or remove files:
 
 ```bash
 brew install xcodegen
 xcodegen generate
 ```
 
-Le schéma désactive la validation de l'API Metal : elle interrompt PyTorch sur le GPU.
+The scheme turns off Metal API validation: it stops PyTorch on the GPU.
 
-## Raccourcis clavier
+## Keyboard shortcuts
 
-| Action | Raccourci |
+| Action | Shortcut |
 |---|---|
-| Importer | ⌘O |
-| Exporter | ⌘E |
-| Supprimer le morceau | ⌘⌫ |
-| Afficher dans le Finder | ⇧⌘R |
-| Séparer / annuler la séparation | ⌘↩ / ⌘. |
-| Lire / pause | Espace |
-| Revenir au début | ⌘← |
-| Reculer / avancer de 5 secondes | ⌥⌘← / ⌥⌘→ |
-| Lire en boucle | ⌘L |
-| Piste précédente / suivante | ⌥↑ / ⌥↓ |
-| Sourdine / solo de la piste choisie | M / S |
-| Réactiver toutes les pistes | ⇧⌘M |
-| Zoom avant / arrière / tout le morceau | ⌘+ / ⌘- / ⌘0 |
-| Afficher l'inspecteur | ⌥⌘I |
+| Import | ⌘O |
+| Export | ⌘E |
+| Delete song | ⌘⌫ |
+| Show in Finder | ⇧⌘R |
+| Separate / cancel separation | ⌘↩ / ⌘. |
+| Play / pause | Space |
+| Go to start | ⌘← |
+| Back / forward 5 seconds | ⌥⌘← / ⌥⌘→ |
+| Loop | ⌘L |
+| Previous / next track | ⌥↑ / ⌥↓ |
+| Mute / solo the chosen track | M / S |
+| Unmute all tracks | ⇧⌘M |
+| Zoom in / out / whole song | ⌘+ / ⌘- / ⌘0 |
+| Show inspector | ⌥⌘I |
 
-## Où sont les données
+## Where the data lives
 
-Tout est dans `~/Library/Application Support/Separatron/` :
+Everything is in `~/Library/Application Support/Separatron/`:
 
-- `Separatron.store` : la bibliothèque (SwiftData).
-- `songs/<id>/` : le fichier original, les pistes en FLAC et le cache des formes d'onde.
-- `runtime/` : le moteur Python.
-- `models/` : les modèles téléchargés (ils se suppriment dans Réglages > Moteur).
+- `Separatron.store`: the library (SwiftData).
+- `songs/<id>/`: the original file, the tracks as FLAC, and the waveform cache.
+- `runtime/`: the Python engine.
+- `models/`: the downloaded models (delete them in Settings > Engine).
 
-Un morceau supprimé part à la corbeille avec ses pistes.
+A deleted song goes to the Trash with its tracks.
 
-## Développement
+## Development
 
 ```text
-Sources/Separatron/       l'app SwiftUI (fenêtre, menus, lecteur, moteur, export)
-Sources/SeparatronKit/    règles et logique sans SwiftUI, testées à part
-Tests/SeparatronKitTests/ tests unitaires (Swift Testing)
-Worker/                   le script Python qui lance les modèles
-Icon/AppIcon.icon         l'icône (Icon Composer)
-tools/                    autotest, captures d'écran, vérifications de mise en page
+Sources/Separatron/          the SwiftUI app (window, menus, player, engine, export)
+Sources/SeparatronKit/       rules and logic with no SwiftUI, tested on their own
+Tests/SeparatronKitTests/    unit tests (Swift Testing)
+Localization/                the String Catalog (English source, French translations)
+Worker/                      the Python script that runs the models
+Icon/AppIcon.icon            the icon (Icon Composer)
+tools/                       self-test, screenshots, layout checks
 ```
 
-L'app appelle `Worker/separatron_worker.py` avec la description du travail en JSON. Le script fait tourner chaque étape dans son propre processus Python et répond par des événements JSON, une ligne à la fois (`Sources/SeparatronKit/WorkerProtocol.swift`). Si une étape plante sur le GPU, elle est relancée sur le processeur.
+The app runs `Worker/separatron_worker.py` with the job as JSON. The script runs each step in its own Python process and answers with JSON events, one per line (`Sources/SeparatronKit/WorkerProtocol.swift`). If a step crashes on the GPU, it runs again on the CPU.
 
 ```bash
-swift test --scratch-path ~/Library/Developer/Separatron/test-build   # tests unitaires
-tools/selftest.sh                                                    # autotest de l'app, sur une base dans /tmp
-SEPARATRON_TEST_AUDIO=chanson.flac tools/selftest.sh                 # avec une vraie séparation
-tools/snap.sh                                                        # captures en clair et en sombre
+swift test --scratch-path ~/Library/Developer/Separatron/test-build   # unit tests
+tools/selftest.sh                                                    # the app's self-test, on a store in /tmp
+SEPARATRON_TEST_AUDIO=song.flac tools/selftest.sh                    # with a real separation
+tools/snap.sh                                                        # light and dark screenshots
+APP_LANGUAGE=fr tools/snap.sh                                        # the same, in French
 ```
 
-Les tests, l'autotest et les captures n'utilisent jamais la vraie bibliothèque.
+Tests, the self-test, and screenshots never touch the real library.
 
-## Licences des modèles
+## Model licenses
 
-Separatron s'appuie sur audio-separator et Demucs (licence MIT). Certains modèles communautaires, comme les RoFormer et DrumSep issus d'Ultimate Vocal Remover, ont leurs propres conditions : vérifiez-les avant tout usage autre que personnel.
+Separatron builds on audio-separator and Demucs (MIT license). Some community models, such as the RoFormer and DrumSep models from Ultimate Vocal Remover, have their own terms: check them before any use other than personal.

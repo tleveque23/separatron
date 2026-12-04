@@ -27,7 +27,7 @@ struct ExportSheet: View {
         VStack(spacing: 0) {
             Form {
                 Section {
-                    Picker("Exporter", selection: $kind) {
+                    Picker("Export", selection: $kind) {
                         ForEach(ExportKind.allCases) { Text($0.displayName).tag($0) }
                     }
                     .pickerStyle(.segmented)
@@ -35,7 +35,7 @@ struct ExportSheet: View {
                         ForEach(ExportFormat.allCases) { Text($0.displayName).tag($0) }
                     }
                 } header: {
-                    Text("Exporter « \(song.title) »")
+                    Text("Export “\(song.title)”")
                 }
                 switch kind {
                 case .tracks:
@@ -50,22 +50,22 @@ struct ExportSheet: View {
                         }
                     } header: {
                         HStack {
-                            Text("Pistes")
+                            Text("Tracks")
                             Spacer()
-                            Button(excluded.isEmpty ? "Aucune" : "Toutes") {
+                            Button(excluded.isEmpty ? "None" : "All") {
                                 excluded = excluded.isEmpty ? Set(song.stems.map(\.kindRaw)) : []
                             }
                             .buttonStyle(.link)
                         }
                     } footer: {
-                        Text("Un fichier par piste, dans un nouveau dossier.")
+                        Text("One file per track, in a new folder.")
                             .foregroundStyle(.secondary)
                     }
                 case .mix:
                     Section {
-                        LabeledContent("Pistes audibles", value: "\(audibleCount) sur \(song.stems.count)")
+                        LabeledContent("Audible tracks", value: String(localized: "\(audibleCount) of \(song.stems.count)"))
                     } footer: {
-                        Text("Un seul fichier, tel que vous l'entendez : volume, panoramique, sourdine et solo compris.")
+                        Text("One file, as you hear it: volume, pan, mute, and solo included.")
                             .foregroundStyle(.secondary)
                     }
                 }
@@ -83,12 +83,12 @@ struct ExportSheet: View {
                         .lineLimit(2)
                 }
                 Spacer()
-                Button("Annuler", role: .cancel) {
+                Button("Cancel", role: .cancel) {
                     task?.cancel()
                     dismiss()
                 }
                 .keyboardShortcut(.cancelAction)
-                Button("Exporter…") { start() }
+                Button("Export…") { start() }
                     .buttonStyle(.borderedProminent)
                     .keyboardShortcut(.defaultAction)
                     .disabled(progress != nil || (kind == .tracks ? chosen.isEmpty : audibleCount == 0))
@@ -108,8 +108,8 @@ struct ExportSheet: View {
             panel.canChooseFiles = false
             panel.canChooseDirectories = true
             panel.canCreateDirectories = true
-            panel.prompt = "Exporter ici"
-            panel.message = "Choisissez où créer le dossier « \(ExportNaming.folder(song: song.title)) »."
+            panel.prompt = String(localized: "Export Here")
+            panel.message = String(localized: "Choose where to create the folder “\(ExportNaming.folder(song: song.title))”.")
             guard panel.runModal() == .OK, let parent = panel.url else { return }
             run { await model.exportTracks(of: song, kinds: chosen.compactMap(\.kind), into: parent, format: format, progress: $0) }
         case .mix:

@@ -80,9 +80,9 @@ struct WaveformLane: View {
             peaks = await model.peaks.peaks(for: audio, cache: cache)
         }
         .accessibilityElement()
-        .accessibilityLabel(title.isEmpty ? "Forme d'onde" : "Forme d'onde \(title)")
-        .accessibilityValue("Tête de lecture à \(MixRules.timecode(model.player.position)) sur \(MixRules.timecode(duration))")
-        .accessibilityHint("Cliquez pour placer la tête de lecture. Balayez vers le haut ou le bas pour avancer ou reculer de 5 secondes.")
+        .accessibilityLabel(title.isEmpty ? "Waveform" : "Waveform \(title)")
+        .accessibilityValue("Playhead at \(MixRules.timecode(model.player.position)) of \(MixRules.timecode(duration))")
+        .accessibilityHint("Click to move the playhead. Swipe up or down to move 5 seconds forward or back.")
         .accessibilityAdjustableAction { direction in
             switch direction {
             case .increment: model.player.skip(by: 5)

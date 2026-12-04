@@ -35,7 +35,7 @@ import Testing
     progress.apply(.step(index: 2, count: 4, model: ""), preset: .maximum)
     progress.apply(.progress(0.5), preset: .maximum)
     #expect(progress.fraction == 0.625)
-    #expect(progress.label == "Étape 3 sur 4 : instruments")
+    #expect(progress.label == "Step 3 of 4: instruments")
     progress.apply(.done(seconds: 1), preset: .maximum)
     #expect(progress.fraction == 1)
 }
@@ -48,11 +48,11 @@ import Testing
       warnings.warn('resource_tracker: There appear to be %d '
     """
     #expect(WorkerFailure.readable(tail) == "validateComputeFunctionArguments:1043: failed assertion `missing Buffer binding'")
-    #expect(WorkerFailure.readable(" 12%|█   | 5/40 [00:01<00:07,  4.1it/s]\r") == "Le moteur de séparation s'est arrêté sans message.")
+    #expect(WorkerFailure.readable(" 12%|█   | 5/40 [00:01<00:07,  4.1it/s]\r") == "The separation engine stopped without a message.")
 }
 
 @Test func cpuRetrySaysWhy() {
     var progress = SeparationProgress()
     progress.apply(.step(index: 0, count: 1, model: "", onCPU: true), preset: .fast)
-    #expect(progress.label == "Étape 1 sur 1 : 6 pistes, calcul sur le processeur car le GPU a échoué (plus lent)")
+    #expect(progress.label == "Step 1 of 1: 6 tracks, on the CPU because the GPU failed (slower)")
 }

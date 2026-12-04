@@ -77,7 +77,7 @@ public enum WorkerEvent: Equatable, Sendable {
         case "done":
             self = .done(seconds: raw.seconds ?? 0)
         case "error":
-            self = .failed(message: raw.message ?? "Erreur inconnue")
+            self = .failed(message: raw.message ?? String(localized: "Unknown error"))
         default:
             return nil
         }
@@ -89,7 +89,7 @@ public struct SeparationProgress: Equatable, Sendable {
     public var stepIndex = 0
     public var stepCount = 1
     public var stepFraction = 0.0
-    public var label = "Préparation…"
+    public var label = String(localized: "Preparing…")
 
     public init() {}
 
@@ -106,16 +106,16 @@ public struct SeparationProgress: Equatable, Sendable {
             stepCount = count
             stepFraction = 0
             let steps = preset.steps
-            label = index < steps.count ? "Étape \(index + 1) sur \(count) : \(steps[index].label)" : "Étape \(index + 1) sur \(count)"
-            if onCPU { label += ", calcul sur le processeur car le GPU a échoué (plus lent)" }
+            label = index < steps.count ? String(localized: "Step \(index + 1) of \(count): \(steps[index].label)") : String(localized: "Step \(index + 1) of \(count)")
+            if onCPU { label += String(localized: ", on the CPU because the GPU failed (slower)") }
         case .progress(let value):
             stepFraction = value
         case .downloading:
-            label = "Téléchargement du modèle…"
+            label = String(localized: "Downloading the model…")
         case .done:
             stepIndex = stepCount
             stepFraction = 0
-            label = "Terminé"
+            label = String(localized: "Done")
         case .stem, .failed:
             break
         }
@@ -136,6 +136,6 @@ public enum WorkerFailure {
         let keys = ["Error", "error", "assertion", "Exception", "Killed", "failed"]
         let useful = lines.filter { line in keys.contains { line.contains($0) } }
         let chosen = (useful.isEmpty ? lines : useful).suffix(3)
-        return chosen.isEmpty ? "Le moteur de séparation s'est arrêté sans message." : chosen.joined(separator: "\n")
+        return chosen.isEmpty ? String(localized: "The separation engine stopped without a message.") : chosen.joined(separator: "\n")
     }
 }

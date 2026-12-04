@@ -8,7 +8,7 @@ struct AppearanceSettings: View {
         Section {
             AccentPreview()
                 .padding(.vertical, Space.xs)
-            LabeledContent("Couleur d’accentuation") {
+            LabeledContent("Accent color") {
                 VStack(alignment: .trailing, spacing: Space.xs) {
                     HStack(spacing: Space.sm) {
                         ForEach(Theme.all) { theme in
@@ -44,7 +44,7 @@ private struct AccentPreview: View {
         .overlay(shape.strokeBorder(.separator, lineWidth: 1))
         .allowsHitTesting(false)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Aperçu de la couleur d’accentuation")
+        .accessibilityLabel("Accent color preview")
     }
 
     private var sidebar: some View {
@@ -56,9 +56,9 @@ private struct AccentPreview: View {
             }
             .padding(.leading, Space.xs)
             .padding(.bottom, Space.sm)
-            sidebarRow("Tous", symbol: "music.note.list", selected: true)
-            sidebarRow("Récents", symbol: "clock", selected: false)
-            sidebarRow("Séparés", symbol: "square.3.layers.3d", selected: false)
+            sidebarRow("All", symbol: "music.note.list", selected: true)
+            sidebarRow("Recent", symbol: "clock", selected: false)
+            sidebarRow("Separated", symbol: "square.3.layers.3d", selected: false)
             Spacer(minLength: 0)
         }
         .padding(Space.sm)
@@ -66,7 +66,7 @@ private struct AccentPreview: View {
         .background(.background.secondary)
     }
 
-    private func sidebarRow(_ title: String, symbol: String, selected: Bool) -> some View {
+    private func sidebarRow(_ title: LocalizedStringKey, symbol: String, selected: Bool) -> some View {
         Label(title, systemImage: symbol)
             .font(.callout)
             .foregroundStyle(selected ? Palette.onAccent : .primary)
@@ -79,9 +79,9 @@ private struct AccentPreview: View {
     private var content: some View {
         VStack(alignment: .leading, spacing: Space.sm) {
             HStack(alignment: .firstTextBaseline) {
-                Text("Bibliothèque").font(.headline)
+                Text("Library").font(.headline)
                 Spacer()
-                Text("2 morceaux").font(.caption).foregroundStyle(Palette.accentText)
+                Text("2 songs").font(.caption).foregroundStyle(Palette.accentText)
             }
             task("Hotel California", done: true)
             task("Bohemian Rhapsody", done: false, tag: "Maximum")
@@ -89,7 +89,7 @@ private struct AccentPreview: View {
             // Drawn, not real controls: the preview is a picture, and real
             // controls turn gray when the window is not in front.
             HStack {
-                Label("Séparer", systemImage: "square.3.layers.3d")
+                Label("Separate", systemImage: "square.3.layers.3d")
                     .font(.callout.weight(.medium))
                     .foregroundStyle(Palette.onAccent)
                     .padding(.horizontal, Space.md)

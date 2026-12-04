@@ -9,7 +9,7 @@ options:
   deploymentTarget:
     macOS: "26.0"
   createIntermediateGroups: true
-  developmentLanguage: fr
+  developmentLanguage: en
 settings:
   base:
     SWIFT_VERSION: "6.0"
@@ -30,6 +30,7 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.separatron.kit
+        SWIFT_EMIT_LOC_STRINGS: YES
         GENERATE_INFOPLIST_FILE: YES
         SKIP_INSTALL: YES
 
@@ -43,6 +44,9 @@ targets:
       # The separation worker, run by the app with its own Python runtime.
       - path: Worker/separatron_worker.py
         buildPhase: resources
+      # English source strings, French translations.
+      - path: Localization/Localizable.xcstrings
+        buildPhase: resources
     dependencies:
       - target: SeparatronKit
     settings:
@@ -52,6 +56,7 @@ targets:
         MARKETING_VERSION: "0.1"
         CURRENT_PROJECT_VERSION: "1"
         GENERATE_INFOPLIST_FILE: YES
+        SWIFT_EMIT_LOC_STRINGS: YES
         INFOPLIST_KEY_CFBundleDisplayName: Separatron
         INFOPLIST_KEY_LSApplicationCategoryType: public.app-category.productivity
         INFOPLIST_KEY_NSPrincipalClass: NSApplication

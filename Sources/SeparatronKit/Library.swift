@@ -25,10 +25,10 @@ public enum LibraryRules {
         }
     }
 
-    /// Trims spaces, collapses inner runs, and falls back to "Sans titre".
+    /// Trims spaces, collapses inner runs, and falls back to "Untitled".
     public static func cleanTitle(_ text: String) -> String {
         let words = text.split(whereSeparator: \.isWhitespace)
-        return words.isEmpty ? "Sans titre" : words.joined(separator: " ")
+        return words.isEmpty ? String(localized: "Untitled") : words.joined(separator: " ")
     }
 }
 

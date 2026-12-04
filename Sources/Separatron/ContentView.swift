@@ -21,28 +21,28 @@ struct ContentView: View {
             SongInspector()
                 .inspectorColumnWidth(min: 240, ideal: 280, max: 360)
         }
-        .searchable(text: $model.searchText, placement: .toolbar, prompt: "Titre ou artiste")
+        .searchable(text: $model.searchText, placement: .toolbar, prompt: "Title or artist")
         .sheet(item: $model.exporting) { song in
             ExportSheet(song: song)
                 .environment(model)
         }
         .confirmationDialog(
-            "Supprimer « \(model.pendingDeletion?.title ?? "") » ?",
+            "Delete “\(model.pendingDeletion?.title ?? "")”?",
             isPresented: Binding(get: { model.pendingDeletion != nil }, set: { if !$0 { model.pendingDeletion = nil } }),
             presenting: model.pendingDeletion
         ) { song in
-            Button("Supprimer", role: .destructive) { model.delete(song) }
-            Button("Annuler", role: .cancel) {}
+            Button("Delete", role: .destructive) { model.delete(song) }
+            Button("Cancel", role: .cancel) {}
         } message: { _ in
-            Text("Le fichier et ses pistes vont dans la corbeille. Édition > Annuler le remet en place.")
+            Text("The file and its tracks go to the Trash. Edit > Undo puts them back.")
         }
         .alert(
-            model.importFailures.count == 1 ? "Un fichier n'a pas pu être importé" : "\(model.importFailures.count) fichiers n'ont pas pu être importés",
+            model.importFailures.count == 1 ? "A file couldn’t be imported" : "\(model.importFailures.count) files couldn’t be imported",
             isPresented: Binding(get: { !model.importFailures.isEmpty }, set: { if !$0 { model.importFailures = [] } })
         ) {
             Button("OK") {}
         } message: {
-            Text("Seuls les fichiers audio lisibles (MP3, WAV, AIFF, M4A, FLAC, CAF) sont acceptés.\n\n" + model.importFailures.prefix(8).joined(separator: "\n"))
+            Text("Only readable audio files (MP3, WAV, AIFF, M4A, FLAC, CAF) can be imported.\n\n\(model.importFailures.prefix(8).joined(separator: "\n"))")
         }
         .onChange(of: undoManager, initial: true) { _, manager in model.undoManager = manager }
         .task {
@@ -55,7 +55,7 @@ struct ContentView: View {
     private var sidebar: some View {
         @Bindable var model = model
         return List(selection: $model.sidebar) {
-            Section("Bibliothèque") {
+            Section("Library") {
                 ForEach(SidebarItem.allCases) { page in
                     Label(page.title, systemImage: page.symbol)
                         .tag(page)
@@ -82,22 +82,22 @@ struct SongList: View {
             SongRow(song: song)
                 .tag(song.id)
                 .contextMenu {
-                    Button("Renommer") { model.renaming = song.id }
-                    Button("Afficher dans le Finder") { model.revealInFinder(song) }
-                    Button("Exporter…") { model.exporting = song }
+                    Button("Rename") { model.renaming = song.id }
+                    Button("Show in Finder") { model.revealInFinder(song) }
+                    Button("Export…") { model.exporting = song }
                         .disabled(!model.canExport(song))
                     Divider()
                     if model.separation.isBusy(with: song) {
-                        Button("Annuler la séparation") { model.separation.cancel(song) }
+                        Button("Cancel Separation") { model.separation.cancel(song) }
                     } else {
-                        Menu("Séparer") {
+                        Menu("Separate") {
                             ForEach(SeparationPreset.allCases) { preset in
                                 Button(preset.displayName) { model.separation.separate(song, preset: preset) }
                             }
                         }
                     }
                     Divider()
-                    Button("Supprimer…", role: .destructive) { model.requestDelete(song) }
+                    Button("Delete…", role: .destructive) { model.requestDelete(song) }
                 }
         }
         .onKeyPress(.return) {
@@ -131,10 +131,10 @@ struct SongList: View {
                 if model.importsInProgress > 0 {
                     ProgressView()
                         .controlSize(.small)
-                        .help("Importation en cours")
+                        .help("Importing")
                 } else {
-                    Button("Importer", systemImage: "plus") { model.chooseFilesToImport() }
-                        .help("Importer des morceaux (⌘O)")
+                    Button("Import", systemImage: "plus") { model.chooseFilesToImport() }
+                        .help("Import songs (⌘O)")
                 }
             }
         }
@@ -146,18 +146,18 @@ struct SongList: View {
             ContentUnavailableView.search(text: model.searchText)
         } else if page == .all {
             ContentUnavailableView {
-                Label("Aucun morceau", systemImage: "music.note.list")
+                Label("No Songs", systemImage: "music.note.list")
             } description: {
-                Text("Glissez des fichiers audio ici, ou importez-les.")
+                Text("Drag audio files here, or import them.")
             } actions: {
-                Button("Importer…") { model.chooseFilesToImport() }
+                Button("Import…") { model.chooseFilesToImport() }
                     .buttonStyle(.borderedProminent)
             }
         } else {
             ContentUnavailableView(
-                "Aucun morceau ici",
+                "No Songs Here",
                 systemImage: page.symbol,
-                description: Text("Changez de filtre pour voir les autres morceaux.")
+                description: Text("Choose another filter to see the other songs.")
             )
         }
     }
@@ -174,7 +174,7 @@ struct SongRow: View {
     var body: some View {
         VStack(alignment: .leading, spacing: Space.xs) {
             if isRenaming {
-                TextField("Titre", text: $draft)
+                TextField("Title", text: $draft)
                     .textFieldStyle(.plain)
                     .focused($titleFocused)
                     .onSubmit { model.rename(song, to: draft) }
@@ -265,9 +265,9 @@ struct SongDetail: View {
                     SeparateMenu(song: song)
                 }
                 ToolbarItem {
-                    Button("Exporter", systemImage: "square.and.arrow.up") { model.exporting = song }
+                    Button("Export", systemImage: "square.and.arrow.up") { model.exporting = song }
                         .disabled(!model.canExport(song))
-                        .help("Exporter les pistes ou le mixage (⌘E)")
+                        .help("Export the tracks or the mix (⌘E)")
                 }
             }
             // Reload the player when the song, its state, or its tracks change.
@@ -277,8 +277,8 @@ struct SongDetail: View {
                 if old.id != new.id { model.selectedStem = nil }
             }
         } else {
-            ContentUnavailableView("Aucun morceau choisi", systemImage: "music.note",
-                                   description: Text("Choisissez un morceau dans la liste pour voir et mixer ses pistes."))
+            ContentUnavailableView("No Song Chosen", systemImage: "music.note",
+                                   description: Text("Choose a song in the list to see and mix its tracks."))
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .onAppear { model.player.load(nil) }
         }
@@ -305,17 +305,17 @@ struct SeparateMenu: View {
 
     var body: some View {
         if model.separation.isBusy(with: song) {
-            Button("Annuler la séparation", systemImage: "stop.circle") { model.separation.cancel(song) }
-                .help("Annuler la séparation (⌘.)")
+            Button("Cancel Separation", systemImage: "stop.circle") { model.separation.cancel(song) }
+                .help("Cancel the separation (⌘.)")
         } else {
-            Menu("Séparer", systemImage: "square.3.layers.3d") {
+            Menu("Separate", systemImage: "square.3.layers.3d") {
                 ForEach(SeparationPreset.allCases) { preset in
                     Button(preset.displayName) { model.separation.separate(song, preset: preset) }
                 }
             } primaryAction: {
                 model.separation.separate(song, preset: song.preset ?? model.defaultPreset)
             }
-            .help("Séparer en pistes (⌘↩)")
+            .help("Separate into tracks (⌘↩)")
         }
     }
 }
@@ -332,7 +332,7 @@ struct SeparateView: View {
         let chosen = preset ?? song.preset ?? model.defaultPreset
         let failed = song.state == .failed
         ContentUnavailableView {
-            Label(failed ? "La séparation a échoué" : "Prêt à séparer",
+            Label(failed ? "Separation Failed" : "Ready to Separate",
                   systemImage: failed ? "exclamationmark.triangle" : "square.3.layers.3d")
         } description: {
             if failed, let error = song.lastError {
@@ -341,11 +341,11 @@ struct SeparateView: View {
                     .textSelection(.enabled)
                     .help(error)
             } else {
-                Text("Choisissez combien de pistes extraire.")
+                Text("Choose how many tracks to extract.")
             }
         } actions: {
             VStack(spacing: Space.md) {
-                Picker("Préréglage", selection: Binding(get: { chosen }, set: { preset = $0 })) {
+                Picker("Preset", selection: Binding(get: { chosen }, set: { preset = $0 })) {
                     ForEach(SeparationPreset.allCases) { preset in
                         Text(preset.displayName).tag(preset)
                     }
@@ -356,7 +356,7 @@ struct SeparateView: View {
                 Text(chosen.summary)
                     .font(.callout)
                     .foregroundStyle(.secondary)
-                Button(failed ? "Réessayer" : "Séparer") {
+                Button(failed ? "Try Again" : "Separate") {
                     model.separation.separate(song, preset: chosen)
                 }
                 .buttonStyle(.borderedProminent)
@@ -380,11 +380,14 @@ struct SeparateView: View {
     private func firstUseNote(_ preset: SeparationPreset) -> String? {
         guard let present else { return nil }
         let missing = preset.downloadSize(present: present)
-        let engine = EngineRuntime.looksInstalled && model.engine.status != .missing ? nil : "le moteur (environ 1 Go)"
-        let models = missing > 0 ? "les modèles (\(missing.formatted(.byteCount(style: .file))))" : nil
-        let parts = [engine, models].compactMap(\.self)
-        guard !parts.isEmpty else { return nil }
-        return "La première fois, Separatron télécharge \(parts.joined(separator: " et ")). Cela peut prendre quelques minutes."
+        let needsEngine = !EngineRuntime.looksInstalled || model.engine.status == .missing
+        let size = missing.formatted(.byteCount(style: .file))
+        return switch (needsEngine, missing > 0) {
+        case (true, true): String(localized: "The first time, Separatron downloads the engine (about 1 GB) and the models (\(size)). It can take a few minutes.")
+        case (true, false): String(localized: "The first time, Separatron downloads the engine (about 1 GB). It can take a few minutes.")
+        case (false, true): String(localized: "The first time, Separatron downloads the models (\(size)). It can take a few minutes.")
+        case (false, false): nil
+        }
     }
 }
 
@@ -403,7 +406,7 @@ struct SeparationProgressView: View {
                 .foregroundStyle(.secondary)
                 .symbolEffect(.pulse, isActive: isCurrent && !reduceMotion)
                 .accessibilityHidden(true)
-            Text(isCurrent ? "Séparation en cours" : "En attente")
+            Text(isCurrent ? "Separating" : "Waiting")
                 .font(.title2.bold())
             if isCurrent {
                 ProgressView(value: progress.fraction) {
@@ -414,15 +417,15 @@ struct SeparationProgressView: View {
                 }
                 .frame(maxWidth: 360)
             } else {
-                Text("La séparation commencera après celle en cours.")
+                Text("The separation starts after the current one.")
                     .foregroundStyle(.secondary)
             }
             if let preset = song.preset {
-                Text("Préréglage \(preset.displayName) : \(preset.summary)")
+                Text("\(preset.displayName) preset: \(preset.summary)")
                     .font(.callout)
                     .foregroundStyle(.secondary)
             }
-            Button("Annuler") { model.separation.cancel(song) }
+            Button("Cancel") { model.separation.cancel(song) }
         }
         .padding(Space.section)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -498,7 +501,7 @@ struct StemRow: View {
                 .padding(.horizontal, Space.xs)
         )
         .accessibilityElement(children: .contain)
-        .accessibilityLabel("Piste \(stem.title)")
+        .accessibilityLabel("Track \(stem.title)")
         .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 
@@ -510,9 +513,9 @@ struct StemRow: View {
                 .opacity(audible ? 1 : 0.45)
                 .contentShape(Rectangle())
                 .onTapGesture { model.selectedStem = stem.kind }
-                .help("Cliquez pour choisir la piste des touches M et S")
+                .help("Click to choose the track for the M and S keys")
                 .accessibilityAddTraits(.isButton)
-                .accessibilityHint("Choisit la piste des touches M et S")
+                .accessibilityHint("Chooses the track for the M and S keys")
             Slider(value: $stem.volume, in: 0...1)
                 .frame(width: 80)
                 .accessibilityLabel("Volume \(stem.title)")
@@ -520,12 +523,12 @@ struct StemRow: View {
                 .help("Volume")
             Slider(value: $stem.pan, in: -1...1)
                 .frame(width: 48)
-                .accessibilityLabel("Panoramique \(stem.title)")
+                .accessibilityLabel("Pan \(stem.title)")
                 .accessibilityValue(MixRules.panDescription(stem.pan))
-                .help("Panoramique : double-cliquez pour centrer")
+                .help("Pan: double-click to center")
                 .onTapGesture(count: 2) { stem.pan = 0 }
-            MixToggle(letter: "M", label: "Sourdine \(stem.title)", help: "Sourdine (M sur la piste choisie)", tint: .orange, isOn: $stem.isMuted)
-            MixToggle(letter: "S", label: "Solo \(stem.title)", help: "Solo (S sur la piste choisie)", tint: .yellow, isOn: $stem.isSoloed)
+            MixToggle(letter: "M", label: "Mute \(stem.title)", help: "Mute (M on the chosen track)", tint: .orange, isOn: $stem.isMuted)
+            MixToggle(letter: "S", label: "Solo \(stem.title)", help: "Solo (S on the chosen track)", tint: .yellow, isOn: $stem.isSoloed)
         }
         .frame(width: Self.headerWidth, alignment: .leading)
     }
@@ -534,8 +537,8 @@ struct StemRow: View {
 /// The M and S buttons: filled with their color when on, so the state reads at a glance.
 struct MixToggle: View {
     let letter: String
-    let label: String
-    let help: String
+    let label: LocalizedStringKey
+    let help: LocalizedStringKey
     let tint: Color
     @Binding var isOn: Bool
 
@@ -565,29 +568,29 @@ struct SongInspector: View {
         if let song = model.selectedSong {
             @Bindable var song = song
             Form {
-                Section("Morceau") {
-                    TextField("Titre", text: $song.title)
+                Section("Song") {
+                    TextField("Title", text: $song.title)
                         .onSubmit { song.title = LibraryRules.cleanTitle(song.title) }
-                    TextField("Artiste", text: $song.artist)
+                    TextField("Artist", text: $song.artist)
                     TextField("Notes", text: $song.notes, axis: .vertical)
                         .lineLimit(3...)
                 }
-                Section("Informations") {
-                    LabeledContent("Fichier", value: song.sourceFileName)
-                    LabeledContent("Durée", value: Duration.seconds(song.duration).formatted(.time(pattern: .minuteSecond)))
-                    LabeledContent("État", value: song.state.displayName)
+                Section("Information") {
+                    LabeledContent("File", value: song.sourceFileName)
+                    LabeledContent("Duration", value: Duration.seconds(song.duration).formatted(.time(pattern: .minuteSecond)))
+                    LabeledContent("Status", value: song.state.displayName)
                     if let preset = song.preset {
-                        LabeledContent("Préréglage", value: preset.displayName)
+                        LabeledContent("Preset", value: preset.displayName)
                     }
                     if let seconds = song.processingSeconds {
-                        LabeledContent("Traitement", value: Duration.seconds(seconds).formatted(.units(allowed: [.minutes, .seconds], width: .abbreviated)))
+                        LabeledContent("Processing", value: Duration.seconds(seconds).formatted(.units(allowed: [.minutes, .seconds], width: .abbreviated)))
                     }
-                    LabeledContent("Ajouté le", value: song.createdAt.formatted(date: .abbreviated, time: .shortened))
+                    LabeledContent("Added", value: song.createdAt.formatted(date: .abbreviated, time: .shortened))
                 }
             }
             .formStyle(.grouped)
         } else {
-            ContentUnavailableView("Aucune sélection", systemImage: "info.circle")
+            ContentUnavailableView("No Selection", systemImage: "info.circle")
         }
     }
 }

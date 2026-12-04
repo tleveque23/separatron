@@ -31,17 +31,17 @@ public enum SeparationPreset: String, CaseIterable, Codable, Sendable, Identifia
 
     public var displayName: String {
         switch self {
-        case .fast: "Rapide"
-        case .standard: "Standard"
-        case .maximum: "Maximum"
+        case .fast: String(localized: "Fast")
+        case .standard: String(localized: "Standard")
+        case .maximum: String(localized: "Maximum")
         }
     }
 
     public var summary: String {
         switch self {
-        case .fast: "6 pistes avec HTDemucs. Moins d'une minute."
-        case .standard: "6 pistes, voix de meilleure qualité avec RoFormer."
-        case .maximum: "12 pistes : voix principale, chœurs et batterie en détail."
+        case .fast: String(localized: "6 tracks with HTDemucs. Under a minute.")
+        case .standard: String(localized: "6 tracks, with better vocals from RoFormer.")
+        case .maximum: String(localized: "12 tracks: lead vocals, backing vocals, and drums in detail.")
         }
     }
 
@@ -53,28 +53,28 @@ public enum SeparationPreset: String, CaseIterable, Codable, Sendable, Identifia
     public var steps: [SeparationStep] {
         let vocals = SeparationStep(input: nil, model: Self.roformerVocals,
                                     modelStems: ["vocals": .vocals, "instrumental": .instrumental],
-                                    label: "voix et instrumental")
+                                    label: String(localized: "vocals and instrumental"))
         let instruments: [String: StemKind] = ["drums": .drums, "bass": .bass, "guitar": .guitar, "piano": .piano, "other": .other]
         switch self {
         case .fast:
             var all = instruments
             all["vocals"] = .vocals
-            return [SeparationStep(input: nil, model: Self.demucs6, modelStems: all, label: "6 pistes")]
+            return [SeparationStep(input: nil, model: Self.demucs6, modelStems: all, label: String(localized: "6 tracks"))]
         case .standard:
             return [
                 vocals,
-                SeparationStep(input: .instrumental, model: Self.demucs6, modelStems: instruments, label: "instruments"),
+                SeparationStep(input: .instrumental, model: Self.demucs6, modelStems: instruments, label: String(localized: "instruments")),
             ]
         case .maximum:
             return [
                 vocals,
                 SeparationStep(input: .vocals, model: Self.karaoke,
                                modelStems: ["vocals": .leadVocals, "instrumental": .backingVocals],
-                               label: "voix principale et chœurs"),
-                SeparationStep(input: .instrumental, model: Self.demucs6, modelStems: instruments, label: "instruments"),
+                               label: String(localized: "lead and backing vocals")),
+                SeparationStep(input: .instrumental, model: Self.demucs6, modelStems: instruments, label: String(localized: "instruments")),
                 SeparationStep(input: .drums, model: Self.drumSep,
                                modelStems: ["kick": .kick, "snare": .snare, "toms": .toms, "hh": .hihat, "ride": .ride, "crash": .crash],
-                               label: "batterie en détail"),
+                               label: String(localized: "drums in detail")),
             ]
         }
     }
@@ -92,11 +92,11 @@ public enum SeparationState: String, Codable, Sendable {
 
     public var displayName: String {
         switch self {
-        case .notSeparated: "Non séparé"
-        case .queued: "En attente"
-        case .separating: "Séparation…"
-        case .separated: "Séparé"
-        case .failed: "Échec"
+        case .notSeparated: String(localized: "Not Separated")
+        case .queued: String(localized: "Waiting")
+        case .separating: String(localized: "Separating…")
+        case .separated: String(localized: "state.separated", defaultValue: "Separated")
+        case .failed: String(localized: "Failed")
         }
     }
 }

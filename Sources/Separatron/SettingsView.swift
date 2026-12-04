@@ -43,9 +43,9 @@ enum SettingsTab: String, CaseIterable, Identifiable {
 
     var title: String {
         switch self {
-        case .general: "Général"
-        case .engine: "Moteur"
-        case .appearance: "Apparence"
+        case .general: String(localized: "General")
+        case .engine: String(localized: "Engine")
+        case .appearance: String(localized: "Appearance")
         }
     }
 
@@ -69,7 +69,7 @@ struct EngineSettings: View {
     var body: some View {
         let engine = model.engine
         Section {
-            LabeledContent("État", value: engine.status.displayName)
+            LabeledContent("Status", value: engine.status.displayName)
             if case .failed(let message) = engine.status {
                 Text(message)
                     .font(.callout)
@@ -77,7 +77,7 @@ struct EngineSettings: View {
                     .textSelection(.enabled)
             }
             HStack {
-                Button(engine.status == .ready ? "Réinstaller" : "Installer") {
+                Button(engine.status == .ready ? "Reinstall" : "Install") {
                     busy = true
                     Task {
                         try? await engine.install()
@@ -91,9 +91,9 @@ struct EngineSettings: View {
                 }
             }
         } header: {
-            Text("Moteur de séparation")
+            Text("Separation Engine")
         } footer: {
-            Text("Python, PyTorch et audio-separator (environ 1 Go), installés avec uv.")
+            Text("Python, PyTorch, and audio-separator (about 1 GB), installed with uv.")
                 .foregroundStyle(.secondary)
         }
         Section {
@@ -101,36 +101,36 @@ struct EngineSettings: View {
                 let missing = preset.downloadSize(present: present)
                 LabeledContent(preset.displayName) {
                     if missing == 0 {
-                        Label("Prêt", systemImage: "checkmark.circle.fill")
+                        Label("Ready", systemImage: "checkmark.circle.fill")
                             .foregroundStyle(.green)
                     } else {
-                        Text("\(missing.formatted(.byteCount(style: .file))) à télécharger")
+                        Text("\(missing.formatted(.byteCount(style: .file))) to download")
                             .foregroundStyle(.secondary)
                     }
                 }
             }
-            LabeledContent("Espace utilisé", value: modelsSize.map { $0.formatted(.byteCount(style: .file)) } ?? "…")
+            LabeledContent("Space used", value: modelsSize.map { $0.formatted(.byteCount(style: .file)) } ?? "…")
             HStack {
-                Button("Afficher dans le Finder") {
+                Button("Show in Finder") {
                     try? FileManager.default.createDirectory(at: EngineRuntime.models, withIntermediateDirectories: true)
                     NSWorkspace.shared.activateFileViewerSelecting([EngineRuntime.models])
                 }
-                Button("Supprimer les modèles…", role: .destructive) { confirmDelete = true }
+                Button("Delete Models…", role: .destructive) { confirmDelete = true }
                     .disabled((modelsSize ?? 0) == 0 || model.separation.current != nil)
             }
         } header: {
-            Text("Modèles")
+            Text("Models")
         } footer: {
-            Text("Chaque modèle se télécharge la première fois qu'un préréglage en a besoin.")
+            Text("Each model downloads the first time a preset needs it.")
                 .foregroundStyle(.secondary)
         }
-        .confirmationDialog("Supprimer tous les modèles téléchargés ?", isPresented: $confirmDelete) {
-            Button("Supprimer", role: .destructive) {
+        .confirmationDialog("Delete all downloaded models?", isPresented: $confirmDelete) {
+            Button("Delete", role: .destructive) {
                 try? FileManager.default.removeItem(at: EngineRuntime.models)
                 Task { await refresh() }
             }
         } message: {
-            Text("Ils seront téléchargés de nouveau à la prochaine séparation.")
+            Text("They download again at the next separation.")
         }
         .task {
             if engine.status == .unknown { await engine.check() }
@@ -151,20 +151,20 @@ struct StorageSettings: View {
 
     var body: some View {
         Section {
-            LabeledContent("Bibliothèque") {
+            LabeledContent("Library") {
                 Text(Store.libraryRoot.path.replacingOccurrences(of: NSHomeDirectory(), with: "~"))
                     .lineLimit(1)
                     .truncationMode(.middle)
                     .textSelection(.enabled)
             }
-            LabeledContent("Espace utilisé", value: size.map { $0.formatted(.byteCount(style: .file)) } ?? "…")
-            Button("Afficher dans le Finder") {
+            LabeledContent("Space used", value: size.map { $0.formatted(.byteCount(style: .file)) } ?? "…")
+            Button("Show in Finder") {
                 NSWorkspace.shared.activateFileViewerSelecting([Store.libraryRoot.appending(path: "songs")])
             }
         } header: {
-            Text("Stockage")
+            Text("Storage")
         } footer: {
-            Text("Chaque morceau garde son fichier d'origine et ses pistes en FLAC.")
+            Text("Each song keeps its original file and its tracks as FLAC.")
                 .foregroundStyle(.secondary)
         }
         .task {
@@ -177,25 +177,45 @@ struct GeneralSettings: View {
     @AppStorage("confirmDelete") private var confirmDelete = true
     @AppStorage("defaultPreset") private var defaultPreset = SeparationPreset.standard
     @AppStorage("exportFormat") private var exportFormat = ExportFormat.wav
+    @State private var language = AppLanguage.saved
 
     var body: some View {
-        Section("Bibliothèque") {
-            Toggle("Demander avant de supprimer un morceau", isOn: $confirmDelete)
+        Section {
+            Picker("Language", selection: $language) {
+                ForEach(AppLanguage.allCases) { choice in
+                    Text(choice.title).tag(choice)
+                }
+            }
+            .onChange(of: language) { _, choice in choice.save() }
+            if language != AppLanguage.atLaunch {
+                LabeledContent {
+                    Button("Restart Now") { AppLanguage.relaunch() }
+                } label: {
+                    Text("Restart Separatron to use the new language.")
+                        .foregroundStyle(.secondary)
+                }
+            }
+        } footer: {
+            Text("By default, Separatron uses the language of your Mac.")
+                .foregroundStyle(.secondary)
+        }
+        Section("Library") {
+            Toggle("Ask before deleting a song", isOn: $confirmDelete)
         }
         Section {
-            Picker("Préréglage par défaut", selection: $defaultPreset) {
+            Picker("Default preset", selection: $defaultPreset) {
                 ForEach(SeparationPreset.allCases) { preset in
                     Text(preset.displayName).tag(preset)
                 }
             }
         } header: {
-            Text("Séparation")
+            Text("Separation")
         } footer: {
             Text(defaultPreset.summary)
                 .foregroundStyle(.secondary)
         }
         Section("Export") {
-            Picker("Format par défaut", selection: $exportFormat) {
+            Picker("Default format", selection: $exportFormat) {
                 ForEach(ExportFormat.allCases) { Text($0.displayName).tag($0) }
             }
         }

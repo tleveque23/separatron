@@ -15,6 +15,7 @@
 		1F38E070EA90CE1EB39D9AAE /* LibraryFiles.swift in Sources */ = {isa = PBXBuildFile; fileRef = 978B0FE18B0A0287C4A92979 /* LibraryFiles.swift */; };
 		2328EA0268F24B9CEB7C620C /* AppearanceSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = 62435B7AEDE2699B9909FEE3 /* AppearanceSettings.swift */; };
 		3016CBE734077597047A1896 /* Snapshot.swift in Sources */ = {isa = PBXBuildFile; fileRef = 88E54EC99BC32C022B49B1E3 /* Snapshot.swift */; };
+		477B2F2D0A22FAEA32143BF5 /* AppLanguage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 25FFA4CC67EBB52424B76D6F /* AppLanguage.swift */; };
 		4A377E29E2F57CD33BC75EBB /* SeparatronKit.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = DBE3A58ED33F692BE1D4AC87 /* SeparatronKit.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 		5B1625BA43FA3577CE139075 /* EngineRuntime.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0EC104E28BA33F9AFA4429CC /* EngineRuntime.swift */; };
 		5BA0E88A135CD2153EAFFA47 /* separatron_worker.py in Resources */ = {isa = PBXBuildFile; fileRef = 90EEF36DE13B4C83A47FA5BF /* separatron_worker.py */; };
@@ -28,6 +29,7 @@
 		97911BC899519CCD17589DE9 /* SeparatronKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = DBE3A58ED33F692BE1D4AC87 /* SeparatronKit.framework */; };
 		998790B7CA3E3B8631F6A970 /* Exporter.swift in Sources */ = {isa = PBXBuildFile; fileRef = C5FE83B7FD5C92186AA0A054 /* Exporter.swift */; };
 		A4B585C066B342834D99B2BA /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = D80280FB2147FD60CA2CF26D /* Theme.swift */; };
+		B0E7B96C2D69DAB913D115BE /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 0A176BBBCDD50091320C57FC /* Localizable.xcstrings */; };
 		B26E7627550B48625FF8BE1B /* SelfTest.swift in Sources */ = {isa = PBXBuildFile; fileRef = 818A931B11B03DE524BA0EBE /* SelfTest.swift */; };
 		B32C589DECFCB6212C0EC842 /* MultitrackPlayer.swift in Sources */ = {isa = PBXBuildFile; fileRef = DE3C226213D29CDF49602D67 /* MultitrackPlayer.swift */; };
 		B59757D12531D73D37C3D7FD /* WindowBehavior.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6CC30B1633E018FEC0D6DF50 /* WindowBehavior.swift */; };
@@ -93,8 +95,10 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		0A176BBBCDD50091320C57FC /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Localizable.xcstrings; sourceTree = "<group>"; };
 		0EC104E28BA33F9AFA4429CC /* EngineRuntime.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EngineRuntime.swift; sourceTree = "<group>"; };
 		24C76C8ECD124BA82DB5BCB1 /* Models.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Models.swift; sourceTree = "<group>"; };
+		25FFA4CC67EBB52424B76D6F /* AppLanguage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppLanguage.swift; sourceTree = "<group>"; };
 		26FECC6A02629D8B97A417A4 /* TransportBar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TransportBar.swift; sourceTree = "<group>"; };
 		3811F7D665A1D3457F797946 /* Separatron.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Separatron.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		42262394AD694C42B98392A1 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
@@ -231,6 +235,7 @@
 			isa = PBXGroup;
 			children = (
 				B0629D0154BA46373F3F946B /* Icon */,
+				69573A2B5E56E212F7AD308D /* Localization */,
 				10CFFE5BB976E3BBDDFE73CF /* Sources */,
 				1C0AE1E5FAC691952340C9D2 /* Tests */,
 				15FDD6D3F5513F45D225A2C0 /* Worker */,
@@ -242,6 +247,7 @@
 			isa = PBXGroup;
 			children = (
 				E524A75F1E7B40C2E856DE5D /* App.swift */,
+				25FFA4CC67EBB52424B76D6F /* AppLanguage.swift */,
 				EA51F35BC13CDDCCA5D760E2 /* ContentView.swift */,
 				F951D50A80A918FA0F555F77 /* ExportSheet.swift */,
 				978B0FE18B0A0287C4A92979 /* LibraryFiles.swift */,
@@ -255,6 +261,14 @@
 				B7AC3F931AB965430FCB7965 /* UI */,
 			);
 			path = Separatron;
+			sourceTree = "<group>";
+		};
+		69573A2B5E56E212F7AD308D /* Localization */ = {
+			isa = PBXGroup;
+			children = (
+				0A176BBBCDD50091320C57FC /* Localizable.xcstrings */,
+			);
+			path = Localization;
 			sourceTree = "<group>";
 		};
 		B0629D0154BA46373F3F946B /* Icon */ = {
@@ -371,11 +385,11 @@
 				};
 			};
 			buildConfigurationList = A8883CFC225A7F57F42A7C81 /* Build configuration list for PBXProject "Separatron" */;
-			developmentRegion = fr;
+			developmentRegion = en;
 			hasScannedForEncodings = 0;
 			knownRegions = (
 				Base,
-				fr,
+				en,
 			);
 			mainGroup = 4F986C6ED7EC75CE4694DBD1;
 			minimizedProjectReferenceProxies = 1;
@@ -397,6 +411,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				E713699F21CE9EA8A81C636E /* AppIcon.icon in Resources */,
+				B0E7B96C2D69DAB913D115BE /* Localizable.xcstrings in Resources */,
 				5BA0E88A135CD2153EAFFA47 /* separatron_worker.py in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -424,6 +439,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				0EACE527A88456CF95C6E649 /* App.swift in Sources */,
+				477B2F2D0A22FAEA32143BF5 /* AppLanguage.swift in Sources */,
 				2328EA0268F24B9CEB7C620C /* AppearanceSettings.swift in Sources */,
 				62F9E36FE4AD4D660848128C /* ContentView.swift in Sources */,
 				5B1625BA43FA3577CE139075 /* EngineRuntime.swift in Sources */,
@@ -494,6 +510,7 @@
 				PRODUCT_NAME = Separatron;
 				SDKROOT = macosx;
 				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SWIFT_EMIT_LOC_STRINGS = YES;
 			};
 			name = Release;
 		};
@@ -515,6 +532,7 @@
 				PRODUCT_NAME = Separatron;
 				SDKROOT = macosx;
 				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SWIFT_EMIT_LOC_STRINGS = YES;
 			};
 			name = Debug;
 		};
@@ -680,6 +698,7 @@
 				PRODUCT_BUNDLE_IDENTIFIER = com.separatron.kit;
 				SDKROOT = macosx;
 				SKIP_INSTALL = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
 				VERSIONING_SYSTEM = "apple-generic";
 			};
 			name = Release;
@@ -719,6 +738,7 @@
 				PRODUCT_BUNDLE_IDENTIFIER = com.separatron.kit;
 				SDKROOT = macosx;
 				SKIP_INSTALL = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
 				VERSIONING_SYSTEM = "apple-generic";
 			};
 			name = Debug;

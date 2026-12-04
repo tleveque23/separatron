@@ -112,7 +112,7 @@ enum SelfTest {
         model.rename(song, to: "   Nouveau   titre ")
         check("renaming cleans the title", song.title == "Nouveau titre", song.title)
         model.rename(song, to: "  ")
-        check("an empty name becomes Sans titre", song.title == "Sans titre", song.title)
+        check("an empty name becomes Untitled", song.title == "Untitled", song.title)
 
         model.searchText = "piste"
         check("search finds the folder song", LibraryRules.matches(model.searchText, title: "Piste 2", artist: ""))
@@ -354,16 +354,16 @@ enum SelfTest {
         check("a separated song can be exported", model.canExport(song))
         let tracks = await model.exportTracks(of: song, kinds: [.bass, .drums], into: out, format: .wav) { _ in }
         let folder = try? tracks.get()
-        check("track export makes a folder named after the song", folder?.lastPathComponent == "Lecteur - pistes")
+        check("track export makes a folder named after the song", folder?.lastPathComponent == "Lecteur - tracks")
         if let folder {
-            let bass = folder.appending(path: "Lecteur - Basse.wav")
-            let drums = folder.appending(path: "Lecteur - Batterie.wav")
+            let bass = folder.appending(path: "Lecteur - Bass.wav")
+            let drums = folder.appending(path: "Lecteur - Drums.wav")
             check("each track becomes a WAV file", abs(length(bass) - 1) < 0.01 && abs(length(drums) - 2) < 0.01, "\(length(bass)) \(length(drums))")
             let format = (try? AVAudioFile(forReading: bass))?.fileFormat.settings[AVLinearPCMBitDepthKey] as? Int
             check("WAV export is 24-bit", format == 24, "\(format ?? 0)")
         }
         let again = try? await model.exportTracks(of: song, kinds: [.bass], into: out, format: .flac) { _ in }.get()
-        check("a second export gets its own folder", again?.lastPathComponent == "Lecteur - pistes 2")
+        check("a second export gets its own folder", again?.lastPathComponent == "Lecteur - tracks 2")
 
         let bass = song.stems.first { $0.kind == .bass }
         let drums = song.stems.first { $0.kind == .drums }

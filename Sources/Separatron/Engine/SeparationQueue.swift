@@ -10,7 +10,7 @@ final class SeparationQueue {
 
         var errorDescription: String? {
             switch self {
-            case .worker(let detail): detail.isEmpty ? "La séparation s'est arrêtée sans message." : detail
+            case .worker(let detail): detail.isEmpty ? String(localized: "The separation stopped without a message.") : detail
             }
         }
     }
@@ -86,7 +86,7 @@ final class SeparationQueue {
         try? context.save()
         do {
             if engine.status != .ready {
-                progress.label = "Préparation du moteur de séparation…"
+                progress.label = String(localized: "Preparing the separation engine…")
                 try await engine.ensureReady()
             }
             let folder = song.folder

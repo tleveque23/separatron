@@ -63,7 +63,7 @@ enum SeedData {
         let samples: [(title: String, artist: String, seconds: Double, preset: SeparationPreset?, state: SeparationState, daysAgo: Double)] = [
             ("Bohemian Rhapsody", "Queen", 355, .maximum, .separated, 0),
             ("Hotel California", "Eagles", 391, .standard, .separated, 1),
-            ("Une très longue prise de répétition enregistrée au local le mardi soir", "", 1_284, nil, .notSeparated, 2),
+            ("A very long rehearsal take recorded at the studio on Tuesday night", "", 1_284, nil, .notSeparated, 2),
             ("Superstition", "Stevie Wonder", 266, .fast, .separating, 3),
             ("Take Five", "The Dave Brubeck Quartet", 324, .standard, .failed, 12),
             ("Clair de lune", "Claude Debussy", 300, nil, .notSeparated, 30),
@@ -77,7 +77,7 @@ enum SeedData {
             song.preset = sample.preset
             song.state = sample.state
             song.createdAt = Date.now.addingTimeInterval(-sample.daysAgo * 86_400 - Double(index) * 60)
-            if sample.state == .failed { song.lastError = "Le modèle n'a pas pu être téléchargé." }
+            if sample.state == .failed { song.lastError = String(localized: "The model couldn’t be downloaded.") }
             context.insert(song)
             // Every song gets an original, so the player has something to load.
             song.sourceExtension = "flac"

@@ -13,11 +13,11 @@ final class EngineRuntime {
 
         var displayName: String {
             switch self {
-            case .unknown, .checking: "Vérification…"
-            case .missing: "Non installé"
-            case .installing: "Installation…"
-            case .ready: "Prêt"
-            case .failed: "Erreur"
+            case .unknown, .checking: String(localized: "Checking…")
+            case .missing: String(localized: "Not Installed")
+            case .installing: String(localized: "Installing…")
+            case .ready: String(localized: "Ready")
+            case .failed: String(localized: "Error")
             }
         }
     }
@@ -29,9 +29,9 @@ final class EngineRuntime {
 
         var errorDescription: String? {
             switch self {
-            case .toolMissing(let tool, let command): "\(tool) est introuvable. Installez-le dans le Terminal avec : \(command)"
-            case .installFailed(let detail): "L'installation du moteur a échoué.\n\(detail)"
-            case .workerMissing: "Le script de séparation manque dans l'app. Reconstruisez-la avec build.sh."
+            case .toolMissing(let tool, let command): String(localized: "\(tool) can’t be found. Install it in Terminal with: \(command)")
+            case .installFailed(let detail): String(localized: "The engine installation failed.\n\(detail)")
+            case .workerMissing: String(localized: "The separation script is missing from the app. Build it again with build.sh.")
             }
         }
     }
@@ -105,7 +105,7 @@ final class EngineRuntime {
                 let result = try await ProcessRunner.run(uv, arguments, environment: environment)
                 guard result.status == 0 else { throw Failure.installFailed(String(result.errorTail.suffix(600))) }
             }
-            guard await check() else { throw Failure.installFailed("audio-separator ne se charge pas.") }
+            guard await check() else { throw Failure.installFailed(String(localized: "audio-separator doesn’t load.")) }
         } catch is CancellationError {
             status = .missing
             throw CancellationError()

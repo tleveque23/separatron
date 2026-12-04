@@ -15,20 +15,20 @@ struct TransportBar: View {
         let shown = scrub ?? player.position
         VStack(alignment: .leading, spacing: Space.xs) {
             HStack(spacing: Space.md) {
-                Button("Revenir au début", systemImage: "backward.end.fill") { player.returnToStart() }
+                Button("Go to Start", systemImage: "backward.end.fill") { player.returnToStart() }
                     .labelStyle(.iconOnly)
-                    .help("Revenir au début (⌘←)")
-                Button(player.isPlaying ? "Pause" : "Lire", systemImage: player.isPlaying ? "pause.fill" : "play.fill") {
+                    .help("Go to start (⌘←)")
+                Button(player.isPlaying ? "Pause" : "Play", systemImage: player.isPlaying ? "pause.fill" : "play.fill") {
                     player.togglePlayback()
                 }
                 .labelStyle(.iconOnly)
                 .font(.title2)
                 .frame(width: 28)
-                .help(player.isPlaying ? "Pause (Espace)" : "Lire (Espace)")
-                Toggle("Boucle", systemImage: "repeat", isOn: Binding(get: { player.isLooping }, set: { player.isLooping = $0 }))
+                .help(player.isPlaying ? "Pause (Space)" : "Play (Space)")
+                Toggle("Loop", systemImage: "repeat", isOn: Binding(get: { player.isLooping }, set: { player.isLooping = $0 }))
                     .toggleStyle(.button)
                     .labelStyle(.iconOnly)
-                    .help("Lire en boucle (⌘L)")
+                    .help("Loop (⌘L)")
                 Text(MixRules.timecode(shown))
                     .monospacedDigit()
                     .frame(minWidth: 44, alignment: .trailing)
@@ -38,7 +38,7 @@ struct TransportBar: View {
                         scrub = nil
                     }
                 }
-                .accessibilityLabel("Position de lecture")
+                .accessibilityLabel("Playback position")
                 .accessibilityValue(MixRules.timecode(shown))
                 Text(MixRules.timecode(duration))
                     .monospacedDigit()
@@ -46,14 +46,14 @@ struct TransportBar: View {
                     .frame(minWidth: 44, alignment: .leading)
                 Divider()
                     .frame(height: 16)
-                Button("Zoom arrière", systemImage: "minus.magnifyingglass") { model.zoom(by: 0.5) }
+                Button("Zoom Out", systemImage: "minus.magnifyingglass") { model.zoom(by: 0.5) }
                     .labelStyle(.iconOnly)
                     .disabled(model.timeline.zoom <= 1)
-                    .help("Zoom arrière (⌘-)")
-                Button("Zoom avant", systemImage: "plus.magnifyingglass") { model.zoom(by: 2) }
+                    .help("Zoom out (⌘-)")
+                Button("Zoom In", systemImage: "plus.magnifyingglass") { model.zoom(by: 2) }
                     .labelStyle(.iconOnly)
                     .disabled(model.timeline.zoom >= TimelineWindow.maxZoom)
-                    .help("Zoom avant (⌘+)")
+                    .help("Zoom in (⌘+)")
             }
             .buttonStyle(.borderless)
             .disabled(!player.hasTracks)

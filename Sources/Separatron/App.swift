@@ -32,21 +32,21 @@ struct SeparatronApp: App {
             SidebarCommands()
             ToolbarCommands()
             CommandGroup(replacing: .newItem) {
-                Button("Importer…") { model.chooseFilesToImport() }
+                Button("Import…") { model.chooseFilesToImport() }
                     .keyboardShortcut("o")
             }
             CommandGroup(after: .importExport) {
-                Button("Exporter…") { model.exporting = model.selectedSong }
+                Button("Export…") { model.exporting = model.selectedSong }
                     .keyboardShortcut("e")
                     .disabled(!model.canExport(model.selectedSong))
             }
             CommandGroup(after: .pasteboard) {
                 Divider()
-                Button("Renommer") {
+                Button("Rename") {
                     model.renaming = model.selection
                 }
                 .disabled(model.selectedSong == nil)
-                Button("Supprimer le morceau…") {
+                Button("Delete Song…") {
                     // Command-Delete in a text field deletes to the start of the line.
                     if let text = NSApp.keyWindow?.firstResponder as? NSTextView {
                         text.deleteToBeginningOfLine(nil)
@@ -56,14 +56,14 @@ struct SeparatronApp: App {
                 }
                 .keyboardShortcut(.delete)
                 .disabled(model.selectedSong == nil)
-                Button("Afficher dans le Finder") {
+                Button("Show in Finder") {
                     if let song = model.selectedSong { model.revealInFinder(song) }
                 }
                 .keyboardShortcut("r", modifiers: [.command, .shift])
                 .disabled(model.selectedSong == nil)
             }
-            CommandMenu("Lecture") {
-                Button(model.player.isPlaying ? "Pause" : "Lire") {
+            CommandMenu("Playback") {
+                Button(model.player.isPlaying ? "Pause" : "Play") {
                     // Space in a text field types a space.
                     if let text = NSApp.keyWindow?.firstResponder as? NSTextView {
                         text.insertText(" ", replacementRange: text.selectedRange())
@@ -73,7 +73,7 @@ struct SeparatronApp: App {
                 }
                 .keyboardShortcut(.space, modifiers: [])
                 .disabled(!model.player.hasTracks)
-                Button("Revenir au début") {
+                Button("Go to Start") {
                     if let text = NSApp.keyWindow?.firstResponder as? NSTextView {
                         text.moveToBeginningOfLine(nil)
                     } else {
@@ -82,25 +82,25 @@ struct SeparatronApp: App {
                 }
                 .keyboardShortcut(.leftArrow)
                 .disabled(!model.player.hasTracks)
-                Button("Reculer de 5 secondes") { model.player.skip(by: -5) }
+                Button("Back 5 Seconds") { model.player.skip(by: -5) }
                     .keyboardShortcut(.leftArrow, modifiers: [.command, .option])
                     .disabled(!model.player.hasTracks)
-                Button("Avancer de 5 secondes") { model.player.skip(by: 5) }
+                Button("Forward 5 Seconds") { model.player.skip(by: 5) }
                     .keyboardShortcut(.rightArrow, modifiers: [.command, .option])
                     .disabled(!model.player.hasTracks)
                 Divider()
-                Toggle("Lire en boucle", isOn: Binding(get: { model.player.isLooping }, set: { model.player.isLooping = $0 }))
+                Toggle("Loop", isOn: Binding(get: { model.player.isLooping }, set: { model.player.isLooping = $0 }))
                     .keyboardShortcut("l")
             }
-            CommandMenu("Piste") {
-                Button("Piste précédente") { model.moveStemSelection(by: -1) }
+            CommandMenu("Track") {
+                Button("Previous Track") { model.moveStemSelection(by: -1) }
                     .keyboardShortcut(.upArrow, modifiers: [.option])
                     .disabled(model.selectedSong?.state != .separated)
-                Button("Piste suivante") { model.moveStemSelection(by: 1) }
+                Button("Next Track") { model.moveStemSelection(by: 1) }
                     .keyboardShortcut(.downArrow, modifiers: [.option])
                     .disabled(model.selectedSong?.state != .separated)
                 Divider()
-                Toggle("Sourdine", isOn: Binding(
+                Toggle("Mute", isOn: Binding(
                     get: { model.selectedStemRecord?.isMuted ?? false },
                     set: { value in
                         // M in a text field types an M.
@@ -116,19 +116,19 @@ struct SeparatronApp: App {
                     .keyboardShortcut("s", modifiers: [])
                     .disabled(model.selectedStemRecord == nil)
                 Divider()
-                Button("Réactiver toutes les pistes") { model.unmuteAll() }
+                Button("Unmute All Tracks") { model.unmuteAll() }
                     .keyboardShortcut("m", modifiers: [.command, .shift])
                     .disabled(!model.hasMuteOrSolo)
             }
-            CommandMenu("Morceau") {
-                Button("Séparer") {
+            CommandMenu("Song") {
+                Button("Separate") {
                     if let song = model.selectedSong {
                         model.separation.separate(song, preset: song.preset ?? model.defaultPreset)
                     }
                 }
                 .keyboardShortcut(.return)
                 .disabled(model.selectedSong.map { model.separation.isBusy(with: $0) } ?? true)
-                Menu("Séparer avec") {
+                Menu("Separate With") {
                     ForEach(SeparationPreset.allCases) { preset in
                         Button(preset.displayName) {
                             if let song = model.selectedSong { model.separation.separate(song, preset: preset) }
@@ -136,25 +136,25 @@ struct SeparatronApp: App {
                     }
                 }
                 .disabled(model.selectedSong.map { model.separation.isBusy(with: $0) } ?? true)
-                Button("Annuler la séparation") {
+                Button("Cancel Separation") {
                     if let song = model.selectedSong { model.separation.cancel(song) }
                 }
                 .keyboardShortcut(".")
                 .disabled(!(model.selectedSong.map { model.separation.isBusy(with: $0) } ?? false))
             }
             CommandGroup(after: .toolbar) {
-                Button("Zoom avant") { model.zoom(by: 2) }
+                Button("Zoom In") { model.zoom(by: 2) }
                     .keyboardShortcut("+")
                     .disabled(!model.player.hasTracks)
-                Button("Zoom arrière") { model.zoom(by: 0.5) }
+                Button("Zoom Out") { model.zoom(by: 0.5) }
                     .keyboardShortcut("-")
                     .disabled(model.timeline.zoom <= 1)
-                Button("Afficher tout le morceau") { model.timeline.showAll() }
+                Button("Show Whole Song") { model.timeline.showAll() }
                     .keyboardShortcut("0")
                     .disabled(model.timeline.zoom <= 1)
             }
             CommandGroup(after: .sidebar) {
-                Button(model.showInspector ? "Masquer l'inspecteur" : "Afficher l'inspecteur") {
+                Button(model.showInspector ? "Hide Inspector" : "Show Inspector") {
                     model.showInspector.toggle()
                 }
                 .keyboardShortcut("i", modifiers: [.command, .option])

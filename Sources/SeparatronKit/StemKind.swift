@@ -12,21 +12,21 @@ public enum StemKind: String, CaseIterable, Codable, Sendable, Identifiable {
 
     public var displayName: String {
         switch self {
-        case .vocals: "Voix"
-        case .leadVocals: "Voix principale"
-        case .backingVocals: "Chœurs"
-        case .instrumental: "Instrumental"
-        case .drums: "Batterie"
-        case .kick: "Grosse caisse"
-        case .snare: "Caisse claire"
-        case .toms: "Toms"
-        case .hihat: "Charleston"
-        case .ride: "Ride"
-        case .crash: "Crash"
-        case .bass: "Basse"
-        case .guitar: "Guitare"
-        case .piano: "Piano"
-        case .other: "Autres"
+        case .vocals: String(localized: "Vocals")
+        case .leadVocals: String(localized: "Lead Vocals")
+        case .backingVocals: String(localized: "Backing Vocals")
+        case .instrumental: String(localized: "Instrumental")
+        case .drums: String(localized: "Drums")
+        case .kick: String(localized: "Kick")
+        case .snare: String(localized: "Snare")
+        case .toms: String(localized: "Toms")
+        case .hihat: String(localized: "Hi-Hat")
+        case .ride: String(localized: "Ride")
+        case .crash: String(localized: "Crash")
+        case .bass: String(localized: "Bass")
+        case .guitar: String(localized: "Guitar")
+        case .piano: String(localized: "Piano")
+        case .other: String(localized: "Other")
         }
     }
 
