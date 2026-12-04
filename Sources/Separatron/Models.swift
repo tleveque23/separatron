@@ -55,6 +55,7 @@ final class Stem {
     /// -1 (left) ... 1 (right)
     var pan: Double = 0
     var isMuted: Bool = false
+    /// No longer used: the app has no solo. Kept so existing libraries open unchanged.
     var isSoloed: Bool = false
     var song: Song?
 
@@ -73,7 +74,6 @@ struct DeletedSong {
         let volume: Double
         let pan: Double
         let isMuted: Bool
-        let isSoloed: Bool
     }
 
     let uuid: UUID
@@ -105,7 +105,7 @@ struct DeletedSong {
         presetRaw = song.presetRaw
         lastError = song.lastError
         processingSeconds = song.processingSeconds
-        tracks = song.stems.map { Track(kindRaw: $0.kindRaw, volume: $0.volume, pan: $0.pan, isMuted: $0.isMuted, isSoloed: $0.isSoloed) }
+        tracks = song.stems.map { Track(kindRaw: $0.kindRaw, volume: $0.volume, pan: $0.pan, isMuted: $0.isMuted) }
     }
 
     func makeSong() -> Song {
@@ -131,7 +131,6 @@ struct DeletedSong {
             stem.volume = track.volume
             stem.pan = track.pan
             stem.isMuted = track.isMuted
-            stem.isSoloed = track.isSoloed
             return stem
         }
     }
@@ -250,15 +249,12 @@ final class AppModel {
         }
     }
 
-    /// Turns off every mute and solo of the selected song.
+    /// Turns every track of the selected song on.
     func unmuteAll() {
-        for stem in selectedSong?.stems ?? [] {
-            stem.isMuted = false
-            stem.isSoloed = false
-        }
+        for stem in selectedSong?.stems ?? [] { stem.isMuted = false }
     }
 
-    /// Mutes every track of the selected song. Solos stay, so Unmute All brings the mix back.
+    /// Turns every track of the selected song off.
     func muteAll() {
         for stem in selectedSong?.stems ?? [] { stem.isMuted = true }
     }
@@ -268,8 +264,9 @@ final class AppModel {
         selectedSong?.stems.contains { !$0.isMuted } ?? false
     }
 
-    var hasMuteOrSolo: Bool {
-        selectedSong?.stems.contains { $0.isMuted || $0.isSoloed } ?? false
+    /// True when the selected song has a track that is off.
+    var hasMutedTrack: Bool {
+        selectedSong?.stems.contains(where: \.isMuted) ?? false
     }
 
     // MARK: Import
@@ -409,13 +406,12 @@ final class AppModel {
         }
     }
 
-    /// The tracks as they sound now (volume, pan, mute, solo) in one file.
+    /// The tracks as they sound now (volume, pan, tracks on or off) in one file.
     func exportMix(of song: Song, to url: URL, format: ExportFormat,
                    progress: @escaping @MainActor (Double) -> Void) async -> Result<URL, Error> {
-        let anySolo = song.stems.contains(where: \.isSoloed)
         let tracks = song.orderedStems.compactMap { stem -> Exporter.MixTrack? in
             guard let kind = stem.kind else { return nil }
-            let gain = MixRules.gain(volume: stem.volume, isMuted: stem.isMuted, isSoloed: stem.isSoloed, anySolo: anySolo)
+            let gain = MixRules.gain(volume: stem.volume, isMuted: stem.isMuted)
             return Exporter.MixTrack(url: song.folder.stem(kind), gain: Float(gain), pan: Float(stem.pan))
         }
         do {

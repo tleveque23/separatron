@@ -440,16 +440,15 @@ struct StemList: View {
     let song: Song
 
     var body: some View {
-        let anySolo = song.stems.contains(where: \.isSoloed)
         List {
             HStack(spacing: Space.md) {
                 HStack(spacing: Space.sm) {
-                    Button("Mute All", systemImage: "speaker.slash") { model.muteAll() }
+                    Button("All Off", systemImage: "speaker.slash") { model.muteAll() }
                         .disabled(!model.hasUnmutedTrack)
-                        .help("Mute every track (⌥⇧⌘M)")
-                    Button("Unmute All", systemImage: "speaker.wave.2") { model.unmuteAll() }
-                        .disabled(!model.hasMuteOrSolo)
-                        .help("Turn every mute and solo off (⇧⌘M)")
+                        .help("Turn every track off (⌥⇧⌘M)")
+                    Button("All On", systemImage: "speaker.wave.2") { model.unmuteAll() }
+                        .disabled(!model.hasMutedTrack)
+                        .help("Turn every track on (⇧⌘M)")
                 }
                 .controlSize(.small)
                 .frame(width: StemRow.headerWidth, alignment: .leading)
@@ -457,7 +456,7 @@ struct StemList: View {
             }
             .listRowSeparator(.hidden)
             ForEach(song.orderedStems) { stem in
-                StemRow(stem: stem, song: song, silencedBySolo: anySolo && !stem.isSoloed,
+                StemRow(stem: stem, song: song,
                         isSelected: stem.kind != nil && stem.kind == model.selectedStem)
             }
         }
@@ -482,19 +481,17 @@ struct StemList: View {
 }
 
 struct StemRow: View {
-    /// Label, volume, pan, M and S. The ruler leaves this much room so times line up.
+    /// On/off switch, label, volume, and pan. The ruler leaves this much room so times line up.
     static let headerWidth: CGFloat = 352
 
     @Environment(AppModel.self) private var model
     @Bindable var stem: Stem
     let song: Song
-    /// True when another track is soloed and this one is not.
-    let silencedBySolo: Bool
-    /// The track the M and S keys act on.
+    /// The track the M key turns on or off.
     let isSelected: Bool
 
     var body: some View {
-        let audible = !stem.isMuted && !silencedBySolo
+        let audible = !stem.isMuted
         HStack(spacing: Space.md) {
             header(audible: audible)
             if let kind = stem.kind {
@@ -516,17 +513,22 @@ struct StemRow: View {
 
     private func header(audible: Bool) -> some View {
         HStack(spacing: Space.md) {
+            Toggle("\(stem.title) On", isOn: Binding(get: { !stem.isMuted }, set: { stem.isMuted = !$0 }))
+                .toggleStyle(.switch)
+                .controlSize(.small)
+                .labelsHidden()
+                .help("Turn the track on or off (M on the chosen track)")
             Label(stem.title, systemImage: stem.kind?.symbol ?? "waveform")
                 .lineLimit(1)
                 .frame(width: 120, alignment: .leading)
                 .opacity(audible ? 1 : 0.45)
                 .contentShape(Rectangle())
                 .onTapGesture { model.selectedStem = stem.kind }
-                .help("Click to choose the track for the M and S keys")
+                .help("Click to choose the track for the M key")
                 .accessibilityAddTraits(.isButton)
-                .accessibilityHint("Chooses the track for the M and S keys")
+                .accessibilityHint("Chooses the track for the M key")
             Slider(value: $stem.volume, in: 0...1)
-                .frame(width: 80)
+                .frame(width: 96)
                 .accessibilityLabel("Volume \(stem.title)")
                 .accessibilityValue(Text(stem.volume, format: .percent.precision(.fractionLength(0))))
                 .help("Volume")
@@ -536,37 +538,8 @@ struct StemRow: View {
                 .accessibilityValue(MixRules.panDescription(stem.pan))
                 .help("Pan: double-click to center")
                 .onTapGesture(count: 2) { stem.pan = 0 }
-            MixToggle(letter: "M", label: "Mute \(stem.title)", help: "Mute (M on the chosen track)", tint: .orange, isOn: $stem.isMuted)
-            MixToggle(letter: "S", label: "Solo \(stem.title)", help: "Solo (S on the chosen track)", tint: .yellow, isOn: $stem.isSoloed)
         }
         .frame(width: Self.headerWidth, alignment: .leading)
-    }
-}
-
-/// The M and S buttons: filled with their color when on, so the state reads at a glance.
-struct MixToggle: View {
-    let letter: String
-    let label: LocalizedStringKey
-    let help: LocalizedStringKey
-    let tint: Color
-    @Binding var isOn: Bool
-
-    var body: some View {
-        Group {
-            if isOn {
-                Button(letter) { isOn = false }
-                    .buttonStyle(.borderedProminent)
-                    .tint(tint)
-            } else {
-                Button(letter) { isOn = true }
-                    .buttonStyle(.bordered)
-            }
-        }
-        .fontWeight(.semibold)
-        .frame(width: 32)
-        .help(help)
-        .accessibilityLabel(label)
-        .accessibilityAddTraits(isOn ? .isSelected : [])
     }
 }
 

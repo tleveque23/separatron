@@ -1,19 +1,17 @@
 import Testing
 @testable import SeparatronKit
 
-@Test("Gain from mute, solo and volume", arguments: [
-    // volume, muted, soloed, anySolo, expected
-    (1.0, false, false, false, 1.0),
-    (0.5, false, false, false, 0.25),
-    (1.0, true, false, false, 0.0),
-    (1.0, true, true, true, 0.0),
-    (1.0, false, false, true, 0.0),
-    (1.0, false, true, true, 1.0),
-    (1.7, false, false, false, 1.0),
-    (-1.0, false, false, false, 0.0),
+@Test("Gain from mute and volume", arguments: [
+    // volume, muted, expected
+    (1.0, false, 1.0),
+    (0.5, false, 0.25),
+    (1.0, true, 0.0),
+    (0.5, true, 0.0),
+    (1.7, false, 1.0),
+    (-1.0, false, 0.0),
 ])
-func gain(_ volume: Double, _ muted: Bool, _ soloed: Bool, _ anySolo: Bool, _ expected: Double) {
-    #expect(MixRules.gain(volume: volume, isMuted: muted, isSoloed: soloed, anySolo: anySolo) == expected)
+func gain(_ volume: Double, _ muted: Bool, _ expected: Double) {
+    #expect(MixRules.gain(volume: volume, isMuted: muted) == expected)
 }
 
 @Test func clampsPositions() {

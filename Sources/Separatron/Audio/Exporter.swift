@@ -16,7 +16,7 @@ nonisolated enum Exporter {
 
         var errorDescription: String? {
             switch self {
-            case .nothingAudible: String(localized: "No track is audible: check mute and solo.")
+            case .nothingAudible: String(localized: "No track is audible: turn a track on.")
             case .render(let detail): String(localized: "Rendering the mix failed. \(detail)")
             }
         }

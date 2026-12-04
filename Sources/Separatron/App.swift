@@ -100,28 +100,21 @@ struct SeparatronApp: App {
                     .keyboardShortcut(.downArrow, modifiers: [.option])
                     .disabled(model.selectedSong?.state != .separated)
                 Divider()
-                Toggle("Mute", isOn: Binding(
-                    get: { model.selectedStemRecord?.isMuted ?? false },
+                Toggle("Track On", isOn: Binding(
+                    get: { !(model.selectedStemRecord?.isMuted ?? true) },
                     set: { value in
                         // M in a text field types an M.
-                        if !TextInput.type("m") { model.selectedStemRecord?.isMuted = value }
+                        if !TextInput.type("m") { model.selectedStemRecord?.isMuted = !value }
                     }))
                     .keyboardShortcut("m", modifiers: [])
                     .disabled(model.selectedStemRecord == nil)
-                Toggle("Solo", isOn: Binding(
-                    get: { model.selectedStemRecord?.isSoloed ?? false },
-                    set: { value in
-                        if !TextInput.type("s") { model.selectedStemRecord?.isSoloed = value }
-                    }))
-                    .keyboardShortcut("s", modifiers: [])
-                    .disabled(model.selectedStemRecord == nil)
                 Divider()
-                Button("Mute All Tracks") { model.muteAll() }
+                Button("Turn All Tracks Off") { model.muteAll() }
                     .keyboardShortcut("m", modifiers: [.command, .shift, .option])
                     .disabled(!model.hasUnmutedTrack)
-                Button("Unmute All Tracks") { model.unmuteAll() }
+                Button("Turn All Tracks On") { model.unmuteAll() }
                     .keyboardShortcut("m", modifiers: [.command, .shift])
-                    .disabled(!model.hasMuteOrSolo)
+                    .disabled(!model.hasMutedTrack)
             }
             CommandMenu("Song") {
                 Button("Separate") {

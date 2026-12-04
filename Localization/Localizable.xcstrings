@@ -37,6 +37,16 @@
         }
       }
     },
+    "%@ On" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ activée"
+          }
+        }
+      }
+    },
     "%@ preset: %@" : {
       "localizations" : {
         "en" : {
@@ -209,6 +219,26 @@
         }
       }
     },
+    "All Off" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tout désactiver"
+          }
+        }
+      }
+    },
+    "All On" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tout activer"
+          }
+        }
+      }
+    },
     "Appearance" : {
       "localizations" : {
         "fr" : {
@@ -255,6 +285,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Erreur du moteur audio."
+          }
+        }
+      }
+    },
+    "audio-separator doesn’t load." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "audio-separator ne se charge pas."
           }
         }
       }
@@ -399,22 +439,22 @@
         }
       }
     },
-    "Chooses the track for the M and S keys" : {
+    "Chooses the track for the M key" : {
       "localizations" : {
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Choisit la piste des touches M et S"
+            "value" : "Choisit la piste pour la touche M"
           }
         }
       }
     },
-    "Click to choose the track for the M and S keys" : {
+    "Click to choose the track for the M key" : {
       "localizations" : {
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cliquez pour choisir la piste des touches M et S"
+            "value" : "Cliquez pour choisir la piste de la touche M"
           }
         }
       }
@@ -479,6 +519,16 @@
         }
       }
     },
+    "Delete all downloaded models?" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Supprimer tous les modèles téléchargés ?"
+          }
+        }
+      }
+    },
     "Delete Models…" : {
       "localizations" : {
         "fr" : {
@@ -495,16 +545,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Supprimer le morceau…"
-          }
-        }
-      }
-    },
-    "Delete all downloaded models?" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Supprimer tous les modèles téléchargés ?"
           }
         }
       }
@@ -575,6 +615,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Batterie"
+          }
+        }
+      }
+    },
+    "drums in detail" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "batterie en détail"
           }
         }
       }
@@ -679,16 +729,6 @@
         }
       }
     },
-    "FLAC (lossless, smaller)" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "FLAC (sans perte, plus léger)"
-          }
-        }
-      }
-    },
     "Failed" : {
       "localizations" : {
         "fr" : {
@@ -725,6 +765,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Fichiers introuvables : %@"
+          }
+        }
+      }
+    },
+    "FLAC (lossless, smaller)" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "FLAC (sans perte, plus léger)"
           }
         }
       }
@@ -919,6 +969,16 @@
         }
       }
     },
+    "instruments" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "instruments"
+          }
+        }
+      }
+    },
     "Invalid format." : {
       "localizations" : {
         "fr" : {
@@ -945,6 +1005,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Langue"
+          }
+        }
+      }
+    },
+    "lead and backing vocals" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "voix principale et chœurs"
           }
         }
       }
@@ -1029,66 +1099,6 @@
         }
       }
     },
-    "Mute" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sourdine"
-          }
-        }
-      }
-    },
-    "Mute %@" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sourdine %@"
-          }
-        }
-      }
-    },
-    "Mute (M on the chosen track)" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sourdine (M sur la piste choisie)"
-          }
-        }
-      }
-    },
-    "Mute All" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tout couper"
-          }
-        }
-      }
-    },
-    "Mute All Tracks" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Couper toutes les pistes"
-          }
-        }
-      }
-    },
-    "Mute every track (⌥⇧⌘M)" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Couper le son de toutes les pistes (⌥⇧⌘M)"
-          }
-        }
-      }
-    },
     "Next Track" : {
       "localizations" : {
         "fr" : {
@@ -1139,12 +1149,12 @@
         }
       }
     },
-    "No track is audible: check mute and solo." : {
+    "No track is audible: turn a track on." : {
       "localizations" : {
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aucune piste n’est audible : vérifiez la sourdine et le solo."
+            "value" : "Aucune piste n’est audible : activez une piste."
           }
         }
       }
@@ -1155,6 +1165,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aucune"
+          }
+        }
+      }
+    },
+    "Not enough memory." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mémoire insuffisante."
           }
         }
       }
@@ -1175,16 +1195,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Non séparé"
-          }
-        }
-      }
-    },
-    "Not enough memory." : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mémoire insuffisante."
           }
         }
       }
@@ -1219,12 +1229,12 @@
         }
       }
     },
-    "One file, as you hear it: volume, pan, mute, and solo included." : {
+    "One file, as you hear it: volume, pan, and the tracks that are on." : {
       "localizations" : {
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Un seul fichier, tel que vous l’entendez : volume, panoramique, sourdine et solo compris."
+            "value" : "Un seul fichier, tel que vous l’entendez : volume, panoramique et pistes activées."
           }
         }
       }
@@ -1555,6 +1565,16 @@
         }
       }
     },
+    "Separate into tracks (⌘↩)" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Séparer en pistes (⌘↩)"
+          }
+        }
+      }
+    },
     "Separate Tracks" : {
       "localizations" : {
         "fr" : {
@@ -1571,16 +1591,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Séparer avec"
-          }
-        }
-      }
-    },
-    "Separate into tracks (⌘↩)" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Séparer en pistes (⌘↩)"
           }
         }
       }
@@ -1655,6 +1665,16 @@
         }
       }
     },
+    "Show in Finder" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Afficher dans le Finder"
+          }
+        }
+      }
+    },
     "Show Inspector" : {
       "localizations" : {
         "fr" : {
@@ -1675,52 +1695,12 @@
         }
       }
     },
-    "Show in Finder" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Afficher dans le Finder"
-          }
-        }
-      }
-    },
     "Snare" : {
       "localizations" : {
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Caisse claire"
-          }
-        }
-      }
-    },
-    "Solo" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Solo"
-          }
-        }
-      }
-    },
-    "Solo %@" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Solo %@"
-          }
-        }
-      }
-    },
-    "Solo (S on the chosen track)" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Solo (S sur la piste choisie)"
           }
         }
       }
@@ -1751,6 +1731,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Standard"
+          }
+        }
+      }
+    },
+    "state.separated" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Separated"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Séparé"
           }
         }
       }
@@ -2017,6 +2014,16 @@
         }
       }
     },
+    "Track On" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piste activée"
+          }
+        }
+      }
+    },
     "Tracks" : {
       "localizations" : {
         "fr" : {
@@ -2037,12 +2044,52 @@
         }
       }
     },
-    "Turn every mute and solo off (⇧⌘M)" : {
+    "Turn All Tracks Off" : {
       "localizations" : {
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Enlever toutes les sourdines et tous les solos (⇧⌘M)"
+            "value" : "Désactiver toutes les pistes"
+          }
+        }
+      }
+    },
+    "Turn All Tracks On" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activer toutes les pistes"
+          }
+        }
+      }
+    },
+    "Turn every track off (⌥⇧⌘M)" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Désactiver toutes les pistes (⌥⇧⌘M)"
+          }
+        }
+      }
+    },
+    "Turn every track on (⇧⌘M)" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activer toutes les pistes (⇧⌘M)"
+          }
+        }
+      }
+    },
+    "Turn the track on or off (M on the chosen track)" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activer ou désactiver la piste (M sur la piste choisie)"
           }
         }
       }
@@ -2063,26 +2110,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Résultat inconnu."
-          }
-        }
-      }
-    },
-    "Unmute All" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tout réactiver"
-          }
-        }
-      }
-    },
-    "Unmute All Tracks" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Réactiver toutes les pistes"
           }
         }
       }
@@ -2117,6 +2144,16 @@
         }
       }
     },
+    "vocals and instrumental" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "voix et instrumental"
+          }
+        }
+      }
+    },
     "Volume" : {
       "localizations" : {
         "fr" : {
@@ -2137,22 +2174,22 @@
         }
       }
     },
-    "WAV 24-bit" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "WAV 24 bits"
-          }
-        }
-      }
-    },
     "Waiting" : {
       "localizations" : {
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "En attente"
+          }
+        }
+      }
+    },
+    "WAV 24-bit" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "WAV 24 bits"
           }
         }
       }
@@ -2197,16 +2234,6 @@
         }
       }
     },
-    "Zoom Out" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Zoom arrière"
-          }
-        }
-      }
-    },
     "Zoom in (⌘+)" : {
       "localizations" : {
         "fr" : {
@@ -2217,79 +2244,22 @@
         }
       }
     },
+    "Zoom Out" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zoom arrière"
+          }
+        }
+      }
+    },
     "Zoom out (⌘-)" : {
       "localizations" : {
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Zoom arrière (⌘-)"
-          }
-        }
-      }
-    },
-    "audio-separator doesn’t load." : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "audio-separator ne se charge pas."
-          }
-        }
-      }
-    },
-    "drums in detail" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "batterie en détail"
-          }
-        }
-      }
-    },
-    "instruments" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "instruments"
-          }
-        }
-      }
-    },
-    "lead and backing vocals" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "voix principale et chœurs"
-          }
-        }
-      }
-    },
-    "state.separated" : {
-      "extractionState" : "extracted_with_value",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Separated"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Séparé"
-          }
-        }
-      }
-    },
-    "vocals and instrumental" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "voix et instrumental"
           }
         }
       }

@@ -95,7 +95,7 @@ final class MultitrackPlayer {
 
     // MARK: Mix
 
-    /// Applies volume, pan, mute, and solo, and again each time one of them changes.
+    /// Applies volume, pan, and mute, and again each time one of them changes.
     private func observeMix(for id: PersistentIdentifier?) {
         guard id == songID else { return }
         withObservationTracking {
@@ -106,15 +106,13 @@ final class MultitrackPlayer {
     }
 
     private func applyMix() {
-        let stems = tracks.compactMap(\.stem).filter { !$0.isDeleted }
-        let anySolo = stems.contains(where: \.isSoloed)
         for track in tracks {
             guard let stem = track.stem else {
                 track.node.volume = 1
                 continue
             }
             guard !stem.isDeleted else { continue }
-            track.node.volume = Float(MixRules.gain(volume: stem.volume, isMuted: stem.isMuted, isSoloed: stem.isSoloed, anySolo: anySolo))
+            track.node.volume = Float(MixRules.gain(volume: stem.volume, isMuted: stem.isMuted))
             track.node.pan = Float(stem.pan)
         }
     }

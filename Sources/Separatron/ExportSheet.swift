@@ -19,8 +19,7 @@ struct ExportSheet: View {
     }
 
     private var audibleCount: Int {
-        let anySolo = song.stems.contains(where: \.isSoloed)
-        return song.stems.filter { MixRules.gain(volume: $0.volume, isMuted: $0.isMuted, isSoloed: $0.isSoloed, anySolo: anySolo) > 0 }.count
+        song.stems.filter { MixRules.gain(volume: $0.volume, isMuted: $0.isMuted) > 0 }.count
     }
 
     var body: some View {
@@ -65,7 +64,7 @@ struct ExportSheet: View {
                     Section {
                         LabeledContent("Audible tracks", value: String(localized: "\(audibleCount) of \(song.stems.count)"))
                     } footer: {
-                        Text("One file, as you hear it: volume, pan, mute, and solo included.")
+                        Text("One file, as you hear it: volume, pan, and the tracks that are on.")
                             .foregroundStyle(.secondary)
                     }
                 }

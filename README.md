@@ -1,6 +1,6 @@
 # Separatron
 
-A native macOS app that splits a song into tracks (vocals, backing vocals, drums, bass, guitar, piano…), then plays them back together with a waveform, volume, pan, mute, and solo for each track.
+A native macOS app that splits a song into tracks (vocals, backing vocals, drums, bass, guitar, piano…), then plays them back together with a waveform, volume, pan, and an on/off switch for each track.
 
 Everything runs on your Mac, with no online service: the AI models run locally on the Apple Silicon GPU.
 
@@ -15,7 +15,7 @@ The app is in English and French. It follows the system language, and you can ch
 
 - **Library**: import audio files (MP3, WAV, AIFF, M4A, FLAC, CAF) from the menu or by dragging them into the window. Rename them, edit title, artist, and notes in the inspector, search, and delete (with undo).
 - **Separation** with three presets, one song at a time, with progress for each step and cancel.
-- **Multitrack player**, in sync: volume, pan, mute (M), and solo (S) for each track, loop, and seeking.
+- **Multitrack player**, in sync: volume, pan, and an on/off switch (M) for each track, all tracks on or off in one click, loop, and seeking.
 - **Waveforms** for each track, with zoom (pinch or ⌘+/⌘-) and scrolling.
 - **Export** the tracks one by one, or the mix as you hear it, as 24-bit WAV, FLAC, or AAC.
 - **Settings**: language, default preset, export format, engine status, downloaded models and the space they use, accent color.
@@ -83,9 +83,9 @@ The scheme turns off Metal API validation: it stops PyTorch on the GPU.
 | Back / forward 5 seconds | ⌥⌘← / ⌥⌘→ |
 | Loop | ⌘L |
 | Previous / next track | ⌥↑ / ⌥↓ |
-| Mute / solo the chosen track | M / S |
-| Mute all tracks | ⌥⇧⌘M |
-| Unmute all tracks (mutes and solos) | ⇧⌘M |
+| Turn the chosen track on or off | M |
+| Turn all tracks off | ⌥⇧⌘M |
+| Turn all tracks on | ⇧⌘M |
 | Zoom in / out / whole song | ⌘+ / ⌘- / ⌘0 |
 | Show inspector | ⌥⌘I |
 

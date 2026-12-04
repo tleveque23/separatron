@@ -96,7 +96,7 @@ private struct AccentPreview: View {
                     .frame(height: 24)
                     .background(Palette.accent, in: Capsule())
                 Spacer()
-                Text("Solo").font(.caption).foregroundStyle(.secondary)
+                Text("Track On").font(.caption).foregroundStyle(.secondary)
                 Capsule()
                     .fill(Palette.accent)
                     .frame(width: 28, height: 16)

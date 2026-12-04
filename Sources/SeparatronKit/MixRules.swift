@@ -3,12 +3,10 @@ import Foundation
 /// How the mixer settings of a track become what is heard.
 public enum MixRules {
     /// Gain for a track, 0...1.
-    /// - Mute wins: a muted track is silent even when soloed.
-    /// - When any track is soloed, only soloed tracks are heard.
+    /// - A track that is off (muted) is silent.
     /// - The volume slider is squared, so it feels even to the ear.
-    public static func gain(volume: Double, isMuted: Bool, isSoloed: Bool, anySolo: Bool) -> Double {
+    public static func gain(volume: Double, isMuted: Bool) -> Double {
         if isMuted { return 0 }
-        if anySolo && !isSoloed { return 0 }
         let clamped = min(max(volume, 0), 1)
         return clamped * clamped
     }

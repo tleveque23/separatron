@@ -256,19 +256,15 @@ enum SelfTest {
         bass.volume = 0.5
         try? await Task.sleep(for: .milliseconds(50))
         check("volume is applied (squared)", player.gain(of: bass) == 0.25, "\(player.gain(of: bass) ?? -1)")
-        drums.isSoloed = true
-        try? await Task.sleep(for: .milliseconds(50))
-        check("solo silences the other tracks", player.gain(of: bass) == 0 && player.gain(of: drums) == 1)
         drums.isMuted = true
         try? await Task.sleep(for: .milliseconds(50))
-        check("mute wins over solo", player.gain(of: drums) == 0)
-        drums.isSoloed = false
+        check("a track turned off is silent", player.gain(of: drums) == 0 && player.gain(of: bass) == 0.25)
         drums.isMuted = false
         bass.pan = -1
         try? await Task.sleep(for: .milliseconds(50))
-        check("unsoloing brings the tracks back", player.gain(of: drums) == 1 && player.gain(of: bass) == 0.25)
+        check("turning it on brings it back", player.gain(of: drums) == 1 && player.gain(of: bass) == 0.25)
 
-        // Track menu: choose a track, then M and S act on it.
+        // Track menu: choose a track, then M turns it on or off.
         let order = song.orderedStems.compactMap(\.kind)
         model.selectedStem = nil
         model.moveStemSelection(by: 1)
@@ -279,16 +275,13 @@ enum SelfTest {
         model.moveStemSelection(by: -1)
         check("Previous Track goes up", model.selectedStem == order.first)
         model.selectedStemRecord?.isMuted = true
-        check("M mutes the chosen track", model.selectedStemRecord?.isMuted == true && model.hasMuteOrSolo)
-        model.moveStemSelection(by: 1)
-        model.selectedStemRecord?.isSoloed = true
-        check("S soloes the chosen track", song.stems.filter(\.isSoloed).map(\.kind) == [order.last])
+        check("M turns the chosen track off", song.stems.filter(\.isMuted).map(\.kind) == [order.first] && model.hasMutedTrack)
         model.muteAll()
         try? await Task.sleep(for: .milliseconds(50))
-        check("Mute All mutes every track", song.stems.allSatisfy(\.isMuted) && !model.hasUnmutedTrack)
-        check("Mute All silences the player", song.stems.allSatisfy { player.gain(of: $0) == 0 })
+        check("All Off turns every track off", song.stems.allSatisfy(\.isMuted) && !model.hasUnmutedTrack)
+        check("All Off silences the player", song.stems.allSatisfy { player.gain(of: $0) == 0 })
         model.unmuteAll()
-        check("Unmute All clears every mute and solo", !model.hasMuteOrSolo)
+        check("All On turns every track on", !model.hasMutedTrack && model.hasUnmutedTrack)
         try? await Task.sleep(for: .milliseconds(50))
 
         player.seek(to: 1.6)
