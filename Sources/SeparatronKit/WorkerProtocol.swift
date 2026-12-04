@@ -107,7 +107,7 @@ public struct SeparationProgress: Equatable, Sendable {
             stepFraction = 0
             let steps = preset.steps
             label = index < steps.count ? "Étape \(index + 1) sur \(count) : \(steps[index].label)" : "Étape \(index + 1) sur \(count)"
-            if onCPU { label += " (nouvel essai sur le processeur, plus lent)" }
+            if onCPU { label += ", calcul sur le processeur car le GPU a échoué (plus lent)" }
         case .progress(let value):
             stepFraction = value
         case .downloading:

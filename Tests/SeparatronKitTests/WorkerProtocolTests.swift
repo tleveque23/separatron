@@ -50,3 +50,9 @@ import Testing
     #expect(WorkerFailure.readable(tail) == "validateComputeFunctionArguments:1043: failed assertion `missing Buffer binding'")
     #expect(WorkerFailure.readable(" 12%|█   | 5/40 [00:01<00:07,  4.1it/s]\r") == "Le moteur de séparation s'est arrêté sans message.")
 }
+
+@Test func cpuRetrySaysWhy() {
+    var progress = SeparationProgress()
+    progress.apply(.step(index: 0, count: 1, model: "", onCPU: true), preset: .fast)
+    #expect(progress.label == "Étape 1 sur 1 : 6 pistes, calcul sur le processeur car le GPU a échoué (plus lent)")
+}

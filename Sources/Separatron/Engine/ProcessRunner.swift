@@ -10,6 +10,16 @@ nonisolated enum ProcessRunner {
         var errorTail: String
     }
 
+    /// The app's environment without the debugging switches Xcode adds when it
+    /// runs the app: Metal API validation (MTL_DEBUG_LAYER) aborts PyTorch's GPU
+    /// kernels, and the injected libraries slow every tool down.
+    nonisolated static var inherited: [String: String] {
+        let debugging = ["MTL_", "METAL_", "DYLD_", "__XPC_DYLD_", "__XCODE_", "MallocStackLogging", "NSZombieEnabled", "OS_ACTIVITY_DT_MODE"]
+        return ProcessInfo.processInfo.environment.filter { key, _ in
+            !debugging.contains { key.hasPrefix($0) }
+        }
+    }
+
     /// Processes still running, stopped when the app quits.
     private static let running = Running()
 
@@ -25,7 +35,7 @@ nonisolated enum ProcessRunner {
         let process = Process()
         process.executableURL = executable
         process.arguments = arguments
-        process.environment = ProcessInfo.processInfo.environment.merging(environment) { $1 }
+        process.environment = inherited.merging(environment) { $1 }
         let stdout = Pipe()
         let stderr = Pipe()
         let stdin = Pipe()

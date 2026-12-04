@@ -83,6 +83,9 @@ schemes:
         SeparatronKit: [running, testing]
     run:
       config: Debug
+      # Metal API validation aborts PyTorch's GPU kernels in the separation worker.
+      enableGPUValidationMode: disabled
+      enableGPUFrameCaptureMode: disabled
     test:
       config: Debug
       targets:
