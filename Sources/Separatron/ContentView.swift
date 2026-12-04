@@ -337,7 +337,9 @@ struct SeparateView: View {
         } description: {
             if failed, let error = song.lastError {
                 Text(error)
+                    .lineLimit(6)
                     .textSelection(.enabled)
+                    .help(error)
             } else {
                 Text("Choisissez combien de pistes extraire.")
             }

@@ -106,7 +106,7 @@ final class SeparationQueue {
             try Task.checkCancellation()
             guard isAlive(song) else { return }
             guard result.status == 0, message == nil, Set(made) == Set(preset.finalStems) else {
-                throw Failure.worker(message ?? String(result.errorTail.suffix(600)))
+                throw Failure.worker(message ?? WorkerFailure.readable(result.errorTail))
             }
             replaceStems(of: song, with: made)
             song.processingSeconds = seconds

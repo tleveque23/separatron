@@ -33,8 +33,9 @@ public struct WorkerJob: Codable, Sendable, Equatable {
 
 /// One line the worker prints on stdout.
 public enum WorkerEvent: Equatable, Sendable {
-    /// A step starts. `index` counts from 0.
-    case step(index: Int, count: Int, model: String)
+    /// A step starts. `index` counts from 0. `onCPU` when it starts again
+    /// on the processor after a GPU crash.
+    case step(index: Int, count: Int, model: String, onCPU: Bool = false)
     /// Progress inside the current step, 0...1.
     case progress(Double)
     /// A model file is being downloaded.
@@ -54,6 +55,7 @@ public enum WorkerEvent: Equatable, Sendable {
         var path: String?
         var seconds: Double?
         var message: String?
+        var device: String?
     }
 
     /// Parses one stdout line. Returns nil for anything that is not an event.
@@ -63,7 +65,7 @@ public enum WorkerEvent: Equatable, Sendable {
         switch raw.event {
         case "step":
             guard let index = raw.index, let count = raw.count else { return nil }
-            self = .step(index: index, count: count, model: raw.model ?? "")
+            self = .step(index: index, count: count, model: raw.model ?? "", onCPU: raw.device == "cpu")
         case "progress":
             guard let fraction = raw.fraction else { return nil }
             self = .progress(min(max(fraction, 0), 1))
@@ -99,12 +101,13 @@ public struct SeparationProgress: Equatable, Sendable {
 
     public mutating func apply(_ event: WorkerEvent, preset: SeparationPreset) {
         switch event {
-        case .step(let index, let count, _):
+        case .step(let index, let count, _, let onCPU):
             stepIndex = index
             stepCount = count
             stepFraction = 0
             let steps = preset.steps
             label = index < steps.count ? "Étape \(index + 1) sur \(count) : \(steps[index].label)" : "Étape \(index + 1) sur \(count)"
+            if onCPU { label += " (nouvel essai sur le processeur, plus lent)" }
         case .progress(let value):
             stepFraction = value
         case .downloading:
@@ -116,5 +119,23 @@ public struct SeparationProgress: Equatable, Sendable {
         case .stem, .failed:
             break
         }
+    }
+}
+
+/// Turns the end of the worker's stderr into a message people can read:
+/// no progress bars, no Python warnings, the last lines that name an error.
+public enum WorkerFailure {
+    public static func readable(_ tail: String) -> String {
+        let bar = /\s*\d+%\|[^|]*\|\s*\d+\/\d+\s*\[[^\]]*\]/
+        let noise = ["UserWarning", "warnings.warn", "resource_tracker", "leaked semaphore"]
+        let lines = tail
+            .replacing("\r", with: "\n")
+            .split(separator: "\n")
+            .map { String($0).replacing(bar, with: "").trimmingCharacters(in: .whitespaces) }
+            .filter { line in !line.isEmpty && !noise.contains { line.contains($0) } }
+        let keys = ["Error", "error", "assertion", "Exception", "Killed", "failed"]
+        let useful = lines.filter { line in keys.contains { line.contains($0) } }
+        let chosen = (useful.isEmpty ? lines : useful).suffix(3)
+        return chosen.isEmpty ? "Le moteur de séparation s'est arrêté sans message." : chosen.joined(separator: "\n")
     }
 }

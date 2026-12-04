@@ -4,6 +4,7 @@ import Testing
 
 @Test func parsesEvents() {
     #expect(WorkerEvent(line: #"{"event":"step","index":1,"count":4,"model":"m.ckpt"}"#) == .step(index: 1, count: 4, model: "m.ckpt"))
+    #expect(WorkerEvent(line: #"{"event":"step","index":1,"count":4,"model":"m.ckpt","device":"cpu"}"#) == .step(index: 1, count: 4, model: "m.ckpt", onCPU: true))
     #expect(WorkerEvent(line: #"{"event":"progress","fraction":1.7}"#) == .progress(1))
     #expect(WorkerEvent(line: #"{"event":"stem","kind":"kick","path":"/s/kick.flac"}"#) == .stem(kind: .kick, path: "/s/kick.flac"))
     #expect(WorkerEvent(line: #"{"event":"done","seconds":12.5}"#) == .done(seconds: 12.5))
@@ -37,4 +38,15 @@ import Testing
     #expect(progress.label == "Étape 3 sur 4 : instruments")
     progress.apply(.done(seconds: 1), preset: .maximum)
     #expect(progress.fraction == 1)
+}
+
+@Test func failureKeepsTheCauseWithoutProgressBars() {
+    let tail = """
+    100%|██████████| 120/120 [05:20<00:00,  2.42s/it]
+      0%|          | 0/42 [00:00<?, ?it/s]validateComputeFunctionArguments:1043: failed assertion `missing Buffer binding'
+    /x/resource_tracker.py:254: UserWarning: resource_tracker: There appear to be 1 leaked semaphore objects
+      warnings.warn('resource_tracker: There appear to be %d '
+    """
+    #expect(WorkerFailure.readable(tail) == "validateComputeFunctionArguments:1043: failed assertion `missing Buffer binding'")
+    #expect(WorkerFailure.readable(" 12%|█   | 5/40 [00:01<00:07,  4.1it/s]\r") == "Le moteur de séparation s'est arrêté sans message.")
 }
