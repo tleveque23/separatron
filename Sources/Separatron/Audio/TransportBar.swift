@@ -1,8 +1,8 @@
 import SwiftUI
 import SeparatronKit
 
-/// The bar under the tracks: back to start, play or pause, loop, the
-/// playhead slider, and the time.
+/// The bar above the tracks: back to start, play or pause, loop, the
+/// playhead slider, the time, the speed, and zoom.
 struct TransportBar: View {
     @Environment(AppModel.self) private var model
     /// The slider position while it is being dragged.
@@ -17,17 +17,18 @@ struct TransportBar: View {
             HStack(spacing: Space.md) {
                 Button("Go to Start", systemImage: "backward.end.fill") { player.returnToStart() }
                     .labelStyle(.iconOnly)
+                    .font(.title2)
                     .help("Go to start (⌘←)")
-                Button(player.isPlaying ? "Pause" : "Play", systemImage: player.isPlaying ? "pause.fill" : "play.fill") {
+                Button(player.isPlaying ? "Pause" : "Play", systemImage: player.isPlaying ? "pause.circle.fill" : "play.circle.fill") {
                     player.togglePlayback()
                 }
                 .labelStyle(.iconOnly)
-                .font(.title2)
-                .frame(width: 28)
+                .font(.largeTitle)
                 .help(player.isPlaying ? "Pause (Space)" : "Play (Space)")
                 Toggle("Loop", systemImage: "repeat", isOn: Binding(get: { player.isLooping }, set: { player.isLooping = $0 }))
                     .toggleStyle(.button)
                     .labelStyle(.iconOnly)
+                    .font(.title2)
                     .help("Loop (⌘L)")
                 Text(MixRules.timecode(shown))
                     .monospacedDigit()
@@ -45,13 +46,18 @@ struct TransportBar: View {
                     .foregroundStyle(.secondary)
                     .frame(minWidth: 44, alignment: .leading)
                 Divider()
-                    .frame(height: 16)
+                    .frame(height: Space.xxl)
+                SpeedControl()
+                Divider()
+                    .frame(height: Space.xxl)
                 Button("Zoom Out", systemImage: "minus.magnifyingglass") { model.zoom(by: 0.5) }
                     .labelStyle(.iconOnly)
+                    .font(.title3)
                     .disabled(model.timeline.zoom <= 1)
                     .help("Zoom out (⌘-)")
                 Button("Zoom In", systemImage: "plus.magnifyingglass") { model.zoom(by: 2) }
                     .labelStyle(.iconOnly)
+                    .font(.title3)
                     .disabled(model.timeline.zoom >= TimelineWindow.maxZoom)
                     .help("Zoom in (⌘+)")
             }
@@ -64,7 +70,49 @@ struct TransportBar: View {
             }
         }
         .padding(.horizontal, Space.lg)
-        .padding(.vertical, Space.md)
+        .padding(.vertical, Space.sm)
         .background(.bar)
+    }
+}
+
+/// Slower, the speed (a menu of common speeds), Faster, and back to normal.
+struct SpeedControl: View {
+    @Environment(AppModel.self) private var model
+    private static let presets = [0.5, 0.75, 0.9, 1.0, 1.1, 1.25, 1.5]
+
+    var body: some View {
+        let player = model.player
+        HStack(spacing: Space.sm) {
+            Button("Slower", systemImage: "tortoise.fill") { player.rate = PlaybackSpeed.slower(than: player.rate) }
+                .labelStyle(.iconOnly)
+                .font(.title3)
+                .disabled(player.rate <= PlaybackSpeed.range.lowerBound)
+                .help("Slower (⌘[)")
+            Menu {
+                ForEach(Self.presets, id: \.self) { rate in
+                    Toggle(PlaybackSpeed.label(rate), isOn: Binding(get: { player.rate == rate }, set: { _ in player.rate = rate }))
+                }
+            } label: {
+                Text(PlaybackSpeed.label(player.rate))
+                    .monospacedDigit()
+            }
+            .menuStyle(.borderlessButton)
+            .menuIndicator(.hidden)
+            .fixedSize()
+            .foregroundStyle(player.rate == PlaybackSpeed.normal ? AnyShapeStyle(.primary) : AnyShapeStyle(Palette.accentText))
+            .accessibilityLabel("Playback speed")
+            .accessibilityValue(PlaybackSpeed.label(player.rate))
+            .help("Playback speed")
+            Button("Faster", systemImage: "hare.fill") { player.rate = PlaybackSpeed.faster(than: player.rate) }
+                .labelStyle(.iconOnly)
+                .font(.title3)
+                .disabled(player.rate >= PlaybackSpeed.range.upperBound)
+                .help("Faster (⌘])")
+            Button("Normal Speed", systemImage: "arrow.counterclockwise") { player.rate = PlaybackSpeed.normal }
+                .labelStyle(.iconOnly)
+                .font(.title3)
+                .disabled(player.rate == PlaybackSpeed.normal)
+                .help("Back to normal speed (⌥⌘0)")
+        }
     }
 }

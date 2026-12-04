@@ -338,6 +338,21 @@ enum SelfTest {
         player.isLooping = false
         player.pause()
 
+        // Playback speed: faster and slower in steps, the pitch unit follows, back to normal.
+        player.rate = PlaybackSpeed.faster(than: player.rate)
+        check("Faster speeds playback up a step", player.rate == 1.05 && player.appliedRate == 1.05)
+        player.rate = PlaybackSpeed.slower(than: PlaybackSpeed.slower(than: player.rate))
+        check("Slower slows it down a step", player.rate == 0.95 && player.appliedRate == 0.95)
+        player.rate = 1.5
+        player.seek(to: 0)
+        player.play()
+        try? await Task.sleep(for: .seconds(0.6))
+        let fast = player.position
+        player.pause()
+        check("at 150 % the song moves faster than the clock", fast > 0.65, "\(fast)")
+        player.rate = PlaybackSpeed.normal
+        check("Normal Speed goes back to 100 %", player.appliedRate == 1)
+
         // Phase 5: waveforms and zoom.
         let drumsAudio = song.folder.stem(.drums)
         let drumsCache = song.folder.peaks(.drums)

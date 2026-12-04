@@ -21,8 +21,14 @@ final class MultitrackPlayer {
     /// Files that could not be opened, for the transport bar.
     private(set) var loadError: String?
     var isLooping = false
+    /// Playback speed, 1 is normal (PlaybackSpeed). The pitch stays the same.
+    var rate: Double = PlaybackSpeed.normal {
+        didSet { timePitch.rate = Float(rate) }
+    }
 
     private let engine = AVAudioEngine()
+    /// Between the mix and the output: changes the speed, keeps the pitch.
+    private let timePitch = AVAudioUnitTimePitch()
     private var tracks: [Track] = []
     /// Where the current run of the nodes started, in seconds.
     private var startPosition: Double = 0
@@ -35,6 +41,10 @@ final class MultitrackPlayer {
     init() {
         // Started from the self-test: stay silent.
         if SelfTest.requested { engine.mainMixerNode.outputVolume = 0 }
+        engine.attach(timePitch)
+        engine.disconnectNodeOutput(engine.mainMixerNode)
+        engine.connect(engine.mainMixerNode, to: timePitch, format: nil)
+        engine.connect(timePitch, to: engine.outputNode, format: nil)
         configObserver = NotificationCenter.default.addObserver(
             forName: .AVAudioEngineConfigurationChange, object: engine, queue: .main
         ) { [weak self] _ in
@@ -116,6 +126,9 @@ final class MultitrackPlayer {
             track.node.pan = Float(stem.pan)
         }
     }
+
+    /// The speed the audio unit plays at right now, for tests.
+    var appliedRate: Float { timePitch.rate }
 
     /// The gain a track gets right now, for tests.
     func gain(of stem: Stem) -> Float? {

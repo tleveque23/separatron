@@ -309,6 +309,16 @@
         }
       }
     },
+    "Back to normal speed (⌥⌘0)" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Revenir à la vitesse normale (⌥⌘0)"
+          }
+        }
+      }
+    },
     "Backing Vocals" : {
       "localizations" : {
         "fr" : {
@@ -759,6 +769,26 @@
         }
       }
     },
+    "Faster" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plus vite"
+          }
+        }
+      }
+    },
+    "Faster (⌘])" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plus vite (⌘])"
+          }
+        }
+      }
+    },
     "File" : {
       "localizations" : {
         "fr" : {
@@ -1169,6 +1199,16 @@
         }
       }
     },
+    "Normal Speed" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vitesse normale"
+          }
+        }
+      }
+    },
     "Not Installed" : {
       "localizations" : {
         "fr" : {
@@ -1365,6 +1405,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Position de lecture"
+          }
+        }
+      }
+    },
+    "Playback speed" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vitesse de lecture"
           }
         }
       }
@@ -1711,6 +1761,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Afficher les pistes de batterie (⇧⌘D)"
+          }
+        }
+      }
+    },
+    "Slower" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plus lent"
+          }
+        }
+      }
+    },
+    "Slower (⌘[)" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plus lent (⌘[)"
           }
         }
       }

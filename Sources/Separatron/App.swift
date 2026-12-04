@@ -89,6 +89,16 @@ struct SeparatronApp: App {
                     .keyboardShortcut(.rightArrow, modifiers: [.command, .option])
                     .disabled(!model.player.hasTracks)
                 Divider()
+                Button("Slower") { model.player.rate = PlaybackSpeed.slower(than: model.player.rate) }
+                    .keyboardShortcut("[")
+                    .disabled(model.player.rate <= PlaybackSpeed.range.lowerBound)
+                Button("Faster") { model.player.rate = PlaybackSpeed.faster(than: model.player.rate) }
+                    .keyboardShortcut("]")
+                    .disabled(model.player.rate >= PlaybackSpeed.range.upperBound)
+                Button("Normal Speed") { model.player.rate = PlaybackSpeed.normal }
+                    .keyboardShortcut("0", modifiers: [.command, .option])
+                    .disabled(model.player.rate == PlaybackSpeed.normal)
+                Divider()
                 Toggle("Loop", isOn: Binding(get: { model.player.isLooping }, set: { model.player.isLooping = $0 }))
                     .keyboardShortcut("l")
             }

@@ -253,11 +253,11 @@ struct SongDetail: View {
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .safeAreaInset(edge: .bottom, spacing: 0) {
+            .safeAreaInset(edge: .top, spacing: 0) {
                 if song.state != .queued && song.state != .separating {
                     VStack(spacing: 0) {
-                        Divider()
                         TransportBar(fallbackDuration: song.duration)
+                        Divider()
                     }
                 }
             }
