@@ -20,6 +20,25 @@ struct ContentView: View {
             SongInspector()
                 .inspectorColumnWidth(min: 240, ideal: 280, max: 360)
         }
+        .searchable(text: $model.searchText, placement: .toolbar, prompt: "Titre ou artiste")
+        .confirmationDialog(
+            "Supprimer « \(model.pendingDeletion?.title ?? "") » ?",
+            isPresented: Binding(get: { model.pendingDeletion != nil }, set: { if !$0 { model.pendingDeletion = nil } }),
+            presenting: model.pendingDeletion
+        ) { song in
+            Button("Supprimer", role: .destructive) { model.delete(song) }
+            Button("Annuler", role: .cancel) {}
+        } message: { _ in
+            Text("Le fichier et ses pistes vont dans la corbeille.")
+        }
+        .alert(
+            model.importFailures.count == 1 ? "Un fichier n'a pas pu être importé" : "\(model.importFailures.count) fichiers n'ont pas pu être importés",
+            isPresented: Binding(get: { !model.importFailures.isEmpty }, set: { if !$0 { model.importFailures = [] } })
+        ) {
+            Button("OK") {}
+        } message: {
+            Text("Seuls les fichiers audio lisibles (MP3, WAV, AIFF, M4A, FLAC, CAF) sont acceptés.\n\n" + model.importFailures.prefix(8).joined(separator: "\n"))
+        }
         .task {
             SeedData.insertIfRequested(into: model)
             SelfTest.runIfRequested(model: model)
@@ -44,36 +63,115 @@ struct ContentView: View {
 struct SongList: View {
     @Environment(AppModel.self) private var model
     @Query(sort: \Song.createdAt, order: .reverse) private var songs: [Song]
+    @State private var isDropTarget = false
     let page: SidebarItem
 
-    private var visible: [Song] { songs.filter { page.includes($0) } }
+    private var visible: [Song] {
+        songs.filter { page.includes($0) && LibraryRules.matches(model.searchText, title: $0.title, artist: $0.artist) }
+    }
 
     var body: some View {
         @Bindable var model = model
         List(visible, selection: $model.selection) { song in
             SongRow(song: song)
                 .tag(song.id)
+                .contextMenu {
+                    Button("Renommer") { model.renaming = song.id }
+                    Button("Afficher dans le Finder") { model.revealInFinder(song) }
+                    Divider()
+                    Button("Supprimer…", role: .destructive) { model.requestDelete(song) }
+                }
+        }
+        .onKeyPress(.return) {
+            guard model.renaming == nil, let id = model.selection else { return .ignored }
+            model.renaming = id
+            return .handled
+        }
+        .onDeleteCommand {
+            if let song = model.selectedSong { model.requestDelete(song) }
+        }
+        .dropDestination(for: URL.self) { urls, _ in
+            Task { _ = await model.importFiles(urls) }
+            return true
+        } isTargeted: { isDropTarget = $0 }
+        .overlay {
+            if isDropTarget {
+                RoundedRectangle(cornerRadius: Space.sm)
+                    .strokeBorder(.tint, lineWidth: 2)
+                    .padding(Space.xs)
+                    .allowsHitTesting(false)
+            }
         }
         .overlay {
-            if visible.isEmpty {
-                ContentUnavailableView(
-                    page == .all ? "Aucun morceau" : "Aucun morceau ici",
-                    systemImage: page.symbol,
-                    description: Text(page == .all ? "Les morceaux importés apparaîtront ici." : "Changez de filtre pour voir les autres morceaux.")
-                )
+            if visible.isEmpty && !isDropTarget {
+                emptyState
             }
         }
         .navigationTitle(page.title)
+        .toolbar {
+            ToolbarItem {
+                if model.importsInProgress > 0 {
+                    ProgressView()
+                        .controlSize(.small)
+                        .help("Importation en cours")
+                } else {
+                    Button("Importer", systemImage: "plus") { model.chooseFilesToImport() }
+                        .help("Importer des morceaux (⌘O)")
+                }
+            }
+        }
+    }
+
+    @ViewBuilder
+    private var emptyState: some View {
+        if !model.searchText.isEmpty {
+            ContentUnavailableView.search(text: model.searchText)
+        } else if page == .all {
+            ContentUnavailableView {
+                Label("Aucun morceau", systemImage: "music.note.list")
+            } description: {
+                Text("Glissez des fichiers audio ici, ou importez-les.")
+            } actions: {
+                Button("Importer…") { model.chooseFilesToImport() }
+                    .buttonStyle(.borderedProminent)
+            }
+        } else {
+            ContentUnavailableView(
+                "Aucun morceau ici",
+                systemImage: page.symbol,
+                description: Text("Changez de filtre pour voir les autres morceaux.")
+            )
+        }
     }
 }
 
 struct SongRow: View {
+    @Environment(AppModel.self) private var model
+    @FocusState private var titleFocused: Bool
+    @State private var draft = ""
     let song: Song
+
+    private var isRenaming: Bool { model.renaming == song.id }
 
     var body: some View {
         VStack(alignment: .leading, spacing: Space.xs) {
-            Text(song.title)
-                .lineLimit(1)
+            if isRenaming {
+                TextField("Titre", text: $draft)
+                    .textFieldStyle(.plain)
+                    .focused($titleFocused)
+                    .onSubmit { model.rename(song, to: draft) }
+                    .onExitCommand { model.renaming = nil }
+                    .onChange(of: titleFocused) { _, focused in
+                        if !focused && isRenaming { model.rename(song, to: draft) }
+                    }
+                    .onAppear {
+                        draft = song.title
+                        titleFocused = true
+                    }
+            } else {
+                Text(song.title)
+                    .lineLimit(1)
+            }
             HStack(spacing: Space.xs) {
                 if !song.artist.isEmpty {
                     Text(song.artist)
@@ -190,6 +288,7 @@ struct SongInspector: View {
             Form {
                 Section("Morceau") {
                     TextField("Titre", text: $song.title)
+                        .onSubmit { song.title = LibraryRules.cleanTitle(song.title) }
                     TextField("Artiste", text: $song.artist)
                     TextField("Notes", text: $song.notes, axis: .vertical)
                         .lineLimit(3...)

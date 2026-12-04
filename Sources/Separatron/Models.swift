@@ -1,5 +1,6 @@
-import Foundation
+import AppKit
 import SwiftData
+import UniformTypeIdentifiers
 import SeparatronKit
 
 /// A song in the library. Its files live in `SongFolder(root: Store.libraryRoot, id: uuid)`.
@@ -102,7 +103,16 @@ final class AppModel {
     let container: ModelContainer
     var sidebar: SidebarItem? = .all
     var selection: PersistentIdentifier?
+    var searchText = ""
     var showInspector = false
+    /// The song whose title is being edited in the list.
+    var renaming: PersistentIdentifier?
+    /// The song waiting for the person to confirm its deletion.
+    var pendingDeletion: Song?
+    /// Number of files still being copied in.
+    var importsInProgress = 0
+    /// Names of the files the last import could not read.
+    var importFailures: [String] = []
     /// Settings reopens on the last tab. Test and snapshot runs leave it alone.
     var settingsTab: SettingsTab = SettingsTab(rawValue: UserDefaults.standard.string(forKey: "settings.tab") ?? "") ?? .general {
         didSet { if !Store.isOverridden { UserDefaults.standard.set(settingsTab.rawValue, forKey: "settings.tab") } }
@@ -112,17 +122,98 @@ final class AppModel {
         self.container = container
     }
 
+    private var context: ModelContext { container.mainContext }
+
     var selectedSong: Song? {
         guard let selection else { return nil }
-        let song = container.mainContext.registeredModel(for: selection) as Song?
+        let song = context.registeredModel(for: selection) as Song?
         return song?.isDeleted == false ? song : nil
     }
 
-    /// Deletes a song and its tracks. Clears the selection first, so no view
-    /// reads a deleted song. Its audio files are removed in the library phase.
+    // MARK: Import
+
+    /// Shows the open panel and imports the chosen files and folders.
+    func chooseFilesToImport() {
+        let panel = NSOpenPanel()
+        panel.title = "Importer des morceaux"
+        panel.prompt = "Importer"
+        panel.allowedContentTypes = [.audio, .folder]
+        panel.allowsMultipleSelection = true
+        panel.canChooseDirectories = true
+        panel.begin { response in
+            guard response == .OK else { return }
+            let urls = panel.urls
+            Task { @MainActor in _ = await self.importFiles(urls) }
+        }
+    }
+
+    /// Copies audio files into the library and adds a song for each.
+    /// Folders are searched. Selects the last song added.
+    @discardableResult
+    func importFiles(_ urls: [URL]) async -> [Song] {
+        let files = LibraryFiles.audioFiles(in: urls)
+        let skipped = urls.filter { !LibraryRules.isAudioFile($0) && !$0.hasDirectoryPath && !files.contains($0) }
+        var failures = skipped.map(\.lastPathComponent)
+        var added: [Song] = []
+        importsInProgress += files.count
+        defer { importsInProgress -= files.count }
+        for file in files {
+            let song = Song(title: LibraryRules.title(fromFileName: file.lastPathComponent))
+            song.sourceFileName = file.lastPathComponent
+            song.sourceExtension = file.pathExtension.lowercased()
+            let destination = song.folder.original(extension: song.sourceExtension)
+            do {
+                try await LibraryFiles.copy(file, to: destination)
+                let info = try await LibraryFiles.info(for: destination)
+                song.duration = info.duration
+                if let title = info.title { song.title = LibraryRules.cleanTitle(title) }
+                if let artist = info.artist { song.artist = artist }
+                context.insert(song)
+                added.append(song)
+            } catch {
+                LibraryFiles.discard(song.folder.url)
+                failures.append(file.lastPathComponent)
+            }
+        }
+        try? context.save()
+        if let last = added.last {
+            if let page = sidebar, !page.includes(last) { sidebar = .all }
+            searchText = ""
+            selection = last.id
+        }
+        importFailures = failures
+        return added
+    }
+
+    // MARK: Edit
+
+    func rename(_ song: Song, to title: String) {
+        song.title = LibraryRules.cleanTitle(title)
+        renaming = nil
+        try? context.save()
+    }
+
+    /// Asks first when Settings say so, then deletes.
+    func requestDelete(_ song: Song) {
+        let confirm = UserDefaults.standard.object(forKey: "confirmDelete") as? Bool ?? true
+        if confirm { pendingDeletion = song } else { delete(song) }
+    }
+
+    /// Deletes a song, its tracks, and its folder (to the Trash). Clears the
+    /// selection first, so no view reads a deleted song.
     func delete(_ song: Song) {
+        let folder = song.folder.url
         if selection == song.id { selection = nil }
-        container.mainContext.delete(song)
-        try? container.mainContext.save()
+        if renaming == song.id { renaming = nil }
+        pendingDeletion = nil
+        context.delete(song)
+        try? context.save()
+        LibraryFiles.discard(folder)
+    }
+
+    func revealInFinder(_ song: Song) {
+        let original = song.folder.original(extension: song.sourceExtension)
+        let target = FileManager.default.fileExists(atPath: original.path) ? original : song.folder.url
+        NSWorkspace.shared.activateFileViewerSelecting([target])
     }
 }

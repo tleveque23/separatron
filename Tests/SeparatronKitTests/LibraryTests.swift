@@ -25,3 +25,14 @@ func titles(_ name: String, expected: String) {
     #expect(folder.stem(.bass).path == "/lib/songs/\(id.uuidString)/stems/bass.flac")
     #expect(folder.peaks(.kick).path == "/lib/songs/\(id.uuidString)/peaks/kick.bin")
 }
+
+@Test("Search matches title and artist", arguments: [
+    ("", true),
+    ("queen", true),
+    ("bohemian queen", true),
+    ("BOHÉMIAN", true),
+    ("rhapsody eagles", false),
+])
+func search(_ query: String, expected: Bool) {
+    #expect(LibraryRules.matches(query, title: "Bohemian Rhapsody", artist: "Queen") == expected)
+}

@@ -16,6 +16,15 @@ public enum LibraryRules {
         return cleanTitle(base)
     }
 
+    /// True when every word of the query is in the title or the artist,
+    /// ignoring case and accents. An empty query matches everything.
+    public static func matches(_ query: String, title: String, artist: String) -> Bool {
+        let haystack = "\(title) \(artist)"
+        return query.split(whereSeparator: \.isWhitespace).allSatisfy {
+            haystack.range(of: $0, options: [.caseInsensitive, .diacriticInsensitive]) != nil
+        }
+    }
+
     /// Trims spaces, collapses inner runs, and falls back to "Sans titre".
     public static func cleanTitle(_ text: String) -> String {
         let words = text.split(whereSeparator: \.isWhitespace)

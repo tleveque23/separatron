@@ -1,4 +1,5 @@
 import AppKit
+import AVFoundation
 import SwiftData
 import SeparatronKit
 
@@ -58,9 +59,89 @@ enum SelfTest {
             check("deleting a song removes it", songs().count == songsBefore)
             check("deleting a song removes its tracks", stems().count == stemsBefore)
 
+            await libraryChecks(model: model)
+
             print(failures == 0 ? "SELFTEST PASS \(count) checks" : "SELFTEST FAIL \(failures) of \(count) checks")
             finish(code: failures == 0 ? 0 : 1)
         }
+    }
+
+    /// Phase 2: import, rename, search, and delete with real files in /tmp.
+    private static func libraryChecks(model: AppModel) async {
+        let inbox = URL(fileURLWithPath: NSTemporaryDirectory()).appending(path: "separatron-selftest-\(UUID().uuidString)")
+        try? FileManager.default.createDirectory(at: inbox.appending(path: "album"), withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: inbox) }
+        let wav = inbox.appending(path: "Ma_chanson  test.wav")
+        let nested = inbox.appending(path: "album/Piste 2.wav")
+        let broken = inbox.appending(path: "Cassé.mp3")
+        let text = inbox.appending(path: "notes.txt")
+        do {
+            try writeTone(to: wav, seconds: 1)
+            try writeTone(to: nested, seconds: 2)
+            try Data("pas de l'audio".utf8).write(to: broken)
+            try Data("texte".utf8).write(to: text)
+        } catch {
+            check("test audio files are written", false, "\(error)")
+            return
+        }
+
+        let added = await model.importFiles([wav])
+        let song = added.first
+        check("importing a WAV adds one song", added.count == 1)
+        check("the title comes from the file name", song?.title == "Ma chanson test", song?.title ?? "nil")
+        check("the duration is read", abs((song?.duration ?? 0) - 1) < 0.05, "\(song?.duration ?? 0)")
+        if let song {
+            let copy = song.folder.original(extension: "wav")
+            check("the file is copied into the library", FileManager.default.fileExists(atPath: copy.path), copy.path)
+            check("the new song is selected", model.selectedSong?.uuid == song.uuid)
+        }
+
+        let fromFolder = await model.importFiles([inbox.appending(path: "album")])
+        check("importing a folder finds the audio inside", fromFolder.map(\.title) == ["Piste 2"], fromFolder.map(\.title).joined(separator: ", "))
+
+        let rejected = await model.importFiles([broken, text])
+        check("unreadable and non-audio files are not added", rejected.isEmpty)
+        check("both are reported", Set(model.importFailures) == ["Cassé.mp3", "notes.txt"], model.importFailures.joined(separator: ", "))
+        let leftovers = (try? FileManager.default.contentsOfDirectory(atPath: Store.libraryRoot.appending(path: "songs").path)) ?? []
+        check("a failed import leaves no folder", leftovers.count == 2, "\(leftovers.count) folders")
+        model.importFailures = []
+
+        guard let song else { return }
+        model.rename(song, to: "   Nouveau   titre ")
+        check("renaming cleans the title", song.title == "Nouveau titre", song.title)
+        model.rename(song, to: "  ")
+        check("an empty name becomes Sans titre", song.title == "Sans titre", song.title)
+
+        model.searchText = "piste"
+        check("search finds the folder song", LibraryRules.matches(model.searchText, title: "Piste 2", artist: ""))
+        model.searchText = ""
+
+        let folder = song.folder.url
+        model.requestDelete(song)
+        let confirms = UserDefaults.standard.object(forKey: "confirmDelete") as? Bool ?? true
+        if confirms {
+            check("delete asks first", model.pendingDeletion?.uuid == song.uuid)
+            model.delete(song)
+        }
+        check("deleting removes the song folder", !FileManager.default.fileExists(atPath: folder.path))
+        check("deleting clears the pending question", model.pendingDeletion == nil)
+        for other in fromFolder { model.delete(other) }
+    }
+
+    /// A 440 Hz tone, 44.1 kHz stereo.
+    private static func writeTone(to url: URL, seconds: Double) throws {
+        let format = AVAudioFormat(standardFormatWithSampleRate: 44_100, channels: 2)!
+        let frames = AVAudioFrameCount(44_100 * seconds)
+        let buffer = AVAudioPCMBuffer(pcmFormat: format, frameCapacity: frames)!
+        buffer.frameLength = frames
+        for channel in 0..<2 {
+            let samples = buffer.floatChannelData![channel]
+            for frame in 0..<Int(frames) {
+                samples[frame] = 0.2 * sin(2 * .pi * 440 * Float(frame) / 44_100)
+            }
+        }
+        let file = try AVAudioFile(forWriting: url, settings: format.settings)
+        try file.write(from: buffer)
     }
 
     private static func check(_ name: String, _ ok: Bool, _ detail: String = "") {

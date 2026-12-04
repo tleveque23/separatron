@@ -10,5 +10,6 @@ shots=/tmp/Separatron-shots
 rm -rf ~/Library/Saved\ Application\ State/com.separatron.app.savedState
 # Seed data only fills an empty store, so start from nothing.
 rm -f $store $store-shm $store-wal
+rm -rf ${store:r}.library
 rm -rf $shots
 APP_STORE=$store APP_SEED=1 APP_SNAPSHOT=$shots $app

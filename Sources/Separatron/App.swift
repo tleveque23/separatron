@@ -30,7 +30,32 @@ struct SeparatronApp: App {
         .commands {
             SidebarCommands()
             ToolbarCommands()
-            CommandGroup(replacing: .newItem) {}
+            CommandGroup(replacing: .newItem) {
+                Button("Importer…") { model.chooseFilesToImport() }
+                    .keyboardShortcut("o")
+            }
+            CommandGroup(after: .pasteboard) {
+                Divider()
+                Button("Renommer") {
+                    model.renaming = model.selection
+                }
+                .disabled(model.selectedSong == nil)
+                Button("Supprimer le morceau…") {
+                    // Command-Delete in a text field deletes to the start of the line.
+                    if let text = NSApp.keyWindow?.firstResponder as? NSTextView {
+                        text.deleteToBeginningOfLine(nil)
+                    } else if let song = model.selectedSong {
+                        model.requestDelete(song)
+                    }
+                }
+                .keyboardShortcut(.delete)
+                .disabled(model.selectedSong == nil)
+                Button("Afficher dans le Finder") {
+                    if let song = model.selectedSong { model.revealInFinder(song) }
+                }
+                .keyboardShortcut("r", modifiers: [.command, .shift])
+                .disabled(model.selectedSong == nil)
+            }
             CommandGroup(after: .sidebar) {
                 Button(model.showInspector ? "Masquer l'inspecteur" : "Afficher l'inspecteur") {
                     model.showInspector.toggle()
