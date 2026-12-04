@@ -44,6 +44,16 @@ struct TransportBar: View {
                     .monospacedDigit()
                     .foregroundStyle(.secondary)
                     .frame(minWidth: 44, alignment: .leading)
+                Divider()
+                    .frame(height: 16)
+                Button("Zoom arrière", systemImage: "minus.magnifyingglass") { model.zoom(by: 0.5) }
+                    .labelStyle(.iconOnly)
+                    .disabled(model.timeline.zoom <= 1)
+                    .help("Zoom arrière (⌘-)")
+                Button("Zoom avant", systemImage: "plus.magnifyingglass") { model.zoom(by: 2) }
+                    .labelStyle(.iconOnly)
+                    .disabled(model.timeline.zoom >= TimelineWindow.maxZoom)
+                    .help("Zoom avant (⌘+)")
             }
             .buttonStyle(.borderless)
             .disabled(!player.hasTracks)

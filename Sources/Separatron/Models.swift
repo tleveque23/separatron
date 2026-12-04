@@ -121,6 +121,19 @@ final class AppModel {
     let engine: EngineRuntime
     let separation: SeparationQueue
     let player = MultitrackPlayer()
+    let peaks = PeakStore()
+    /// The part of the song the waveforms show. Reset when another song loads.
+    var timeline = TimelineWindow()
+    /// Width of a waveform lane in points, for scroll and zoom.
+    @ObservationIgnored var laneWidth: CGFloat = 600
+
+    /// Zooms around the playhead when it is in view, else around the middle.
+    func zoom(by factor: Double) {
+        let duration = player.duration
+        let visible = timeline.fraction(of: player.position, duration: duration)
+        let anchor = (0...1).contains(visible) ? player.position : timeline.time(atFraction: 0.5, duration: duration)
+        timeline.zoom(by: factor, anchor: anchor, duration: duration)
+    }
 
     init(container: ModelContainer) {
         self.container = container

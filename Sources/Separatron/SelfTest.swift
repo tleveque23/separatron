@@ -261,6 +261,26 @@ enum SelfTest {
         player.isLooping = false
         player.pause()
 
+        // Phase 5: waveforms and zoom.
+        let drumsAudio = song.folder.stem(.drums)
+        let drumsCache = song.folder.peaks(.drums)
+        let peaks = await model.peaks.peaks(for: drumsAudio, cache: drumsCache)
+        check("peaks are built for a track", peaks?.count == 345, "\(peaks?.count ?? -1)")
+        check("the 440 Hz tone peaks near 0.2", abs((peaks?.maxs.max() ?? 0) - 0.2) < 0.01)
+        check("peaks are cached on disk", FileManager.default.fileExists(atPath: drumsCache.path))
+        let fromDisk = (try? Data(contentsOf: drumsCache)).flatMap(Peaks.init(encoded:))
+        check("the cache reads back the same", fromDisk == peaks)
+
+        model.timeline.showAll()
+        player.seek(to: 0.5)
+        model.zoom(by: 4)
+        check("zooming in shows a quarter of the song", model.timeline.zoom == 4 && abs(model.timeline.length(duration: player.duration) - 0.5) < 0.01)
+        check("zoom keeps the playhead in view", (0...1).contains(model.timeline.fraction(of: 0.5, duration: player.duration)))
+        model.timeline.follow(1.8, duration: player.duration)
+        check("the view follows the playhead", model.timeline.start > 1)
+        model.timeline.showAll()
+        check("Show All goes back to the whole song", model.timeline.zoom == 1 && model.timeline.start == 0)
+
         let original = Song(title: "Original")
         original.sourceExtension = "wav"
         context.insert(original)

@@ -12,7 +12,7 @@ struct ContentView: View {
             sidebar
         } content: {
             SongList(page: model.sidebar ?? .all)
-                .navigationSplitViewColumnWidth(min: 240, ideal: 280)
+                .navigationSplitViewColumnWidth(min: 220, ideal: 260)
         } detail: {
             SongDetail()
         }
@@ -257,8 +257,9 @@ struct SongDetail: View {
                 }
             }
             // Reload the player when the song, its state, or its tracks change.
-            .onChange(of: PlayerKey(song: song), initial: true) { _, _ in
+            .onChange(of: PlayerKey(song: song), initial: true) { old, new in
                 model.player.load(song)
+                if old.id != new.id || old.stems != new.stems { model.timeline.showAll() }
             }
         } else {
             ContentUnavailableView("Aucune sélection", systemImage: "music.note")
@@ -384,50 +385,88 @@ struct SeparationProgressView: View {
     }
 }
 
-/// The track lanes. Waveforms and playback come in later phases.
+/// The track lanes under a time ruler. Pinch or use the zoom buttons to zoom,
+/// swipe sideways to move, click a lane to move the playhead.
 struct StemList: View {
+    @Environment(AppModel.self) private var model
+    @State private var lastMagnification: CGFloat = 1
     let song: Song
 
     var body: some View {
         let anySolo = song.stems.contains(where: \.isSoloed)
-        List(song.orderedStems) { stem in
-            StemRow(stem: stem, silencedBySolo: anySolo && !stem.isSoloed)
+        List {
+            HStack(spacing: Space.md) {
+                Color.clear.frame(width: StemRow.headerWidth, height: 1)
+                TimeRuler()
+            }
+            .listRowSeparator(.hidden)
+            ForEach(song.orderedStems) { stem in
+                StemRow(stem: stem, song: song, silencedBySolo: anySolo && !stem.isSoloed)
+            }
         }
         .listStyle(.inset)
+        .modifier(HorizontalPan { delta in
+            let duration = model.player.duration
+            let seconds = -Double(delta / max(model.laneWidth, 1)) * model.timeline.length(duration: duration)
+            model.timeline.pan(by: seconds, duration: duration)
+        })
+        .simultaneousGesture(
+            MagnifyGesture()
+                .onChanged { value in
+                    model.zoom(by: Double(value.magnification / lastMagnification))
+                    lastMagnification = value.magnification
+                }
+                .onEnded { _ in lastMagnification = 1 }
+        )
+        .onChange(of: model.player.position) { _, position in
+            if model.player.isPlaying { model.timeline.follow(position, duration: model.player.duration) }
+        }
     }
 }
 
 struct StemRow: View {
+    /// Label, volume, pan, M and S. The ruler leaves this much room so times line up.
+    static let headerWidth: CGFloat = 352
+
     @Environment(AppModel.self) private var model
     @Bindable var stem: Stem
+    let song: Song
     /// True when another track is soloed and this one is not.
     let silencedBySolo: Bool
 
     var body: some View {
         let audible = !stem.isMuted && !silencedBySolo
         HStack(spacing: Space.md) {
+            header(audible: audible)
+            if let kind = stem.kind {
+                WaveformLane(audio: song.folder.stem(kind), cache: song.folder.peaks(kind), color: kind.color)
+                    .frame(minWidth: 80, maxWidth: .infinity, minHeight: 48, maxHeight: 48)
+                    .opacity(audible ? 1 : 0.35)
+            }
+        }
+        .padding(.vertical, Space.xs)
+    }
+
+    private func header(audible: Bool) -> some View {
+        HStack(spacing: Space.md) {
             Label(stem.title, systemImage: stem.kind?.symbol ?? "waveform")
-                .frame(width: 136, alignment: .leading)
+                .lineLimit(1)
+                .frame(width: 120, alignment: .leading)
                 .opacity(audible ? 1 : 0.45)
             Slider(value: $stem.volume, in: 0...1)
-                .frame(width: 96)
+                .frame(width: 80)
                 .accessibilityLabel("Volume \(stem.title)")
                 .accessibilityValue(Text(stem.volume, format: .percent.precision(.fractionLength(0))))
                 .help("Volume")
             Slider(value: $stem.pan, in: -1...1)
-                .frame(width: 56)
+                .frame(width: 48)
                 .accessibilityLabel("Panoramique \(stem.title)")
                 .help("Panoramique : double-cliquez pour centrer")
                 .onTapGesture(count: 2) { stem.pan = 0 }
             MixToggle(letter: "M", label: "Sourdine \(stem.title)", help: "Sourdine", tint: .orange, isOn: $stem.isMuted)
             MixToggle(letter: "S", label: "Solo \(stem.title)", help: "Solo", tint: .yellow, isOn: $stem.isSoloed)
-            RoundedRectangle(cornerRadius: Space.xs)
-                .fill(.quaternary)
-                .frame(minWidth: 80, maxWidth: .infinity, minHeight: 40, maxHeight: 40)
-                .opacity(audible ? 1 : 0.45)
-                .accessibilityHidden(true)
         }
-        .padding(.vertical, Space.xs)
+        .frame(width: Self.headerWidth, alignment: .leading)
     }
 }
 
@@ -445,7 +484,6 @@ struct MixToggle: View {
                 Button(letter) { isOn = false }
                     .buttonStyle(.borderedProminent)
                     .tint(tint)
-                    .foregroundStyle(.black)
             } else {
                 Button(letter) { isOn = true }
                     .buttonStyle(.bordered)

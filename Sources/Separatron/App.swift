@@ -23,10 +23,10 @@ struct SeparatronApp: App {
                 .environment(model)
                 .themed()
                 .overlay { if GridOverlay.enabled { GridOverlay() } }
-                .frame(minWidth: 760, minHeight: 480)
+                .frame(minWidth: 960, minHeight: 560)
         }
         .modelContainer(model.container)
-        .defaultSize(width: 1100, height: 720)
+        .defaultSize(width: 1360, height: 860)
         .windowToolbarStyle(.unified)
         .commands {
             SidebarCommands()
@@ -108,6 +108,17 @@ struct SeparatronApp: App {
                 }
                 .keyboardShortcut(".")
                 .disabled(!(model.selectedSong.map { model.separation.isBusy(with: $0) } ?? false))
+            }
+            CommandGroup(after: .toolbar) {
+                Button("Zoom avant") { model.zoom(by: 2) }
+                    .keyboardShortcut("+")
+                    .disabled(!model.player.hasTracks)
+                Button("Zoom arrière") { model.zoom(by: 0.5) }
+                    .keyboardShortcut("-")
+                    .disabled(model.timeline.zoom <= 1)
+                Button("Afficher tout le morceau") { model.timeline.showAll() }
+                    .keyboardShortcut("0")
+                    .disabled(model.timeline.zoom <= 1)
             }
             CommandGroup(after: .sidebar) {
                 Button(model.showInspector ? "Masquer l'inspecteur" : "Afficher l'inspecteur") {

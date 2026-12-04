@@ -1,4 +1,4 @@
-import Foundation
+import AVFoundation
 import SwiftData
 import SeparatronKit
 
@@ -7,6 +7,51 @@ import SeparatronKit
 /// The songs have no audio files: they only show how the library looks.
 @MainActor
 enum SeedData {
+    /// A made-up track that looks like its instrument in a waveform:
+    /// 8 kHz mono noise shaped by an envelope per kind.
+    static func writeSampleTrack(_ kind: StemKind, seconds: Double, to url: URL) {
+        let rate = 8_000.0
+        let frames = AVAudioFrameCount(seconds * rate)
+        guard let format = AVAudioFormat(standardFormatWithSampleRate: rate, channels: 1),
+              let buffer = AVAudioPCMBuffer(pcmFormat: format, frameCapacity: frames) else { return }
+        buffer.frameLength = frames
+        let samples = buffer.floatChannelData![0]
+        var seed: UInt32 = 0x9E37_79B9 &+ UInt32(kind.sortIndex)
+        func noise() -> Float {
+            seed = seed &* 1_664_525 &+ 1_013_904_223
+            return Float(seed >> 8) / Float(1 << 24) * 2 - 1
+        }
+        func pulse(_ t: Double, every period: Double, offset: Double = 0, decay: Double) -> Double {
+            let phase = (t - offset).truncatingRemainder(dividingBy: period)
+            return phase < 0 ? 0 : exp(-phase * decay)
+        }
+        for frame in 0..<Int(frames) {
+            let t = Double(frame) / rate
+            let section = Int(t / 24) % 4
+            let envelope: Double = switch kind {
+            case .kick: 0.9 * pulse(t, every: 0.5, decay: 18)
+            case .snare: 0.7 * pulse(t, every: 1, offset: 0.5, decay: 14)
+            case .toms: section == 3 ? 0.6 * pulse(t, every: 0.25, decay: 10) : 0
+            case .hihat: 0.25 * pulse(t, every: 0.25, decay: 30)
+            case .ride: section == 2 ? 0.3 * pulse(t, every: 0.5, decay: 4) : 0.02
+            case .crash: 0.6 * pulse(t, every: 24, decay: 1.2)
+            case .drums: 0.8 * max(pulse(t, every: 0.5, decay: 18), pulse(t, every: 0.25, decay: 30) * 0.3)
+            case .vocals, .leadVocals: section == 1 ? 0.05 : 0.7 * max(0, sin(.pi * t / 4)) * (0.6 + 0.4 * sin(t * 3))
+            case .backingVocals: section >= 2 ? 0.4 * max(0, sin(.pi * t / 8)) : 0
+            case .bass: 0.5 + 0.15 * sin(t * 2)
+            case .guitar: section == 0 ? 0.2 : 0.55 * (0.7 + 0.3 * sin(t * 0.7))
+            case .piano: section == 1 ? 0.6 * pulse(t, every: 1.5, decay: 2) : 0.1 * pulse(t, every: 3, decay: 2)
+            case .other, .instrumental: 0.15 + 0.1 * sin(t * 0.2)
+            }
+            samples[frame] = Float(envelope) * noise()
+        }
+        let settings: [String: Any] = [AVFormatIDKey: kAudioFormatFLAC, AVSampleRateKey: rate, AVNumberOfChannelsKey: 1]
+        try? FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
+        if let file = try? AVAudioFile(forWriting: url, settings: settings) {
+            try? file.write(from: buffer)
+        }
+    }
+
     static func insertIfRequested(into model: AppModel) {
         guard ProcessInfo.processInfo.environment["APP_SEED"] == "1" else { return }
         guard Store.isOverridden else {
@@ -44,6 +89,7 @@ enum SeedData {
                     if preset == .maximum && kind == .crash { stem.isMuted = true }
                     if preset == .maximum && kind == .guitar { stem.volume = 0.6; stem.pan = -0.5 }
                     if preset == .standard && (kind == .vocals || kind == .bass) { stem.isSoloed = true }
+                    writeSampleTrack(kind, seconds: sample.seconds, to: song.folder.stem(kind))
                 }
             }
         }
