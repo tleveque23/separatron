@@ -38,3 +38,8 @@ func panInWords() {
     #expect(MixRules.panDescription(-0.4) == "Left 40%")
     #expect(MixRules.panDescription(1.5) == "Right 100%")
 }
+
+@Test func drumPartsAreTheKitPieces() {
+    #expect(StemKind.allCases.filter(\.isDrumPart) == [.kick, .snare, .toms, .hihat, .ride, .crash])
+    #expect(!StemKind.drums.isDrumPart)
+}

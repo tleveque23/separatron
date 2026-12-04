@@ -109,6 +109,17 @@ struct SeparatronApp: App {
                     .keyboardShortcut("m", modifiers: [])
                     .disabled(model.selectedStemRecord == nil)
                 Divider()
+                Button(model.drumsExpanded ? "Hide Drum Tracks" : "Show Drum Tracks") {
+                    withAnimation { model.drumsExpanded.toggle() }
+                }
+                .keyboardShortcut("d", modifiers: [.command, .shift])
+                .disabled(model.drumParts.isEmpty)
+                Toggle("Drum Tracks On", isOn: Binding(
+                    get: { model.drumParts.contains { !$0.isMuted } },
+                    set: { model.setDrums(on: $0) }))
+                    .keyboardShortcut("d", modifiers: [.command, .shift, .option])
+                    .disabled(model.drumParts.isEmpty)
+                Divider()
                 Button("Turn All Tracks Off") { model.muteAll() }
                     .keyboardShortcut("m", modifiers: [.command, .shift, .option])
                     .disabled(!model.hasUnmutedTrack)

@@ -49,6 +49,14 @@ public enum StemKind: String, CaseIterable, Codable, Sendable, Identifiable {
         }
     }
 
+    /// A part of the drum kit. The mixer groups these under Drums.
+    public var isDrumPart: Bool {
+        switch self {
+        case .kick, .snare, .toms, .hihat, .ride, .crash: true
+        default: false
+        }
+    }
+
     /// Position in the mixer.
     public var sortIndex: Int { Self.allCases.firstIndex(of: self) ?? 0 }
 

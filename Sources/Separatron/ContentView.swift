@@ -455,9 +455,16 @@ struct StemList: View {
                 TimeRuler()
             }
             .listRowSeparator(.hidden)
+            let drumParts = song.orderedStems.filter { $0.kind?.isDrumPart == true }
             ForEach(song.orderedStems) { stem in
-                StemRow(stem: stem, song: song,
-                        isSelected: stem.kind != nil && stem.kind == model.selectedStem)
+                let isDrumPart = stem.kind?.isDrumPart == true
+                if isDrumPart && stem === drumParts.first {
+                    DrumGroupRow(parts: drumParts, song: song)
+                }
+                if !isDrumPart || model.drumsExpanded {
+                    StemRow(stem: stem, song: song, isIndented: isDrumPart,
+                            isSelected: stem.kind != nil && stem.kind == model.selectedStem)
+                }
             }
         }
         .listStyle(.inset)
@@ -483,10 +490,13 @@ struct StemList: View {
 struct StemRow: View {
     /// On/off switch, label, volume, and pan. The ruler leaves this much room so times line up.
     static let headerWidth: CGFloat = 352
+    static let labelWidth: CGFloat = 120
 
     @Environment(AppModel.self) private var model
     @Bindable var stem: Stem
     let song: Song
+    /// A drum part, under the Drums group.
+    var isIndented = false
     /// The track the M key turns on or off.
     let isSelected: Bool
 
@@ -520,7 +530,8 @@ struct StemRow: View {
                 .help("Turn the track on or off (M on the chosen track)")
             Label(stem.title, systemImage: stem.kind?.symbol ?? "waveform")
                 .lineLimit(1)
-                .frame(width: 120, alignment: .leading)
+                .padding(.leading, isIndented ? DrumGroupRow.indent : 0)
+                .frame(width: Self.labelWidth, alignment: .leading)
                 .opacity(audible ? 1 : 0.45)
                 .contentShape(Rectangle())
                 .onTapGesture { model.selectedStem = stem.kind }
@@ -532,14 +543,76 @@ struct StemRow: View {
                 .accessibilityLabel("Volume \(stem.title)")
                 .accessibilityValue(Text(stem.volume, format: .percent.precision(.fractionLength(0))))
                 .help("Volume")
-            Slider(value: $stem.pan, in: -1...1)
+            PanSlider(value: $stem.pan)
                 .frame(width: 48)
                 .accessibilityLabel("Pan \(stem.title)")
                 .accessibilityValue(MixRules.panDescription(stem.pan))
                 .help("Pan: double-click to center")
-                .onTapGesture(count: 2) { stem.pan = 0 }
         }
         .frame(width: Self.headerWidth, alignment: .leading)
+    }
+}
+
+/// The Drums row above the drum parts: a switch for all of them, and a chevron that shows or hides them.
+/// Folded, its lane shows the drum parts that are on, drawn over each other.
+struct DrumGroupRow: View {
+    /// How far the drum parts' labels move in, so their icons line up with the group's.
+    static let indent: CGFloat = 24
+
+    @Environment(AppModel.self) private var model
+    let parts: [Stem]
+    let song: Song
+
+    var body: some View {
+        let anyOn = parts.contains { !$0.isMuted }
+        HStack(spacing: Space.md) {
+            HStack(spacing: Space.md) {
+                Toggle("Drum Tracks On", isOn: Binding(get: { anyOn }, set: { on in parts.forEach { $0.isMuted = !on } }))
+                    .toggleStyle(.switch)
+                    .controlSize(.small)
+                    .labelsHidden()
+                    .help("Turn every drum track on or off (⌥⇧⌘D)")
+                Button {
+                    withAnimation { model.drumsExpanded.toggle() }
+                } label: {
+                    HStack(spacing: Space.sm) {
+                        Image(systemName: "chevron.right")
+                            .font(.caption.weight(.semibold))
+                            .foregroundStyle(.secondary)
+                            .rotationEffect(.degrees(model.drumsExpanded ? 90 : 0))
+                            .frame(width: Space.lg)
+                        Label("Drums", systemImage: StemKind.drums.symbol)
+                            .lineLimit(1)
+                    }
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .frame(width: StemRow.labelWidth, alignment: .leading)
+                .opacity(anyOn ? 1 : 0.45)
+                .help(model.drumsExpanded ? "Hide the drum tracks (⇧⌘D)" : "Show the drum tracks (⇧⌘D)")
+                .accessibilityLabel(model.drumsExpanded ? "Hide Drum Tracks" : "Show Drum Tracks")
+                Text("\(parts.count) tracks")
+                    .font(.callout)
+                    .foregroundStyle(.secondary)
+            }
+            .frame(width: StemRow.headerWidth, alignment: .leading)
+            if model.drumsExpanded {
+                Spacer(minLength: 0)
+            } else {
+                ZStack {
+                    ForEach(parts.filter { !$0.isMuted }) { stem in
+                        if let kind = stem.kind {
+                            WaveformLane(audio: song.folder.stem(kind), cache: song.folder.peaks(kind), color: kind.color, title: stem.title)
+                        }
+                    }
+                }
+                .frame(minWidth: 80, maxWidth: .infinity, minHeight: 48, maxHeight: 48)
+                .accessibilityHidden(true)
+            }
+        }
+        .padding(.vertical, Space.xs)
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel("Drums")
     }
 }
 

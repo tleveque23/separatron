@@ -240,13 +240,32 @@ final class AppModel {
     /// Selects the track above (-1) or below (+1). Starts at the first one.
     func moveStemSelection(by offset: Int) {
         guard let song = selectedSong, song.state == .separated else { return }
-        let kinds = song.orderedStems.compactMap(\.kind)
+        let kinds = song.orderedStems.compactMap(\.kind).filter { drumsExpanded || !$0.isDrumPart }
         guard !kinds.isEmpty else { return }
         if let current = selectedStem, let index = kinds.firstIndex(of: current) {
             selectedStem = kinds[min(max(index + offset, 0), kinds.count - 1)]
         } else {
             selectedStem = offset < 0 ? kinds.last : kinds.first
         }
+    }
+
+    /// Drum parts (kick, snare...) shown under their group. Kept between launches.
+    var drumsExpanded: Bool = UserDefaults.standard.object(forKey: "drums.expanded") as? Bool ?? true {
+        didSet {
+            if !Store.isOverridden { UserDefaults.standard.set(drumsExpanded, forKey: "drums.expanded") }
+            // A hidden track can't stay chosen.
+            if !drumsExpanded, selectedStem?.isDrumPart == true { selectedStem = nil }
+        }
+    }
+
+    /// The drum parts of the selected song, empty when it has a single drum track.
+    var drumParts: [Stem] {
+        selectedSong?.orderedStems.filter { $0.kind?.isDrumPart == true } ?? []
+    }
+
+    /// Turns every drum part of the selected song on or off.
+    func setDrums(on: Bool) {
+        for stem in drumParts { stem.isMuted = !on }
     }
 
     /// Turns every track of the selected song on.

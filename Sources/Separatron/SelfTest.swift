@@ -282,6 +282,47 @@ enum SelfTest {
         check("All Off silences the player", song.stems.allSatisfy { player.gain(of: $0) == 0 })
         model.unmuteAll()
         check("All On turns every track on", !model.hasMutedTrack && model.hasUnmutedTrack)
+
+        // The pan slider goes back to the center on a double-click.
+        let panSlider = CenteringSlider(value: 0.5, minValue: -1, maxValue: 1, target: nil, action: nil)
+        var centered = false
+        panSlider.onDoubleClick = { centered = true }
+        if let click = NSEvent.mouseEvent(with: .leftMouseDown, location: .zero, modifierFlags: [], timestamp: 0,
+                                          windowNumber: 0, context: nil, eventNumber: 0, clickCount: 2, pressure: 1) {
+            panSlider.mouseDown(with: click)
+        }
+        check("double-clicking the pan slider centers it", centered && panSlider.doubleValue == 0)
+
+        // Drum group: the drum parts fold under Drums.
+        check("a single drum track makes no group", model.drumParts.isEmpty)
+        let kit = Song(title: "Drum kit")
+        context.insert(kit)
+        for kind in [StemKind.vocals, .kick, .snare, .bass] {
+            let stem = Stem(kind: kind)
+            context.insert(stem)
+            stem.song = kit
+        }
+        kit.state = .separated
+        model.selection = kit.id
+        model.drumsExpanded = true
+        check("the drum parts are grouped in order", model.drumParts.compactMap(\.kind) == [.kick, .snare])
+        model.selectedStem = .vocals
+        model.moveStemSelection(by: 1)
+        check("Next Track goes into an open drum group", model.selectedStem == .kick)
+        model.drumsExpanded = false
+        check("folding the group drops a hidden chosen track", model.selectedStem == nil)
+        model.selectedStem = .vocals
+        model.moveStemSelection(by: 1)
+        check("Next Track skips a folded drum group", model.selectedStem == .bass)
+        model.setDrums(on: false)
+        check("the group switch turns every drum part off", model.drumParts.allSatisfy(\.isMuted) && kit.stems.filter(\.isMuted).count == 2)
+        model.setDrums(on: true)
+        check("the group switch turns them back on", !kit.stems.contains(where: \.isMuted))
+        model.drumsExpanded = true
+        model.selectedStem = nil
+        context.delete(kit)
+        model.selection = song.id
+        try? await Task.sleep(for: .seconds(0.5))
         try? await Task.sleep(for: .milliseconds(50))
 
         player.seek(to: 1.6)
