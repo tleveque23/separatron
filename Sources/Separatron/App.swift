@@ -35,6 +35,11 @@ struct SeparatronApp: App {
                 Button("Importer…") { model.chooseFilesToImport() }
                     .keyboardShortcut("o")
             }
+            CommandGroup(after: .importExport) {
+                Button("Exporter…") { model.exporting = model.selectedSong }
+                    .keyboardShortcut("e")
+                    .disabled(!model.canExport(model.selectedSong))
+            }
             CommandGroup(after: .pasteboard) {
                 Divider()
                 Button("Renommer") {

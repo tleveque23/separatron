@@ -7,7 +7,8 @@ import SwiftUI
 /// writes <page>-light.png and <page>-dark.png for every sidebar page, and
 /// settings-<tab>-light.png and settings-<tab>-dark.png for every Settings tab, then quits.
 /// Each PNG gets a <page>-<mode>-layout.json with the grid probes (tools/check-layout.swift).
-/// APP_SNAPSHOT_PAGES=all,starred limits the pages. Add "settings" to include Settings.
+/// APP_SNAPSHOT_PAGES=all,starred limits the pages. Add "settings" to include Settings,
+/// "export" for the export sheet.
 /// Add APP_ACCENT=<id> to see the pages in another accent.
 enum Snapshot {
     static func runIfRequested(model: AppModel, openSettings: OpenSettingsAction) {
@@ -37,6 +38,19 @@ enum Snapshot {
                     try? await Task.sleep(for: .seconds(0.8))
                     capture(to: "\(dir)/\(page.rawValue)-\(mode).png")
                 }
+            }
+            // The export sheet, on the selected song (APP_SEED_SELECT picks it).
+            if only?.contains("export") == true {
+                model.sidebar = .all
+                model.exporting = model.selectedSong
+                try? await Task.sleep(for: .seconds(1))
+                for mode in ["light", "dark"] {
+                    NSApp.appearance = NSAppearance(named: mode == "light" ? .aqua : .darkAqua)
+                    try? await Task.sleep(for: .seconds(0.8))
+                    capture(to: "\(dir)/export-\(mode).png", window: NSApp.windows.first(where: \.isSheet))
+                }
+                model.exporting = nil
+                try? await Task.sleep(for: .seconds(0.5))
             }
             if only == nil || only?.contains("settings") == true {
                 let main = NSApp.windows.first { $0.canBecomeMain && !$0.isSheet }

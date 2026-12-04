@@ -21,6 +21,10 @@ struct ContentView: View {
                 .inspectorColumnWidth(min: 240, ideal: 280, max: 360)
         }
         .searchable(text: $model.searchText, placement: .toolbar, prompt: "Titre ou artiste")
+        .sheet(item: $model.exporting) { song in
+            ExportSheet(song: song)
+                .environment(model)
+        }
         .confirmationDialog(
             "Supprimer « \(model.pendingDeletion?.title ?? "") » ?",
             isPresented: Binding(get: { model.pendingDeletion != nil }, set: { if !$0 { model.pendingDeletion = nil } }),
@@ -78,6 +82,8 @@ struct SongList: View {
                 .contextMenu {
                     Button("Renommer") { model.renaming = song.id }
                     Button("Afficher dans le Finder") { model.revealInFinder(song) }
+                    Button("Exporter…") { model.exporting = song }
+                        .disabled(!model.canExport(song))
                     Divider()
                     if model.separation.isBusy(with: song) {
                         Button("Annuler la séparation") { model.separation.cancel(song) }
@@ -254,6 +260,11 @@ struct SongDetail: View {
             .toolbar {
                 ToolbarItem {
                     SeparateMenu(song: song)
+                }
+                ToolbarItem {
+                    Button("Exporter", systemImage: "square.and.arrow.up") { model.exporting = song }
+                        .disabled(!model.canExport(song))
+                        .help("Exporter les pistes ou le mixage (⌘E)")
                 }
             }
             // Reload the player when the song, its state, or its tracks change.

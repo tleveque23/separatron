@@ -238,6 +238,56 @@ final class AppModel {
         LibraryFiles.discard(folder)
     }
 
+    // MARK: Export
+
+    /// The song whose export sheet is open.
+    var exporting: Song?
+
+    func canExport(_ song: Song?) -> Bool {
+        guard let song else { return false }
+        return song.state == .separated && !song.stems.isEmpty
+    }
+
+    /// One file per track in a new folder inside `parent`. Returns the folder.
+    func exportTracks(of song: Song, kinds: [StemKind], into parent: URL, format: ExportFormat,
+                      progress: @escaping @MainActor (Double) -> Void) async -> Result<URL, Error> {
+        let folder = Exporter.unique(ExportNaming.folder(song: song.title), in: parent)
+        let title = song.title
+        let sources = kinds.map { (song.folder.stem($0), ExportNaming.trackFile(song: title, track: $0.displayName, format: format)) }
+        do {
+            try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+            for (index, (source, name)) in sources.enumerated() {
+                progress(Double(index) / Double(max(sources.count, 1)))
+                try await Exporter.convert(source, to: folder.appending(path: name), format: format)
+            }
+            progress(1)
+            return .success(folder)
+        } catch {
+            if error is CancellationError { try? FileManager.default.removeItem(at: folder) }
+            return .failure(error)
+        }
+    }
+
+    /// The tracks as they sound now (volume, pan, mute, solo) in one file.
+    func exportMix(of song: Song, to url: URL, format: ExportFormat,
+                   progress: @escaping @MainActor (Double) -> Void) async -> Result<URL, Error> {
+        let anySolo = song.stems.contains(where: \.isSoloed)
+        let tracks = song.orderedStems.compactMap { stem -> Exporter.MixTrack? in
+            guard let kind = stem.kind else { return nil }
+            let gain = MixRules.gain(volume: stem.volume, isMuted: stem.isMuted, isSoloed: stem.isSoloed, anySolo: anySolo)
+            return Exporter.MixTrack(url: song.folder.stem(kind), gain: Float(gain), pan: Float(stem.pan))
+        }
+        do {
+            try await Exporter.renderMix(tracks, to: url, format: format) { value in
+                Task { @MainActor in progress(value) }
+            }
+            return .success(url)
+        } catch {
+            try? FileManager.default.removeItem(at: url)
+            return .failure(error)
+        }
+    }
+
     func revealInFinder(_ song: Song) {
         let original = song.folder.original(extension: song.sourceExtension)
         let target = FileManager.default.fileExists(atPath: original.path) ? original : song.folder.url

@@ -77,7 +77,12 @@ final class EngineRuntime {
             status = .missing
             return false
         }
-        let result = try? await ProcessRunner.run(python, ["-c", "import audio_separator.separator, audioread"], environment: environment)
+        // Its own task: closing or switching the Settings tab must not cancel
+        // the check and leave the engine shown as missing.
+        let python = python, environment = environment
+        let result = try? await Task {
+            try await ProcessRunner.run(python, ["-c", "import audio_separator.separator, audioread"], environment: environment)
+        }.value
         status = result?.status == 0 ? .ready : .missing
         return status == .ready
     }

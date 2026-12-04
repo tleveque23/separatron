@@ -281,6 +281,8 @@ enum SelfTest {
         model.timeline.showAll()
         check("Show All goes back to the whole song", model.timeline.zoom == 1 && model.timeline.start == 0)
 
+        await exportChecks(model: model, song: song)
+
         let original = Song(title: "Original")
         original.sourceExtension = "wav"
         context.insert(original)
@@ -294,6 +296,58 @@ enum SelfTest {
         model.selection = song.id
         model.delete(song)
         check("deleting the loaded song unloads the player", !player.hasTracks)
+    }
+
+    /// Phase 6: export tracks and mixes. `song` has bass (1 s) and drums (2 s), 440 Hz at 0.2.
+    private static func exportChecks(model: AppModel, song: Song) async {
+        let out = URL(fileURLWithPath: NSTemporaryDirectory()).appending(path: "separatron-export-\(UUID().uuidString)")
+        try? FileManager.default.createDirectory(at: out, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: out) }
+        func length(_ url: URL) -> Double {
+            guard let file = try? AVAudioFile(forReading: url) else { return -1 }
+            return Double(file.length) / file.processingFormat.sampleRate
+        }
+        func peak(_ url: URL) -> Float {
+            guard let peaks = try? PeakStore.build(from: url) else { return -1 }
+            return max(peaks.maxs.max() ?? 0, -(peaks.mins.min() ?? 0))
+        }
+
+        check("a separated song can be exported", model.canExport(song))
+        let tracks = await model.exportTracks(of: song, kinds: [.bass, .drums], into: out, format: .wav) { _ in }
+        let folder = try? tracks.get()
+        check("track export makes a folder named after the song", folder?.lastPathComponent == "Lecteur - pistes")
+        if let folder {
+            let bass = folder.appending(path: "Lecteur - Basse.wav")
+            let drums = folder.appending(path: "Lecteur - Batterie.wav")
+            check("each track becomes a WAV file", abs(length(bass) - 1) < 0.01 && abs(length(drums) - 2) < 0.01, "\(length(bass)) \(length(drums))")
+            let format = (try? AVAudioFile(forReading: bass))?.fileFormat.settings[AVLinearPCMBitDepthKey] as? Int
+            check("WAV export is 24-bit", format == 24, "\(format ?? 0)")
+        }
+        let again = try? await model.exportTracks(of: song, kinds: [.bass], into: out, format: .flac) { _ in }.get()
+        check("a second export gets its own folder", again?.lastPathComponent == "Lecteur - pistes 2")
+
+        let bass = song.stems.first { $0.kind == .bass }
+        let drums = song.stems.first { $0.kind == .drums }
+        bass?.isMuted = true
+        let mixURL = out.appending(path: "mix.wav")
+        let mix = await model.exportMix(of: song, to: mixURL, format: .wav) { _ in }
+        check("the mix renders", (try? mix.get()) != nil, "\(mix)")
+        check("the mix lasts as long as the longest track", abs(length(mixURL) - 2) < 0.02, "\(length(mixURL))")
+        check("the mix keeps the level of the audible track", abs(peak(mixURL) - 0.2) < 0.02, "\(peak(mixURL))")
+
+        let aacURL = out.appending(path: "mix.m4a")
+        _ = await model.exportMix(of: song, to: aacURL, format: .aac) { _ in }
+        check("an AAC mix can be read back", length(aacURL) > 1.9, "\(length(aacURL))")
+
+        drums?.isMuted = true
+        let silent = await model.exportMix(of: song, to: out.appending(path: "silent.wav"), format: .wav) { _ in }
+        if case .failure(let error) = silent {
+            check("a mix with nothing audible is refused", error is Exporter.Failure)
+        } else {
+            check("a mix with nothing audible is refused", false)
+        }
+        bass?.isMuted = false
+        drums?.isMuted = false
     }
 
     /// A 440 Hz tone, 44.1 kHz stereo.
