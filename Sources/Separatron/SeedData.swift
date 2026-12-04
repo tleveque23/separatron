@@ -97,6 +97,12 @@ enum SeedData {
             }
         }
         try? context.save()
+        // A playlist with two songs, for the sidebar and its page.
+        let fetched = (try? context.fetch(FetchDescriptor<Song>())) ?? []
+        let practice = Playlist(name: String(localized: "Practice"))
+        context.insert(practice)
+        practice.songs = fetched.filter { ["Bohemian Rhapsody", "Take Five"].contains($0.title) }
+        try? context.save()
         // APP_SEED_SELECT=<title> picks the song shown in the detail, to snapshot its state.
         let wanted = ProcessInfo.processInfo.environment["APP_SEED_SELECT"]
         let songs = (try? context.fetch(FetchDescriptor<Song>(sortBy: [SortDescriptor(\.createdAt, order: .reverse)]))) ?? []

@@ -36,3 +36,14 @@ func titles(_ name: String, expected: String) {
 func search(_ query: String, expected: Bool) {
     #expect(LibraryRules.matches(query, title: "Bohemian Rhapsody", artist: "Queen") == expected)
 }
+
+@Test func uniqueNamesGetANumber() {
+    #expect(LibraryRules.uniqueName("Untitled Playlist", taken: []) == "Untitled Playlist")
+    #expect(LibraryRules.uniqueName("Untitled Playlist", taken: ["untitled playlist"]) == "Untitled Playlist 2")
+    #expect(LibraryRules.uniqueName("Untitled Playlist", taken: ["Untitled Playlist", "Untitled Playlist 2"]) == "Untitled Playlist 3")
+}
+
+@Test func optionalTextIsTrimmedAndCanBeEmpty() {
+    #expect(LibraryRules.cleanText("  Les   Cowboys Fringants ") == "Les Cowboys Fringants")
+    #expect(LibraryRules.cleanText("   ") == "")
+}

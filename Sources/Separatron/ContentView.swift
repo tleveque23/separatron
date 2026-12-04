@@ -6,6 +6,7 @@ struct ContentView: View {
     @Environment(AppModel.self) private var model
     @Environment(\.openSettings) private var openSettings
     @Environment(\.undoManager) private var undoManager
+    @Query(sort: \Playlist.name) private var playlists: [Playlist]
 
     var body: some View {
         @Bindable var model = model
@@ -22,6 +23,10 @@ struct ContentView: View {
                 .inspectorColumnWidth(min: 240, ideal: 280, max: 360)
         }
         .searchable(text: $model.searchText, placement: .toolbar, prompt: "Title or artist")
+        .sheet(isPresented: Binding(get: { !model.importDrafts.isEmpty }, set: { if !$0 { model.cancelImport() } })) {
+            ImportSheet()
+                .environment(model)
+        }
         .sheet(item: $model.exporting) { song in
             ExportSheet(song: song)
                 .environment(model)
@@ -56,13 +61,99 @@ struct ContentView: View {
         @Bindable var model = model
         return List(selection: $model.sidebar) {
             Section("Library") {
-                ForEach(SidebarItem.allCases) { page in
+                ForEach(SidebarItem.filters, id: \.self) { page in
                     Label(page.title, systemImage: page.symbol)
                         .tag(page)
                 }
             }
+            if !playlists.isEmpty {
+                Section("Playlists") {
+                    ForEach(playlists) { playlist in
+                        PlaylistRow(playlist: playlist)
+                            .tag(SidebarItem.playlist(playlist.persistentModelID))
+                    }
+                }
+            }
+        }
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            Button("New Playlist", systemImage: "plus") { model.newPlaylist() }
+                .buttonStyle(.borderless)
+                .help("New playlist (⌘N)")
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(Space.md)
+        }
+        .confirmationDialog(
+            "Delete the playlist “\(model.pendingPlaylistDeletion?.name ?? "")”?",
+            isPresented: Binding(get: { model.pendingPlaylistDeletion != nil }, set: { if !$0 { model.pendingPlaylistDeletion = nil } }),
+            presenting: model.pendingPlaylistDeletion
+        ) { playlist in
+            Button("Delete", role: .destructive) { model.delete(playlist) }
+            Button("Cancel", role: .cancel) {}
+        } message: { _ in
+            Text("The songs stay in the library.")
         }
         .navigationSplitViewColumnWidth(min: 180, ideal: 200)
+    }
+}
+
+/// A playlist in the sidebar. Songs dragged onto it join it.
+struct PlaylistRow: View {
+    @Environment(AppModel.self) private var model
+    @FocusState private var nameFocused: Bool
+    @State private var draft = ""
+    let playlist: Playlist
+
+    private var isRenaming: Bool { model.renamingPlaylist == playlist.persistentModelID }
+
+    var body: some View {
+        Label {
+            if isRenaming {
+                TextField("Name", text: $draft)
+                    .textFieldStyle(.plain)
+                    .focused($nameFocused)
+                    .onSubmit { model.rename(playlist, to: draft) }
+                    .onExitCommand { model.renamingPlaylist = nil }
+                    .onChange(of: nameFocused) { _, focused in
+                        if !focused && isRenaming { model.rename(playlist, to: draft) }
+                    }
+                    .onAppear {
+                        draft = playlist.name
+                        nameFocused = true
+                    }
+            } else {
+                Text(playlist.name)
+                    .lineLimit(1)
+            }
+        } icon: {
+            Image(systemName: SidebarItem.playlist(playlist.persistentModelID).symbol)
+        }
+        .badge(playlist.songs.count)
+        .contextMenu {
+            Button("Rename Playlist") { model.renamingPlaylist = playlist.persistentModelID }
+            Button("Delete Playlist…", role: .destructive) { model.pendingPlaylistDeletion = playlist }
+        }
+        .dropDestination(for: String.self) { ids, _ in
+            let songs = model.songs(withIDs: ids)
+            model.add(songs, to: playlist)
+            return !songs.isEmpty
+        }
+    }
+}
+
+/// The playlists a song can join, and a new playlist that starts with it.
+struct AddToPlaylistMenu: View {
+    @Environment(AppModel.self) private var model
+    let songs: [Song]
+
+    var body: some View {
+        Menu("Add to Playlist") {
+            ForEach(model.playlists) { playlist in
+                Button(playlist.name) { model.add(songs, to: playlist) }
+            }
+            if !model.playlists.isEmpty { Divider() }
+            Button("New Playlist with Song") { model.newPlaylist(with: songs) }
+        }
+        .disabled(songs.isEmpty)
     }
 }
 
@@ -81,11 +172,17 @@ struct SongList: View {
         List(visible, selection: $model.selection) { song in
             SongRow(song: song)
                 .tag(song.id)
+                .draggable(song.uuid.uuidString)
                 .contextMenu {
                     Button("Rename") { model.renaming = song.id }
                     Button("Show in Finder") { model.revealInFinder(song) }
                     Button("Export…") { model.exporting = song }
                         .disabled(!model.canExport(song))
+                    Divider()
+                    AddToPlaylistMenu(songs: [song])
+                    if let playlist = model.selectedPlaylist {
+                        Button("Remove from Playlist") { model.remove(song, from: playlist) }
+                    }
                     Divider()
                     if model.separation.isBusy(with: song) {
                         Button("Cancel Separation") { model.separation.cancel(song) }
@@ -109,10 +206,16 @@ struct SongList: View {
             return .handled
         }
         .onDeleteCommand {
-            if let song = model.selectedSong { model.requestDelete(song) }
+            // In a playlist, Delete takes the song out of the playlist only.
+            guard let song = model.selectedSong else { return }
+            if let playlist = model.selectedPlaylist {
+                model.remove(song, from: playlist)
+            } else {
+                model.requestDelete(song)
+            }
         }
         .dropDestination(for: URL.self) { urls, _ in
-            Task { _ = await model.importFiles(urls) }
+            Task { await model.requestImport(urls) }
             return true
         } isTargeted: { isDropTarget = $0 }
         .overlay {
@@ -128,7 +231,7 @@ struct SongList: View {
                 emptyState
             }
         }
-        .navigationTitle(page.title)
+        .navigationTitle(model.selectedPlaylist?.name ?? page.title)
         .toolbar {
             ToolbarItem {
                 if model.importsInProgress > 0 {
@@ -156,6 +259,12 @@ struct SongList: View {
                 Button("Import…") { model.chooseFilesToImport() }
                     .buttonStyle(.borderedProminent)
             }
+        } else if case .playlist = page {
+            ContentUnavailableView(
+                "No Songs in This Playlist",
+                systemImage: page.symbol,
+                description: Text("Drag songs onto the playlist in the sidebar, or choose Add to Playlist in a song’s menu.")
+            )
         } else {
             ContentUnavailableView(
                 "No Songs Here",
@@ -190,15 +299,20 @@ struct SongRow: View {
                         titleFocused = true
                     }
             } else {
-                Text(song.title)
-                    .lineLimit(1)
+                HStack(spacing: Space.xs) {
+                    Text(song.title)
+                        .lineLimit(1)
+                        .layoutPriority(1)
+                    if !song.artist.isEmpty {
+                        Text("·")
+                            .foregroundStyle(.secondary)
+                        Text(song.artist)
+                            .foregroundStyle(.secondary)
+                            .lineLimit(1)
+                    }
+                }
             }
             HStack(spacing: Space.xs) {
-                if !song.artist.isEmpty {
-                    Text(song.artist)
-                        .lineLimit(1)
-                    Text("·")
-                }
                 Text(Duration.seconds(song.duration).formatted(.time(pattern: .minuteSecond)))
                     .monospacedDigit()
                 Spacer()
@@ -216,11 +330,6 @@ struct StateBadge: View {
 
     var body: some View {
         switch state {
-        case .separated:
-            Image(systemName: "square.3.layers.3d")
-                .foregroundStyle(.tint)
-                .help(state.displayName)
-                .accessibilityLabel(state.displayName)
         case .separating, .queued:
             ProgressView()
                 .controlSize(.mini)
@@ -231,7 +340,7 @@ struct StateBadge: View {
                 .foregroundStyle(.orange)
                 .help(state.displayName)
                 .accessibilityLabel(state.displayName)
-        case .notSeparated:
+        case .notSeparated, .separated:
             EmptyView()
         }
     }
@@ -327,15 +436,13 @@ struct SeparateMenu: View {
 struct SeparateView: View {
     @Environment(AppModel.self) private var model
     @State private var preset: SeparationPreset?
-    /// Model files already downloaded.
-    @State private var present: Set<String>?
     let song: Song
 
     var body: some View {
         let chosen = preset ?? song.preset ?? model.defaultPreset
         let failed = song.state == .failed
         ContentUnavailableView {
-            Label(failed ? "Separation Failed" : "Ready to Separate",
+            Label(failed ? "Separation Failed" : "Separation Stopped",
                   systemImage: failed ? "exclamationmark.triangle" : "square.3.layers.3d")
         } description: {
             if failed, let error = song.lastError {
@@ -344,7 +451,7 @@ struct SeparateView: View {
                     .textSelection(.enabled)
                     .help(error)
             } else {
-                Text("Choose how many tracks to extract.")
+                Text("This song has no tracks yet. Choose how many to extract.")
             }
         } actions: {
             VStack(spacing: Space.md) {
@@ -356,40 +463,15 @@ struct SeparateView: View {
                 .pickerStyle(.segmented)
                 .labelsHidden()
                 .fixedSize()
-                Text(chosen.summary)
-                    .font(.callout)
-                    .foregroundStyle(.secondary)
                 Button(failed ? "Try Again" : "Separate") {
                     model.separation.separate(song, preset: chosen)
                 }
                 .buttonStyle(.borderedProminent)
                 .controlSize(.large)
-                if let note = firstUseNote(chosen) {
-                    Text(note)
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                        .multilineTextAlignment(.center)
-                        .frame(maxWidth: 360)
-                }
+                PresetFootnote(preset: chosen)
+                    .font(.callout)
+                    .frame(maxWidth: 360)
             }
-        }
-        .task {
-            let files = (try? FileManager.default.contentsOfDirectory(atPath: EngineRuntime.models.path)) ?? []
-            present = Set(files)
-        }
-    }
-
-    /// What the first run of a preset downloads, so a long wait is expected.
-    private func firstUseNote(_ preset: SeparationPreset) -> String? {
-        guard let present else { return nil }
-        let missing = preset.downloadSize(present: present)
-        let needsEngine = !EngineRuntime.looksInstalled || model.engine.status == .missing
-        let size = missing.formatted(.byteCount(style: .file))
-        return switch (needsEngine, missing > 0) {
-        case (true, true): String(localized: "The first time, Separatron downloads the engine (about 1 GB) and the models (\(size)). It can take a few minutes.")
-        case (true, false): String(localized: "The first time, Separatron downloads the engine (about 1 GB). It can take a few minutes.")
-        case (false, true): String(localized: "The first time, Separatron downloads the models (\(size)). It can take a few minutes.")
-        case (false, false): nil
         }
     }
 }

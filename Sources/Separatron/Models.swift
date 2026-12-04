@@ -23,6 +23,8 @@ final class Song {
     var lastError: String?
     var processingSeconds: Double?
     @Relationship(deleteRule: .cascade, inverse: \Stem.song) var stems: [Stem] = []
+    /// The person's playlists this song is in.
+    var playlists: [Playlist] = []
 
     init(title: String) {
         self.title = title
@@ -67,6 +69,26 @@ final class Stem {
     var title: String { kind?.displayName ?? kindRaw }
 }
 
+/// A list of songs the person makes. Deleting it keeps the songs.
+@Model
+final class Playlist {
+    var name: String
+    var createdAt: Date = Date.now
+    @Relationship(inverse: \Song.playlists) var songs: [Song] = []
+
+    init(name: String) {
+        self.name = name
+    }
+}
+
+/// A file waiting in the import sheet, with the title and artist the person can change.
+struct ImportDraft: Identifiable {
+    let id = UUID()
+    let url: URL
+    var title: String
+    var artist: String
+}
+
 /// A deleted song's fields, kept so Edit > Undo can put it back.
 struct DeletedSong {
     struct Track {
@@ -89,6 +111,7 @@ struct DeletedSong {
     let lastError: String?
     let processingSeconds: Double?
     let tracks: [Track]
+    let playlistIDs: [PersistentIdentifier]
 
     init(_ song: Song) {
         uuid = song.uuid
@@ -105,6 +128,7 @@ struct DeletedSong {
         presetRaw = song.presetRaw
         lastError = song.lastError
         processingSeconds = song.processingSeconds
+        playlistIDs = song.playlists.map(\.persistentModelID)
         tracks = song.stems.map { Track(kindRaw: $0.kindRaw, volume: $0.volume, pan: $0.pan, isMuted: $0.isMuted) }
     }
 
@@ -136,17 +160,29 @@ struct DeletedSong {
     }
 }
 
-/// The library filters at the top of the sidebar. Snapshot mode walks through every case.
-enum SidebarItem: String, CaseIterable, Identifiable {
-    case all, recent, separated
+/// The pages of the sidebar: the library filters, then the person's playlists.
+enum SidebarItem: Hashable {
+    case all, recent
+    case playlist(PersistentIdentifier)
 
-    var id: String { rawValue }
+    /// The library filters at the top. Snapshot mode walks through them.
+    static let filters: [SidebarItem] = [.all, .recent]
 
+    /// A short name, for snapshot files.
+    var name: String {
+        switch self {
+        case .all: "all"
+        case .recent: "recent"
+        case .playlist: "playlist"
+        }
+    }
+
+    /// The title of a filter. A playlist shows its own name.
     var title: String {
         switch self {
         case .all: String(localized: "All")
         case .recent: String(localized: "Recent")
-        case .separated: String(localized: "Separated")
+        case .playlist: String(localized: "Playlist")
         }
     }
 
@@ -154,7 +190,7 @@ enum SidebarItem: String, CaseIterable, Identifiable {
         switch self {
         case .all: "music.note.list"
         case .recent: "clock"
-        case .separated: "square.3.layers.3d"
+        case .playlist: "music.note.square.stack"
         }
     }
 
@@ -162,7 +198,7 @@ enum SidebarItem: String, CaseIterable, Identifiable {
         switch self {
         case .all: true
         case .recent: song.createdAt > now.addingTimeInterval(-7 * 24 * 3_600)
-        case .separated: song.state == .separated
+        case .playlist(let id): song.playlists.contains { $0.persistentModelID == id }
         }
     }
 }
@@ -290,33 +326,105 @@ final class AppModel {
 
     // MARK: Import
 
-    /// Shows the open panel and imports the chosen files and folders.
+    /// Files in the import sheet. The sheet shows while this is not empty.
+    var importDrafts: [ImportDraft] = []
+    /// The preset the import sheet separates with.
+    var importPreset: SeparationPreset = .standard
+    /// Files that could not be read, shown once the import sheet closes.
+    @ObservationIgnored private var draftFailures: [String] = []
+
+    /// Shows the open panel, then the import sheet for the chosen files and folders.
     func chooseFilesToImport() {
         let panel = NSOpenPanel()
         panel.title = String(localized: "Import Songs")
-        panel.prompt = String(localized: "Import")
+        panel.prompt = String(localized: "Choose")
         panel.allowedContentTypes = [.audio, .folder]
         panel.allowsMultipleSelection = true
         panel.canChooseDirectories = true
         panel.begin { response in
             guard response == .OK else { return }
             let urls = panel.urls
-            Task { @MainActor in _ = await self.importFiles(urls) }
+            Task { @MainActor in await self.requestImport(urls) }
         }
     }
 
-    /// Copies audio files into the library and adds a song for each.
-    /// Folders are searched. Selects the last song added.
-    @discardableResult
-    func importFiles(_ urls: [URL]) async -> [Song] {
+    /// Reads the files and folders, then opens the import sheet: title,
+    /// artist, and preset, filled from each file.
+    func requestImport(_ urls: [URL]) async {
+        let (drafts, failures) = await makeDrafts(urls)
+        guard !drafts.isEmpty else {
+            importFailures = failures
+            return
+        }
+        draftFailures = failures
+        importPreset = defaultPreset
+        importDrafts = drafts
+    }
+
+    /// A draft per audio file, titled from its tags or its file name.
+    func makeDrafts(_ urls: [URL]) async -> (drafts: [ImportDraft], failures: [String]) {
         let files = LibraryFiles.audioFiles(in: urls)
         let skipped = urls.filter { !LibraryRules.isAudioFile($0) && !$0.hasDirectoryPath && !files.contains($0) }
         var failures = skipped.map(\.lastPathComponent)
-        var added: [Song] = []
-        importsInProgress += files.count
-        defer { importsInProgress -= files.count }
+        var drafts: [ImportDraft] = []
         for file in files {
-            let song = Song(title: LibraryRules.title(fromFileName: file.lastPathComponent))
+            do {
+                let info = try await LibraryFiles.info(for: file)
+                let title = info.title.map(LibraryRules.cleanTitle) ?? LibraryRules.title(fromFileName: file.lastPathComponent)
+                drafts.append(ImportDraft(url: file, title: title, artist: info.artist ?? ""))
+            } catch {
+                failures.append(file.lastPathComponent)
+            }
+        }
+        return (drafts, failures)
+    }
+
+    /// The import sheet's Import button: adds the songs, then separates each one.
+    func confirmImport() {
+        let drafts = importDrafts
+        let preset = importPreset
+        importDrafts = []
+        Task {
+            let songs = await importFiles(drafts, preset: preset)
+            for song in songs { separation.separate(song, preset: preset) }
+            importFailures = draftFailures + importFailures
+            draftFailures = []
+        }
+    }
+
+    func cancelImport() {
+        // Import empties the drafts first: the sheet closing then is not a cancel.
+        guard !importDrafts.isEmpty else { return }
+        importDrafts = []
+        importFailures = draftFailures
+        draftFailures = []
+    }
+
+    /// Imports files with the title and artist they carry, without the sheet
+    /// and without separating. For tests and snapshots.
+    @discardableResult
+    func importFiles(_ urls: [URL]) async -> [Song] {
+        let (drafts, failures) = await makeDrafts(urls)
+        importFailures = []
+        let songs = await importFiles(drafts)
+        importFailures = failures + importFailures
+        return songs
+    }
+
+    /// Copies the files into the library and adds a song for each, with the
+    /// drafts' title and artist. Added to the playlist on screen, if any.
+    /// Selects the last song added.
+    @discardableResult
+    func importFiles(_ drafts: [ImportDraft], preset: SeparationPreset? = nil) async -> [Song] {
+        var failures: [String] = []
+        var added: [Song] = []
+        importsInProgress += drafts.count
+        defer { importsInProgress -= drafts.count }
+        for draft in drafts {
+            let file = draft.url
+            let song = Song(title: LibraryRules.cleanTitle(draft.title))
+            song.artist = LibraryRules.cleanText(draft.artist)
+            song.preset = preset
             song.sourceFileName = file.lastPathComponent
             song.sourceExtension = file.pathExtension.lowercased()
             let destination = song.folder.original(extension: song.sourceExtension)
@@ -324,8 +432,6 @@ final class AppModel {
                 try await LibraryFiles.copy(file, to: destination)
                 let info = try await LibraryFiles.info(for: destination)
                 song.duration = info.duration
-                if let title = info.title { song.title = LibraryRules.cleanTitle(title) }
-                if let artist = info.artist { song.artist = artist }
                 context.insert(song)
                 added.append(song)
             } catch {
@@ -334,13 +440,85 @@ final class AppModel {
             }
         }
         try? context.save()
+        if let playlist = selectedPlaylist { add(added, to: playlist) }
         if let last = added.last {
             if let page = sidebar, !page.includes(last) { sidebar = .all }
             searchText = ""
             selection = last.id
         }
-        importFailures = failures
+        importFailures += failures
         return added
+    }
+
+    // MARK: Playlists
+
+    /// The playlist whose name is being edited in the sidebar.
+    var renamingPlaylist: PersistentIdentifier?
+    /// The playlist waiting for the person to confirm its deletion.
+    var pendingPlaylistDeletion: Playlist?
+
+    /// The playlist on screen, when the sidebar shows one.
+    var selectedPlaylist: Playlist? {
+        guard case .playlist(let id) = sidebar else { return nil }
+        let playlist = context.registeredModel(for: id) as Playlist?
+        return playlist?.isDeleted == false ? playlist : nil
+    }
+
+    /// Every playlist, by name.
+    var playlists: [Playlist] {
+        (try? context.fetch(FetchDescriptor<Playlist>(sortBy: [SortDescriptor(\.name)]))) ?? []
+    }
+
+    /// Adds an empty playlist, shows it, and starts editing its name.
+    @discardableResult
+    func newPlaylist(with songs: [Song] = []) -> Playlist {
+        let name = LibraryRules.uniqueName(String(localized: "Untitled Playlist"), taken: playlists.map(\.name))
+        let playlist = Playlist(name: name)
+        context.insert(playlist)
+        playlist.songs = songs
+        try? context.save()
+        sidebar = .playlist(playlist.persistentModelID)
+        renamingPlaylist = playlist.persistentModelID
+        return playlist
+    }
+
+    /// A blank name keeps the old one.
+    func rename(_ playlist: Playlist, to name: String) {
+        renamingPlaylist = nil
+        let clean = LibraryRules.cleanText(name)
+        guard !clean.isEmpty else { return }
+        playlist.name = clean
+        try? context.save()
+    }
+
+    /// Deletes the playlist. Its songs stay in the library.
+    func delete(_ playlist: Playlist) {
+        if case .playlist(let id) = sidebar, id == playlist.persistentModelID { sidebar = .all }
+        if renamingPlaylist == playlist.persistentModelID { renamingPlaylist = nil }
+        pendingPlaylistDeletion = nil
+        context.delete(playlist)
+        try? context.save()
+    }
+
+    /// Adds songs that are not in the playlist yet, at its end.
+    func add(_ songs: [Song], to playlist: Playlist) {
+        for song in songs where !playlist.songs.contains(where: { $0.persistentModelID == song.persistentModelID }) {
+            playlist.songs.append(song)
+        }
+        try? context.save()
+    }
+
+    /// Takes the song out of the playlist. It stays in the library.
+    func remove(_ song: Song, from playlist: Playlist) {
+        playlist.songs.removeAll { $0.persistentModelID == song.persistentModelID }
+        try? context.save()
+    }
+
+    /// The songs a drag carries, as uuid strings.
+    func songs(withIDs ids: [String]) -> [Song] {
+        let uuids = Set(ids.compactMap(UUID.init(uuidString:)))
+        let all = (try? context.fetch(FetchDescriptor<Song>())) ?? []
+        return all.filter { uuids.contains($0.uuid) }
     }
 
     // MARK: Edit
@@ -386,6 +564,11 @@ final class AppModel {
         for stem in saved.makeStems() {
             context.insert(stem)
             stem.song = song
+        }
+        for id in saved.playlistIDs {
+            if let playlist = context.registeredModel(for: id) as Playlist?, !playlist.isDeleted {
+                playlist.songs.append(song)
+            }
         }
         try? context.save()
         selection = song.id

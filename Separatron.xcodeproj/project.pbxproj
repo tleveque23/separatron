@@ -13,6 +13,7 @@
 		1894E259420A588A8C37F1AD /* PeaksTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C77A666768D4DD38F97FD89A /* PeaksTests.swift */; };
 		1B9A14B94E6B856F10DB75D2 /* WorkerProtocolTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B7B4C71A77FCFC02F5869F91 /* WorkerProtocolTests.swift */; };
 		1F38E070EA90CE1EB39D9AAE /* LibraryFiles.swift in Sources */ = {isa = PBXBuildFile; fileRef = 978B0FE18B0A0287C4A92979 /* LibraryFiles.swift */; };
+		217A4F1F18517DE6727E057D /* ImportSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 179B3201AB8100DD6D002627 /* ImportSheet.swift */; };
 		2328EA0268F24B9CEB7C620C /* AppearanceSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = 62435B7AEDE2699B9909FEE3 /* AppearanceSettings.swift */; };
 		3016CBE734077597047A1896 /* Snapshot.swift in Sources */ = {isa = PBXBuildFile; fileRef = 88E54EC99BC32C022B49B1E3 /* Snapshot.swift */; };
 		477B2F2D0A22FAEA32143BF5 /* AppLanguage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 25FFA4CC67EBB52424B76D6F /* AppLanguage.swift */; };
@@ -101,6 +102,7 @@
 		0A176BBBCDD50091320C57FC /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Localizable.xcstrings; sourceTree = "<group>"; };
 		0EC104E28BA33F9AFA4429CC /* EngineRuntime.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EngineRuntime.swift; sourceTree = "<group>"; };
 		1214A815695427CB775E631C /* PlaybackSpeedTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlaybackSpeedTests.swift; sourceTree = "<group>"; };
+		179B3201AB8100DD6D002627 /* ImportSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ImportSheet.swift; sourceTree = "<group>"; };
 		24C76C8ECD124BA82DB5BCB1 /* Models.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Models.swift; sourceTree = "<group>"; };
 		25FFA4CC67EBB52424B76D6F /* AppLanguage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppLanguage.swift; sourceTree = "<group>"; };
 		26FECC6A02629D8B97A417A4 /* TransportBar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TransportBar.swift; sourceTree = "<group>"; };
@@ -257,6 +259,7 @@
 				25FFA4CC67EBB52424B76D6F /* AppLanguage.swift */,
 				EA51F35BC13CDDCCA5D760E2 /* ContentView.swift */,
 				F951D50A80A918FA0F555F77 /* ExportSheet.swift */,
+				179B3201AB8100DD6D002627 /* ImportSheet.swift */,
 				978B0FE18B0A0287C4A92979 /* LibraryFiles.swift */,
 				24C76C8ECD124BA82DB5BCB1 /* Models.swift */,
 				EC4BDAF9378EF8530EF2C5B2 /* SeedData.swift */,
@@ -456,6 +459,7 @@
 				62149C14735F17A90B8B122E /* ExportSheet.swift in Sources */,
 				998790B7CA3E3B8631F6A970 /* Exporter.swift in Sources */,
 				0D0E9FA5BC64B881831742AB /* Grid.swift in Sources */,
+				217A4F1F18517DE6727E057D /* ImportSheet.swift in Sources */,
 				1F38E070EA90CE1EB39D9AAE /* LibraryFiles.swift in Sources */,
 				CD67875780DE0E8EEC5B83B1 /* Models.swift in Sources */,
 				B32C589DECFCB6212C0EC842 /* MultitrackPlayer.swift in Sources */,

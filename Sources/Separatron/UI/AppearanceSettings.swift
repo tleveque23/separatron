@@ -58,7 +58,7 @@ private struct AccentPreview: View {
             .padding(.bottom, Space.sm)
             sidebarRow("All", symbol: "music.note.list", selected: true)
             sidebarRow("Recent", symbol: "clock", selected: false)
-            sidebarRow("Separated", symbol: "square.3.layers.3d", selected: false)
+            sidebarRow("Practice", symbol: "music.note.square.stack", selected: false)
             Spacer(minLength: 0)
         }
         .padding(Space.sm)

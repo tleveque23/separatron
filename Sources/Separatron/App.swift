@@ -34,6 +34,10 @@ struct SeparatronApp: App {
             CommandGroup(replacing: .newItem) {
                 Button("Import…") { model.chooseFilesToImport() }
                     .keyboardShortcut("o")
+                Button("New Playlist") { model.newPlaylist() }
+                    .keyboardShortcut("n")
+                Button("Delete Playlist…") { model.pendingPlaylistDeletion = model.selectedPlaylist }
+                    .disabled(model.selectedPlaylist == nil)
             }
             CommandGroup(after: .importExport) {
                 Button("Export…") { model.exporting = model.selectedSong }
@@ -61,6 +65,14 @@ struct SeparatronApp: App {
                 }
                 .keyboardShortcut("r", modifiers: [.command, .shift])
                 .disabled(model.selectedSong == nil)
+                Divider()
+                AddToPlaylistMenu(songs: model.selectedSong.map { [$0] } ?? [])
+                    .environment(model)
+                Button("Remove from Playlist") {
+                    if let song = model.selectedSong, let playlist = model.selectedPlaylist { model.remove(song, from: playlist) }
+                }
+                .keyboardShortcut(.delete, modifiers: [.command, .option])
+                .disabled(model.selectedSong == nil || model.selectedPlaylist == nil)
             }
             CommandMenu("Playback") {
                 Button(model.player.isPlaying ? "Pause" : "Play") {
@@ -251,7 +263,7 @@ nonisolated enum Store {
 
     static func makeContainer() -> ModelContainer {
         do {
-            return try ModelContainer(for: Song.self, Stem.self, configurations: ModelConfiguration(url: url))
+            return try ModelContainer(for: Song.self, Stem.self, Playlist.self, configurations: ModelConfiguration(url: url))
         } catch {
             fatalError("Could not open the database at \(url.path): \(error)")
         }

@@ -25,6 +25,20 @@ public enum LibraryRules {
         }
     }
 
+    /// An artist or other optional text: trimmed, single spaces, empty when blank.
+    public static func cleanText(_ text: String) -> String {
+        text.split(whereSeparator: \.isWhitespace).joined(separator: " ")
+    }
+
+    /// `base`, or `base 2`, `base 3`… when that name is taken.
+    public static func uniqueName(_ base: String, taken: [String]) -> String {
+        let used = Set(taken.map { $0.lowercased() })
+        guard used.contains(base.lowercased()) else { return base }
+        var number = 2
+        while used.contains("\(base) \(number)".lowercased()) { number += 1 }
+        return "\(base) \(number)"
+    }
+
     /// Trims spaces, collapses inner runs, and falls back to "Untitled".
     public static func cleanTitle(_ text: String) -> String {
         let words = text.split(whereSeparator: \.isWhitespace)

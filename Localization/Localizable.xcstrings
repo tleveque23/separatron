@@ -209,6 +209,16 @@
         }
       }
     },
+    "Add to Playlist" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajouter à la liste de lecture"
+          }
+        }
+      }
+    },
     "Added" : {
       "localizations" : {
         "fr" : {
@@ -409,6 +419,16 @@
         }
       }
     },
+    "Choose" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choisir"
+          }
+        }
+      }
+    },
     "Choose a song in the list to see and mix its tracks." : {
       "localizations" : {
         "fr" : {
@@ -425,16 +445,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Changez de filtre pour voir les autres morceaux."
-          }
-        }
-      }
-    },
-    "Choose how many tracks to extract." : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Choisissez combien de pistes extraire."
           }
         }
       }
@@ -539,6 +549,16 @@
         }
       }
     },
+    "Delete Playlist…" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Supprimer la liste de lecture…"
+          }
+        }
+      }
+    },
     "Delete Song…" : {
       "localizations" : {
         "fr" : {
@@ -555,6 +575,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Supprimer tous les modèles téléchargés ?"
+          }
+        }
+      }
+    },
+    "Delete the playlist “%@”?" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Supprimer la liste de lecture « %@ » ?"
           }
         }
       }
@@ -615,6 +645,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Glissez des fichiers audio ici, ou importez-les."
+          }
+        }
+      }
+    },
+    "Drag songs onto the playlist in the sidebar, or choose Add to Playlist in a song’s menu." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Glissez des morceaux sur la liste dans la barre latérale, ou choisissez Ajouter à la liste de lecture dans le menu d’un morceau."
           }
         }
       }
@@ -929,12 +969,32 @@
         }
       }
     },
+    "Import %lld Songs and Separate" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Importer et séparer %lld morceaux"
+          }
+        }
+      }
+    },
     "Import Songs" : {
       "localizations" : {
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Importer des morceaux"
+          }
+        }
+      }
+    },
+    "Import and Separate" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Importer et séparer"
           }
         }
       }
@@ -1129,6 +1189,46 @@
         }
       }
     },
+    "Name" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nom"
+          }
+        }
+      }
+    },
+    "New Playlist" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nouvelle liste de lecture"
+          }
+        }
+      }
+    },
+    "New Playlist with Song" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nouvelle liste avec ce morceau"
+          }
+        }
+      }
+    },
+    "New playlist (⌘N)" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nouvelle liste de lecture (⌘N)"
+          }
+        }
+      }
+    },
     "Next Track" : {
       "localizations" : {
         "fr" : {
@@ -1175,6 +1275,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aucun morceau ici"
+          }
+        }
+      }
+    },
+    "No Songs in This Playlist" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucun morceau dans cette liste"
           }
         }
       }
@@ -1285,6 +1395,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Seuls les fichiers audio lisibles (MP3, WAV, AIFF, M4A, FLAC, CAF) sont acceptés.\n\n%@"
+          }
+        }
+      }
+    },
+    "Optional" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Facultatif"
           }
         }
       }
@@ -1435,6 +1555,36 @@
         }
       }
     },
+    "Playlist" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Liste de lecture"
+          }
+        }
+      }
+    },
+    "Playlists" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Listes de lecture"
+          }
+        }
+      }
+    },
+    "Practice" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pratique"
+          }
+        }
+      }
+    },
     "Preparing the separation engine…" : {
       "localizations" : {
         "fr" : {
@@ -1505,16 +1655,6 @@
         }
       }
     },
-    "Ready to Separate" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Prêt à séparer"
-          }
-        }
-      }
-    },
     "Recent" : {
       "localizations" : {
         "fr" : {
@@ -1545,12 +1685,32 @@
         }
       }
     },
+    "Remove from Playlist" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Retirer de la liste de lecture"
+          }
+        }
+      }
+    },
     "Rename" : {
       "localizations" : {
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Renommer"
+          }
+        }
+      }
+    },
+    "Rename Playlist" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Renommer la liste de lecture"
           }
         }
       }
@@ -1645,16 +1805,6 @@
         }
       }
     },
-    "Separated" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Séparés"
-          }
-        }
-      }
-    },
     "Separating" : {
       "localizations" : {
         "fr" : {
@@ -1701,6 +1851,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "La séparation a échoué"
+          }
+        }
+      }
+    },
+    "Separation Stopped" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Séparation arrêtée"
           }
         }
       }
@@ -2027,12 +2187,32 @@
         }
       }
     },
+    "The songs stay in the library." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les morceaux restent dans la bibliothèque."
+          }
+        }
+      }
+    },
     "They download again at the next separation." : {
       "localizations" : {
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ils seront téléchargés de nouveau à la prochaine séparation."
+          }
+        }
+      }
+    },
+    "This song has no tracks yet. Choose how many to extract." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce morceau n’a pas encore de pistes. Choisissez combien en extraire."
           }
         }
       }
@@ -2203,6 +2383,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sans titre"
+          }
+        }
+      }
+    },
+    "Untitled Playlist" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Liste sans titre"
           }
         }
       }

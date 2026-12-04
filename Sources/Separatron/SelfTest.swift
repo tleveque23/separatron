@@ -48,7 +48,6 @@ enum SelfTest {
             try? context.save()
             check("a song keeps its 12 tracks", song.stems.count == 12)
             check("tracks come in mixer order", song.orderedStems.compactMap(\.kind) == SeparationPreset.maximum.finalStems)
-            check("the Separated filter shows it", SidebarItem.separated.includes(song))
             check("the Recent filter shows a new song", SidebarItem.recent.includes(song))
 
             model.selection = song.id
@@ -107,6 +106,56 @@ enum SelfTest {
         let leftovers = (try? FileManager.default.contentsOfDirectory(atPath: Store.libraryRoot.appending(path: "songs").path)) ?? []
         check("a failed import leaves no folder", leftovers.count == 2, "\(leftovers.count) folders")
         model.importFailures = []
+
+        // Import sheet: a draft per file, filled from it; the person's title, artist, and preset win.
+        let (drafts, draftFailures) = await model.makeDrafts([wav, text])
+        check("the import sheet gets a draft per audio file", drafts.map(\.title) == ["Ma chanson test"] && draftFailures == ["notes.txt"])
+        if var draft = drafts.first {
+            draft.title = "  Mon   titre "
+            draft.artist = " Les Cowboys  Fringants "
+            let edited = await model.importFiles([draft], preset: .fast).first
+            check("the title and artist typed in the sheet are kept", edited?.title == "Mon titre" && edited?.artist == "Les Cowboys Fringants", "\(edited?.title ?? "") / \(edited?.artist ?? "")")
+            check("the preset chosen in the sheet is kept", edited?.preset == .fast)
+            if let edited { model.delete(edited) }
+        }
+        await model.requestImport([wav])
+        check("importing opens the sheet with the default preset", model.importDrafts.count == 1 && model.importPreset == model.defaultPreset)
+        model.cancelImport()
+        check("Cancel closes the sheet", model.importDrafts.isEmpty && model.importFailures.isEmpty)
+
+        // Playlists.
+        let first = model.newPlaylist()
+        check("a new playlist is shown, ready to name", model.selectedPlaylist === first && model.renamingPlaylist == first.persistentModelID && first.name == "Untitled Playlist")
+        let second = model.newPlaylist()
+        check("a second new playlist gets a number", second.name == "Untitled Playlist 2")
+        model.rename(first, to: "  Pratique   du soir ")
+        check("renaming a playlist cleans the name", first.name == "Pratique du soir" && model.renamingPlaylist == nil)
+        model.rename(first, to: "   ")
+        check("a blank name keeps the old one", first.name == "Pratique du soir")
+        if let song {
+            model.add([song, song], to: first)
+            model.add([song], to: first)
+            check("a song joins a playlist once", first.songs.count == 1)
+            check("the playlist page shows its songs only", SidebarItem.playlist(first.persistentModelID).includes(song) && !SidebarItem.playlist(second.persistentModelID).includes(song))
+            check("a dragged song is found by its id", model.songs(withIDs: [song.uuid.uuidString]).first === song)
+            model.sidebar = .playlist(first.persistentModelID)
+            let joined = await model.importFiles([wav]).first
+            check("a song imported in a playlist joins it", first.songs.contains { $0 === joined })
+            model.remove(song, from: first)
+            check("removing a song from a playlist keeps it in the library", !first.songs.contains { $0 === song } && model.songs(withIDs: [song.uuid.uuidString]).count == 1)
+            if let joined {
+                let saved = DeletedSong(joined)
+                model.delete(joined)
+                check("a deleted song leaves its playlists", first.songs.isEmpty)
+                model.restore(saved, from: nil)
+                check("undoing the deletion puts it back in its playlists", first.songs.count == 1 && first.songs.first?.uuid == saved.uuid)
+                if let back = model.selectedSong { model.delete(back) }
+            }
+        }
+        model.delete(second)
+        model.delete(first)
+        check("deleting the playlist on screen goes back to All", model.sidebar == .all && model.playlists.isEmpty)
+        check("deleting a playlist keeps its songs", song.map { model.songs(withIDs: [$0.uuid.uuidString]).count == 1 } ?? false)
 
         guard let song else { return }
         model.rename(song, to: "   Nouveau   titre ")

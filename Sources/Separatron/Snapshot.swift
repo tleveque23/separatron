@@ -8,7 +8,7 @@ import SwiftUI
 /// settings-<tab>-light.png and settings-<tab>-dark.png for every Settings tab, then quits.
 /// Each PNG gets a <page>-<mode>-layout.json with the grid probes (tools/check-layout.swift).
 /// APP_SNAPSHOT_PAGES=all,starred limits the pages. Add "settings" to include Settings,
-/// "export" for the export sheet. APP_SNAPSHOT_IMPORT=<audio file> imports it and captures the list.
+/// "export" for the export sheet, "importsheet" for the import sheet, "playlist" for the first playlist. APP_SNAPSHOT_IMPORT=<audio file> imports it and captures the list.
 /// Add APP_ACCENT=<id> to see the pages in another accent.
 enum Snapshot {
     static func runIfRequested(model: AppModel, openSettings: OpenSettingsAction) {
@@ -33,10 +33,12 @@ enum Snapshot {
             try? await Task.sleep(for: .seconds(1.5))
             for mode in ["light", "dark"] {
                 NSApp.appearance = NSAppearance(named: mode == "light" ? .aqua : .darkAqua)
-                for page in SidebarItem.allCases where only?.contains(page.rawValue) ?? true {
+                // The filters, then the first playlist of the seed data.
+                let pages = SidebarItem.filters + model.playlists.prefix(1).map { SidebarItem.playlist($0.persistentModelID) }
+                for page in pages where only?.contains(page.name) ?? true {
                     model.sidebar = page
                     try? await Task.sleep(for: .seconds(0.8))
-                    capture(to: "\(dir)/\(page.rawValue)-\(mode).png")
+                    capture(to: "\(dir)/\(page.name)-\(mode).png")
                 }
             }
             // A song just imported, at the top of the list (APP_SNAPSHOT_IMPORT=<audio file>).
@@ -48,6 +50,23 @@ enum Snapshot {
                     try? await Task.sleep(for: .seconds(1.5))
                     capture(to: "\(dir)/import-\(mode).png")
                 }
+            }
+            // The import sheet, with two files.
+            if only?.contains("importsheet") == true {
+                model.sidebar = .all
+                model.importPreset = model.defaultPreset
+                model.importDrafts = [
+                    ImportDraft(url: URL(fileURLWithPath: "/Music/05 La Fin Du Show.flac"), title: "La Fin Du Show", artist: "Les Cowboys Fringants"),
+                    ImportDraft(url: URL(fileURLWithPath: "/Music/demo_take_3.wav"), title: "demo take 3", artist: ""),
+                ]
+                try? await Task.sleep(for: .seconds(1))
+                for mode in ["light", "dark"] {
+                    NSApp.appearance = NSAppearance(named: mode == "light" ? .aqua : .darkAqua)
+                    try? await Task.sleep(for: .seconds(0.8))
+                    capture(to: "\(dir)/importsheet-\(mode).png", window: NSApp.windows.first(where: \.isSheet))
+                }
+                model.cancelImport()
+                try? await Task.sleep(for: .seconds(0.5))
             }
             // The export sheet, on the selected song (APP_SEED_SELECT picks it).
             if only?.contains("export") == true {
