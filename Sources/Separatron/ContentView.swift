@@ -415,6 +415,17 @@ struct SongDetail: View {
             ContentUnavailableView("No Song Chosen", systemImage: "music.note",
                                    description: Text("Choose a song in the list to see and mix its tracks."))
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
+                // The same buttons, dimmed: without them the list's + moves to the window's far right.
+                .toolbar {
+                    ToolbarItem {
+                        Button("Separate", systemImage: "square.3.layers.3d") {}
+                            .disabled(true)
+                    }
+                    ToolbarItem {
+                        Button("Export", systemImage: "square.and.arrow.up") {}
+                            .disabled(true)
+                    }
+                }
                 .onAppear { model.player.load(nil) }
         }
     }

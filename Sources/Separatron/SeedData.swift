@@ -104,7 +104,9 @@ enum SeedData {
         practice.songs = fetched.filter { ["Bohemian Rhapsody", "Take Five"].contains($0.title) }
         try? context.save()
         // APP_SEED_SELECT=<title> picks the song shown in the detail, to snapshot its state.
+        // APP_SEED_SELECT=none chooses no song.
         let wanted = ProcessInfo.processInfo.environment["APP_SEED_SELECT"]
+        if wanted == "none" { return }
         let songs = (try? context.fetch(FetchDescriptor<Song>(sortBy: [SortDescriptor(\.createdAt, order: .reverse)]))) ?? []
         if let song = songs.first(where: { $0.title == wanted }) ?? songs.first {
             model.selection = song.id

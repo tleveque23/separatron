@@ -27,7 +27,7 @@ SwiftData database and no server.
 - Unit tests: `swift test --scratch-path ~/Library/Developer/Separatron/test-build`.
 - Self-test (the app's real functions on a /tmp store): `tools/selftest.sh`. Exit 0 when every check passes. Add a check for every story with logic in `SelfTest.swift`.
 - After every UI change, take snapshots with sample data and look at them: `tools/snap.sh`.
-  `APP_SEED_SELECT="Take Five" tools/snap.sh` shows that sample song in the detail (failed, queued, not separated states).
+  `APP_SEED_SELECT="Take Five" tools/snap.sh` shows that sample song in the detail (failed, queued, not separated states); `APP_SEED_SELECT=none` chooses no song.
   It writes `/tmp/Separatron-shots/<page>-light.png` and `-dark.png` for every sidebar page, and `settings-<tab>-light.png` and `-dark.png` for every Settings tab, then quits. `APP_SNAPSHOT_PAGES=all,settings tools/snap.sh` limits the pages.
   For a panel, sheet, or popover, add a capture to `Snapshot.swift` like the Settings loop.
 - Snapshots, seed data, and the self-test refuse to run without `APP_STORE` in /tmp.
