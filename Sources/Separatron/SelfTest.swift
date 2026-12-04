@@ -162,10 +162,17 @@ enum SelfTest {
         check("deleting a playlist keeps its songs", song.map { model.songs(withIDs: [$0.uuid.uuidString]).count == 1 } ?? false)
 
         guard let song else { return }
-        model.rename(song, to: "   Nouveau   titre ")
-        check("renaming cleans the title", song.title == "Nouveau titre", song.title)
-        model.rename(song, to: "  ")
-        check("an empty name becomes Untitled", song.title == "Untitled", song.title)
+        // Edit Song: title and artist, cleaned; the sheet closes on save.
+        model.editingSong = song
+        model.edit(song, title: "   Nouveau   titre ", artist: "  Les   Cowboys Fringants ")
+        check("editing a song cleans its title and artist", song.title == "Nouveau titre" && song.artist == "Les Cowboys Fringants", "\(song.title) / \(song.artist)")
+        check("saving closes the Edit Song sheet", model.editingSong == nil)
+        model.edit(song, title: "  ", artist: "  ")
+        check("an empty name becomes Untitled and a blank artist stays empty", song.title == "Untitled" && song.artist.isEmpty, "\(song.title) / \(song.artist)")
+        // The artist field suggests the library's artists that match what is typed.
+        song.artist = "Les Cowboys Fringants"
+        let suggested = LibraryRules.artistSuggestions(for: "cow", among: model.artists)
+        check("the artist field suggests the library's artists", suggested == ["Les Cowboys Fringants"], "\(suggested)")
 
         model.searchText = "piste"
         check("search finds the folder song", LibraryRules.matches(model.searchText, title: "Piste 2", artist: ""))

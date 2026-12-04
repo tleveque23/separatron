@@ -779,6 +779,26 @@
         }
       }
     },
+    "Edit Song" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modifier le morceau"
+          }
+        }
+      }
+    },
+    "Edit Song…" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modifier le morceau…"
+          }
+        }
+      }
+    },
     "Engine" : {
       "localizations" : {
         "fr" : {
@@ -1775,16 +1795,6 @@
         }
       }
     },
-    "Rename" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Renommer"
-          }
-        }
-      }
-    },
     "Rename Playlist" : {
       "localizations" : {
         "fr" : {
@@ -1841,6 +1851,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Droite %lld %%"
+          }
+        }
+      }
+    },
+    "Save" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enregistrer"
           }
         }
       }

@@ -33,6 +33,7 @@
 		998790B7CA3E3B8631F6A970 /* Exporter.swift in Sources */ = {isa = PBXBuildFile; fileRef = C5FE83B7FD5C92186AA0A054 /* Exporter.swift */; };
 		9F1BBE9A35DBBD251D161217 /* AddSongsSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 93FB9A4D820FF6994890728C /* AddSongsSheet.swift */; };
 		A4B585C066B342834D99B2BA /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = D80280FB2147FD60CA2CF26D /* Theme.swift */; };
+		AAEA91D302F6FDD622BF624E /* EditSongSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = C9C38DD5E1E2A033D8D83F3D /* EditSongSheet.swift */; };
 		B0E7B96C2D69DAB913D115BE /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 0A176BBBCDD50091320C57FC /* Localizable.xcstrings */; };
 		B26E7627550B48625FF8BE1B /* SelfTest.swift in Sources */ = {isa = PBXBuildFile; fileRef = 818A931B11B03DE524BA0EBE /* SelfTest.swift */; };
 		B32C589DECFCB6212C0EC842 /* MultitrackPlayer.swift in Sources */ = {isa = PBXBuildFile; fileRef = DE3C226213D29CDF49602D67 /* MultitrackPlayer.swift */; };
@@ -132,6 +133,7 @@
 		C3F099C14037477CBF027C81 /* ExportTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExportTests.swift; sourceTree = "<group>"; };
 		C5FE83B7FD5C92186AA0A054 /* Exporter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Exporter.swift; sourceTree = "<group>"; };
 		C77A666768D4DD38F97FD89A /* PeaksTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PeaksTests.swift; sourceTree = "<group>"; };
+		C9C38DD5E1E2A033D8D83F3D /* EditSongSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EditSongSheet.swift; sourceTree = "<group>"; };
 		CA33C8F7D8F3FFD1074C179A /* Waveform.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Waveform.swift; sourceTree = "<group>"; };
 		D3B942CFE9286BE7CB534570 /* ProcessRunner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProcessRunner.swift; sourceTree = "<group>"; };
 		D80280FB2147FD60CA2CF26D /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Theme.swift; sourceTree = "<group>"; };
@@ -261,6 +263,7 @@
 				E524A75F1E7B40C2E856DE5D /* App.swift */,
 				25FFA4CC67EBB52424B76D6F /* AppLanguage.swift */,
 				EA51F35BC13CDDCCA5D760E2 /* ContentView.swift */,
+				C9C38DD5E1E2A033D8D83F3D /* EditSongSheet.swift */,
 				F951D50A80A918FA0F555F77 /* ExportSheet.swift */,
 				179B3201AB8100DD6D002627 /* ImportSheet.swift */,
 				978B0FE18B0A0287C4A92979 /* LibraryFiles.swift */,
@@ -459,6 +462,7 @@
 				477B2F2D0A22FAEA32143BF5 /* AppLanguage.swift in Sources */,
 				2328EA0268F24B9CEB7C620C /* AppearanceSettings.swift in Sources */,
 				62F9E36FE4AD4D660848128C /* ContentView.swift in Sources */,
+				AAEA91D302F6FDD622BF624E /* EditSongSheet.swift in Sources */,
 				5B1625BA43FA3577CE139075 /* EngineRuntime.swift in Sources */,
 				62149C14735F17A90B8B122E /* ExportSheet.swift in Sources */,
 				998790B7CA3E3B8631F6A970 /* Exporter.swift in Sources */,

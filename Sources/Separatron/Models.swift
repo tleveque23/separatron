@@ -211,8 +211,8 @@ final class AppModel {
     var selection: PersistentIdentifier?
     var searchText = ""
     var showInspector = false
-    /// The song whose title is being edited in the list.
-    var renaming: PersistentIdentifier?
+    /// The song open in the Edit Song sheet.
+    var editingSong: Song?
     /// The song waiting for the person to confirm its deletion.
     var pendingDeletion: Song?
     /// Number of files still being copied in.
@@ -533,10 +533,18 @@ final class AppModel {
 
     // MARK: Edit
 
-    func rename(_ song: Song, to title: String) {
+    /// Saves the title and artist typed in the Edit Song sheet, cleaned.
+    func edit(_ song: Song, title: String, artist: String) {
         song.title = LibraryRules.cleanTitle(title)
-        renaming = nil
+        song.artist = LibraryRules.cleanText(artist)
+        editingSong = nil
         try? context.save()
+    }
+
+    /// Every artist in the library, for the artist field's suggestions.
+    var artists: [String] {
+        let songs = (try? context.fetch(FetchDescriptor<Song>())) ?? []
+        return songs.map(\.artist)
     }
 
     /// Asks first when Settings say so, then deletes.
@@ -553,7 +561,7 @@ final class AppModel {
         let saved = DeletedSong(song)
         let folder = song.folder.url
         if selection == song.id { selection = nil }
-        if renaming == song.id { renaming = nil }
+        if editingSong === song { editingSong = nil }
         pendingDeletion = nil
         context.delete(song)
         try? context.save()

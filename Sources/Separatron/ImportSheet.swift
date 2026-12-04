@@ -15,7 +15,7 @@ struct ImportSheet: View {
                 ForEach($model.importDrafts) { $draft in
                     Section {
                         TextField("Title", text: $draft.title)
-                        TextField("Artist", text: $draft.artist, prompt: Text("Optional"))
+                        ArtistField(text: $draft.artist)
                     } header: {
                         Label(draft.url.lastPathComponent, systemImage: "music.note")
                             .lineLimit(1)

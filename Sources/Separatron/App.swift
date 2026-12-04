@@ -49,9 +49,10 @@ struct SeparatronApp: App {
             }
             CommandGroup(after: .pasteboard) {
                 Divider()
-                Button("Rename") {
-                    model.renaming = model.selection
+                Button("Edit Song…") {
+                    model.editingSong = model.selectedSong
                 }
+                .keyboardShortcut("i")
                 .disabled(model.selectedSong == nil)
                 Button("Delete Song…") {
                     // Command-Delete in a text field deletes to the start of the line.

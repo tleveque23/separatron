@@ -47,3 +47,15 @@ func search(_ query: String, expected: Bool) {
     #expect(LibraryRules.cleanText("  Les   Cowboys Fringants ") == "Les Cowboys Fringants")
     #expect(LibraryRules.cleanText("   ") == "")
 }
+
+@Test func artistSuggestionsMatchWhatIsTyped() {
+    let artists = ["Les Cowboys Fringants", "Queen", "les cowboys fringants", "Céline Dion", "Eagles", "", "The Dave Brubeck Quartet"]
+    #expect(LibraryRules.artistSuggestions(for: "", among: artists).isEmpty)
+    #expect(LibraryRules.artistSuggestions(for: "cow", among: artists) == ["Les Cowboys Fringants"])
+    #expect(LibraryRules.artistSuggestions(for: "celine", among: artists) == ["Céline Dion"])
+    // A word that starts with the text comes before a name that only contains it.
+    #expect(LibraryRules.artistSuggestions(for: "e", among: artists) == ["Eagles", "Céline Dion", "Les Cowboys Fringants", "Queen", "The Dave Brubeck Quartet"])
+    // The exact name already typed needs no suggestion.
+    #expect(LibraryRules.artistSuggestions(for: "queen ", among: artists).isEmpty)
+    #expect(LibraryRules.artistSuggestions(for: "zzz", among: artists).isEmpty)
+}

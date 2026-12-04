@@ -8,7 +8,7 @@ import SwiftUI
 /// settings-<tab>-light.png and settings-<tab>-dark.png for every Settings tab, then quits.
 /// Each PNG gets a <page>-<mode>-layout.json with the grid probes (tools/check-layout.swift).
 /// APP_SNAPSHOT_PAGES=all,starred limits the pages. Add "settings" to include Settings,
-/// "export" for the export sheet, "importsheet" for the import sheet, "addsongs" for a playlist's Add Songs sheet, "playlist" for the first playlist. APP_SNAPSHOT_IMPORT=<audio file> imports it and captures the list.
+/// "export" for the export sheet, "importsheet" for the import sheet, "addsongs" for a playlist's Add Songs sheet, "editsong" for the Edit Song sheet and its artist suggestions, "playlist" for the first playlist. APP_SNAPSHOT_IMPORT=<audio file> imports it and captures the list.
 /// Add APP_ACCENT=<id> to see the pages in another accent.
 enum Snapshot {
     static func runIfRequested(model: AppModel, openSettings: OpenSettingsAction) {
@@ -81,6 +81,32 @@ enum Snapshot {
                 model.addingSongsTo = nil
                 try? await Task.sleep(for: .seconds(0.5))
             }
+            // The Edit Song sheet on the selected song, then its artist suggestions after typing "e".
+            if only?.contains("editsong") == true, let song = model.selectedSong {
+                model.sidebar = .all
+                model.editingSong = song
+                try? await Task.sleep(for: .seconds(1))
+                for mode in ["light", "dark"] {
+                    NSApp.appearance = NSAppearance(named: mode == "light" ? .aqua : .darkAqua)
+                    try? await Task.sleep(for: .seconds(0.8))
+                    capture(to: "\(dir)/editsong-\(mode).png", window: NSApp.windows.first(where: \.isSheet))
+                }
+                if let sheet = NSApp.windows.first(where: \.isSheet),
+                   let artist = textFields(in: sheet.contentView).dropFirst().first {
+                    sheet.makeFirstResponder(artist)
+                    if let editor = sheet.firstResponder as? NSTextView {
+                        editor.selectAll(nil)
+                        editor.insertText("e", replacementRange: editor.selectedRange())
+                    }
+                    try? await Task.sleep(for: .seconds(1))
+                    // The suggestions open in a window of their own.
+                    let popup = NSApp.windows.first { $0.isVisible && $0 !== sheet && !$0.canBecomeMain && $0.frame.maxY <= sheet.frame.maxY && $0.frame.height > 20 }
+                    print("SNAPSHOT suggestions window: \(popup.map { "\($0.className) \($0.frame)" } ?? "none")")
+                    if let popup { capture(to: "\(dir)/editsong-suggestions.png", window: popup) }
+                }
+                model.editingSong = nil
+                try? await Task.sleep(for: .seconds(0.5))
+            }
             // The export sheet, on the selected song (APP_SEED_SELECT picks it).
             if only?.contains("export") == true {
                 model.sidebar = .all
@@ -120,6 +146,13 @@ enum Snapshot {
     /// permission for the app that started this one (your terminal, or Claude).
     /// Without it, falls back to drawing the view hierarchy, which leaves
     /// sidebars and glass blank.
+    /// The text fields of a view, in order.
+    private static func textFields(in view: NSView?) -> [NSTextField] {
+        guard let view else { return [] }
+        let own = (view as? NSTextField).map { $0.isEditable ? [$0] : [] } ?? []
+        return own + view.subviews.flatMap { textFields(in: $0) }
+    }
+
     private static func capture(to path: String, window: NSWindow? = nil) {
         // Another app can hide this one while snapshots run (computer use hides
         // apps it does not control). Hidden windows cannot be captured.

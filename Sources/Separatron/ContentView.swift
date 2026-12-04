@@ -27,6 +27,9 @@ struct ContentView: View {
             ImportSheet()
                 .environment(model)
         }
+        .sheet(item: $model.editingSong) { song in
+            EditSongSheet(song: song)
+        }
         .sheet(item: $model.addingSongsTo) { playlist in
             AddSongsSheet(playlist: playlist)
                 .environment(model)
@@ -193,7 +196,7 @@ struct SongList: View {
                 // The list's own drag: a row drags without being selected first.
                 .itemProvider { NSItemProvider(object: song.uuid.uuidString as NSString) }
                 .contextMenu {
-                    Button("Rename") { model.renaming = song.id }
+                    Button("Edit Song…") { model.editingSong = song }
                     Button("Show in Finder") { model.revealInFinder(song) }
                     Button("Export…") { model.exporting = song }
                         .disabled(!model.canExport(song))
@@ -220,8 +223,8 @@ struct SongList: View {
         // Building the list again when the top song changes sizes every row afresh.
         .id(visible.first?.id)
         .onKeyPress(.return) {
-            guard model.renaming == nil, let id = model.selection else { return .ignored }
-            model.renaming = id
+            guard let song = model.selectedSong else { return .ignored }
+            model.editingSong = song
             return .handled
         }
         .onDeleteCommand {
@@ -299,40 +302,20 @@ struct SongList: View {
 }
 
 struct SongRow: View {
-    @Environment(AppModel.self) private var model
-    @FocusState private var titleFocused: Bool
-    @State private var draft = ""
     let song: Song
-
-    private var isRenaming: Bool { model.renaming == song.id }
 
     var body: some View {
         VStack(alignment: .leading, spacing: Space.xs) {
-            if isRenaming {
-                TextField("Title", text: $draft)
-                    .textFieldStyle(.plain)
-                    .focused($titleFocused)
-                    .onSubmit { model.rename(song, to: draft) }
-                    .onExitCommand { model.renaming = nil }
-                    .onChange(of: titleFocused) { _, focused in
-                        if !focused && isRenaming { model.rename(song, to: draft) }
-                    }
-                    .onAppear {
-                        draft = song.title
-                        titleFocused = true
-                    }
-            } else {
-                HStack(spacing: Space.xs) {
-                    Text(song.title)
+            HStack(spacing: Space.xs) {
+                Text(song.title)
+                    .lineLimit(1)
+                    .layoutPriority(1)
+                if !song.artist.isEmpty {
+                    Text("·")
+                        .foregroundStyle(.secondary)
+                    Text(song.artist)
+                        .foregroundStyle(.secondary)
                         .lineLimit(1)
-                        .layoutPriority(1)
-                    if !song.artist.isEmpty {
-                        Text("·")
-                            .foregroundStyle(.secondary)
-                        Text(song.artist)
-                            .foregroundStyle(.secondary)
-                            .lineLimit(1)
-                    }
                 }
             }
             HStack(spacing: Space.xs) {

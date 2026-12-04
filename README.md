@@ -13,7 +13,7 @@ The app is in English and French. It follows the system language, and you can ch
 
 ## What it does
 
-- **Library**: import audio files (MP3, WAV, AIFF, M4A, FLAC, CAF) from the menu or by dragging them into the window. A sheet asks for the title, the artist, and the separation preset, then the separation starts. Rename songs, edit title, artist, and notes in the inspector, search, and delete (with undo).
+- **Library**: import audio files (MP3, WAV, AIFF, M4A, FLAC, CAF) from the menu or by dragging them into the window. A sheet asks for the title, the artist, and the separation preset, then the separation starts. Edit a song's title and artist (Edit Song, with the library's artists suggested as you type), edit notes in the inspector, search, and delete (with undo).
 - **Playlists**: make your own lists in the sidebar, and add songs from a song's menu, by dragging them onto a list, or with the + button of a list, which offers the library songs not in it yet. A song can be in several lists; taking it out of a list keeps it in the library.
 - **Separation** with three presets, chosen at import, one song at a time, with progress for each step and cancel.
 - **Multitrack player**, in sync: volume, pan, and an on/off switch (M) for each track, all tracks on or off in one click, loop, seeking, and playback speed from 50 % to 150 % with the same pitch. Double-click the pan slider to center it. The drum parts (kick, snare…) fold under one Drums row with its own switch.
@@ -78,6 +78,7 @@ The scheme turns off Metal API validation: it stops PyTorch on the GPU.
 | New playlist | ⌘N |
 | Add songs to the playlist | ⇧⌘A |
 | Remove from playlist | ⌥⌘⌫ |
+| Edit song (title and artist) | ⌘I or Return |
 | Export | ⌘E |
 | Delete song | ⌘⌫ |
 | Show in Finder | ⇧⌘R |
