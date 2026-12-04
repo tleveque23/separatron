@@ -40,6 +40,10 @@ enum SeedData {
                     let stem = Stem(kind: kind)
                     context.insert(stem)
                     stem.song = song
+                    // A few mixer settings, to show muted and soloed tracks.
+                    if preset == .maximum && kind == .crash { stem.isMuted = true }
+                    if preset == .maximum && kind == .guitar { stem.volume = 0.6; stem.pan = -0.5 }
+                    if preset == .standard && (kind == .vocals || kind == .bass) { stem.isSoloed = true }
                 }
             }
         }

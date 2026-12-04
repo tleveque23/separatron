@@ -240,6 +240,15 @@ struct SongDetail: View {
                     SeparateView(song: song)
                 }
             }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .safeAreaInset(edge: .bottom, spacing: 0) {
+                if song.state != .queued && song.state != .separating {
+                    VStack(spacing: 0) {
+                        Divider()
+                        TransportBar(fallbackDuration: song.duration)
+                    }
+                }
+            }
             .navigationTitle(song.title)
             .navigationSubtitle(song.artist)
             .toolbar {
@@ -247,10 +256,28 @@ struct SongDetail: View {
                     SeparateMenu(song: song)
                 }
             }
+            // Reload the player when the song, its state, or its tracks change.
+            .onChange(of: PlayerKey(song: song), initial: true) { _, _ in
+                model.player.load(song)
+            }
         } else {
             ContentUnavailableView("Aucune sélection", systemImage: "music.note")
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .onAppear { model.player.load(nil) }
         }
+    }
+}
+
+/// What the loaded audio depends on.
+private struct PlayerKey: Equatable {
+    let id: PersistentIdentifier
+    let state: SeparationState
+    let stems: Int
+
+    init(song: Song) {
+        id = song.id
+        state = song.state
+        stems = song.stems.count
     }
 }
 
@@ -362,37 +389,73 @@ struct StemList: View {
     let song: Song
 
     var body: some View {
+        let anySolo = song.stems.contains(where: \.isSoloed)
         List(song.orderedStems) { stem in
-            StemRow(stem: stem)
+            StemRow(stem: stem, silencedBySolo: anySolo && !stem.isSoloed)
         }
         .listStyle(.inset)
     }
 }
 
 struct StemRow: View {
+    @Environment(AppModel.self) private var model
     @Bindable var stem: Stem
+    /// True when another track is soloed and this one is not.
+    let silencedBySolo: Bool
 
     var body: some View {
+        let audible = !stem.isMuted && !silencedBySolo
         HStack(spacing: Space.md) {
             Label(stem.title, systemImage: stem.kind?.symbol ?? "waveform")
                 .frame(width: 136, alignment: .leading)
+                .opacity(audible ? 1 : 0.45)
             Slider(value: $stem.volume, in: 0...1)
                 .frame(width: 96)
                 .accessibilityLabel("Volume \(stem.title)")
-            Toggle("M", isOn: $stem.isMuted)
-                .toggleStyle(.button)
-                .help("Sourdine")
-                .accessibilityLabel("Sourdine \(stem.title)")
-            Toggle("S", isOn: $stem.isSoloed)
-                .toggleStyle(.button)
-                .help("Solo")
-                .accessibilityLabel("Solo \(stem.title)")
+                .accessibilityValue(Text(stem.volume, format: .percent.precision(.fractionLength(0))))
+                .help("Volume")
+            Slider(value: $stem.pan, in: -1...1)
+                .frame(width: 56)
+                .accessibilityLabel("Panoramique \(stem.title)")
+                .help("Panoramique : double-cliquez pour centrer")
+                .onTapGesture(count: 2) { stem.pan = 0 }
+            MixToggle(letter: "M", label: "Sourdine \(stem.title)", help: "Sourdine", tint: .orange, isOn: $stem.isMuted)
+            MixToggle(letter: "S", label: "Solo \(stem.title)", help: "Solo", tint: .yellow, isOn: $stem.isSoloed)
             RoundedRectangle(cornerRadius: Space.xs)
                 .fill(.quaternary)
                 .frame(minWidth: 80, maxWidth: .infinity, minHeight: 40, maxHeight: 40)
+                .opacity(audible ? 1 : 0.45)
                 .accessibilityHidden(true)
         }
         .padding(.vertical, Space.xs)
+    }
+}
+
+/// The M and S buttons: filled with their color when on, so the state reads at a glance.
+struct MixToggle: View {
+    let letter: String
+    let label: String
+    let help: String
+    let tint: Color
+    @Binding var isOn: Bool
+
+    var body: some View {
+        Group {
+            if isOn {
+                Button(letter) { isOn = false }
+                    .buttonStyle(.borderedProminent)
+                    .tint(tint)
+                    .foregroundStyle(.black)
+            } else {
+                Button(letter) { isOn = true }
+                    .buttonStyle(.bordered)
+            }
+        }
+        .fontWeight(.semibold)
+        .frame(width: 32)
+        .help(help)
+        .accessibilityLabel(label)
+        .accessibilityAddTraits(isOn ? .isSelected : [])
     }
 }
 

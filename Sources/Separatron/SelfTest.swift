@@ -61,6 +61,7 @@ enum SelfTest {
 
             await libraryChecks(model: model)
             await separationChecks(model: model)
+            await playerChecks(model: model)
 
             print(failures == 0 ? "SELFTEST PASS \(count) checks" : "SELFTEST FAIL \(failures) of \(count) checks")
             finish(code: failures == 0 ? 0 : 1)
@@ -187,8 +188,96 @@ enum SelfTest {
         model.delete(song)
     }
 
+    /// Phase 4: the player, on a song with two FLAC tracks of 1 s and 2 s.
+    private static func playerChecks(model: AppModel) async {
+        let context = model.container.mainContext
+        let player = model.player
+        let song = Song(title: "Lecteur")
+        song.sourceExtension = "wav"
+        context.insert(song)
+        var stems: [Stem] = []
+        for (kind, seconds) in [(StemKind.bass, 1.0), (.drums, 2.0)] {
+            let stem = Stem(kind: kind)
+            context.insert(stem)
+            stem.song = song
+            stems.append(stem)
+            do {
+                try FileManager.default.createDirectory(at: song.folder.stems, withIntermediateDirectories: true)
+                try writeTone(to: song.folder.stem(kind), seconds: seconds, flac: true)
+            } catch {
+                check("FLAC test tracks are written", false, "\(error)")
+                return
+            }
+        }
+        song.state = .separated
+        try? context.save()
+
+        // Selecting the song makes the detail view load it, like a click would.
+        model.selection = song.id
+        try? await Task.sleep(for: .seconds(0.5))
+        check("selecting a song loads it in the player", player.songID == song.id)
+        check("the player loads every track", player.hasTracks && player.loadError == nil, player.loadError ?? "")
+        check("the length is the longest track", abs(player.duration - 2) < 0.01, "\(player.duration)")
+
+        player.play()
+        try? await Task.sleep(for: .seconds(0.6))
+        check("playing moves the playhead", player.isPlaying && player.position > 0.3, "\(player.position)")
+        player.pause()
+        let paused = player.position
+        try? await Task.sleep(for: .seconds(0.3))
+        check("pause holds the playhead", !player.isPlaying && abs(player.position - paused) < 0.01)
+
+        player.seek(to: 1.5)
+        check("seeking moves the playhead", abs(player.position - 1.5) < 0.01)
+        player.seek(to: 9)
+        check("seeking past the end stops at the end", abs(player.position - 2) < 0.01)
+
+        let (bass, drums) = (stems[0], stems[1])
+        bass.volume = 0.5
+        try? await Task.sleep(for: .milliseconds(50))
+        check("volume is applied (squared)", player.gain(of: bass) == 0.25, "\(player.gain(of: bass) ?? -1)")
+        drums.isSoloed = true
+        try? await Task.sleep(for: .milliseconds(50))
+        check("solo silences the other tracks", player.gain(of: bass) == 0 && player.gain(of: drums) == 1)
+        drums.isMuted = true
+        try? await Task.sleep(for: .milliseconds(50))
+        check("mute wins over solo", player.gain(of: drums) == 0)
+        drums.isSoloed = false
+        drums.isMuted = false
+        bass.pan = -1
+        try? await Task.sleep(for: .milliseconds(50))
+        check("unsoloing brings the tracks back", player.gain(of: drums) == 1 && player.gain(of: bass) == 0.25)
+
+        player.seek(to: 1.6)
+        player.play()
+        try? await Task.sleep(for: .seconds(0.9))
+        check("playback stops at the end and returns to the start", !player.isPlaying && player.position == 0, "\(player.isPlaying) \(player.position)")
+
+        player.isLooping = true
+        player.seek(to: 1.6)
+        player.play()
+        try? await Task.sleep(for: .seconds(0.9))
+        check("loop starts again from the top", player.isPlaying && player.position < 1, "\(player.isPlaying) \(player.position)")
+        player.isLooping = false
+        player.pause()
+
+        let original = Song(title: "Original")
+        original.sourceExtension = "wav"
+        context.insert(original)
+        try? FileManager.default.createDirectory(at: original.folder.url, withIntermediateDirectories: true)
+        try? writeTone(to: original.folder.original(extension: "wav"), seconds: 1)
+        model.selection = original.id
+        try? await Task.sleep(for: .seconds(0.5))
+        check("a song with no tracks plays its original", player.hasTracks && abs(player.duration - 1) < 0.01)
+
+        model.delete(original)
+        model.selection = song.id
+        model.delete(song)
+        check("deleting the loaded song unloads the player", !player.hasTracks)
+    }
+
     /// A 440 Hz tone, 44.1 kHz stereo.
-    private static func writeTone(to url: URL, seconds: Double) throws {
+    private static func writeTone(to url: URL, seconds: Double, flac: Bool = false) throws {
         let format = AVAudioFormat(standardFormatWithSampleRate: 44_100, channels: 2)!
         let frames = AVAudioFrameCount(44_100 * seconds)
         let buffer = AVAudioPCMBuffer(pcmFormat: format, frameCapacity: frames)!
@@ -199,7 +288,11 @@ enum SelfTest {
                 samples[frame] = 0.2 * sin(2 * .pi * 440 * Float(frame) / 44_100)
             }
         }
-        let file = try AVAudioFile(forWriting: url, settings: format.settings)
+        var settings = format.settings
+        if flac {
+            settings = [AVFormatIDKey: kAudioFormatFLAC, AVSampleRateKey: 44_100, AVNumberOfChannelsKey: 2]
+        }
+        let file = try AVAudioFile(forWriting: url, settings: settings)
         try file.write(from: buffer)
     }
 

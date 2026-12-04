@@ -120,6 +120,7 @@ final class AppModel {
 
     let engine: EngineRuntime
     let separation: SeparationQueue
+    let player = MultitrackPlayer()
 
     init(container: ModelContainer) {
         self.container = container
@@ -214,6 +215,7 @@ final class AppModel {
     /// selection first, so no view reads a deleted song.
     func delete(_ song: Song) {
         separation.cancel(song)
+        if player.songID == song.id { player.load(nil) }
         let folder = song.folder.url
         if selection == song.id { selection = nil }
         if renaming == song.id { renaming = nil }

@@ -57,6 +57,36 @@ struct SeparatronApp: App {
                 .keyboardShortcut("r", modifiers: [.command, .shift])
                 .disabled(model.selectedSong == nil)
             }
+            CommandMenu("Lecture") {
+                Button(model.player.isPlaying ? "Pause" : "Lire") {
+                    // Space in a text field types a space.
+                    if let text = NSApp.keyWindow?.firstResponder as? NSTextView {
+                        text.insertText(" ", replacementRange: text.selectedRange())
+                    } else {
+                        model.player.togglePlayback()
+                    }
+                }
+                .keyboardShortcut(.space, modifiers: [])
+                .disabled(!model.player.hasTracks)
+                Button("Revenir au début") {
+                    if let text = NSApp.keyWindow?.firstResponder as? NSTextView {
+                        text.moveToBeginningOfLine(nil)
+                    } else {
+                        model.player.returnToStart()
+                    }
+                }
+                .keyboardShortcut(.leftArrow)
+                .disabled(!model.player.hasTracks)
+                Button("Reculer de 5 secondes") { model.player.skip(by: -5) }
+                    .keyboardShortcut(.leftArrow, modifiers: [.command, .option])
+                    .disabled(!model.player.hasTracks)
+                Button("Avancer de 5 secondes") { model.player.skip(by: 5) }
+                    .keyboardShortcut(.rightArrow, modifiers: [.command, .option])
+                    .disabled(!model.player.hasTracks)
+                Divider()
+                Toggle("Lire en boucle", isOn: Binding(get: { model.player.isLooping }, set: { model.player.isLooping = $0 }))
+                    .keyboardShortcut("l")
+            }
             CommandMenu("Morceau") {
                 Button("Séparer") {
                     if let song = model.selectedSong {
