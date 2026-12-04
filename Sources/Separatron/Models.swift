@@ -118,8 +118,19 @@ final class AppModel {
         didSet { if !Store.isOverridden { UserDefaults.standard.set(settingsTab.rawValue, forKey: "settings.tab") } }
     }
 
+    let engine: EngineRuntime
+    let separation: SeparationQueue
+
     init(container: ModelContainer) {
         self.container = container
+        engine = EngineRuntime()
+        separation = SeparationQueue(container: container, engine: engine)
+        separation.resetInterrupted()
+    }
+
+    /// The preset chosen in Settings.
+    var defaultPreset: SeparationPreset {
+        SeparationPreset(rawValue: UserDefaults.standard.string(forKey: "defaultPreset") ?? "") ?? .standard
     }
 
     private var context: ModelContext { container.mainContext }
@@ -202,6 +213,7 @@ final class AppModel {
     /// Deletes a song, its tracks, and its folder (to the Trash). Clears the
     /// selection first, so no view reads a deleted song.
     func delete(_ song: Song) {
+        separation.cancel(song)
         let folder = song.folder.url
         if selection == song.id { selection = nil }
         if renaming == song.id { renaming = nil }

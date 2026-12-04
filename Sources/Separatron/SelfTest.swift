@@ -60,6 +60,7 @@ enum SelfTest {
             check("deleting a song removes its tracks", stems().count == stemsBefore)
 
             await libraryChecks(model: model)
+            await separationChecks(model: model)
 
             print(failures == 0 ? "SELFTEST PASS \(count) checks" : "SELFTEST FAIL \(failures) of \(count) checks")
             finish(code: failures == 0 ? 0 : 1)
@@ -126,6 +127,64 @@ enum SelfTest {
         check("deleting removes the song folder", !FileManager.default.fileExists(atPath: folder.path))
         check("deleting clears the pending question", model.pendingDeletion == nil)
         for other in fromFolder { model.delete(other) }
+    }
+
+    /// Phase 3: the queue. With SEPARATRON_TEST_AUDIO=<file>, also a real
+    /// separation with the Fast preset (needs the runtime; slow the first time).
+    private static func separationChecks(model: AppModel) async {
+        let context = model.container.mainContext
+        check("the worker script is in the app", Bundle.main.url(forResource: "separatron_worker", withExtension: "py") != nil)
+
+        let stuck = Song(title: "Interrompu")
+        stuck.state = .separating
+        context.insert(stuck)
+        model.separation.resetInterrupted()
+        check("an interrupted separation is reset on launch", stuck.state == .notSeparated)
+        model.delete(stuck)
+
+        guard let path = ProcessInfo.processInfo.environment["SEPARATRON_TEST_AUDIO"], !path.isEmpty else {
+            print("SKIP real separation: set SEPARATRON_TEST_AUDIO to an audio file")
+            return
+        }
+        guard let song = await model.importFiles([URL(fileURLWithPath: path)]).first else {
+            check("the test audio file is imported", false, path)
+            return
+        }
+        // A second song waits behind the first, then is taken out of the queue.
+        let second = Song(title: "En attente")
+        context.insert(second)
+        model.separation.separate(song, preset: .fast)
+        model.separation.separate(second, preset: .fast)
+        check("the second song waits", second.state == .queued && model.separation.isBusy(with: second))
+        model.separation.cancel(second)
+        check("cancelling a waiting song takes it out", second.state == .notSeparated && !model.separation.isBusy(with: second))
+        model.delete(second)
+
+        let started = Date.now
+        while model.separation.isBusy(with: song), Date.now.timeIntervalSince(started) < 900 {
+            try? await Task.sleep(for: .seconds(1))
+        }
+        check("the separation finishes", song.state == .separated, "\(song.state) \(song.lastError ?? "")")
+        let kinds = song.orderedStems.compactMap(\.kind)
+        check("the Fast preset gives 6 tracks", kinds == SeparationPreset.fast.finalStems, kinds.map(\.rawValue).joined(separator: ", "))
+        let files = kinds.filter { FileManager.default.fileExists(atPath: song.folder.stem($0).path) }
+        check("every track has its file", files.count == kinds.count, "\(files.count) of \(kinds.count)")
+        check("the processing time is kept", (song.processingSeconds ?? 0) > 0)
+        print("INFO separation took \(Int(Date.now.timeIntervalSince(started))) s")
+
+        model.separation.separate(song, preset: .standard)
+        try? await Task.sleep(for: .seconds(3))
+        check("a second separation is running", song.state == .separating)
+        model.separation.cancel(song)
+        let cancelled = Date.now
+        while model.separation.isBusy(with: song), Date.now.timeIntervalSince(cancelled) < 30 {
+            try? await Task.sleep(for: .milliseconds(200))
+        }
+        check("cancelling stops the separation", !model.separation.isBusy(with: song))
+        check("cancelling keeps the earlier tracks", song.state == .separated && song.stems.count == 6, "\(song.state) \(song.stems.count)")
+        let still = kinds.filter { FileManager.default.fileExists(atPath: song.folder.stem($0).path) }
+        check("the earlier track files are still there", still.count == kinds.count)
+        model.delete(song)
     }
 
     /// A 440 Hz tone, 44.1 kHz stereo.

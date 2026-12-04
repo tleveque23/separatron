@@ -1,6 +1,7 @@
 #!/bin/zsh
 # Snapshots of every page in light and dark, with seed data, on a fresh test store.
 # Usage: tools/snap.sh            all pages
+#        APP_SEED_SELECT="Take Five" tools/snap.sh   show that song in the detail
 #        APP_SNAPSHOT_PAGES=all,settings tools/snap.sh
 set -u
 app=~/Applications/Separatron.app/Contents/MacOS/Separatron

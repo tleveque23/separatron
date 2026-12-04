@@ -79,6 +79,16 @@ struct SongList: View {
                     Button("Renommer") { model.renaming = song.id }
                     Button("Afficher dans le Finder") { model.revealInFinder(song) }
                     Divider()
+                    if model.separation.isBusy(with: song) {
+                        Button("Annuler la séparation") { model.separation.cancel(song) }
+                    } else {
+                        Menu("Séparer") {
+                            ForEach(SeparationPreset.allCases) { preset in
+                                Button(preset.displayName) { model.separation.separate(song, preset: preset) }
+                            }
+                        }
+                    }
+                    Divider()
                     Button("Supprimer…", role: .destructive) { model.requestDelete(song) }
                 }
         }
@@ -221,22 +231,129 @@ struct SongDetail: View {
     var body: some View {
         if let song = model.selectedSong {
             Group {
-                if song.state == .separated {
+                switch song.state {
+                case .separated:
                     StemList(song: song)
-                } else {
-                    ContentUnavailableView {
-                        Label(song.state.displayName, systemImage: "waveform")
-                    } description: {
-                        Text("La séparation en pistes arrive dans une prochaine version.")
-                    }
+                case .queued, .separating:
+                    SeparationProgressView(song: song)
+                case .notSeparated, .failed:
+                    SeparateView(song: song)
                 }
             }
             .navigationTitle(song.title)
             .navigationSubtitle(song.artist)
+            .toolbar {
+                ToolbarItem {
+                    SeparateMenu(song: song)
+                }
+            }
         } else {
             ContentUnavailableView("Aucune sélection", systemImage: "music.note")
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
+    }
+}
+
+/// Toolbar menu: separate again with another preset, or stop.
+struct SeparateMenu: View {
+    @Environment(AppModel.self) private var model
+    let song: Song
+
+    var body: some View {
+        if model.separation.isBusy(with: song) {
+            Button("Annuler la séparation", systemImage: "stop.circle") { model.separation.cancel(song) }
+                .help("Annuler la séparation (⌘.)")
+        } else {
+            Menu("Séparer", systemImage: "square.3.layers.3d") {
+                ForEach(SeparationPreset.allCases) { preset in
+                    Button(preset.displayName) { model.separation.separate(song, preset: preset) }
+                }
+            } primaryAction: {
+                model.separation.separate(song, preset: song.preset ?? model.defaultPreset)
+            }
+            .help("Séparer en pistes (⌘↩)")
+        }
+    }
+}
+
+/// A song with no tracks yet, or whose separation failed.
+struct SeparateView: View {
+    @Environment(AppModel.self) private var model
+    @State private var preset: SeparationPreset?
+    let song: Song
+
+    var body: some View {
+        let chosen = preset ?? song.preset ?? model.defaultPreset
+        let failed = song.state == .failed
+        ContentUnavailableView {
+            Label(failed ? "La séparation a échoué" : "Prêt à séparer",
+                  systemImage: failed ? "exclamationmark.triangle" : "square.3.layers.3d")
+        } description: {
+            if failed, let error = song.lastError {
+                Text(error)
+                    .textSelection(.enabled)
+            } else {
+                Text("Choisissez combien de pistes extraire.")
+            }
+        } actions: {
+            VStack(spacing: Space.md) {
+                Picker("Préréglage", selection: Binding(get: { chosen }, set: { preset = $0 })) {
+                    ForEach(SeparationPreset.allCases) { preset in
+                        Text(preset.displayName).tag(preset)
+                    }
+                }
+                .pickerStyle(.segmented)
+                .labelsHidden()
+                .fixedSize()
+                Text(chosen.summary)
+                    .font(.callout)
+                    .foregroundStyle(.secondary)
+                Button(failed ? "Réessayer" : "Séparer") {
+                    model.separation.separate(song, preset: chosen)
+                }
+                .buttonStyle(.borderedProminent)
+                .controlSize(.large)
+            }
+        }
+    }
+}
+
+/// A song waiting in the queue or being separated.
+struct SeparationProgressView: View {
+    @Environment(AppModel.self) private var model
+    let song: Song
+
+    var body: some View {
+        let isCurrent = model.separation.current == song.id
+        let progress = model.separation.progress
+        VStack(spacing: Space.lg) {
+            Image(systemName: "square.3.layers.3d")
+                .font(.system(size: 40))
+                .foregroundStyle(.secondary)
+                .symbolEffect(.pulse, isActive: isCurrent)
+            Text(isCurrent ? "Séparation en cours" : "En attente")
+                .font(.title2.bold())
+            if isCurrent {
+                ProgressView(value: progress.fraction) {
+                    Text(progress.label)
+                } currentValueLabel: {
+                    Text(progress.fraction, format: .percent.precision(.fractionLength(0)))
+                        .monospacedDigit()
+                }
+                .frame(maxWidth: 360)
+            } else {
+                Text("La séparation commencera après celle en cours.")
+                    .foregroundStyle(.secondary)
+            }
+            if let preset = song.preset {
+                Text("Préréglage \(preset.displayName) : \(preset.summary)")
+                    .font(.callout)
+                    .foregroundStyle(.secondary)
+            }
+            Button("Annuler") { model.separation.cancel(song) }
+        }
+        .padding(Space.section)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 }
 

@@ -7,12 +7,19 @@ public struct SeparationStep: Equatable, Sendable {
     /// File name of the model for audio-separator.
     /// Checked against `audio-separator --list_models` in the engine phase.
     public let model: String
-    public let outputs: [StemKind]
+    /// Model stem name, lowercased, to the track it becomes. Stems not
+    /// listed are dropped (like the vocals HTDemucs finds in an instrumental).
+    public let modelStems: [String: StemKind]
+    /// What the step does, for the progress label.
+    public let label: String
 
-    public init(input: StemKind?, model: String, outputs: [StemKind]) {
+    public var outputs: [StemKind] { Array(Set(modelStems.values)).sorted { $0.sortIndex < $1.sortIndex } }
+
+    public init(input: StemKind?, model: String, modelStems: [String: StemKind], label: String) {
         self.input = input
         self.model = model
-        self.outputs = outputs
+        self.modelStems = modelStems
+        self.label = label
     }
 }
 
@@ -44,21 +51,30 @@ public enum SeparationPreset: String, CaseIterable, Codable, Sendable, Identifia
     static let drumSep = "MDX23C-DrumSep-aufr33-jarredou.ckpt"
 
     public var steps: [SeparationStep] {
-        let instruments: [StemKind] = [.drums, .bass, .guitar, .piano, .other]
+        let vocals = SeparationStep(input: nil, model: Self.roformerVocals,
+                                    modelStems: ["vocals": .vocals, "instrumental": .instrumental],
+                                    label: "voix et instrumental")
+        let instruments: [String: StemKind] = ["drums": .drums, "bass": .bass, "guitar": .guitar, "piano": .piano, "other": .other]
         switch self {
         case .fast:
-            return [SeparationStep(input: nil, model: Self.demucs6, outputs: [.vocals] + instruments)]
+            var all = instruments
+            all["vocals"] = .vocals
+            return [SeparationStep(input: nil, model: Self.demucs6, modelStems: all, label: "6 pistes")]
         case .standard:
             return [
-                SeparationStep(input: nil, model: Self.roformerVocals, outputs: [.vocals, .instrumental]),
-                SeparationStep(input: .instrumental, model: Self.demucs6, outputs: instruments),
+                vocals,
+                SeparationStep(input: .instrumental, model: Self.demucs6, modelStems: instruments, label: "instruments"),
             ]
         case .maximum:
             return [
-                SeparationStep(input: nil, model: Self.roformerVocals, outputs: [.vocals, .instrumental]),
-                SeparationStep(input: .vocals, model: Self.karaoke, outputs: [.leadVocals, .backingVocals]),
-                SeparationStep(input: .instrumental, model: Self.demucs6, outputs: instruments),
-                SeparationStep(input: .drums, model: Self.drumSep, outputs: [.kick, .snare, .toms, .hihat, .ride, .crash]),
+                vocals,
+                SeparationStep(input: .vocals, model: Self.karaoke,
+                               modelStems: ["vocals": .leadVocals, "instrumental": .backingVocals],
+                               label: "voix principale et chœurs"),
+                SeparationStep(input: .instrumental, model: Self.demucs6, modelStems: instruments, label: "instruments"),
+                SeparationStep(input: .drums, model: Self.drumSep,
+                               modelStems: ["kick": .kick, "snare": .snare, "toms": .toms, "hh": .hihat, "ride": .ride, "crash": .crash],
+                               label: "batterie en détail"),
             ]
         }
     }

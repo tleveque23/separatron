@@ -12,12 +12,21 @@ SwiftData database and no server.
 - `Icon/AppIcon.icon` the app icon, an Icon Composer file (JSON plus SVG layers). `build.sh` compiles it with `tools/make_icon.sh`; `tools/icon_review.sh` renders every look into one PNG.
 - `docs/` the brief, the screen index, and the user stories, when they exist.
 
+## Separation engine
+
+- `Worker/separatron_worker.py` runs the models with audio-separator. `build.sh` copies it into the app's Resources. It reads a `WorkerJob` (JSON, stdin) and prints `WorkerEvent` lines (stdout); both are in `Sources/SeparatronKit/WorkerProtocol.swift`.
+- Model chains per preset: `SeparationPreset.steps` in `Sources/SeparatronKit/SeparationPreset.swift`. Check model file names and stem names with `"~/Library/Application Support/Separatron/runtime/venv/bin/audio-separator" --list_models`.
+- `Sources/Separatron/Engine/`: `EngineRuntime` (installs Python 3.12 + audio-separator with uv into `~/Library/Application Support/Separatron/runtime`, models in `.../models`), `SeparationQueue` (one song at a time, cancel), `ProcessRunner`.
+- The runtime and models are shared by test runs (no user data in them). Needs `uv` and `ffmpeg` from Homebrew.
+- Real separation in the self-test: `SEPARATRON_TEST_AUDIO=<audio file> tools/selftest.sh` (Fast preset, about 15 s for 30 s of music once the model is downloaded).
+
 ## Build and check
 
 - Build and install: `./build.sh`. Add `--open` to restart the app with the new build. The build shows warnings; fix them.
 - Unit tests: `swift test --scratch-path ~/Library/Developer/Separatron/test-build`.
 - Self-test (the app's real functions on a /tmp store): `tools/selftest.sh`. Exit 0 when every check passes. Add a check for every story with logic in `SelfTest.swift`.
 - After every UI change, take snapshots with sample data and look at them: `tools/snap.sh`.
+  `APP_SEED_SELECT="Take Five" tools/snap.sh` shows that sample song in the detail (failed, queued, not separated states).
   It writes `/tmp/Separatron-shots/<page>-light.png` and `-dark.png` for every sidebar page, and `settings-<tab>-light.png` and `-dark.png` for every Settings tab, then quits. `APP_SNAPSHOT_PAGES=all,settings tools/snap.sh` limits the pages.
   For a panel, sheet, or popover, add a capture to `Snapshot.swift` like the Settings loop.
 - Snapshots, seed data, and the self-test refuse to run without `APP_STORE` in /tmp.

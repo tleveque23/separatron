@@ -1,4 +1,5 @@
 import SeparatronKit
+import AppKit
 import SwiftUI
 
 /// The Settings window (Command-Comma). One tab per topic, at most about
@@ -54,6 +55,51 @@ enum SettingsTab: String, CaseIterable, Identifiable {
     }
 }
 
+/// Settings > General > Moteur: the Python runtime and the model files.
+struct EngineSettings: View {
+    @Environment(AppModel.self) private var model
+    @State private var busy = false
+
+    var body: some View {
+        let engine = model.engine
+        Section {
+            LabeledContent("État", value: engine.status.displayName)
+            if case .failed(let message) = engine.status {
+                Text(message)
+                    .font(.callout)
+                    .foregroundStyle(.secondary)
+                    .textSelection(.enabled)
+            }
+            HStack {
+                Button(engine.status == .ready ? "Réinstaller" : "Installer") {
+                    busy = true
+                    Task {
+                        try? await engine.install()
+                        busy = false
+                    }
+                }
+                .disabled(busy || engine.status == .installing || engine.status == .checking)
+                Button("Afficher les modèles dans le Finder") {
+                    try? FileManager.default.createDirectory(at: EngineRuntime.models, withIntermediateDirectories: true)
+                    NSWorkspace.shared.activateFileViewerSelecting([EngineRuntime.models])
+                }
+                if busy || engine.status == .installing {
+                    ProgressView()
+                        .controlSize(.small)
+                }
+            }
+        } header: {
+            Text("Moteur de séparation")
+        } footer: {
+            Text("Python, PyTorch et audio-separator (environ 1 Go), installés avec uv. Les modèles sont téléchargés au premier usage.")
+                .foregroundStyle(.secondary)
+        }
+        .task {
+            if engine.status == .unknown { await engine.check() }
+        }
+    }
+}
+
 struct GeneralSettings: View {
     @AppStorage("confirmDelete") private var confirmDelete = true
     @AppStorage("defaultPreset") private var defaultPreset = SeparationPreset.standard
@@ -74,5 +120,6 @@ struct GeneralSettings: View {
             Text(defaultPreset.summary)
                 .foregroundStyle(.secondary)
         }
+        EngineSettings()
     }
 }

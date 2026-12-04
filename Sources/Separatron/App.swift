@@ -1,6 +1,7 @@
 import AppKit
 import SwiftData
 import SwiftUI
+import SeparatronKit
 
 // Separatron
 //   Separatron                      the app
@@ -56,6 +57,28 @@ struct SeparatronApp: App {
                 .keyboardShortcut("r", modifiers: [.command, .shift])
                 .disabled(model.selectedSong == nil)
             }
+            CommandMenu("Morceau") {
+                Button("Séparer") {
+                    if let song = model.selectedSong {
+                        model.separation.separate(song, preset: song.preset ?? model.defaultPreset)
+                    }
+                }
+                .keyboardShortcut(.return)
+                .disabled(model.selectedSong.map { model.separation.isBusy(with: $0) } ?? true)
+                Menu("Séparer avec") {
+                    ForEach(SeparationPreset.allCases) { preset in
+                        Button(preset.displayName) {
+                            if let song = model.selectedSong { model.separation.separate(song, preset: preset) }
+                        }
+                    }
+                }
+                .disabled(model.selectedSong.map { model.separation.isBusy(with: $0) } ?? true)
+                Button("Annuler la séparation") {
+                    if let song = model.selectedSong { model.separation.cancel(song) }
+                }
+                .keyboardShortcut(".")
+                .disabled(!(model.selectedSong.map { model.separation.isBusy(with: $0) } ?? false))
+            }
             CommandGroup(after: .sidebar) {
                 Button(model.showInspector ? "Masquer l'inspecteur" : "Afficher l'inspecteur") {
                     model.showInspector.toggle()
@@ -84,6 +107,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     /// The self-test's result becomes the exit code, after a normal quit.
     func applicationWillTerminate(_ notification: Notification) {
+        ProcessRunner.terminateAll()
         if SelfTest.requested { exit(SelfTest.exitCode) }
     }
 }
@@ -114,6 +138,14 @@ nonisolated enum Store {
             : url.deletingLastPathComponent()
         try? FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
         return root
+    }
+
+    /// App Support folder for things that are not user data (runtime, models).
+    /// Always the real one, so test runs share the 1 GB runtime.
+    static var supportRoot: URL {
+        let dir = URL.applicationSupportDirectory.appending(path: "Separatron", directoryHint: .isDirectory)
+        try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        return dir
     }
 
     static func makeContainer() -> ModelContainer {

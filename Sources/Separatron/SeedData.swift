@@ -44,8 +44,11 @@ enum SeedData {
             }
         }
         try? context.save()
-        if let first = try? context.fetch(FetchDescriptor<Song>(sortBy: [SortDescriptor(\.createdAt, order: .reverse)])).first {
-            model.selection = first.id
+        // APP_SEED_SELECT=<title> picks the song shown in the detail, to snapshot its state.
+        let wanted = ProcessInfo.processInfo.environment["APP_SEED_SELECT"]
+        let songs = (try? context.fetch(FetchDescriptor<Song>(sortBy: [SortDescriptor(\.createdAt, order: .reverse)]))) ?? []
+        if let song = songs.first(where: { $0.title == wanted }) ?? songs.first {
+            model.selection = song.id
         }
     }
 }
