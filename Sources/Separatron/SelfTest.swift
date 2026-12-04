@@ -136,6 +136,10 @@ enum SelfTest {
             model.add([song, song], to: first)
             model.add([song], to: first)
             check("a song joins a playlist once", first.songs.count == 1)
+            let total = (try? model.container.mainContext.fetchCount(FetchDescriptor<Song>())) ?? 0
+            let missing = model.songsMissing(from: first)
+            check("Add Songs offers the library songs not in the playlist", !missing.contains { $0 === song } && missing.count == total - 1, "\(missing.count) of \(total)")
+            check("Add Songs lists them by title", missing.map(\.title) == missing.map(\.title).sorted { $0.localizedStandardCompare($1) == .orderedAscending })
             check("the playlist page shows its songs only", SidebarItem.playlist(first.persistentModelID).includes(song) && !SidebarItem.playlist(second.persistentModelID).includes(song))
             check("a dragged song is found by its id", model.songs(withIDs: [song.uuid.uuidString]).first === song)
             model.sidebar = .playlist(first.persistentModelID)

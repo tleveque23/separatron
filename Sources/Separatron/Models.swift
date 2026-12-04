@@ -456,6 +456,16 @@ final class AppModel {
     var renamingPlaylist: PersistentIdentifier?
     /// The playlist waiting for the person to confirm its deletion.
     var pendingPlaylistDeletion: Playlist?
+    /// The playlist whose Add Songs sheet is open.
+    var addingSongsTo: Playlist?
+
+    /// Library songs that are not in the playlist yet, by title.
+    func songsMissing(from playlist: Playlist) -> [Song] {
+        let inList = Set(playlist.songs.map(\.persistentModelID))
+        let all = (try? context.fetch(FetchDescriptor<Song>())) ?? []
+        return all.filter { !inList.contains($0.persistentModelID) }
+            .sorted { $0.title.localizedStandardCompare($1.title) == .orderedAscending }
+    }
 
     /// The playlist on screen, when the sidebar shows one.
     var selectedPlaylist: Playlist? {

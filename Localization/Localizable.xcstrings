@@ -209,12 +209,72 @@
         }
       }
     },
+    "Add" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajouter"
+          }
+        }
+      }
+    },
+    "Add %lld Songs" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajouter %lld morceaux"
+          }
+        }
+      }
+    },
+    "Add Songs" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajouter des morceaux"
+          }
+        }
+      }
+    },
+    "Add Songs to Playlist…" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajouter des morceaux à la liste…"
+          }
+        }
+      }
+    },
+    "Add songs from the library (⇧⌘A)" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajouter des morceaux de la bibliothèque (⇧⌘A)"
+          }
+        }
+      }
+    },
     "Add to Playlist" : {
       "localizations" : {
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ajouter à la liste de lecture"
+          }
+        }
+      }
+    },
+    "Add to “%@”" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajouter à « %@ »"
           }
         }
       }
@@ -255,6 +315,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tout activer"
+          }
+        }
+      }
+    },
+    "All the songs of the library are in “%@”." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tous les morceaux de la bibliothèque sont dans « %@ »."
           }
         }
       }
@@ -725,6 +795,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Erreur"
+          }
+        }
+      }
+    },
+    "Every Song Is Already Here" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tous les morceaux y sont déjà"
           }
         }
       }

@@ -27,6 +27,10 @@ struct ContentView: View {
             ImportSheet()
                 .environment(model)
         }
+        .sheet(item: $model.addingSongsTo) { playlist in
+            AddSongsSheet(playlist: playlist)
+                .environment(model)
+        }
         .sheet(item: $model.exporting) { song in
             ExportSheet(song: song)
                 .environment(model)
@@ -101,6 +105,8 @@ struct PlaylistRow: View {
     @Environment(AppModel.self) private var model
     @FocusState private var nameFocused: Bool
     @State private var draft = ""
+    /// True while songs are dragged over the row.
+    @State private var isDropTarget = false
     let playlist: Playlist
 
     private var isRenaming: Bool { model.renamingPlaylist == playlist.persistentModelID }
@@ -127,6 +133,18 @@ struct PlaylistRow: View {
         } icon: {
             Image(systemName: SidebarItem.playlist(playlist.persistentModelID).symbol)
         }
+        // The whole row takes the drop, so the highlight holds over the name too.
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .contentShape(Rectangle())
+        .foregroundStyle(isDropTarget ? AnyShapeStyle(Palette.onAccent) : AnyShapeStyle(.primary))
+        .background {
+            if isDropTarget {
+                RoundedRectangle(cornerRadius: Space.sm, style: .continuous)
+                    .fill(Palette.accent)
+                    .padding(.horizontal, -Space.sm)
+                    .padding(.vertical, -Space.xs)
+            }
+        }
         .badge(playlist.songs.count)
         .contextMenu {
             Button("Rename Playlist") { model.renamingPlaylist = playlist.persistentModelID }
@@ -136,7 +154,7 @@ struct PlaylistRow: View {
             let songs = model.songs(withIDs: ids)
             model.add(songs, to: playlist)
             return !songs.isEmpty
-        }
+        } isTargeted: { isDropTarget = $0 }
     }
 }
 
@@ -172,7 +190,8 @@ struct SongList: View {
         List(visible, selection: $model.selection) { song in
             SongRow(song: song)
                 .tag(song.id)
-                .draggable(song.uuid.uuidString)
+                // The list's own drag: a row drags without being selected first.
+                .itemProvider { NSItemProvider(object: song.uuid.uuidString as NSString) }
                 .contextMenu {
                     Button("Rename") { model.renaming = song.id }
                     Button("Show in Finder") { model.revealInFinder(song) }
@@ -238,6 +257,9 @@ struct SongList: View {
                     ProgressView()
                         .controlSize(.small)
                         .help("Importing")
+                } else if let playlist = model.selectedPlaylist {
+                    Button("Add Songs", systemImage: "plus") { model.addingSongsTo = playlist }
+                        .help("Add songs from the library (⇧⌘A)")
                 } else {
                     Button("Import", systemImage: "plus") { model.chooseFilesToImport() }
                         .help("Import songs (⌘O)")

@@ -8,7 +8,7 @@ import SwiftUI
 /// settings-<tab>-light.png and settings-<tab>-dark.png for every Settings tab, then quits.
 /// Each PNG gets a <page>-<mode>-layout.json with the grid probes (tools/check-layout.swift).
 /// APP_SNAPSHOT_PAGES=all,starred limits the pages. Add "settings" to include Settings,
-/// "export" for the export sheet, "importsheet" for the import sheet, "playlist" for the first playlist. APP_SNAPSHOT_IMPORT=<audio file> imports it and captures the list.
+/// "export" for the export sheet, "importsheet" for the import sheet, "addsongs" for a playlist's Add Songs sheet, "playlist" for the first playlist. APP_SNAPSHOT_IMPORT=<audio file> imports it and captures the list.
 /// Add APP_ACCENT=<id> to see the pages in another accent.
 enum Snapshot {
     static func runIfRequested(model: AppModel, openSettings: OpenSettingsAction) {
@@ -66,6 +66,19 @@ enum Snapshot {
                     capture(to: "\(dir)/importsheet-\(mode).png", window: NSApp.windows.first(where: \.isSheet))
                 }
                 model.cancelImport()
+                try? await Task.sleep(for: .seconds(0.5))
+            }
+            // The Add Songs sheet of the first playlist.
+            if only?.contains("addsongs") == true, let playlist = model.playlists.first {
+                model.sidebar = .playlist(playlist.persistentModelID)
+                model.addingSongsTo = playlist
+                try? await Task.sleep(for: .seconds(1))
+                for mode in ["light", "dark"] {
+                    NSApp.appearance = NSAppearance(named: mode == "light" ? .aqua : .darkAqua)
+                    try? await Task.sleep(for: .seconds(0.8))
+                    capture(to: "\(dir)/addsongs-\(mode).png", window: NSApp.windows.first(where: \.isSheet))
+                }
+                model.addingSongsTo = nil
                 try? await Task.sleep(for: .seconds(0.5))
             }
             // The export sheet, on the selected song (APP_SEED_SELECT picks it).

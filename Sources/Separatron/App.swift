@@ -36,6 +36,9 @@ struct SeparatronApp: App {
                     .keyboardShortcut("o")
                 Button("New Playlist") { model.newPlaylist() }
                     .keyboardShortcut("n")
+                Button("Add Songs to Playlist…") { model.addingSongsTo = model.selectedPlaylist }
+                    .keyboardShortcut("a", modifiers: [.command, .shift])
+                    .disabled(model.selectedPlaylist == nil)
                 Button("Delete Playlist…") { model.pendingPlaylistDeletion = model.selectedPlaylist }
                     .disabled(model.selectedPlaylist == nil)
             }
