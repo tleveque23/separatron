@@ -183,7 +183,7 @@ Tests, the self-test, and screenshots never touch the real library.
 
 Separatron builds on audio-separator, Demucs, lv-chordia, stable-ts, and OpenAI Whisper (MIT license). Lyrics from LRCLIB belong to their authors and are for personal use. Some community models, such as the RoFormer and DrumSep models from Ultimate Vocal Remover, have their own terms: check them before any use other than personal.
 
-The app includes [uv](https://github.com/astral-sh/uv) (MIT or Apache 2.0). The engine installs FFmpeg on your Mac from PyPI with [imageio-ffmpeg](https://github.com/imageio/imageio-ffmpeg); FFmpeg is under the LGPL or GPL, and is not part of the app.
+The app includes [uv](https://github.com/astral-sh/uv) (MIT or Apache 2.0). The engine installs FFmpeg on your Mac from PyPI with [imageio-ffmpeg](https://github.com/imageio/imageio-ffmpeg); FFmpeg is under the LGPL or GPL, and is not part of the app. The engine also installs [diffq](https://github.com/facebookresearch/diffq) (CC BY-NC 4.0) from a wheel built for Apple silicon in `Worker/wheels`, so no compiler is needed.
 
 ---
 
@@ -374,4 +374,4 @@ Les tests, l'auto-test et les captures ne touchent jamais la vraie bibliothèque
 
 Separatron s'appuie sur audio-separator, Demucs, lv-chordia, stable-ts et OpenAI Whisper (licence MIT). Les paroles de LRCLIB appartiennent à leurs auteurs et sont pour un usage personnel. Certains modèles de la communauté, comme les modèles RoFormer et DrumSep d'Ultimate Vocal Remover, ont leurs propres conditions : vérifiez-les avant tout usage autre que personnel.
 
-L'app contient [uv](https://github.com/astral-sh/uv) (MIT ou Apache 2.0). Le moteur installe FFmpeg sur votre Mac depuis PyPI avec [imageio-ffmpeg](https://github.com/imageio/imageio-ffmpeg) ; FFmpeg est sous licence LGPL ou GPL et ne fait pas partie de l'app.
+L'app contient [uv](https://github.com/astral-sh/uv) (MIT ou Apache 2.0). Le moteur installe FFmpeg sur votre Mac depuis PyPI avec [imageio-ffmpeg](https://github.com/imageio/imageio-ffmpeg) ; FFmpeg est sous licence LGPL ou GPL et ne fait pas partie de l'app. Le moteur installe aussi [diffq](https://github.com/facebookresearch/diffq) (CC BY-NC 4.0) à partir d'un wheel compilé pour Apple Silicon dans `Worker/wheels` : aucun compilateur n'est nécessaire.

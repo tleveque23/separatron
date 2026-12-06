@@ -61,8 +61,11 @@ final class EngineRuntime {
     /// stable-ts times the lyrics with Whisper (both MIT).
     /// lv-chordia comes as a GitHub archive, so installing it needs no git.
     /// imageio-ffmpeg brings an FFmpeg binary, linked as venv/bin/ffmpeg.
+    /// diffq (for Demucs) is only source code with C on PyPI: its wheel, built
+    /// once (Worker/wheels), means no compiler on the Mac.
     private static let packages = [
         "audio-separator[cpu]", "audioread",
+        "diffq @ https://raw.githubusercontent.com/tleveque23/separatron/8aecd8bf911a9fa9840c9f80615549af6bc15ac3/Worker/wheels/diffq-0.2.4-cp312-cp312-macosx_11_0_arm64.whl",
         "lv-chordia @ https://github.com/openmirlab/lv-chordia/archive/91f77c5f829cf5839b7a28af84728153eebd7a53.zip",
         "stable-ts==2.19.1", "imageio-ffmpeg",
     ]

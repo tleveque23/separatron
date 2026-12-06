@@ -13,7 +13,7 @@
 # Usage: tools/release.sh                 build, sign, notarize, staple
 #        tools/release.sh --no-notarize   build and sign only (to try the DMG)
 #        tools/release.sh --publish       then upload it to a GitHub release v<version>
-# The version is CFBundleShortVersionString in Info.plist.in.
+# The version is CFBundleShortVersionString in Info.plist.in, and MARKETING_VERSION in project.yml.
 set -euo pipefail
 here=${0:A:h:h}
 name=Separatron
@@ -22,6 +22,10 @@ version=$(/usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" "$here/
 out="$HOME/Library/Developer/$name/release"
 work="$out/work"
 dmg="$out/$name-$version.dmg"
+if ! grep -q "MARKETING_VERSION: \"$version\"" "$here/project.yml"; then
+  echo "Set MARKETING_VERSION to \"$version\" in project.yml too, then run xcodegen generate."
+  exit 1
+fi
 notarize=true
 [[ " $* " == *" --no-notarize "* ]] && notarize=false
 
