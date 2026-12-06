@@ -1,0 +1,6 @@
+#!/bin/sh
+# Stands in for Xcode's install_name_tool while the engine installs. uv calls
+# it once, to set the install name of the Python library it downloads, which
+# only matters to build C extensions (the engine builds none). Without it, a
+# Mac with no command line tools asks to install them. Does nothing.
+exit 0

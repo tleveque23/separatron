@@ -70,11 +70,13 @@ final class EngineRuntime {
         "stable-ts==2.19.1", "imageio-ffmpeg",
     ]
 
-    /// The venv first (python, ffmpeg), then the system. GUI apps start
-    /// without the Homebrew folders in PATH: they are there for a uv built
-    /// without the app (swift run, Xcode).
+    /// The venv first (python, ffmpeg), then the app's stand-ins for Xcode
+    /// tools (install_name_tool), then the system. GUI apps start without the
+    /// Homebrew folders in PATH: they are there for a uv built without the
+    /// app (swift run, Xcode).
     private var searchPath: [String] {
-        [venv.appending(path: "bin").path, "/opt/homebrew/bin", "/usr/local/bin", NSHomeDirectory() + "/.local/bin", "/usr/bin", "/bin"]
+        [venv.appending(path: "bin").path, Bundle.main.bundleURL.appending(path: "Contents/Resources/bin").path,
+         "/opt/homebrew/bin", "/usr/local/bin", NSHomeDirectory() + "/.local/bin", "/usr/bin", "/bin"]
     }
 
     private var environment: [String: String] {
@@ -88,7 +90,7 @@ final class EngineRuntime {
     private var uv: URL? {
         let bundled = Bundle.main.bundleURL.appending(path: "Contents/Helpers/uv")
         if FileManager.default.isExecutableFile(atPath: bundled.path) { return bundled }
-        return searchPath.dropFirst().map { URL(fileURLWithPath: $0).appending(path: "uv") }
+        return searchPath.dropFirst(2).map { URL(fileURLWithPath: $0).appending(path: "uv") }
             .first { FileManager.default.isExecutableFile(atPath: $0.path) }
     }
 

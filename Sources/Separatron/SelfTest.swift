@@ -218,6 +218,7 @@ enum SelfTest {
         check("the chord script is in the app", Bundle.main.url(forResource: "separatron_chords", withExtension: "py") != nil)
         check("the lyrics script is in the app", Bundle.main.url(forResource: "separatron_lyrics", withExtension: "py") != nil)
         check("uv is in the app", FileManager.default.isExecutableFile(atPath: Bundle.main.bundleURL.appending(path: "Contents/Helpers/uv").path))
+        check("the stand-in for install_name_tool is in the app", FileManager.default.isExecutableFile(atPath: Bundle.main.bundleURL.appending(path: "Contents/Resources/bin/install_name_tool").path))
         check("the tracks show by default", model.detailMode == .tracks)
 
         // Show Chords: off by default in tests; a song with its chords file finds nothing again.
