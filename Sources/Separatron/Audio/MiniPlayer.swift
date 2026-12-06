@@ -1,10 +1,37 @@
 import SwiftUI
 import SeparatronKit
 
-/// The floating player under the lyrics: back to start, play or pause, the
-/// song, the time, the master volume, and the tracks (View > Track Controls, ⌘T).
+/// The bar under the lyrics: the player on the left, the chords beside it
+/// (when View > Show Chords is on).
+struct LyricsBar: View {
+    @Environment(AppModel.self) private var model
+    let song: Song
+
+    var body: some View {
+        VStack(spacing: 0) {
+            Divider()
+            HStack(spacing: 0) {
+                MiniPlayer(song: song)
+                    .padding(.horizontal, Space.lg)
+                    .frame(height: ChordLane.height)
+                    .padding(.vertical, Space.sm)
+                if model.showsChords {
+                    Divider()
+                    ChordLane(song: song, followsTimeline: false, isEmbedded: true)
+                } else {
+                    Spacer(minLength: 0)
+                }
+            }
+            .fixedSize(horizontal: false, vertical: true)
+        }
+        .background(.bar)
+    }
+}
+
+/// Back to start, play or pause, the song, the master volume, and the tracks
+/// (View > Track Controls, ⌘T).
 struct MiniPlayer: View {
-    static let titleWidth: CGFloat = 240
+    static let titleWidth: CGFloat = 200
 
     @Environment(AppModel.self) private var model
     let song: Song
@@ -12,7 +39,6 @@ struct MiniPlayer: View {
     var body: some View {
         @Bindable var model = model
         let player = model.player
-        let duration = player.duration > 0 ? player.duration : song.duration
         HStack(spacing: Space.md) {
             Button("Go to Start", systemImage: "backward.end.fill") { player.returnToStart() }
                 .labelStyle(.iconOnly)
@@ -35,12 +61,7 @@ struct MiniPlayer: View {
                         .lineLimit(1)
                 }
             }
-            .frame(maxWidth: Self.titleWidth, alignment: .leading)
-            Text(verbatim: "\(MixRules.timecode(player.position)) / \(MixRules.timecode(duration))")
-                .monospacedDigit()
-                .foregroundStyle(.secondary)
-            Divider()
-                .frame(height: Space.xl)
+            .frame(width: Self.titleWidth, alignment: .leading)
             MasterVolume()
             Button("Tracks", systemImage: "slider.horizontal.3") { model.showingTrackControls.toggle() }
                 .labelStyle(.iconOnly)
@@ -52,10 +73,6 @@ struct MiniPlayer: View {
         }
         .buttonStyle(.borderless)
         .disabled(!player.hasTracks)
-        .padding(.leading, Space.lg)
-        .padding(.trailing, Space.xl)
-        .padding(.vertical, Space.sm)
-        .glassEffect(.regular, in: .capsule)
     }
 }
 

@@ -15,13 +15,15 @@ struct ChordLane: View {
     /// Under the tracks, the chords line up with the waveforms when the zoom
     /// lets them be read. Elsewhere (lyrics), they keep their own scale.
     var followsTimeline = true
+    /// Inside another bar (beside the player under the lyrics): no divider or background of its own.
+    var isEmbedded = false
     /// The chords from the song's chords.json, cleaned. Nil when there is no file.
     @State private var spans: [ChordSpan]?
 
     var body: some View {
         let queue = model.separation
         VStack(spacing: 0) {
-            Divider()
+            if !isEmbedded { Divider() }
             GeometryReader { geometry in
                 let alignedX = max(model.rulerFrame.minX - geometry.frame(in: .global).minX, 0)
                 let alignedWidth = max(min(model.rulerFrame.width, geometry.size.width - alignedX), 0)
@@ -46,7 +48,7 @@ struct ChordLane: View {
             .frame(height: Self.height)
             .padding(.vertical, Space.sm)
         }
-        .background(.bar)
+        .background(isEmbedded ? AnyShapeStyle(.clear) : AnyShapeStyle(.bar))
         .task(id: "\(song.id.hashValue) \(queue.chordsVersion)") {
             spans = ChordRules.load(from: song.folder.chords).map { ChordRules.clean($0) }
             model.findChordsIfNeeded(song)

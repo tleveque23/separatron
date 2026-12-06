@@ -363,14 +363,7 @@ struct SongDetail: View {
                 case .separated:
                     if model.detailMode == .lyrics {
                         LyricsView(song: song)
-                            // A bar, so the lyrics blur under the player as they scroll.
-                            .safeAreaBar(edge: .bottom, spacing: 0) {
-                                MiniPlayer(song: song)
-                                    .padding(.bottom, Space.lg)
-                            }
-                            .safeAreaInset(edge: .bottom, spacing: 0) {
-                                if model.showsChords { ChordLane(song: song, followsTimeline: false) }
-                            }
+                            .safeAreaInset(edge: .bottom, spacing: 0) { LyricsBar(song: song) }
                     } else {
                         StemList(song: song)
                             .safeAreaInset(edge: .bottom, spacing: 0) {
