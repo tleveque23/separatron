@@ -3,20 +3,22 @@ import SeparatronKit
 
 /// The lyrics with their chords while they are edited (Song > Edit Lyrics and
 /// Chords, ⌥⌘E). A click on a chord renames or deletes it; + above a word or
-/// after a line adds one. A double-click on a line edits its words. Nothing
-/// is written until Save.
+/// after a line adds one. A click on a line's words edits them; a click
+/// elsewhere ends that. Nothing is written until Save.
+///
+/// The draft lives in the model and is read there each time: Save and
+/// Cancel take it away while this view is still on screen.
 struct LyricsEditor: View {
     @Environment(AppModel.self) private var model
-    @Binding var draft: LyricsDraft
-    /// The line whose words are being typed.
-    @State private var typing: DraftLine.ID?
-    @State private var typed = ""
     @FocusState private var fieldFocused: Bool
+
+    /// The draft as it is now; empty for the moment after Save or Cancel.
+    private var draft: LyricsDraft { model.lyricsDraft ?? LyricsDraft(lyrics: LyricsFile(source: .edited, lines: []), chords: []) }
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: Space.xl) {
-                Text("Click a chord to change or delete it, or + to add one. Double-click a line to edit its words.")
+                Text("Click a chord to change or delete it, or + to add one. Click a line to edit its words.")
                     .font(.callout)
                     .foregroundStyle(.secondary)
                 introRow
@@ -28,7 +30,14 @@ struct LyricsEditor: View {
             .padding(.horizontal, Space.section)
             .padding(.vertical, Space.section)
             .frame(maxWidth: .infinity)
+            // A click outside the words ends the typing.
+            .background {
+                Color.clear
+                    .contentShape(Rectangle())
+                    .onTapGesture { endTyping() }
+            }
         }
+        .onChange(of: model.lyricsTyping) { _, line in fieldFocused = line != nil }
     }
 
     // MARK: Rows
@@ -47,14 +56,15 @@ struct LyricsEditor: View {
 
     @ViewBuilder
     private func lineRow(_ line: DraftLine, index: Int) -> some View {
-        if typing == line.id {
-            TextField("Lyrics", text: $typed)
+        if model.lyricsTyping == line.id {
+            @Bindable var model = model
+            TextField("Lyrics", text: $model.lyricsTyped)
                 .textFieldStyle(.plain)
                 .font(.largeTitle.weight(.medium))
                 .focused($fieldFocused)
-                .onSubmit { commitTyping() }
-                .onExitCommand { typing = nil }
-                .onChange(of: fieldFocused) { _, focused in if !focused { commitTyping() } }
+                .onSubmit { endTyping() }
+                .onExitCommand { model.lyricsTyping = nil }
+                .onChange(of: fieldFocused) { _, focused in if !focused { model.commitLyricsTyping() } }
                 .accessibilityLabel("Line \(index + 1)")
         } else {
             WordFlow(spacing: Space.sm, lineSpacing: Space.sm) {
@@ -64,7 +74,7 @@ struct LyricsEditor: View {
                         Text(text)
                             .font(.largeTitle.weight(.medium))
                             .foregroundStyle(.primary)
-                            .onTapGesture(count: 2) { startTyping(line) }
+                            .onTapGesture { startTyping(line) }
                     }
                 }
                 ForEach(line.trailing) { chord in
@@ -84,12 +94,11 @@ struct LyricsEditor: View {
                 }
                 .padding(.leading, Space.md)
             }
-            .contentShape(Rectangle())
             .contextMenu {
                 Button("Edit Words") { startTyping(line) }
                 Button("Insert Line Below") { insertLine(after: index) }
                 Divider()
-                Button("Delete Line", role: .destructive) { draft.deleteLine(index) }
+                Button("Delete Line", role: .destructive) { model.lyricsDraft?.deleteLine(index) }
             }
             .accessibilityElement(children: .contain)
             .accessibilityLabel(line.text)
@@ -124,11 +133,11 @@ struct LyricsEditor: View {
         .accessibilityLabel("Chord \(chord.name)")
         .popover(isPresented: Binding(get: { model.openDraftChord == chord.id }, set: { if !$0 { closeChord(chord.id) } }), arrowEdge: .top) {
             ChordPopover(name: chord.name, isNew: chord.span == nil && chord.name.isEmpty) { name in
-                draft.rename(chord.id, to: name)
+                model.lyricsDraft?.rename(chord.id, to: name)
                 model.openDraftChord = nil
             } onDelete: {
                 model.openDraftChord = nil
-                draft.remove(chord.id)
+                model.lyricsDraft?.remove(chord.id)
             }
         }
     }
@@ -136,32 +145,30 @@ struct LyricsEditor: View {
     // MARK: Actions
 
     private func add(line: Int?, word: Int?) {
-        model.openDraftChord = draft.addChord(line: line, word: word)
+        model.commitLyricsTyping()
+        model.openDraftChord = model.lyricsDraft?.addChord(line: line, word: word)
     }
 
     /// A chord left without a name when its popover closes is taken out.
     private func closeChord(_ id: DraftChord.ID) {
         if model.openDraftChord == id { model.openDraftChord = nil }
-        if draft.chord(id)?.name.isEmpty == true { draft.remove(id) }
+        if model.lyricsDraft?.chord(id)?.name.isEmpty == true { model.lyricsDraft?.remove(id) }
     }
 
     private func startTyping(_ line: DraftLine) {
-        commitTyping()
-        typed = line.text
-        typing = line.id
+        model.startLyricsTyping(line)
         fieldFocused = true
     }
 
-    private func commitTyping() {
-        guard let id = typing, let index = draft.lines.firstIndex(where: { $0.id == id }) else { return }
-        typing = nil
-        draft.setText(typed, ofLine: index)
+    private func endTyping() {
+        model.commitLyricsTyping()
+        fieldFocused = false
     }
 
     private func insertLine(after index: Int) {
-        commitTyping()
-        draft.insertLine(after: index)
-        startTyping(draft.lines[index + 1])
+        model.commitLyricsTyping()
+        model.lyricsDraft?.insertLine(after: index)
+        if let line = model.lyricsDraft?.lines[safe: index + 1] { startTyping(line) }
     }
 }
 

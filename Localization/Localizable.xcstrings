@@ -1,29 +1,17 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
-    ", on the CPU because the GPU failed (slower)" : {
-      "extractionState" : "stale",
+    "%@ (mix)" : {
       "localizations" : {
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : ", calcul sur le processeur car le GPU a échoué (plus lent)"
-          }
-        }
-      }
-    },
-    "·" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "·"
+            "value" : "%@ (mixage)"
           }
         }
       }
     },
     "%@ - tracks" : {
-      "extractionState" : "stale",
       "localizations" : {
         "fr" : {
           "stringUnit" : {
@@ -33,13 +21,12 @@
         }
       }
     },
-    "%@ (mix)" : {
-      "extractionState" : "stale",
+    "%@ On" : {
       "localizations" : {
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ (mixage)"
+            "value" : "%@ activée"
           }
         }
       }
@@ -56,16 +43,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ est introuvable. Installez-le dans le Terminal avec : %@"
-          }
-        }
-      }
-    },
-    "%@ On" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ activée"
           }
         }
       }
@@ -132,6 +109,26 @@
         }
       }
     },
+    ", on the CPU because the GPU failed (slower)" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : ", calcul sur le processeur car le GPU a échoué (plus lent)"
+          }
+        }
+      }
+    },
+    "12 tracks: lead vocals, backing vocals, and drums in detail." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "12 pistes : voix principale, chœurs et batterie en détail."
+          }
+        }
+      }
+    },
     "2 songs" : {
       "localizations" : {
         "fr" : {
@@ -143,7 +140,6 @@
       }
     },
     "6 tracks" : {
-      "extractionState" : "stale",
       "localizations" : {
         "fr" : {
           "stringUnit" : {
@@ -154,7 +150,6 @@
       }
     },
     "6 tracks with HTDemucs. Under a minute." : {
-      "extractionState" : "stale",
       "localizations" : {
         "fr" : {
           "stringUnit" : {
@@ -165,23 +160,11 @@
       }
     },
     "6 tracks, with better vocals from RoFormer." : {
-      "extractionState" : "stale",
       "localizations" : {
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "6 pistes, voix de meilleure qualité avec RoFormer."
-          }
-        }
-      }
-    },
-    "12 tracks: lead vocals, backing vocals, and drums in detail." : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "12 pistes : voix principale, chœurs et batterie en détail."
           }
         }
       }
@@ -197,7 +180,6 @@
       }
     },
     "AAC 256 kbps (for sharing)" : {
-      "extractionState" : "stale",
       "localizations" : {
         "fr" : {
           "stringUnit" : {
@@ -247,6 +229,36 @@
         }
       }
     },
+    "Add Chord" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajouter un accord"
+          }
+        }
+      }
+    },
+    "Add Songs" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajouter des morceaux"
+          }
+        }
+      }
+    },
+    "Add Songs to Playlist…" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajouter des morceaux à la liste…"
+          }
+        }
+      }
+    },
     "Add a chord after this line" : {
       "localizations" : {
         "fr" : {
@@ -277,26 +289,6 @@
         }
       }
     },
-    "Add Chord" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ajouter un accord"
-          }
-        }
-      }
-    },
-    "Add Songs" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ajouter des morceaux"
-          }
-        }
-      }
-    },
     "Add songs from the library (⇧⌘A)" : {
       "localizations" : {
         "fr" : {
@@ -307,12 +299,12 @@
         }
       }
     },
-    "Add Songs to Playlist…" : {
+    "Add to Playlist" : {
       "localizations" : {
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ajouter des morceaux à la liste…"
+            "value" : "Ajouter à la liste de lecture"
           }
         }
       }
@@ -323,16 +315,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ajouter à « %@ »"
-          }
-        }
-      }
-    },
-    "Add to Playlist" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ajouter à la liste de lecture"
           }
         }
       }
@@ -437,16 +419,6 @@
         }
       }
     },
-    "audio-separator doesn’t load." : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "audio-separator ne se charge pas."
-          }
-        }
-      }
-    },
     "Back 5 Seconds" : {
       "localizations" : {
         "fr" : {
@@ -468,7 +440,6 @@
       }
     },
     "Backing Vocals" : {
-      "extractionState" : "stale",
       "localizations" : {
         "fr" : {
           "stringUnit" : {
@@ -479,7 +450,6 @@
       }
     },
     "Bass" : {
-      "extractionState" : "stale",
       "localizations" : {
         "fr" : {
           "stringUnit" : {
@@ -550,7 +520,6 @@
       }
     },
     "Center" : {
-      "extractionState" : "stale",
       "localizations" : {
         "fr" : {
           "stringUnit" : {
@@ -670,12 +639,12 @@
         }
       }
     },
-    "Click a chord to change or delete it, or + to add one. Double-click a line to edit its words." : {
+    "Click a chord to change or delete it, or + to add one. Click a line to edit its words." : {
       "localizations" : {
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cliquez sur un accord pour le changer ou le supprimer, ou sur + pour en ajouter un. Double-cliquez sur une ligne pour modifier ses mots."
+            "value" : "Cliquez sur un accord pour le changer ou le supprimer, ou sur + pour en ajouter un. Cliquez sur une ligne pour modifier ses mots."
           }
         }
       }
@@ -721,7 +690,6 @@
       }
     },
     "Crash" : {
-      "extractionState" : "stale",
       "localizations" : {
         "fr" : {
           "stringUnit" : {
@@ -732,7 +700,6 @@
       }
     },
     "Current Mix" : {
-      "extractionState" : "stale",
       "localizations" : {
         "fr" : {
           "stringUnit" : {
@@ -768,36 +735,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Supprimer"
-          }
-        }
-      }
-    },
-    "Delete “%@”" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Supprimer « %@ »"
-          }
-        }
-      }
-    },
-    "Delete “%@”?" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Supprimer « %@ » ?"
-          }
-        }
-      }
-    },
-    "Delete all downloaded models?" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Supprimer tous les modèles téléchargés ?"
           }
         }
       }
@@ -842,12 +779,42 @@
         }
       }
     },
+    "Delete all downloaded models?" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Supprimer tous les modèles téléchargés ?"
+          }
+        }
+      }
+    },
     "Delete the playlist “%@”?" : {
       "localizations" : {
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Supprimer la liste de lecture « %@ » ?"
+          }
+        }
+      }
+    },
+    "Delete “%@”" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Supprimer « %@ »"
+          }
+        }
+      }
+    },
+    "Delete “%@”?" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Supprimer « %@ » ?"
           }
         }
       }
@@ -872,22 +839,22 @@
         }
       }
     },
-    "Don’t Save" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ne pas enregistrer"
-          }
-        }
-      }
-    },
     "Done" : {
       "localizations" : {
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Terminé"
+          }
+        }
+      }
+    },
+    "Don’t Save" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ne pas enregistrer"
           }
         }
       }
@@ -913,7 +880,6 @@
       }
     },
     "Downloading the model…" : {
-      "extractionState" : "stale",
       "localizations" : {
         "fr" : {
           "stringUnit" : {
@@ -959,17 +925,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Batterie"
-          }
-        }
-      }
-    },
-    "drums in detail" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "batterie en détail"
           }
         }
       }
@@ -1054,22 +1009,22 @@
         }
       }
     },
-    "Edit the lyrics and chords (⌥⌘E)" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Modifier les paroles et les accords (⌥⌘E)"
-          }
-        }
-      }
-    },
     "Edit Words" : {
       "localizations" : {
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Modifier les mots"
+          }
+        }
+      }
+    },
+    "Edit the lyrics and chords (⌥⌘E)" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modifier les paroles et les accords (⌥⌘E)"
           }
         }
       }
@@ -1094,16 +1049,6 @@
         }
       }
     },
-    "Every change to its lyrics and chords is lost: they come back as they were found." : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Toutes les modifications de ses paroles et de ses accords sont perdues : ils reviennent tels qu’ils ont été trouvés."
-          }
-        }
-      }
-    },
     "Every Song Is Already Here" : {
       "localizations" : {
         "fr" : {
@@ -1114,22 +1059,22 @@
         }
       }
     },
+    "Every change to its lyrics and chords is lost: they come back as they were found." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toutes les modifications de ses paroles et de ses accords sont perdues : ils reviennent tels qu’ils ont été trouvés."
+          }
+        }
+      }
+    },
     "Export" : {
       "localizations" : {
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Exporter"
-          }
-        }
-      }
-    },
-    "Export “%@”" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Exporter « %@ »"
           }
         }
       }
@@ -1154,6 +1099,16 @@
         }
       }
     },
+    "Export “%@”" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exporter « %@ »"
+          }
+        }
+      }
+    },
     "Export…" : {
       "localizations" : {
         "fr" : {
@@ -1164,8 +1119,27 @@
         }
       }
     },
+    "FFmpeg can’t be found in the engine." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "FFmpeg est introuvable dans le moteur."
+          }
+        }
+      }
+    },
+    "FLAC (lossless, smaller)" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "FLAC (sans perte, plus léger)"
+          }
+        }
+      }
+    },
     "Failed" : {
-      "extractionState" : "stale",
       "localizations" : {
         "fr" : {
           "stringUnit" : {
@@ -1176,7 +1150,6 @@
       }
     },
     "Fast" : {
-      "extractionState" : "stale",
       "localizations" : {
         "fr" : {
           "stringUnit" : {
@@ -1202,16 +1175,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Plus vite (⌘])"
-          }
-        }
-      }
-    },
-    "FFmpeg can’t be found in the engine." : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "FFmpeg est introuvable dans le moteur."
           }
         }
       }
@@ -1296,17 +1259,6 @@
         }
       }
     },
-    "FLAC (lossless, smaller)" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "FLAC (sans perte, plus léger)"
-          }
-        }
-      }
-    },
     "Format" : {
       "localizations" : {
         "fr" : {
@@ -1378,7 +1330,6 @@
       }
     },
     "Guitar" : {
-      "extractionState" : "stale",
       "localizations" : {
         "fr" : {
           "stringUnit" : {
@@ -1389,7 +1340,6 @@
       }
     },
     "Hi-Hat" : {
-      "extractionState" : "stale",
       "localizations" : {
         "fr" : {
           "stringUnit" : {
@@ -1459,22 +1409,22 @@
         }
       }
     },
-    "Import and Separate" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Importer et séparer"
-          }
-        }
-      }
-    },
     "Import Songs" : {
       "localizations" : {
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Importer des morceaux"
+          }
+        }
+      }
+    },
+    "Import and Separate" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Importer et séparer"
           }
         }
       }
@@ -1489,22 +1439,22 @@
         }
       }
     },
-    "Import…" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Importer…"
-          }
-        }
-      }
-    },
     "Importing" : {
       "localizations" : {
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Importation en cours"
+          }
+        }
+      }
+    },
+    "Import…" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Importer…"
           }
         }
       }
@@ -1560,23 +1510,11 @@
       }
     },
     "Instrumental" : {
-      "extractionState" : "stale",
       "localizations" : {
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Instrumental"
-          }
-        }
-      }
-    },
-    "instruments" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "instruments"
           }
         }
       }
@@ -1592,7 +1530,6 @@
       }
     },
     "Kick" : {
-      "extractionState" : "stale",
       "localizations" : {
         "fr" : {
           "stringUnit" : {
@@ -1612,19 +1549,7 @@
         }
       }
     },
-    "lead and backing vocals" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "voix principale et chœurs"
-          }
-        }
-      }
-    },
     "Lead Vocals" : {
-      "extractionState" : "stale",
       "localizations" : {
         "fr" : {
           "stringUnit" : {
@@ -1645,7 +1570,6 @@
       }
     },
     "Left %lld%%" : {
-      "extractionState" : "stale",
       "localizations" : {
         "fr" : {
           "stringUnit" : {
@@ -1796,7 +1720,6 @@
       }
     },
     "Maximum" : {
-      "extractionState" : "stale",
       "localizations" : {
         "fr" : {
           "stringUnit" : {
@@ -1856,16 +1779,6 @@
         }
       }
     },
-    "New playlist (⌘N)" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nouvelle liste de lecture (⌘N)"
-          }
-        }
-      }
-    },
     "New Playlist with Song" : {
       "localizations" : {
         "fr" : {
@@ -1876,22 +1789,22 @@
         }
       }
     },
+    "New playlist (⌘N)" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nouvelle liste de lecture (⌘N)"
+          }
+        }
+      }
+    },
     "Next Track" : {
       "localizations" : {
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Piste suivante"
-          }
-        }
-      }
-    },
-    "No chords found in this song." : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aucun accord trouvé dans ce morceau."
           }
         }
       }
@@ -1912,16 +1825,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aucune sélection"
-          }
-        }
-      }
-    },
-    "No singing was heard in this song." : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aucun chant n’a été entendu dans ce morceau."
           }
         }
       }
@@ -1966,6 +1869,26 @@
         }
       }
     },
+    "No chords found in this song." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucun accord trouvé dans ce morceau."
+          }
+        }
+      }
+    },
+    "No singing was heard in this song." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucun chant n’a été entendu dans ce morceau."
+          }
+        }
+      }
+    },
     "No track is audible: turn a track on." : {
       "localizations" : {
         "fr" : {
@@ -1996,16 +1919,6 @@
         }
       }
     },
-    "Not enough memory." : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mémoire insuffisante."
-          }
-        }
-      }
-    },
     "Not Installed" : {
       "localizations" : {
         "fr" : {
@@ -2017,12 +1930,21 @@
       }
     },
     "Not Separated" : {
-      "extractionState" : "stale",
       "localizations" : {
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Non séparé"
+          }
+        }
+      }
+    },
+    "Not enough memory." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mémoire insuffisante."
           }
         }
       }
@@ -2108,7 +2030,6 @@
       }
     },
     "Other" : {
-      "extractionState" : "stale",
       "localizations" : {
         "fr" : {
           "stringUnit" : {
@@ -2159,7 +2080,6 @@
       }
     },
     "Piano" : {
-      "extractionState" : "stale",
       "localizations" : {
         "fr" : {
           "stringUnit" : {
@@ -2296,7 +2216,6 @@
       }
     },
     "Preparing…" : {
-      "extractionState" : "stale",
       "localizations" : {
         "fr" : {
           "stringUnit" : {
@@ -2396,22 +2315,22 @@
         }
       }
     },
-    "Rename or delete this chord" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Renommer ou supprimer cet accord"
-          }
-        }
-      }
-    },
     "Rename Playlist" : {
       "localizations" : {
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Renommer la liste de lecture"
+          }
+        }
+      }
+    },
+    "Rename or delete this chord" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Renommer ou supprimer cet accord"
           }
         }
       }
@@ -2497,7 +2416,6 @@
       }
     },
     "Ride" : {
-      "extractionState" : "stale",
       "localizations" : {
         "fr" : {
           "stringUnit" : {
@@ -2508,7 +2426,6 @@
       }
     },
     "Right %lld%%" : {
-      "extractionState" : "stale",
       "localizations" : {
         "fr" : {
           "stringUnit" : {
@@ -2568,18 +2485,7 @@
         }
       }
     },
-    "Separate into tracks (⌘↩)" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Séparer en pistes (⌘↩)"
-          }
-        }
-      }
-    },
     "Separate Tracks" : {
-      "extractionState" : "stale",
       "localizations" : {
         "fr" : {
           "stringUnit" : {
@@ -2599,6 +2505,16 @@
         }
       }
     },
+    "Separate into tracks (⌘↩)" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Séparer en pistes (⌘↩)"
+          }
+        }
+      }
+    },
     "Separating" : {
       "localizations" : {
         "fr" : {
@@ -2610,7 +2526,6 @@
       }
     },
     "Separating…" : {
-      "extractionState" : "stale",
       "localizations" : {
         "fr" : {
           "stringUnit" : {
@@ -2700,22 +2615,32 @@
         }
       }
     },
-    "Show in Finder" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Afficher dans le Finder"
-          }
-        }
-      }
-    },
     "Show Inspector" : {
       "localizations" : {
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Afficher l’inspecteur"
+          }
+        }
+      }
+    },
+    "Show Whole Song" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Afficher tout le morceau"
+          }
+        }
+      }
+    },
+    "Show in Finder" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Afficher dans le Finder"
           }
         }
       }
@@ -2760,16 +2685,6 @@
         }
       }
     },
-    "Show Whole Song" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Afficher tout le morceau"
-          }
-        }
-      }
-    },
     "Slower" : {
       "localizations" : {
         "fr" : {
@@ -2791,7 +2706,6 @@
       }
     },
     "Snare" : {
-      "extractionState" : "stale",
       "localizations" : {
         "fr" : {
           "stringUnit" : {
@@ -2882,29 +2796,11 @@
       }
     },
     "Standard" : {
-      "extractionState" : "stale",
       "localizations" : {
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Standard"
-          }
-        }
-      }
-    },
-    "state.separated" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Separated"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Séparé"
           }
         }
       }
@@ -2920,7 +2816,6 @@
       }
     },
     "Step %lld of %lld" : {
-      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -2937,7 +2832,6 @@
       }
     },
     "Step %lld of %lld: %@" : {
-      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -3094,7 +2988,6 @@
       }
     },
     "The separation engine stopped without a message." : {
-      "extractionState" : "stale",
       "localizations" : {
         "fr" : {
           "stringUnit" : {
@@ -3140,16 +3033,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Les morceaux restent dans la bibliothèque."
-          }
-        }
-      }
-    },
-    "then" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "puis"
           }
         }
       }
@@ -3205,7 +3088,6 @@
       }
     },
     "Toms" : {
-      "extractionState" : "stale",
       "localizations" : {
         "fr" : {
           "stringUnit" : {
@@ -3356,7 +3238,6 @@
       }
     },
     "Unknown error" : {
-      "extractionState" : "stale",
       "localizations" : {
         "fr" : {
           "stringUnit" : {
@@ -3377,7 +3258,6 @@
       }
     },
     "Untitled" : {
-      "extractionState" : "stale",
       "localizations" : {
         "fr" : {
           "stringUnit" : {
@@ -3408,23 +3288,11 @@
       }
     },
     "Vocals" : {
-      "extractionState" : "stale",
       "localizations" : {
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Voix"
-          }
-        }
-      }
-    },
-    "vocals and instrumental" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "voix et instrumental"
           }
         }
       }
@@ -3445,6 +3313,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Volume %@"
+          }
+        }
+      }
+    },
+    "WAV 24-bit" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "WAV 24 bits"
           }
         }
       }
@@ -3485,17 +3363,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "En attente pour enregistrer les paroles corrigées…"
-          }
-        }
-      }
-    },
-    "WAV 24-bit" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "WAV 24 bits"
           }
         }
       }
@@ -3560,16 +3427,6 @@
         }
       }
     },
-    "Zoom in (⌘+)" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Zoom avant (⌘+)"
-          }
-        }
-      }
-    },
     "Zoom Out" : {
       "localizations" : {
         "fr" : {
@@ -3580,12 +3437,109 @@
         }
       }
     },
+    "Zoom in (⌘+)" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zoom avant (⌘+)"
+          }
+        }
+      }
+    },
     "Zoom out (⌘-)" : {
       "localizations" : {
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Zoom arrière (⌘-)"
+          }
+        }
+      }
+    },
+    "audio-separator doesn’t load." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "audio-separator ne se charge pas."
+          }
+        }
+      }
+    },
+    "drums in detail" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "batterie en détail"
+          }
+        }
+      }
+    },
+    "instruments" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "instruments"
+          }
+        }
+      }
+    },
+    "lead and backing vocals" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "voix principale et chœurs"
+          }
+        }
+      }
+    },
+    "state.separated" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Separated"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Séparé"
+          }
+        }
+      }
+    },
+    "then" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "puis"
+          }
+        }
+      }
+    },
+    "vocals and instrumental" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "voix et instrumental"
+          }
+        }
+      }
+    },
+    "·" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "·"
           }
         }
       }

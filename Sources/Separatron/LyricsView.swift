@@ -31,9 +31,8 @@ struct LyricsView: View {
     var body: some View {
         let queue = model.separation
         Group {
-            if model.isEditingLyrics, model.lyricsDraft != nil {
-                @Bindable var model = model
-                LyricsEditor(draft: Binding($model.lyricsDraft)!)
+            if model.isEditingLyrics {
+                LyricsEditor()
             } else if let lyrics, !rows.isEmpty {
                 content(lyrics)
                     .safeAreaInset(edge: .top, spacing: 0) { editStatus }

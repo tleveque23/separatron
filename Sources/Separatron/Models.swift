@@ -280,6 +280,23 @@ final class AppModel {
     private(set) var lyricsDraftSong: PersistentIdentifier?
     /// The chord of the draft whose popover is open.
     var openDraftChord: DraftChord.ID?
+    /// The line of the draft whose words are being typed, and the words so far.
+    var lyricsTyping: DraftLine.ID?
+    var lyricsTyped = ""
+
+    func startLyricsTyping(_ line: DraftLine) {
+        commitLyricsTyping()
+        lyricsTyped = line.text
+        lyricsTyping = line.id
+    }
+
+    /// The words typed go into the draft. Nothing once the draft is gone.
+    func commitLyricsTyping() {
+        guard let id = lyricsTyping else { return }
+        lyricsTyping = nil
+        guard let index = lyricsDraft?.lines.firstIndex(where: { $0.id == id }) else { return }
+        lyricsDraft?.setText(lyricsTyped, ofLine: index)
+    }
     /// True while asking whether to save the edit of a song left with changes.
     var askingToSaveLyricsEdit = false
     /// The song waiting for the person to confirm Revert to Original.
@@ -312,15 +329,19 @@ final class AppModel {
     }
 
     func saveLyricsEdit() {
+        // The line being typed counts, even if Save is clicked before it ends.
+        commitLyricsTyping()
         guard let draft = lyricsDraft, draft.isValid, let id = lyricsDraftSong,
               let song = context.registeredModel(for: id) as Song?, !song.isDeleted else { return }
         if draft.isChanged { separation.saveEdit(draft, of: song) }
+        lyricsTyping = nil
         openDraftChord = nil
         lyricsDraft = nil
         lyricsDraftSong = nil
     }
 
     func cancelLyricsEdit() {
+        lyricsTyping = nil
         openDraftChord = nil
         lyricsDraft = nil
         lyricsDraftSong = nil
@@ -335,7 +356,9 @@ final class AppModel {
     /// Leaving the song or the lyrics while editing: an edit without changes
     /// just ends; one with changes asks first (Save, Don't Save, Cancel).
     private func leaveLyricsEdit(unless staying: Bool) {
-        guard !staying, let draft = lyricsDraft else { return }
+        guard !staying, lyricsDraft != nil else { return }
+        commitLyricsTyping()
+        guard let draft = lyricsDraft else { return }
         if draft.isChanged {
             askingToSaveLyricsEdit = true
         } else {
