@@ -304,6 +304,9 @@ final class AppModel {
         for stem in drumParts { stem.isMuted = !on }
     }
 
+    /// The master volume slider, in a popover under the speaker.
+    var showingMasterVolume = false
+
     /// Solo: turns these tracks on and every other track of the song off.
     /// When they are already the only ones on, turns every track back on.
     func solo(_ stems: [Stem]) {

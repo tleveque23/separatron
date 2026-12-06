@@ -699,6 +699,16 @@
         }
       }
     },
+    "Double-click for full volume" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Double-clic pour le volume maximum"
+          }
+        }
+      }
+    },
     "Downloading the model…" : {
       "localizations" : {
         "fr" : {
@@ -1279,12 +1289,12 @@
         }
       }
     },
-    "Master volume: double-click for full (⌘↑ louder, ⌘↓ softer)" : {
+    "Master volume (⌘↑ louder, ⌘↓ softer)" : {
       "localizations" : {
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Volume général : double-clic pour le maximum (⌘↑ plus fort, ⌘↓ moins fort)"
+            "value" : "Volume général (⌘↑ plus fort, ⌘↓ moins fort)"
           }
         }
       }

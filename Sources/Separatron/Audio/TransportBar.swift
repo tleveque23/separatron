@@ -121,24 +121,39 @@ struct SpeedControl: View {
     }
 }
 
-/// The volume of the whole mix: a speaker and a vertical slider.
+/// The volume of the whole mix: a speaker button that opens a vertical slider.
 struct MasterVolume: View {
     @Environment(AppModel.self) private var model
 
     var body: some View {
+        @Bindable var model = model
         let player = model.player
-        HStack(spacing: Space.xs) {
-            Image(systemName: "speaker.wave.2.fill", variableValue: player.masterVolume)
-                .font(.title3)
-                .foregroundStyle(.secondary)
+        Button {
+            model.showingMasterVolume.toggle()
+        } label: {
+            Image(systemName: player.masterVolume == 0 ? "speaker.slash.fill" : "speaker.wave.3.fill",
+                  variableValue: player.masterVolume)
                 .frame(width: Space.xxl)
-                .accessibilityHidden(true)
-            VerticalSlider(value: Binding(get: { player.masterVolume }, set: { player.masterVolume = $0 }), resetValue: 1)
-                .frame(width: Space.lg, height: Space.section + Space.sm)
-                .accessibilityLabel("Master Volume")
-                .accessibilityValue(Text(player.masterVolume, format: .percent.precision(.fractionLength(0))))
         }
-        .help("Master volume: double-click for full (⌘↑ louder, ⌘↓ softer)")
+        .font(.title3)
+        .accessibilityLabel("Master Volume")
+        .accessibilityValue(Text(player.masterVolume, format: .percent.precision(.fractionLength(0))))
+        .help("Master volume (⌘↑ louder, ⌘↓ softer)")
+        .popover(isPresented: $model.showingMasterVolume, arrowEdge: .bottom) {
+            VStack(spacing: Space.sm) {
+                VerticalSlider(value: Binding(get: { player.masterVolume }, set: { player.masterVolume = $0 }), resetValue: 1)
+                    .frame(width: Space.xl, height: 160)
+                    .accessibilityLabel("Master Volume")
+                    .accessibilityValue(Text(player.masterVolume, format: .percent.precision(.fractionLength(0))))
+                    .help("Double-click for full volume")
+                Text(player.masterVolume, format: .percent.precision(.fractionLength(0)))
+                    .font(.callout)
+                    .monospacedDigit()
+                    .foregroundStyle(.secondary)
+                    .frame(minWidth: 40)
+            }
+            .padding(Space.md)
+        }
     }
 }
 
@@ -152,7 +167,6 @@ struct VerticalSlider: NSViewRepresentable {
                                      target: context.coordinator, action: #selector(Coordinator.moved(_:)))
         slider.isVertical = true
         slider.isContinuous = true
-        slider.controlSize = .small
         slider.resetValue = resetValue
         slider.onReset = { [coordinator = context.coordinator] in coordinator.value.wrappedValue = resetValue }
         return slider
