@@ -16,11 +16,33 @@ enum EditorProbe {
         try? await Task.sleep(for: .seconds(1))
         model.startEditingLyrics()
         guard let window = NSApp.windows.first(where: { $0.canBecomeMain && !$0.isSheet }) else { return print("CHECK FAIL no window") }
-        NSApp.activate()
-        window.makeKeyAndOrderFront(nil)
-        try? await Task.sleep(for: .seconds(1.5))
-        print("CHECK INFO window is key: \(window.isKeyWindow)")
+        // Clicks in a window in the back only bring it forward: wait to be in front.
+        for _ in 1...20 where !window.isKeyWindow {
+            NSApp.activate()
+            window.makeKeyAndOrderFront(nil)
+            try? await Task.sleep(for: .seconds(0.5))
+        }
+        guard window.isKeyWindow else { return print("CHECK FAIL the app could not come to the front (another app is in use): run it again") }
+        for _ in 1...20 where textViews(in: window).isEmpty { try? await Task.sleep(for: .seconds(0.25)) }
+        try? await Task.sleep(for: .seconds(0.5))
         guard model.lyricsDraft != nil else { return print("CHECK FAIL no draft") }
+
+        // A chord dragged over a letter inside a word stays there once saved:
+        // the Am of the third line over the "b" of "harbor" (letter 3), in the first.
+        if let am = model.lyricsDraft?.lines[2].chords.first {
+            print("CHECK INFO before the letter drag: key \(window.isKeyWindow), active \(NSApp.isActive), \(textViews(in: window).count) lines, start \(point(line: 2, .word(am.word), chordBand: true, in: window).map { "\($0)" } ?? "-"), end \(point(line: 0, .letter(5, 3), chordBand: true, in: window).map { "\($0)" } ?? "-")")
+            await drag(from: (2, .letter(am.word, am.letter)), to: (0, .letter(5, 3)), in: window, captureTo: "\(dir)/lyricsclicks-letter.png")
+            check("a chord dropped over a letter goes there", model.lyricsDraft?.place(of: am.id) == .word(line: 0, word: 5, letter: 3))
+            model.saveLyricsEdit()
+            try? await Task.sleep(for: .seconds(1.5))
+            check("chords alone are saved at once", !model.isEditingLyrics)
+            capture(window, to: "\(dir)/lyricsclicks-playback.png")
+            model.startEditingLyrics()
+            try? await Task.sleep(for: .seconds(1))
+            print("CHECK INFO reopened: editing \(model.isEditingLyrics), key \(window.isKeyWindow), \(textViews(in: window).count) lines, first \(textViews(in: window).first?.string ?? "-")")
+            check("opened again, it is over the same letter",
+                  model.lyricsDraft?.lines[0].chords.contains { $0.name == am.name && $0.word == 5 && $0.letter == 3 } == true)
+        }
 
         // One click on a word: the caret there, nothing selected.
         await click(word: 2, ofLine: 0, in: window)
@@ -74,7 +96,7 @@ enum EditorProbe {
         await oneCaret("after Return and a click on another line", focused: 4, in: window)
         if let chord = model.lyricsDraft?.lines[5].chords.first {
             await click(word: 0, ofLine: 5, in: window)
-            await clickChord(line: 5, word: chord.word, in: window)
+            await clickChord(line: 5, word: chord.word, letter: chord.letter, in: window)
             await key(53, "\u{1b}", in: window)
             await click(word: 1, ofLine: 6, in: window)
             await oneCaret("after a chord's popover and a click on another line", focused: 6, in: window)
@@ -115,7 +137,7 @@ enum EditorProbe {
 
         // Drag the first chord of the first line onto the third word of the second.
         guard let chord = model.lyricsDraft?.lines[0].chords.first else { return print("CHECK FAIL no chord on the first line") }
-        await drag(from: (0, .word(chord.word)), to: (1, .word(2)), in: window, captureTo: "\(dir)/lyricsclicks-drag.png")
+        await drag(from: (0, .letter(chord.word, chord.letter)), to: (1, .word(2)), in: window, captureTo: "\(dir)/lyricsclicks-drag.png")
         check("a chord dragged onto a word goes there", model.lyricsDraft?.place(of: chord.id) == .word(line: 1, word: 2))
         check("a moved chord starts on its new word", model.lyricsDraft?.chord(chord.id)?.isMoved == true)
         // Then past the end of the second line.
@@ -124,10 +146,11 @@ enum EditorProbe {
 
         // A click on a chord opens its popover; Move Right moves it and the popover stays.
         if let other = model.lyricsDraft?.lines[2].chords.first {
-            await clickChord(line: 2, word: other.word, in: window)
+            await clickChord(line: 2, word: other.word, letter: other.letter, in: window)
             check("a click on a chord opens its popover", model.openDraftChord == other.id && popoverShows())
             model.moveOpenChord(by: 1)
             try? await Task.sleep(for: .seconds(0.8))
+            // From inside a word, Move Right goes to the next word's start.
             check("Move Right puts it on the next word", model.lyricsDraft?.place(of: other.id) == .word(line: 2, word: other.word + 1))
             check("its popover stays open", model.openDraftChord == other.id && popoverShows())
             capture(window, to: "\(dir)/lyricsclicks-popover.png")
@@ -181,7 +204,7 @@ enum EditorProbe {
 
     // MARK: Events
 
-    private enum Spot { case word(Int), end }
+    private enum Spot { case word(Int), letter(Int, Int), end }
 
     /// A point in the window: in a line's words, or in the chord band above them.
     private static func point(line index: Int, _ spot: Spot, chordBand: Bool, in window: NSWindow) -> NSPoint? {
@@ -190,6 +213,7 @@ enum EditorProbe {
         let x: CGFloat
         switch spot {
         case .word(let word): x = (measure.words[safe: word]?.x ?? 0) + Space.sm
+        case .letter(let word, let letter): x = (measure.letters[safe: word]?[safe: letter] ?? 0) + Space.sm
         case .end: x = measure.end.x + Space.section * 2
         }
         let y = chordBand ? -LyricLineText.chordBand / 2 : LyricLineText.lineHeight / 2
@@ -201,8 +225,8 @@ enum EditorProbe {
         await clickAt(point, in: window)
     }
 
-    private static func clickChord(line: Int, word: Int, in window: NSWindow) async {
-        guard let point = point(line: line, .word(word), chordBand: true, in: window) else { return check("line \(line) is there", false) }
+    private static func clickChord(line: Int, word: Int, letter: Int, in window: NSWindow) async {
+        guard let point = point(line: line, .letter(word, letter), chordBand: true, in: window) else { return check("line \(line) is there", false) }
         await clickAt(point, in: window)
     }
 

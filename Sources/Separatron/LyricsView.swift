@@ -162,6 +162,8 @@ struct LyricsView: View {
                             Text(cells[cell].chord ?? " ")
                                 .font(.title3.weight(.semibold))
                                 .foregroundStyle(Palette.accentText)
+                                // Over the letter it starts on.
+                                .padding(.leading, lead(cells[cell]))
                         }
                         Text(cells[cell].text)
                             .font(.largeTitle.weight(.medium))
@@ -189,6 +191,13 @@ struct LyricsView: View {
             .accessibilityHint("Click to play from this line")
             .accessibilityAddTraits(index == current ? .isSelected : [])
         }
+    }
+
+    /// How far into its word a cell's chord starts: the width of the letters before it.
+    private func lead(_ cell: LyricCell) -> CGFloat {
+        guard cell.letter > 0 else { return 0 }
+        let before = String(cell.text.prefix(cell.letter))
+        return NSAttributedString(string: before, attributes: [.font: LyricLineText.font]).size().width
     }
 
     /// Sung words of the line being sung are bright, the rest of it a step back,

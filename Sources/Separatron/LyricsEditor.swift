@@ -105,11 +105,11 @@ struct LyricsEditor: View {
                 let chords = shown.chords.filter { $0.word == word }
                 if chords.isEmpty {
                     AddChordButton(help: "Add a chord on this word", hidesUntilHover: true) { add(line: index, word: word) }
-                        .layoutValue(key: LinePlace.self, value: .word(word, pushes: false))
+                        .layoutValue(key: LinePlace.self, value: .word(word, letter: 0, pushes: false))
                 }
                 ForEach(chords) { chord in
-                    chordButton(chord, at: .word(line: index, word: word))
-                        .layoutValue(key: LinePlace.self, value: .word(word, pushes: true))
+                    chordButton(chord, at: .word(line: index, word: word, letter: chord.letter))
+                        .layoutValue(key: LinePlace.self, value: .word(word, letter: chord.letter, pushes: true))
                 }
             }
             ForEach(line.trailing) { chord in
@@ -177,8 +177,9 @@ struct LyricsEditor: View {
         drag = nil
     }
 
-    /// The place for a chord dropped with this frame: the word its left edge
-    /// is over, after the line past its last word, or before the first line.
+    /// The place for a chord dropped with this frame: the letter its left edge
+    /// is over (the next word's start over a space), after the line past its
+    /// last word, or before the first line.
     private func place(for frame: CGRect) -> (place: ChordPlace, marker: CGPoint)? {
         let lines = draft.lines
         // The row under the chord's middle, or the nearest one.
@@ -192,7 +193,7 @@ struct LyricsEditor: View {
             return (.intro, CGPoint(x: max(frame.minX, row.minX) + Space.xs, y: row.minY))
         }
         let measure = LyricLineText.measure(lines[index].text, width: row.width)
-        let x = frame.minX - row.minX + Space.sm, y = frame.midY - row.minY
+        let x = frame.minX - row.minX + Space.xs / 2, y = frame.midY - row.minY
         let band = LyricLineText.chordBand, height = band + LyricLineText.lineHeight
         // The wrapped line of words nearest the chord.
         let tops = Set(measure.words.map(\.y)).sorted()
@@ -203,8 +204,14 @@ struct LyricsEditor: View {
             return (.after(line: index), CGPoint(x: row.minX + measure.end.x + Space.xl, y: row.minY + top))
         }
         let inLine = measure.words.indices.filter { measure.words[$0].y == top }
-        let word = inLine.last { measure.words[$0].x <= x } ?? inLine[0]
-        return (.word(line: index, word: word), CGPoint(x: row.minX + measure.words[word].x, y: row.minY + top))
+        var word = inLine.last { measure.words[$0].x <= x } ?? inLine[0]
+        var letter = (measure.letters[word].lastIndex { $0 <= x }) ?? 0
+        // Past a word, over the space: the next word's start.
+        if x > measure.wordEnds[word], let next = inLine.first(where: { $0 > word }) {
+            word = next
+            letter = 0
+        }
+        return (.word(line: index, word: word, letter: letter), CGPoint(x: row.minX + measure.letters[word][letter], y: row.minY + top))
     }
 
     /// How far a height is from a row, 0 inside it.

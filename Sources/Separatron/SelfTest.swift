@@ -277,6 +277,20 @@ enum SelfTest {
             let saved = ChordRules.load(from: edited.folder.chords) ?? []
             check("a moved chord is saved at its new word's time", saved.contains { span in span.start == next.start && span.name == chord.name })
             model.revertLyrics(edited)
+            // Over the second letter of that word: there again once saved and opened.
+            model.startEditingLyrics()
+            let moved = model.lyricsDraft?.lines[line].chords.first { $0.word == chord.word }
+            if let moved, next.text.count > 1 {
+                model.lyricsDraft?.move(moved.id, to: .word(line: line, word: chord.word + 1, letter: 1))
+                model.saveLyricsEdit()
+                model.startEditingLyrics()
+                check("a chord saved over a letter is there again when opened",
+                      model.lyricsDraft?.lines[line].chords.contains { $0.name == moved.name && $0.word == chord.word + 1 && $0.letter == 1 } == true)
+                model.cancelLyricsEdit()
+                model.revertLyrics(edited)
+            } else {
+                check("the next word has more than one letter", false)
+            }
         } else {
             check("the sample lyrics have a chord with a word after it", false)
         }

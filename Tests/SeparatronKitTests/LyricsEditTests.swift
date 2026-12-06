@@ -220,3 +220,50 @@ func typedChordNames(_ typed: String, expected: String) {
     draft.move(f, to: .word(line: 0, word: 9))
     #expect(draft.place(of: f) == .word(line: 0, word: 0))
 }
+
+@Test func aChordOverALetterStartsThatFarIntoItsWord() {
+    let (lyrics, chords) = sample()
+    var draft = LyricsDraft(lyrics: lyrics, chords: chords)
+    // Em goes over the "s" of "maison" (14 to 14.9 s, 6 letters): half way in.
+    let em = draft.lines[0].chords[1].id
+    draft.move(em, to: .word(line: 0, word: 4, letter: 3))
+    #expect(draft.place(of: em) == .word(line: 0, word: 4, letter: 3))
+    let saved = LyricsEdit.chords(draft, timed: lyrics.lines)
+    let start = saved.first { $0.chord == "E:min" }?.start ?? 0
+    #expect(abs(start - 14.45) < 0.0001)
+    // Opened again, it is over the same letter, and the lyrics view shows it there.
+    let again = LyricsDraft(lyrics: lyrics, chords: saved)
+    #expect(again.lines[0].chords.first { $0.name == "Em" }.map { [$0.word, $0.letter] } == [4, 3])
+    let cells = LyricsLayout.rows(lines: lyrics.lines, chords: saved).compactMap { row -> [LyricCell]? in
+        if case .line(_, let cells, _) = row { return cells } else { return nil }
+    }
+    #expect(cells.first?[4].chord == "Em" && cells.first?[4].letter == 3)
+    // A letter that isn't there changes nothing.
+    draft.move(em, to: .word(line: 0, word: 4, letter: 6))
+    #expect(draft.place(of: em) == .word(line: 0, word: 4, letter: 3))
+}
+
+@Test func lettersFollowTheTime() {
+    let word = LyricWord(text: "harbor", start: 10, end: 11.2)
+    #expect(LyricsLayout.letter(at: 9.9, in: word) == 0)
+    #expect(LyricsLayout.letter(at: 10.05, in: word) == 0)
+    #expect(LyricsLayout.letter(at: 10.6, in: word) == 3)
+    #expect(LyricsLayout.letter(at: 12, in: word) == 5)
+    #expect(LyricsLayout.letter(at: 10.5, in: LyricWord(text: "a", start: 10, end: 11)) == 0)
+}
+
+@Test func aChordInsideAWordStepsToItsStartThenOn() {
+    let (lyrics, chords) = sample()
+    var draft = LyricsDraft(lyrics: lyrics, chords: chords)
+    let em = draft.lines[0].chords[1].id
+    draft.move(em, to: .word(line: 0, word: 4, letter: 2))
+    draft.step(em, by: -1)
+    #expect(draft.place(of: em) == .word(line: 0, word: 4))
+    draft.move(em, to: .word(line: 0, word: 4, letter: 2))
+    draft.step(em, by: 1)
+    #expect(draft.place(of: em) == .after(line: 0))
+    // Shorter words keep the chord over their last letter.
+    draft.move(em, to: .word(line: 0, word: 1, letter: 5))
+    draft.setText("Je va à la maison", ofLine: 0)
+    #expect(draft.place(of: em) == .word(line: 0, word: 1, letter: 1))
+}

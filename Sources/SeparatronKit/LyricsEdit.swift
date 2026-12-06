@@ -10,14 +10,17 @@ public struct DraftChord: Sendable, Equatable, Identifiable {
     public var span: ChordSpan?
     /// The word it starts on, in a line's chords (not in the intro or after a line).
     public var word: Int
+    /// The letter of that word it starts over: 0 at the word's start.
+    public var letter: Int
     /// True when it was moved to another place: it starts there, not at its old time.
     public var isMoved: Bool
 
-    public init(name: String, span: ChordSpan? = nil, word: Int = 0, isMoved: Bool = false, id: UUID = UUID()) {
+    public init(name: String, span: ChordSpan? = nil, word: Int = 0, letter: Int = 0, isMoved: Bool = false, id: UUID = UUID()) {
         self.id = id
         self.name = name
         self.span = span
         self.word = word
+        self.letter = letter
         self.isMoved = isMoved
     }
 
@@ -29,8 +32,8 @@ public struct DraftChord: Sendable, Equatable, Identifiable {
 public enum ChordPlace: Sendable, Equatable {
     /// Before the first line.
     case intro
-    /// On a word of a line.
-    case word(line: Int, word: Int)
+    /// Over a letter of a word of a line (0: the word's start).
+    case word(line: Int, word: Int, letter: Int = 0)
     /// After a line, before the next one.
     case after(line: Int)
 }
@@ -73,7 +76,8 @@ public struct LyricsDraft: Sendable, Equatable {
         for span in chords {
             guard let name = span.name else { continue }
             if let (line, word) = LyricsLayout.place(span, in: lines) {
-                drafts[line].chords.append(DraftChord(name: name, span: span, word: word))
+                let letter = LyricsLayout.letter(at: span.start, in: lines[line].words[word])
+                drafts[line].chords.append(DraftChord(name: name, span: span, word: word, letter: letter))
             } else if let before = lines.lastIndex(where: { $0.start <= span.start }) {
                 drafts[before].trailing.append(DraftChord(name: name, span: span))
             } else {
@@ -107,8 +111,11 @@ public struct LyricsDraft: Sendable, Equatable {
         guard !new.isEmpty else { return }
         let map = LyricsEdit.wordMap(from: old, to: new)
         for chord in lines[index].chords.indices {
-            lines[index].chords[chord].word = map[safe: lines[index].chords[chord].word] ?? new.count - 1
+            let word = map[safe: lines[index].chords[chord].word] ?? new.count - 1
+            lines[index].chords[chord].word = word
+            lines[index].chords[chord].letter = min(lines[index].chords[chord].letter, max(new[word].count - 1, 0))
         }
+        lines[index].chords.sort { ($0.word, $0.letter) < ($1.word, $1.letter) }
     }
 
     /// An empty line after the line, to type in.
@@ -180,7 +187,7 @@ public struct LyricsDraft: Sendable, Equatable {
         if let line, lines.indices.contains(line) {
             if word != nil {
                 lines[line].chords.append(chord)
-                lines[line].chords.sort { $0.word < $1.word }
+                lines[line].chords.sort { ($0.word, $0.letter) < ($1.word, $1.letter) }
             } else {
                 lines[line].trailing.append(chord)
             }
@@ -194,7 +201,7 @@ public struct LyricsDraft: Sendable, Equatable {
     public func place(of id: DraftChord.ID) -> ChordPlace? {
         switch slot(of: id) {
         case .intro: .intro
-        case .word(let line, let index): .word(line: line, word: lines[line].chords[index].word)
+        case .word(let line, let index): .word(line: line, word: lines[line].chords[index].word, letter: lines[line].chords[index].letter)
         case .trailing(let line, _): .after(line: line)
         case nil: nil
         }
@@ -207,18 +214,25 @@ public struct LyricsDraft: Sendable, Equatable {
         guard var chord = chord(id), let from = self.place(of: id), from != place else { return }
         switch place {
         case .intro: break
-        case .word(let line, let word): guard lines.indices.contains(line), lines[line].words.indices.contains(word) else { return }
+        case .word(let line, let word, let letter):
+            guard lines.indices.contains(line), let text = lines[line].words[safe: word], letter >= 0, letter < text.count else { return }
         case .after(let line): guard lines.indices.contains(line) else { return }
         }
         remove(id)
-        if case .word(_, let word) = place { chord.word = word } else { chord.word = 0 }
+        if case .word(_, let word, let letter) = place {
+            chord.word = word
+            chord.letter = letter
+        } else {
+            chord.word = 0
+            chord.letter = 0
+        }
         chord.isMoved = startPlace(of: id) != place
         switch place {
         case .intro:
             intro.append(chord)
-        case .word(let line, let word):
-            // After the chords already on that word.
-            let at = lines[line].chords.lastIndex { $0.word <= word }.map { $0 + 1 } ?? 0
+        case .word(let line, let word, let letter):
+            // In order, after a chord already over the same letter.
+            let at = lines[line].chords.lastIndex { ($0.word, $0.letter) <= (word, letter) }.map { $0 + 1 } ?? 0
             lines[line].chords.insert(chord, at: at)
         case .after(let line):
             lines[line].trailing.append(chord)
@@ -234,8 +248,13 @@ public struct LyricsDraft: Sendable, Equatable {
 
     /// Moves a chord to the place before (-1) or after (+1) its own.
     public mutating func step(_ id: DraftChord.ID, by delta: Int) {
-        guard let from = place(of: id) else { return }
+        guard var from = place(of: id) else { return }
         let all = places
+        // Over a letter inside a word: left goes to the word's start.
+        if case .word(let line, let word, let letter) = from, letter > 0 {
+            if delta < 0 { return move(id, to: .word(line: line, word: word)) }
+            from = .word(line: line, word: word)
+        }
         guard let index = all.firstIndex(of: from), all.indices.contains(index + delta) else { return }
         move(id, to: all[index + delta])
     }
@@ -246,7 +265,7 @@ public struct LyricsDraft: Sendable, Equatable {
         for item in startLines {
             // The same line, with the same words: the same place.
             guard let line = lines.firstIndex(where: { $0.id == item.id }), lines[line].text == item.text else { continue }
-            if let chord = item.chords.first(where: { $0.id == id }) { return .word(line: line, word: chord.word) }
+            if let chord = item.chords.first(where: { $0.id == id }) { return .word(line: line, word: chord.word, letter: chord.letter) }
             if item.trailing.contains(where: { $0.id == id }) { return .after(line: line) }
         }
         return nil
@@ -332,8 +351,9 @@ public enum LyricsEdit {
                 starts.append(offset)
                 offset += word.count
             }
-            for chord in line.chords.sorted(by: { $0.word < $1.word }) {
-                add(chord, at: find.word(at: starts[min(chord.word, starts.count - 1)])?.start ?? lastTime)
+            for chord in line.chords.sorted(by: { ($0.word, $0.letter) < ($1.word, $1.letter) }) {
+                let word = min(chord.word, starts.count - 1)
+                add(chord, at: find.time(at: starts[word] + min(chord.letter, max(words[word].count - 1, 0))) ?? lastTime)
             }
             let lineEnd = find.word(at: starts[starts.count - 1])?.end ?? lastTime
             for chord in line.trailing {
@@ -367,6 +387,15 @@ public enum LyricsEdit {
         func word(at offset: Int) -> LyricWord? {
             guard let index = starts.lastIndex(where: { $0 <= offset }) else { return words.first }
             return words[index]
+        }
+
+        /// When the letter at this place is sung: its share of its word's time.
+        func time(at offset: Int) -> Double? {
+            guard let index = starts.lastIndex(where: { $0 <= offset }) else { return words.first?.start }
+            let word = words[index]
+            let letters = word.text.filter { !$0.isWhitespace }.count
+            guard letters > 0, offset > starts[index] else { return word.start }
+            return word.start + (word.end - word.start) * Double(min(offset - starts[index], letters - 1)) / Double(letters)
         }
     }
 }

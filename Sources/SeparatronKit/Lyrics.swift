@@ -66,11 +66,14 @@ public struct LyricCell: Sendable, Equatable {
     public var chord: String?
     /// Index of the word in its line.
     public var word: Int
+    /// The letter of the word the (first) chord starts over: 0 at its start.
+    public var letter: Int
 
-    public init(text: String, chord: String?, word: Int) {
+    public init(text: String, chord: String?, word: Int, letter: Int = 0) {
         self.text = text
         self.chord = chord
         self.word = word
+        self.letter = letter
     }
 }
 
@@ -92,10 +95,12 @@ public enum LyricsLayout {
     public static func rows(lines: [LyricLine], chords: [ChordSpan]) -> [LyricRow] {
         let named = chords.filter { $0.name != nil }
         var onWord: [Int: [Int: [String]]] = [:]
+        var letters: [Int: [Int: Int]] = [:]
         // Chords before line i (and after line i - 1): gaps[i]; after the last line: gaps[lines.count].
         var gaps: [Int: [ChordSpan]] = [:]
         for chord in named {
             if let (index, word) = place(chord, in: lines) {
+                if onWord[index]?[word] == nil { letters[index, default: [:]][word] = letter(at: chord.start, in: lines[index].words[word]) }
                 onWord[index, default: [:]][word, default: []].append(chord.name ?? "")
             } else {
                 let gap = lines.firstIndex { $0.start > chord.start } ?? lines.count
@@ -119,7 +124,8 @@ public enum LyricsLayout {
                 waiting = []
             }
             let cells = lines[index].words.enumerated().map { word, item in
-                LyricCell(text: item.text, chord: onWord[index]?[word].map { $0.joined(separator: " ") }, word: word)
+                LyricCell(text: item.text, chord: onWord[index]?[word].map { $0.joined(separator: " ") }, word: word,
+                          letter: letters[index]?[word] ?? 0)
             }
             rows.append(.line(index: index, cells: cells, trailing: []))
         }
@@ -133,6 +139,15 @@ public enum LyricsLayout {
             return nil
         }
         return (index, lines[index].words.lastIndex { $0.start <= chord.start + 0.15 } ?? 0)
+    }
+
+    /// The letter of a word sung at `time`: its share of the word's time, in
+    /// letters. A chord saved over a letter starts at that share (`LyricsEdit.chords`).
+    public static func letter(at time: Double, in word: LyricWord) -> Int {
+        let count = word.text.count
+        guard count > 1, word.end > word.start else { return 0 }
+        let share = (time - word.start) / (word.end - word.start)
+        return min(max(Int((share * Double(count)).rounded()), 0), count - 1)
     }
 
     /// The line being sung or last sung at `time`, nil before the first.

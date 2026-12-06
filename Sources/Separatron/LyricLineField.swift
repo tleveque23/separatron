@@ -24,6 +24,10 @@ enum LyricLineText {
     struct Measure {
         /// Each word's left edge, and the top of the chord band over it.
         var words: [CGPoint]
+        /// The left edge of each letter of each word.
+        var letters: [[CGFloat]]
+        /// Each word's right edge.
+        var wordEnds: [CGFloat]
         /// The end of the last word, and the top of the chord band over it.
         var end: CGPoint
         /// The text's height, without the chord band over the first line.
@@ -47,11 +51,16 @@ enum LyricLineText {
             let glyphs = layout.glyphRange(forCharacterRange: range, actualCharacterRange: nil)
             return glyphs.length > 0 ? layout.lineFragmentRect(forGlyphAt: glyphs.location, effectiveRange: nil).minY : 0
         }
-        let ranges = text.ranges(of: /\S+/).map { NSRange($0, in: text) }
+        let found = text.ranges(of: /\S+/)
+        let ranges = found.map { NSRange($0, in: text) }
         let words = ranges.map { CGPoint(x: box($0).minX, y: top($0)) }
+        let letters = found.map { range in
+            text[range].indices.map { box(NSRange($0..<text.index(after: $0), in: text)).minX }
+        }
+        let wordEnds = ranges.map { box($0).maxX }
         let end = ranges.last.map { CGPoint(x: box($0).maxX, y: top($0)) } ?? .zero
         let lastTop = text.isEmpty ? 0 : top(NSRange(location: (text as NSString).length - 1, length: 1))
-        return Measure(words: words, end: end, height: lastTop + lineHeight)
+        return Measure(words: words, letters: letters, wordEnds: wordEnds, end: end, height: lastTop + lineHeight)
     }
 }
 
@@ -62,9 +71,9 @@ nonisolated enum LinePlace: LayoutValueKey {
     enum Place: Equatable {
         /// The text view.
         case text
-        /// Over a word. A chord pushes the next one on so they never overlap;
-        /// a + does not.
-        case word(Int, pushes: Bool)
+        /// Over a letter of a word. A chord pushes the next one on so they
+        /// never overlap; a + does not.
+        case word(Int, letter: Int, pushes: Bool)
         /// After the line's last word, in a row.
         case after
     }
@@ -102,8 +111,9 @@ struct LyricLineLayout: Layout {
             case .text:
                 textIndex = index
                 points[index] = CGPoint(x: 0, y: band)
-            case .word(let word, let pushes):
-                let anchor = measure.words[safe: word] ?? measure.end
+            case .word(let word, let letter, let pushes):
+                var anchor = measure.words[safe: word] ?? measure.end
+                if let x = measure.letters[safe: word]?[safe: letter] { anchor.x = x }
                 let x = max(anchor.x, reach[anchor.y] ?? 0)
                 points[index] = CGPoint(x: x, y: anchor.y + band - size.height)
                 if pushes { reach[anchor.y] = x + size.width + Space.sm }
