@@ -3,7 +3,7 @@ import SwiftData
 import SeparatronKit
 
 /// Separates songs one at a time (the GPU is shared), in the order asked,
-/// then finds chords, one song at a time too.
+/// then finds chords and lyrics, one job at a time too.
 @Observable
 final class SeparationQueue {
     enum Failure: LocalizedError {
@@ -22,15 +22,32 @@ final class SeparationQueue {
     private(set) var waiting: [PersistentIdentifier] = []
     private(set) var progress = SeparationProgress()
     private var task: Task<Void, Never>?
-    /// The song whose chords are being found, and the songs waiting for it.
-    private(set) var chordsCurrent: PersistentIdentifier?
-    private(set) var chordsWaiting: [PersistentIdentifier] = []
-    /// Why finding the chords failed, per song, until it is tried again.
+    /// What is found in a separated song after the separation.
+    enum Analysis: Sendable, Equatable {
+        case chords, lyrics
+    }
+
+    private struct AnalysisJob: Equatable {
+        let kind: Analysis
+        let id: PersistentIdentifier
+    }
+
+    /// The analysis running and the ones waiting, after every separation.
+    private var analysisCurrent: AnalysisJob?
+    private var analysisWaiting: [AnalysisJob] = []
+    private var analysisTask: Task<Void, Never>?
+    /// Why finding the chords or the lyrics failed, per song, until it is tried again.
     private(set) var chordErrors: [PersistentIdentifier: String] = [:]
-    /// Goes up each time a chords file is written, so the chord lane reads it again.
+    private(set) var lyricsErrors: [PersistentIdentifier: String] = [:]
+    /// Go up each time a chords or lyrics file is written, so the views read it again.
     private(set) var chordsVersion = 0
+    private(set) var lyricsVersion = 0
+    /// What the lyrics job is doing now, for its progress.
+    private(set) var lyricsStage = ""
     /// True when chords are found after each separation (the Show Chords option).
     @ObservationIgnored var findsChordsAfterSeparating: () -> Bool = { false }
+    /// True when lyrics may be looked up on LRCLIB (Settings > General).
+    @ObservationIgnored var searchesLyricsOnline: () -> Bool = { true }
 
     init(container: ModelContainer, engine: EngineRuntime) {
         self.container = container
@@ -44,15 +61,34 @@ final class SeparationQueue {
     }
 
     /// True while the chords of the song are waiting or being found.
-    func isFindingChords(_ song: Song) -> Bool {
-        chordsCurrent == song.id || chordsWaiting.contains(song.id)
+    func isFindingChords(_ song: Song) -> Bool { isAnalyzing(song, .chords) }
+
+    /// True while the lyrics of the song are waiting or being found.
+    func isFindingLyrics(_ song: Song) -> Bool { isAnalyzing(song, .lyrics) }
+
+    /// True when this analysis of the song is the one running now.
+    func isRunning(_ kind: Analysis, for song: Song) -> Bool {
+        analysisCurrent == AnalysisJob(kind: kind, id: song.id)
+    }
+
+    private func isAnalyzing(_ song: Song, _ kind: Analysis) -> Bool {
+        let job = AnalysisJob(kind: kind, id: song.id)
+        return analysisCurrent == job || analysisWaiting.contains(job)
     }
 
     /// Finds the chords of a separated song again, after the separations waiting.
     func findChords(_ song: Song) {
         guard song.state == .separated, !isBusy(with: song), !isFindingChords(song) else { return }
         chordErrors[song.id] = nil
-        chordsWaiting.append(song.id)
+        analysisWaiting.append(AnalysisJob(kind: .chords, id: song.id))
+        startNext()
+    }
+
+    /// Finds the lyrics of a separated song (again), after the separations waiting.
+    func findLyrics(_ song: Song) {
+        guard song.state == .separated, !isBusy(with: song), !isFindingLyrics(song) else { return }
+        lyricsErrors[song.id] = nil
+        analysisWaiting.append(AnalysisJob(kind: .lyrics, id: song.id))
         startNext()
     }
 
@@ -69,11 +105,8 @@ final class SeparationQueue {
 
     /// Stops a running separation or takes a song out of the queue.
     func cancel(_ song: Song) {
-        if chordsCurrent == song.id {
-            chordsTask?.cancel()
-        } else if let index = chordsWaiting.firstIndex(of: song.id) {
-            chordsWaiting.remove(at: index)
-        }
+        if analysisCurrent?.id == song.id { analysisTask?.cancel() }
+        analysisWaiting.removeAll { $0.id == song.id }
         if current == song.id {
             task?.cancel()
         } else if let index = waiting.firstIndex(of: song.id) {
@@ -92,12 +125,10 @@ final class SeparationQueue {
         try? context.save()
     }
 
-    private var chordsTask: Task<Void, Never>?
-
     private func startNext() {
-        guard current == nil, chordsCurrent == nil else { return }
+        guard current == nil, analysisCurrent == nil else { return }
         guard !waiting.isEmpty else {
-            startNextChords()
+            startNextAnalysis()
             return
         }
         let id = waiting.removeFirst()
@@ -145,11 +176,14 @@ final class SeparationQueue {
             replaceStems(of: song, with: made)
             song.processingSeconds = seconds
             song.state = .separated
-            // New tracks, new chords.
+            // New tracks, new chords and lyrics.
             try? FileManager.default.removeItem(at: song.folder.chords)
+            try? FileManager.default.removeItem(at: song.folder.lyrics)
             chordErrors[song.id] = nil
+            lyricsErrors[song.id] = nil
             chordsVersion += 1
-            if findsChordsAfterSeparating() { chordsWaiting.append(song.id) }
+            lyricsVersion += 1
+            if findsChordsAfterSeparating() { analysisWaiting.append(AnalysisJob(kind: .chords, id: song.id)) }
         } catch is CancellationError {
             guard isAlive(song) else { return }
             song.state = song.stems.isEmpty ? .notSeparated : .separated
@@ -161,18 +195,21 @@ final class SeparationQueue {
         try? context.save()
     }
 
-    private func startNextChords() {
-        guard !chordsWaiting.isEmpty else { return }
-        let id = chordsWaiting.removeFirst()
-        guard let song = context.registeredModel(for: id) as Song?, isAlive(song), song.state == .separated else {
+    private func startNextAnalysis() {
+        guard !analysisWaiting.isEmpty else { return }
+        let job = analysisWaiting.removeFirst()
+        guard let song = context.registeredModel(for: job.id) as Song?, isAlive(song), song.state == .separated else {
             startNext()
             return
         }
-        chordsCurrent = id
-        chordsTask = Task {
-            await findChordsNow(song)
-            chordsCurrent = nil
-            chordsTask = nil
+        analysisCurrent = job
+        analysisTask = Task {
+            switch job.kind {
+            case .chords: await findChordsNow(song)
+            case .lyrics: await findLyricsNow(song)
+            }
+            analysisCurrent = nil
+            analysisTask = nil
             startNext()
         }
     }
@@ -198,6 +235,49 @@ final class SeparationQueue {
             chordErrors[id] = error.localizedDescription
         }
         chordsVersion += 1
+    }
+
+    /// Looks the lyrics up on LRCLIB and times each word on the vocals; without
+    /// them, hears the words in the vocals (stable-ts and Whisper, on the CPU).
+    private func findLyricsNow(_ song: Song) async {
+        let id = song.id
+        do {
+            let folder = song.folder
+            let kinds = song.orderedStems.compactMap(\.kind)
+            guard let voice = [StemKind.leadVocals, .vocals].first(where: kinds.contains) else {
+                throw Failure.worker(String(localized: "This song has no vocals track."))
+            }
+            var text: String?
+            if searchesLyricsOnline() {
+                lyricsStage = String(localized: "Looking for the lyrics online…")
+                text = await LyricsSearch.find(title: song.title, artist: song.artist, duration: song.duration)
+            }
+            if engine.status != .ready {
+                lyricsStage = String(localized: "Preparing the engine…")
+                try await engine.ensureReady()
+            }
+            lyricsStage = text == nil ? String(localized: "Listening to the vocals…") : String(localized: "Lining the lyrics up with the vocals…")
+            var message: String?
+            let job = LyricsJob(vocals: folder.stem(voice), text: text, modelDir: EngineRuntime.models, output: folder.lyrics)
+            let result = try await engine.runLyrics(job) { event in
+                switch event {
+                case .failed(let text): message = text
+                case .downloading: lyricsStage = String(localized: "Downloading the lyrics model (1.5 GB, once)…")
+                case .step(_, _, let model, _):
+                    lyricsStage = model == "align" ? String(localized: "Lining the lyrics up with the vocals…") : String(localized: "Listening to the vocals…")
+                default: break
+                }
+            }
+            try Task.checkCancellation()
+            guard result.status == 0, message == nil, FileManager.default.fileExists(atPath: folder.lyrics.path) else {
+                throw Failure.worker(message ?? WorkerFailure.readable(result.errorTail))
+            }
+        } catch is CancellationError {
+        } catch {
+            lyricsErrors[id] = error.localizedDescription
+        }
+        lyricsStage = ""
+        lyricsVersion += 1
     }
 
     /// False once the song was deleted while it was being separated.

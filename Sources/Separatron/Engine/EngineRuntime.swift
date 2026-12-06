@@ -49,9 +49,11 @@ final class EngineRuntime {
 
     /// Packages the workers need. audioread is missing from audio-separator's own list.
     /// lv-chordia finds the chords (MIT, Jiang et al., ISMIR 2019), pinned to a tested commit.
+    /// stable-ts times the lyrics with Whisper (both MIT).
     private static let packages = [
         "audio-separator[cpu]", "audioread",
         "lv-chordia @ git+https://github.com/openmirlab/lv-chordia.git@91f77c5f829cf5839b7a28af84728153eebd7a53",
+        "stable-ts==2.19.1",
     ]
 
     /// GUI apps start without the Homebrew folders in PATH.
@@ -89,7 +91,7 @@ final class EngineRuntime {
         // the check and leave the engine shown as missing.
         let python = python, environment = environment
         let result = try? await Task {
-            try await ProcessRunner.run(python, ["-c", "import audio_separator.separator, audioread, lv_chordia"], environment: environment)
+            try await ProcessRunner.run(python, ["-c", "import audio_separator.separator, audioread, lv_chordia, stable_whisper"], environment: environment)
         }.value
         status = result?.status == 0 ? .ready : .missing
         return status == .ready
@@ -132,6 +134,11 @@ final class EngineRuntime {
     /// Finds the chords of a song (separatron_chords.py). Same events as a separation.
     func runChords(_ job: ChordJob, onEvent: (WorkerEvent) -> Void) async throws -> ProcessRunner.Result {
         try await run(script: "separatron_chords", input: JSONEncoder().encode(job), onEvent: onEvent)
+    }
+
+    /// Finds the lyrics of a song (separatron_lyrics.py). Same events as a separation.
+    func runLyrics(_ job: LyricsJob, onEvent: (WorkerEvent) -> Void) async throws -> ProcessRunner.Result {
+        try await run(script: "separatron_lyrics", input: JSONEncoder().encode(job), onEvent: onEvent)
     }
 
     private func run(script name: String, input: Data, onEvent: (WorkerEvent) -> Void) async throws -> ProcessRunner.Result {

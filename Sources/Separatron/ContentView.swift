@@ -361,10 +361,14 @@ struct SongDetail: View {
             Group {
                 switch song.state {
                 case .separated:
-                    StemList(song: song)
-                        .safeAreaInset(edge: .bottom, spacing: 0) {
-                            if model.showsChords { ChordLane(song: song) }
-                        }
+                    if model.detailMode == .lyrics {
+                        LyricsView(song: song)
+                    } else {
+                        StemList(song: song)
+                            .safeAreaInset(edge: .bottom, spacing: 0) {
+                                if model.showsChords { ChordLane(song: song) }
+                            }
+                    }
                 case .queued, .separating:
                     SeparationProgressView(song: song)
                 case .notSeparated, .failed:
@@ -383,6 +387,9 @@ struct SongDetail: View {
             .navigationTitle(song.title)
             .navigationSubtitle(song.artist)
             .toolbar {
+                ToolbarItem {
+                    DetailModePicker()
+                }
                 ToolbarItem {
                     SeparateMenu(song: song)
                 }
@@ -409,6 +416,10 @@ struct SongDetail: View {
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 // The same buttons, dimmed: without them the list's + moves to the window's far right.
                 .toolbar {
+                    ToolbarItem {
+                        DetailModePicker()
+                            .disabled(true)
+                    }
                     ToolbarItem {
                         Button("Separate", systemImage: "square.3.layers.3d") {}
                             .disabled(true)

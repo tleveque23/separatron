@@ -77,6 +77,7 @@ public enum LibraryRules {
 ///   <root>/songs/<uuid>/stems/<kind>.flac
 ///   <root>/songs/<uuid>/peaks/<kind>.bin
 ///   <root>/songs/<uuid>/chords.json
+///   <root>/songs/<uuid>/lyrics.json
 public struct SongFolder: Sendable, Equatable {
     public let url: URL
 
@@ -93,6 +94,8 @@ public struct SongFolder: Sendable, Equatable {
     public var peaks: URL { url.appending(path: "peaks", directoryHint: .isDirectory) }
     /// The chords found in the song, as [ChordSpan] JSON.
     public var chords: URL { url.appending(path: "chords.json") }
+    /// The lyrics, timed word by word, as LyricsFile JSON.
+    public var lyrics: URL { url.appending(path: "lyrics.json") }
 
     public func stem(_ kind: StemKind) -> URL { stems.appending(path: kind.fileName) }
     public func peaks(_ kind: StemKind) -> URL { peaks.appending(path: "\(kind.rawValue).bin") }

@@ -251,6 +251,33 @@ final class AppModel {
         separation = SeparationQueue(container: container, engine: engine)
         separation.resetInterrupted()
         separation.findsChordsAfterSeparating = { [weak self] in self?.showsChords ?? false }
+        separation.searchesLyricsOnline = { UserDefaults.standard.object(forKey: "lyrics.online") as? Bool ?? true }
+    }
+
+    // MARK: Lyrics
+
+    /// What the song's page shows: its tracks, or its lyrics with the chords above.
+    enum DetailMode: String, CaseIterable, Identifiable {
+        case tracks, lyrics
+        var id: String { rawValue }
+    }
+
+    /// Kept between launches.
+    var detailMode: DetailMode = Store.isOverridden ? .tracks
+        : DetailMode(rawValue: UserDefaults.standard.string(forKey: "detail.mode") ?? "") ?? .tracks {
+        didSet { if !Store.isOverridden { UserDefaults.standard.set(detailMode.rawValue, forKey: "detail.mode") } }
+    }
+
+    /// Finds the lyrics of a separated song shown in lyrics mode, once, and its chords if missing.
+    func findLyricsIfNeeded(_ song: Song) {
+        guard song.state == .separated else { return }
+        let files = FileManager.default
+        if separation.lyricsErrors[song.id] == nil, !files.fileExists(atPath: song.folder.lyrics.path) {
+            separation.findLyrics(song)
+        }
+        if separation.chordErrors[song.id] == nil, !files.fileExists(atPath: song.folder.chords.path) {
+            separation.findChords(song)
+        }
     }
 
     // MARK: Chords

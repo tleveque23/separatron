@@ -192,9 +192,19 @@ struct SeparatronApp: App {
                     if let song = model.selectedSong { model.separation.findChords(song) }
                 }
                 .keyboardShortcut("k", modifiers: [.command, .option])
+                Button("Find Lyrics Again") {
+                    if let song = model.selectedSong { model.separation.findLyrics(song) }
+                }
+                .keyboardShortcut("l", modifiers: [.command, .option])
+                .disabled(!(model.selectedSong.map { $0.state == .separated && !model.separation.isFindingLyrics($0) && !model.separation.isBusy(with: $0) } ?? false))
                 .disabled(!(model.selectedSong.map { $0.state == .separated && !model.separation.isFindingChords($0) && !model.separation.isBusy(with: $0) } ?? false))
             }
             CommandGroup(after: .toolbar) {
+                Toggle("Tracks", isOn: Binding(get: { model.detailMode == .tracks }, set: { if $0 { model.detailMode = .tracks } }))
+                    .keyboardShortcut("1")
+                Toggle("Lyrics", isOn: Binding(get: { model.detailMode == .lyrics }, set: { if $0 { model.detailMode = .lyrics } }))
+                    .keyboardShortcut("2")
+                Divider()
                 Toggle("Show Chords", isOn: Binding(get: { model.showsChords }, set: { model.showsChords = $0 }))
                     .keyboardShortcut("k", modifiers: [.command, .shift])
                 Divider()

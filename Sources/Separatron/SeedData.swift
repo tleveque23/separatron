@@ -63,6 +63,31 @@ enum SeedData {
         try? ChordRules.save(spans, to: url)
     }
 
+    /// Made-up lyrics (not a real song's): verses of four lines, a word every
+    /// 0.6 s, a line every 8 s, an instrumental break between verses.
+    static func writeSampleLyrics(seconds: Double, to url: URL) {
+        let verse = [
+            "Morning light across the quiet harbor",
+            "Boats are waiting for the tide to turn",
+            "Every rope and every sail remembers",
+            "All the roads we took and had to learn",
+        ]
+        var lines: [LyricLine] = []
+        var start = 4.0
+        while start + 32 < seconds {
+            for text in verse {
+                let words = text.split(separator: " ").enumerated().map { index, word in
+                    LyricWord(text: String(word), start: start + Double(index) * 0.6, end: start + Double(index) * 0.6 + 0.5)
+                }
+                lines.append(LyricLine(start: start, end: words.last?.end ?? start, words: words))
+                start += 8
+            }
+            start += 16
+        }
+        try? FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
+        try? LyricsFile(source: .lrclib, language: "en", lines: lines).save(to: url)
+    }
+
     static func insertIfRequested(into model: AppModel) {
         guard ProcessInfo.processInfo.environment["APP_SEED"] == "1" else { return }
         guard Store.isOverridden else {
@@ -106,6 +131,7 @@ enum SeedData {
                     writeSampleTrack(kind, seconds: sample.seconds, to: song.folder.stem(kind))
                 }
                 writeSampleChords(seconds: sample.seconds, to: song.folder.chords)
+                writeSampleLyrics(seconds: sample.seconds, to: song.folder.lyrics)
             }
         }
         try? context.save()
@@ -115,6 +141,8 @@ enum SeedData {
         context.insert(practice)
         practice.songs = fetched.filter { ["Bohemian Rhapsody", "Take Five"].contains($0.title) }
         try? context.save()
+        // APP_SEED_LYRICS=on shows the lyrics instead of the tracks.
+        if ProcessInfo.processInfo.environment["APP_SEED_LYRICS"] == "on" { model.detailMode = .lyrics }
         // APP_SEED_CHORDS=on shows the chord lane.
         if ProcessInfo.processInfo.environment["APP_SEED_CHORDS"] == "on" { model.showsChords = true }
         // APP_SEED_DRUMS=open or folded shows the drum parts or folds them, whatever the Mac remembers.
@@ -132,6 +160,13 @@ enum SeedData {
             model.selection = song.id
             // A chosen track, to show its highlight.
             model.selectedStem = song.orderedStems.dropFirst(2).first?.kind
+            // APP_SEED_POSITION=<seconds> moves the playhead once the song is loaded.
+            if let seconds = ProcessInfo.processInfo.environment["APP_SEED_POSITION"].flatMap(Double.init) {
+                Task {
+                    try? await Task.sleep(for: .seconds(1))
+                    model.player.seek(to: seconds)
+                }
+            }
         }
     }
 }

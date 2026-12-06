@@ -549,6 +549,16 @@
         }
       }
     },
+    "Chords %@" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Accords %@"
+          }
+        }
+      }
+    },
     "Click or drag to move the playhead" : {
       "localizations" : {
         "fr" : {
@@ -575,6 +585,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cliquez pour placer la tête de lecture. Balayez vers le haut ou le bas pour avancer ou reculer de 5 secondes."
+          }
+        }
+      }
+    },
+    "Click to play from this line" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cliquer pour jouer à partir de cette ligne"
           }
         }
       }
@@ -725,6 +745,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Double-clic pour le volume maximum"
+          }
+        }
+      }
+    },
+    "Downloading the lyrics model (1.5 GB, once)…" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Téléchargement du modèle de paroles (1,5 Go, une seule fois)…"
           }
         }
       }
@@ -995,6 +1025,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Trouver les accords de nouveau"
+          }
+        }
+      }
+    },
+    "Find Lyrics" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trouver les paroles"
+          }
+        }
+      }
+    },
+    "Find Lyrics Again" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trouver les paroles de nouveau"
+          }
+        }
+      }
+    },
+    "Find the lyrics in the vocals of this song." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trouver les paroles dans la voix de ce morceau."
           }
         }
       }
@@ -1319,6 +1379,46 @@
         }
       }
     },
+    "Lining the lyrics up with the vocals…" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alignement des paroles sur la voix…"
+          }
+        }
+      }
+    },
+    "Listening to the vocals…" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Écoute de la voix…"
+          }
+        }
+      }
+    },
+    "Look for the lyrics online (LRCLIB)" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chercher les paroles en ligne (LRCLIB)"
+          }
+        }
+      }
+    },
+    "Looking for the lyrics online…" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recherche des paroles en ligne…"
+          }
+        }
+      }
+    },
     "Loop" : {
       "localizations" : {
         "fr" : {
@@ -1345,6 +1445,46 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Plus fort"
+          }
+        }
+      }
+    },
+    "Lyrics" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paroles"
+          }
+        }
+      }
+    },
+    "Lyrics Not Found" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paroles introuvables"
+          }
+        }
+      }
+    },
+    "Lyrics from LRCLIB, timed on the vocals." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paroles de LRCLIB, minutées sur la voix."
+          }
+        }
+      }
+    },
+    "Lyrics heard in the vocals; some words may be wrong." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paroles entendues dans la voix ; certains mots peuvent être erronés."
           }
         }
       }
@@ -1449,6 +1589,16 @@
         }
       }
     },
+    "No Lyrics" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucune parole"
+          }
+        }
+      }
+    },
     "No Selection" : {
       "localizations" : {
         "fr" : {
@@ -1505,6 +1655,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aucun accord trouvé dans ce morceau."
+          }
+        }
+      }
+    },
+    "No singing was heard in this song." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucun chant n’a été entendu dans ce morceau."
           }
         }
       }
@@ -1615,6 +1775,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Seuls les fichiers audio lisibles (MP3, WAV, AIFF, M4A, FLAC, CAF) sont acceptés.\n\n%@"
+          }
+        }
+      }
+    },
+    "Only the title and the artist are sent to lrclib.net. Songs it doesn’t know are heard in the vocals on your Mac." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seuls le titre et l’artiste sont envoyés à lrclib.net. Les morceaux qu’il ne connaît pas sont écoutés dans la voix, sur votre Mac."
           }
         }
       }
@@ -1801,6 +1971,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pratique"
+          }
+        }
+      }
+    },
+    "Preparing the engine…" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Préparation du moteur…"
           }
         }
       }
@@ -2095,6 +2275,16 @@
         }
       }
     },
+    "Show" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Afficher"
+          }
+        }
+      }
+    },
     "Show Chords" : {
       "localizations" : {
         "fr" : {
@@ -2171,6 +2361,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Afficher les pistes de batterie (⇧⌘D)"
+          }
+        }
+      }
+    },
+    "Show the tracks (⌘1) or the lyrics with their chords (⌘2)" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Afficher les pistes (⌘1) ou les paroles avec leurs accords (⌘2)"
           }
         }
       }
@@ -2437,6 +2637,16 @@
         }
       }
     },
+    "The lyrics are heard in the vocals on your Mac, with a few mistakes now and then." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les paroles sont écoutées dans la voix, sur votre Mac, avec quelques erreurs à l’occasion."
+          }
+        }
+      }
+    },
     "The model couldn’t be downloaded." : {
       "localizations" : {
         "fr" : {
@@ -2513,6 +2723,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ce morceau n’a pas encore de pistes. Choisissez combien en extraire."
+          }
+        }
+      }
+    },
+    "This song has no vocals track." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce morceau n’a pas de piste de voix."
           }
         }
       }
@@ -2763,6 +2983,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "En attente de la recherche des accords…"
+          }
+        }
+      }
+    },
+    "Waiting to find the lyrics…" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En attente de la recherche des paroles…"
           }
         }
       }

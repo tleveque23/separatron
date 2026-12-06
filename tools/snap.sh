@@ -5,6 +5,7 @@
 #        APP_SEED_SELECT=none tools/snap.sh          no song chosen (empty detail)
 #        APP_SEED_DRUMS=open tools/snap.sh            drum parts shown (or folded), whatever this Mac remembers
 #        APP_SEED_CHORDS=on tools/snap.sh             the chord lane under the tracks, with sample chords
+#        APP_SEED_LYRICS=on APP_SEED_POSITION=14 tools/snap.sh   lyrics mode, playhead at 14 s
 #        APP_SNAPSHOT_PAGES=all,settings tools/snap.sh
 #        APP_LANGUAGE=fr tools/snap.sh   in French (English by default)
 #        APP_SNAPSHOT_IMPORT=song.flac tools/snap.sh   also imports it and captures the list (import-*.png)

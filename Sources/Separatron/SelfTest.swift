@@ -216,6 +216,8 @@ enum SelfTest {
         let context = model.container.mainContext
         check("the worker script is in the app", Bundle.main.url(forResource: "separatron_worker", withExtension: "py") != nil)
         check("the chord script is in the app", Bundle.main.url(forResource: "separatron_chords", withExtension: "py") != nil)
+        check("the lyrics script is in the app", Bundle.main.url(forResource: "separatron_lyrics", withExtension: "py") != nil)
+        check("the tracks show by default", model.detailMode == .tracks)
 
         // Show Chords: off by default in tests; a song with its chords file finds nothing again.
         check("chords are hidden by default", !model.showsChords)
@@ -297,6 +299,35 @@ enum SelfTest {
         check("the chords cover the song", abs((found.last?.end ?? 0) - song.duration) < 2, "\(found.last?.end ?? 0) of \(song.duration)")
         let named = ChordRules.clean(found).compactMap(\.name)
         print("INFO chords took \(Int(Date.now.timeIntervalSince(chordsStarted))) s: \(named.prefix(16).joined(separator: " "))")
+
+        // Lyrics heard in the vocals (no LRCLIB in tests), then that text timed again on the vocals, as LRCLIB text is.
+        try? FileManager.default.removeItem(at: song.folder.lyrics)
+        let lyricsStarted = Date.now
+        model.separation.findLyrics(song)
+        check("finding the lyrics starts", model.separation.isFindingLyrics(song))
+        while model.separation.isFindingLyrics(song), Date.now.timeIntervalSince(lyricsStarted) < 1_200 {
+            try? await Task.sleep(for: .seconds(1))
+        }
+        let heard = LyricsFile.load(from: song.folder.lyrics)
+        let heardWords = heard?.lines.flatMap(\.words) ?? []
+        check("the lyrics are heard in the vocals", heard?.source == .transcribed && !heardWords.isEmpty,
+              model.separation.lyricsErrors[song.id] ?? "no file")
+        check("the words are in order", zip(heardWords, heardWords.dropFirst()).allSatisfy { $0.start <= $1.start + 0.01 })
+        print("INFO lyrics took \(Int(Date.now.timeIntervalSince(lyricsStarted))) s: \(heard?.lines.prefix(3).map(\.text).joined(separator: " / ") ?? "")")
+        if let heard, !heardWords.isEmpty {
+            let text = heard.lines.map(\.text).joined(separator: "\n")
+            let aligned = FileManager.default.temporaryDirectory.appending(path: "aligned-\(UUID()).json")
+            let alignStarted = Date.now
+            let job = LyricsJob(vocals: song.folder.stem(.vocals), text: text, modelDir: EngineRuntime.models, output: aligned)
+            _ = try? await model.engine.runLyrics(job) { _ in }
+            let timed = LyricsFile.load(from: aligned)
+            check("a known text is timed on the vocals", timed?.source == .lrclib && timed?.lines.count == heard.lines.count,
+                  "\(timed?.lines.count ?? -1) of \(heard.lines.count) lines")
+            let timedWords = timed?.lines.flatMap(\.words) ?? []
+            check("the timed words are in order", !timedWords.isEmpty && zip(timedWords, timedWords.dropFirst()).allSatisfy { $0.start <= $1.start + 0.01 })
+            print("INFO alignment took \(Int(Date.now.timeIntervalSince(alignStarted))) s")
+            try? FileManager.default.removeItem(at: aligned)
+        }
         model.delete(song)
     }
 

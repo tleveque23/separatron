@@ -103,7 +103,7 @@ struct ChordLane: View {
             HStack(spacing: Space.sm) {
                 ProgressView()
                     .controlSize(.small)
-                Text(queue.chordsCurrent == song.id ? "Finding the chords…" : "Waiting to find the chords…")
+                Text(queue.isRunning(.chords, for: song) ? "Finding the chords…" : "Waiting to find the chords…")
                     .foregroundStyle(.secondary)
             }
         } else if let error = queue.chordErrors[song.id] {

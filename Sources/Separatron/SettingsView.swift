@@ -178,6 +178,7 @@ struct GeneralSettings: View {
     @AppStorage("confirmDelete") private var confirmDelete = true
     @AppStorage("defaultPreset") private var defaultPreset = SeparationPreset.standard
     @AppStorage("exportFormat") private var exportFormat = ExportFormat.wav
+    @AppStorage("lyrics.online") private var searchesLyricsOnline = true
     @State private var language = AppLanguage.saved
 
     var body: some View {
@@ -221,6 +222,16 @@ struct GeneralSettings: View {
             Text("Chords")
         } footer: {
             Text("Found on your Mac in the tracks without vocals and drums, after each separation. Also in View > Show Chords (⇧⌘K).")
+                .foregroundStyle(.secondary)
+        }
+        Section {
+            Toggle("Look for the lyrics online (LRCLIB)", isOn: $searchesLyricsOnline)
+        } header: {
+            Text("Lyrics")
+        } footer: {
+            Text(searchesLyricsOnline
+                 ? "Only the title and the artist are sent to lrclib.net. Songs it doesn’t know are heard in the vocals on your Mac."
+                 : "The lyrics are heard in the vocals on your Mac, with a few mistakes now and then.")
                 .foregroundStyle(.secondary)
         }
         Section("Export") {
