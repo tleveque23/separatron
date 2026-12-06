@@ -28,6 +28,7 @@
 		62149C14735F17A90B8B122E /* ExportSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = F951D50A80A918FA0F555F77 /* ExportSheet.swift */; };
 		62F9E36FE4AD4D660848128C /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = EA51F35BC13CDDCCA5D760E2 /* ContentView.swift */; };
 		65DB26EE54C8DD4DFDFB7AD5 /* SeparatronKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = DBE3A58ED33F692BE1D4AC87 /* SeparatronKit.framework */; };
+		6906116C4505107B1445E6D6 /* LyricLineField.swift in Sources */ = {isa = PBXBuildFile; fileRef = 824140A0F87667DBA157D023 /* LyricLineField.swift */; };
 		694EA8B268EEB3404EDB4DAB /* ProcessRunner.swift in Sources */ = {isa = PBXBuildFile; fileRef = D3B942CFE9286BE7CB534570 /* ProcessRunner.swift */; };
 		6A469C7372154AD6D20B11EF /* PlaybackSpeedTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1214A815695427CB775E631C /* PlaybackSpeedTests.swift */; };
 		6D37D9616F9D9AEDD59AF580 /* TimelineWindow.swift in Sources */ = {isa = PBXBuildFile; fileRef = DF64333E21BF6269BE31E999 /* TimelineWindow.swift */; };
@@ -137,6 +138,7 @@
 		644C37E0FB68267AA0AE6BFC /* ChordTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChordTests.swift; sourceTree = "<group>"; };
 		6CC30B1633E018FEC0D6DF50 /* WindowBehavior.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WindowBehavior.swift; sourceTree = "<group>"; };
 		818A931B11B03DE524BA0EBE /* SelfTest.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SelfTest.swift; sourceTree = "<group>"; };
+		824140A0F87667DBA157D023 /* LyricLineField.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LyricLineField.swift; sourceTree = "<group>"; };
 		88334FFA045961CF1ADDFDD4 /* SeparationQueue.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SeparationQueue.swift; sourceTree = "<group>"; };
 		88E54EC99BC32C022B49B1E3 /* Snapshot.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Snapshot.swift; sourceTree = "<group>"; };
 		8972134BEF70569D92C1DBB9 /* Export.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Export.swift; sourceTree = "<group>"; };
@@ -301,6 +303,7 @@
 				F951D50A80A918FA0F555F77 /* ExportSheet.swift */,
 				179B3201AB8100DD6D002627 /* ImportSheet.swift */,
 				978B0FE18B0A0287C4A92979 /* LibraryFiles.swift */,
+				824140A0F87667DBA157D023 /* LyricLineField.swift */,
 				55D98E644B3C1905E4D334B0 /* LyricsEditor.swift */,
 				43CEF859EFA112A372B2068E /* LyricsView.swift */,
 				24C76C8ECD124BA82DB5BCB1 /* Models.swift */,
@@ -514,6 +517,7 @@
 				0D0E9FA5BC64B881831742AB /* Grid.swift in Sources */,
 				217A4F1F18517DE6727E057D /* ImportSheet.swift in Sources */,
 				1F38E070EA90CE1EB39D9AAE /* LibraryFiles.swift in Sources */,
+				6906116C4505107B1445E6D6 /* LyricLineField.swift in Sources */,
 				AF718DB25968A07A92848CF9 /* LyricsEditor.swift in Sources */,
 				70454CE97A607FA96BE1D76A /* LyricsSearch.swift in Sources */,
 				83602F58214E6371FBA4A49E /* LyricsView.swift in Sources */,

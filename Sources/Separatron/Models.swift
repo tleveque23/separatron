@@ -283,11 +283,22 @@ final class AppModel {
     /// The line of the draft whose words are being typed, and the words so far.
     var lyricsTyping: DraftLine.ID?
     var lyricsTyped = ""
+    /// The line that takes the keyboard next (a line just inserted).
+    var lyricsFocusRequest: DraftLine.ID?
 
     func startLyricsTyping(_ line: DraftLine) {
         commitLyricsTyping()
         lyricsTyped = line.text
         lyricsTyping = line.id
+    }
+
+    /// The words of a line as they are typed.
+    func typeLyrics(_ text: String, inLine id: DraftLine.ID) {
+        if lyricsTyping != id {
+            commitLyricsTyping()
+            lyricsTyping = id
+        }
+        lyricsTyped = text
     }
 
     /// The words typed go into the draft. Nothing once the draft is gone.
@@ -335,6 +346,7 @@ final class AppModel {
               let song = context.registeredModel(for: id) as Song?, !song.isDeleted else { return }
         if draft.isChanged { separation.saveEdit(draft, of: song) }
         lyricsTyping = nil
+        lyricsFocusRequest = nil
         openDraftChord = nil
         lyricsDraft = nil
         lyricsDraftSong = nil
@@ -342,6 +354,7 @@ final class AppModel {
 
     func cancelLyricsEdit() {
         lyricsTyping = nil
+        lyricsFocusRequest = nil
         openDraftChord = nil
         lyricsDraft = nil
         lyricsDraftSong = nil

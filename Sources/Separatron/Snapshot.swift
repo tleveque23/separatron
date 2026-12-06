@@ -9,7 +9,7 @@ import SwiftUI
 /// settings-<tab>-light.png and settings-<tab>-dark.png for every Settings tab, then quits.
 /// Each PNG gets a <page>-<mode>-layout.json with the grid probes (tools/check-layout.swift).
 /// APP_SNAPSHOT_PAGES=all,starred limits the pages. Add "settings" to include Settings,
-/// "export" for the export sheet, "importsheet" for the import sheet, "addsongs" for a playlist's Add Songs sheet, "editsong" for the Edit Song sheet and its artist suggestions, "volume" for the master volume popover, "trackcontrols" for the tracks popover under the lyrics, "lyricsedit" for the lyrics editor and a chord's popover, "spacekey" to press Space four times and print whether it plays, "playlist" for the first playlist. APP_SNAPSHOT_IMPORT=<audio file> imports it and captures the list. APP_SNAPSHOT_SEPARATE=<audio file> imports it with Fast, separates it, and captures the song.
+/// "export" for the export sheet, "importsheet" for the import sheet, "addsongs" for a playlist's Add Songs sheet, "editsong" for the Edit Song sheet and its artist suggestions, "volume" for the master volume popover, "trackcontrols" for the tracks popover under the lyrics, "lyricsedit" for the lyrics editor, a line with the caret (lyricstyping) and a chord's popover, "spacekey" to press Space four times and print whether it plays, "playlist" for the first playlist. APP_SNAPSHOT_IMPORT=<audio file> imports it and captures the list. APP_SNAPSHOT_SEPARATE=<audio file> imports it with Fast, separates it, and captures the song.
 /// Add APP_ACCENT=<id> to see the pages in another accent, APP_SNAPSHOT_SIZE=<width>x<height> for the window's size.
 enum Snapshot {
     static func runIfRequested(model: AppModel, openSettings: OpenSettingsAction) {
@@ -211,6 +211,17 @@ enum Snapshot {
                     try? await Task.sleep(for: .seconds(0.8))
                     capture(to: "\(dir)/lyricsedit-\(mode).png")
                 }
+                // The second line with the caret in it: nothing moves.
+                model.lyricsFocusRequest = model.lyricsDraft?.lines[safe: 1]?.id
+                try? await Task.sleep(for: .seconds(1))
+                for mode in ["light", "dark"] {
+                    NSApp.appearance = NSAppearance(named: mode == "light" ? .aqua : .darkAqua)
+                    try? await Task.sleep(for: .seconds(0.8))
+                    capture(to: "\(dir)/lyricstyping-\(mode).png")
+                }
+                let responder = NSApp.windows.compactMap { $0.firstResponder as? LyricLineTextView }.first
+                print("SNAPSHOT typing: \(responder.map { "caret at \($0.selectedRange().location) in \"\($0.string)\"" } ?? "no line has the keyboard"), typing \(model.lyricsTyping == model.lyricsDraft?.lines[safe: 1]?.id)")
+                NSApp.keyWindow?.makeFirstResponder(nil)
                 model.openDraftChord = model.lyricsDraft?.lines.first?.chords.first?.id
                 try? await Task.sleep(for: .seconds(1))
                 for mode in ["light", "dark"] {

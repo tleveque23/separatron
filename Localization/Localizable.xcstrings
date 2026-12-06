@@ -1009,16 +1009,6 @@
         }
       }
     },
-    "Edit Words" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Modifier les mots"
-          }
-        }
-      }
-    },
     "Edit the lyrics and chords (⌥⌘E)" : {
       "localizations" : {
         "fr" : {

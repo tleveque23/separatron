@@ -3,14 +3,14 @@ import SeparatronKit
 
 /// The lyrics with their chords while they are edited (Song > Edit Lyrics and
 /// Chords, ⌥⌘E). A click on a chord renames or deletes it; + above a word or
-/// after a line adds one. A click on a line's words edits them; a click
-/// elsewhere ends that. Nothing is written until Save.
+/// after a line adds one. The words are always ready to type in: a click puts
+/// the caret there, and nothing moves; a click elsewhere ends the typing.
+/// Nothing is written until Save.
 ///
 /// The draft lives in the model and is read there each time: Save and
 /// Cancel take it away while this view is still on screen.
 struct LyricsEditor: View {
     @Environment(AppModel.self) private var model
-    @FocusState private var fieldFocused: Bool
 
     /// The draft as it is now; empty for the moment after Save or Cancel.
     private var draft: LyricsDraft { model.lyricsDraft ?? LyricsDraft(lyrics: LyricsFile(source: .edited, lines: []), chords: []) }
@@ -37,7 +37,6 @@ struct LyricsEditor: View {
                     .onTapGesture { endTyping() }
             }
         }
-        .onChange(of: model.lyricsTyping) { _, line in fieldFocused = line != nil }
     }
 
     // MARK: Rows
@@ -54,67 +53,51 @@ struct LyricsEditor: View {
         .accessibilityLabel("Chords before the lyrics")
     }
 
-    @ViewBuilder
+    /// The words in a text view, ready to type in, with the chords over them.
+    /// While the words are typed, the chords follow them.
     private func lineRow(_ line: DraftLine, index: Int) -> some View {
-        if model.lyricsTyping == line.id {
-            @Bindable var model = model
-            TextField("Lyrics", text: $model.lyricsTyped)
-                .textFieldStyle(.plain)
-                .font(.largeTitle.weight(.medium))
-                .focused($fieldFocused)
-                .onSubmit { endTyping() }
-                .onExitCommand { model.lyricsTyping = nil }
-                .onChange(of: fieldFocused) { _, focused in if !focused { model.commitLyricsTyping() } }
-                .accessibilityLabel("Line \(index + 1)")
-        } else {
-            WordFlow(spacing: Space.sm, lineSpacing: Space.sm) {
-                ForEach(Array(line.words.enumerated()), id: \.offset) { word, text in
-                    VStack(alignment: .leading, spacing: 0) {
-                        chordSlot(line.chords.filter { $0.word == word }, line: index, word: word)
-                        Text(text)
-                            .font(.largeTitle.weight(.medium))
-                            .foregroundStyle(.primary)
-                            .onTapGesture { startTyping(line) }
-                    }
-                }
-                ForEach(line.trailing) { chord in
-                    VStack(alignment: .leading, spacing: 0) {
-                        chordButton(chord)
-                        Text(verbatim: " ")
-                            .font(.largeTitle.weight(.medium))
-                            .accessibilityHidden(true)
-                    }
-                    .padding(.leading, chord.id == line.trailing.first?.id ? Space.md : Space.lg - Space.sm)
-                }
-                VStack(alignment: .leading, spacing: 0) {
-                    AddChordButton(help: "Add a chord after this line") { add(line: index, word: nil) }
-                    Text(verbatim: " ")
-                        .font(.largeTitle.weight(.medium))
-                        .accessibilityHidden(true)
-                }
-                .padding(.leading, Space.md)
-            }
-            .contextMenu {
-                Button("Edit Words") { startTyping(line) }
-                Button("Insert Line Below") { insertLine(after: index) }
-                Divider()
-                Button("Delete Line", role: .destructive) { model.lyricsDraft?.deleteLine(index) }
-            }
-            .accessibilityElement(children: .contain)
-            .accessibilityLabel(line.text)
-            .accessibilityAction(named: "Edit Words") { startTyping(line) }
+        let typing = model.lyricsTyping == line.id
+        var shown = line
+        if typing, var copy = model.lyricsDraft {
+            copy.setText(model.lyricsTyped, ofLine: index)
+            shown.chords = copy.lines[safe: index]?.chords ?? line.chords
         }
-    }
-
-    /// The chords on a word, or + when the pointer is over it.
-    private func chordSlot(_ chords: [DraftChord], line: Int, word: Int) -> some View {
-        HStack(spacing: Space.sm) {
-            ForEach(chords) { chord in
+        let text = typing ? model.lyricsTyped : line.text
+        let words = LyricsEdit.words(of: text)
+        return LyricLineLayout(text: text) {
+            LyricLineField(text: line.text, label: String(localized: "Line \(index + 1)"), wantsFocus: model.lyricsFocusRequest == line.id) {
+                if model.lyricsFocusRequest == line.id { model.lyricsFocusRequest = nil }
+                model.startLyricsTyping(line)
+            } onType: { typed in
+                model.typeLyrics(typed, inLine: line.id)
+            } onBlur: {
+                model.commitLyricsTyping()
+            } onCancel: {
+                if model.lyricsTyping == line.id { model.lyricsTyping = nil }
+            } onInsertLine: {
+                insertLine(after: index)
+            } onDeleteLine: {
+                endTyping()
+                model.lyricsDraft?.deleteLine(index)
+            }
+            .layoutValue(key: ChordPlace.self, value: .text)
+            ForEach(Array(words.indices), id: \.self) { word in
+                let chords = shown.chords.filter { $0.word == word }
+                if chords.isEmpty {
+                    AddChordButton(help: "Add a chord on this word", hidesUntilHover: true) { add(line: index, word: word) }
+                        .layoutValue(key: ChordPlace.self, value: .word(word, pushes: false))
+                }
+                ForEach(chords) { chord in
+                    chordButton(chord)
+                        .layoutValue(key: ChordPlace.self, value: .word(word, pushes: true))
+                }
+            }
+            ForEach(line.trailing) { chord in
                 chordButton(chord)
+                    .layoutValue(key: ChordPlace.self, value: .after)
             }
-            if chords.isEmpty {
-                AddChordButton(help: "Add a chord on this word", hidesUntilHover: true) { add(line: line, word: word) }
-            }
+            AddChordButton(help: "Add a chord after this line") { add(line: index, word: nil) }
+                .layoutValue(key: ChordPlace.self, value: .after)
         }
     }
 
@@ -155,20 +138,16 @@ struct LyricsEditor: View {
         if model.lyricsDraft?.chord(id)?.name.isEmpty == true { model.lyricsDraft?.remove(id) }
     }
 
-    private func startTyping(_ line: DraftLine) {
-        model.startLyricsTyping(line)
-        fieldFocused = true
-    }
-
+    /// The typing ends: the words go into the draft.
     private func endTyping() {
+        NSApp.keyWindow?.makeFirstResponder(nil)
         model.commitLyricsTyping()
-        fieldFocused = false
     }
 
     private func insertLine(after index: Int) {
-        model.commitLyricsTyping()
+        endTyping()
         model.lyricsDraft?.insertLine(after: index)
-        if let line = model.lyricsDraft?.lines[safe: index + 1] { startTyping(line) }
+        model.lyricsFocusRequest = model.lyricsDraft?.lines[safe: index + 1]?.id
     }
 }
 
