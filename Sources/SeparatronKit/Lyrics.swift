@@ -35,6 +35,8 @@ public struct LyricsFile: Codable, Sendable, Equatable {
         case lrclib
         /// The text was heard in the vocals (Whisper).
         case transcribed
+        /// The text was corrected in the app and aligned on the vocals again.
+        case edited
     }
 
     public var source: Source
@@ -93,9 +95,7 @@ public enum LyricsLayout {
         // Chords before line i (and after line i - 1): gaps[i]; after the last line: gaps[lines.count].
         var gaps: [Int: [ChordSpan]] = [:]
         for chord in named {
-            if let index = lines.firstIndex(where: { chord.start >= $0.start - lead && chord.start < $0.end && !$0.words.isEmpty }) {
-                let words = lines[index].words
-                let word = words.lastIndex { $0.start <= chord.start + 0.15 } ?? 0
+            if let (index, word) = place(chord, in: lines) {
                 onWord[index, default: [:]][word, default: []].append(chord.name ?? "")
             } else {
                 let gap = lines.firstIndex { $0.start > chord.start } ?? lines.count
@@ -125,6 +125,14 @@ public enum LyricsLayout {
         }
         if !waiting.isEmpty { rows.append(.chords(waiting)) }
         return rows
+    }
+
+    /// The line and the word a chord starts on, nil when it plays between lines.
+    public static func place(_ chord: ChordSpan, in lines: [LyricLine]) -> (line: Int, word: Int)? {
+        guard let index = lines.firstIndex(where: { chord.start >= $0.start - lead && chord.start < $0.end && !$0.words.isEmpty }) else {
+            return nil
+        }
+        return (index, lines[index].words.lastIndex { $0.start <= chord.start + 0.15 } ?? 0)
     }
 
     /// The line being sung or last sung at `time`, nil before the first.
@@ -216,11 +224,15 @@ public struct LyricsJob: Codable, Sendable, Equatable {
     public var text: String?
     public var modelDir: String
     public var output: String
+    /// A text corrected in the app: when it does not fit the vocals, fail
+    /// rather than hear other words in its place.
+    public var alignOnly: Bool
 
-    public init(vocals: URL, text: String?, modelDir: URL, output: URL) {
+    public init(vocals: URL, text: String?, modelDir: URL, output: URL, alignOnly: Bool = false) {
         self.vocals = vocals.path
         self.text = text
         self.modelDir = modelDir.path
         self.output = output.path
+        self.alignOnly = alignOnly
     }
 }

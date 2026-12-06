@@ -192,12 +192,25 @@ struct SeparatronApp: App {
                     if let song = model.selectedSong { model.separation.findChords(song) }
                 }
                 .keyboardShortcut("k", modifiers: [.command, .option])
+                .disabled(model.isEditingLyrics || !(model.selectedSong.map { $0.state == .separated && !model.separation.isFindingChords($0) && !model.separation.isBusy(with: $0) } ?? false))
                 Button("Find Lyrics Again") {
                     if let song = model.selectedSong { model.separation.findLyrics(song) }
                 }
                 .keyboardShortcut("l", modifiers: [.command, .option])
-                .disabled(!(model.selectedSong.map { $0.state == .separated && !model.separation.isFindingLyrics($0) && !model.separation.isBusy(with: $0) } ?? false))
-                .disabled(!(model.selectedSong.map { $0.state == .separated && !model.separation.isFindingChords($0) && !model.separation.isBusy(with: $0) } ?? false))
+                .disabled(model.isEditingLyrics || !(model.selectedSong.map { $0.state == .separated && !model.separation.isFindingLyrics($0) && !model.separation.isBusy(with: $0) } ?? false))
+                Divider()
+                Button("Edit Lyrics and Chords") { model.startEditingLyrics() }
+                    .keyboardShortcut("e", modifiers: [.command, .option])
+                    .disabled(!model.canEditLyrics(model.selectedSong))
+                Button("Save Lyrics and Chords") { model.saveLyricsEdit() }
+                    .keyboardShortcut("s")
+                    .disabled(!model.isEditingLyrics || model.lyricsDraft?.isValid != true)
+                Button("Cancel Editing") { model.cancelLyricsEdit() }
+                    .keyboardShortcut(".", modifiers: [.command, .option])
+                    .disabled(!model.isEditingLyrics)
+                Button("Revert to Original Lyrics and Chords…") { model.pendingRevert = model.selectedSong }
+                    .keyboardShortcut("e", modifiers: [.command, .option, .shift])
+                    .disabled(!(model.selectedSong.map { model.separation.hasOriginal($0) && !model.separation.isRealigning($0) } ?? false))
             }
             CommandGroup(after: .toolbar) {
                 Toggle("Tracks", isOn: Binding(get: { model.detailMode == .tracks }, set: { if $0 { model.detailMode = .tracks } }))

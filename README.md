@@ -46,6 +46,13 @@ Switch between the tracks and the lyrics with the buttons in the toolbar, or Vie
 
 **Where the lyrics come from.** The first time you open the lyrics of a song, the app looks for the text on [LRCLIB](https://lrclib.net), a free lyrics database, with the song's title and artist (nothing else is sent; turn it off in Settings > General). It then times each word on the vocals with [stable-ts](https://github.com/jianfch/stable-ts). When LRCLIB doesn't have the song, Whisper hears the words in the vocals, on your Mac; some words may then be wrong. The first time downloads the Whisper turbo model (1.6 GB); then it takes about 30 s for a 4-minute song. Song > Find Lyrics Again (⌥⌘L) starts over, for example after you correct the title or the artist.
 
+**Correct the lyrics and chords.** Click Edit in the toolbar (Song > Edit Lyrics and Chords, ⌥⌘E). Click a chord to rename or delete it; + above a word, after a line, or before the first line adds one (C, Am7, G/B, F♯m7♭5…). Double-click a line to change its words; its context menu inserts or deletes lines. Save (⌘S) keeps the changes, Cancel (⌥⌘.) drops them. When the words changed, Whisper lines the corrected text up with the vocals again (a few seconds), and the chords follow their words; a chord you kept keeps its time. Revert to Original (⇧⌥⌘E, also in the … menu while editing) puts back the lyrics and chords as they were found, before any change.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/lyrics-edit-dark.png">
+  <img alt="The lyrics being edited: each chord in a small button above its word, a chord with a name that can't be read in red, + after each line, and Cancel and Save in the toolbar" src="docs/lyrics-edit-light.png">
+</picture>
+
 ## Presets
 
 | Preset | Tracks | Models | Download on first use |
@@ -141,6 +148,8 @@ The scheme turns off Metal API validation: it stops PyTorch on the GPU.
 | Tracks / lyrics | ⌘1 / ⌘2 |
 | Track controls (lyrics) | ⌘T |
 | Find the lyrics again | ⌥⌘L |
+| Edit the lyrics and chords / save / cancel | ⌥⌘E / ⌘S / ⌥⌘. |
+| Revert to the original lyrics and chords | ⇧⌥⌘E |
 | Show inspector | ⌥⌘I |
 
 ## Where the data lives
@@ -237,6 +246,13 @@ On passe des pistes aux paroles avec les boutons de la barre d'outils, ou avec P
 
 **D'où viennent les paroles.** La première fois qu'on ouvre les paroles d'un morceau, l'app cherche le texte sur [LRCLIB](https://lrclib.net), une base de paroles gratuite, avec le titre et l'artiste du morceau (rien d'autre n'est envoyé ; on peut couper cette recherche dans Réglages > Général). Elle cale ensuite chaque mot sur la piste de voix avec [stable-ts](https://github.com/jianfch/stable-ts). Quand LRCLIB n'a pas le morceau, Whisper reconnaît les mots dans la voix, sur votre Mac ; certains mots peuvent alors être faux. La première fois, l'app télécharge le modèle Whisper turbo (1,6 Go) ; ensuite, il faut environ 30 s pour un morceau de 4 minutes. Morceau > Trouver les paroles de nouveau (⌥⌘L) recommence, par exemple après avoir corrigé le titre ou l'artiste.
 
+**Corriger les paroles et les accords.** Cliquez sur Modifier dans la barre d'outils (Morceau > Modifier les paroles et les accords, ⌥⌘E). Cliquez sur un accord pour le renommer ou le supprimer ; le + au-dessus d'un mot, après une ligne ou avant la première ligne en ajoute un (C, Am7, G/B, F♯m7♭5…). Double-cliquez sur une ligne pour changer ses mots ; son menu contextuel insère ou supprime des lignes. Enregistrer (⌘S) garde les modifications, Annuler (⌥⌘.) les abandonne. Quand les mots ont changé, Whisper aligne de nouveau le texte corrigé sur la voix (quelques secondes), et les accords suivent leurs mots ; un accord gardé garde son temps. Revenir à l'original (⇧⌥⌘E, aussi dans le menu … pendant la modification) remet les paroles et les accords tels qu'ils ont été trouvés, avant toute modification.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/fr/lyrics-edit-dark.png">
+  <img alt="Les paroles en cours de modification : chaque accord dans un petit bouton au-dessus de son mot, un accord au nom illisible en rouge, un + après chaque ligne, et Annuler et Enregistrer dans la barre d'outils" src="docs/fr/lyrics-edit-light.png">
+</picture>
+
 ## Préréglages
 
 | Préréglage | Pistes | Modèles | Téléchargement au premier usage |
@@ -332,6 +348,8 @@ Le schéma désactive la validation de l'API Metal : elle bloque PyTorch sur le 
 | Pistes / paroles | ⌘1 / ⌘2 |
 | Contrôle des pistes (paroles) | ⌘T |
 | Trouver les paroles de nouveau | ⌥⌘L |
+| Modifier les paroles et les accords / enregistrer / annuler | ⌥⌘E / ⌘S / ⌥⌘. |
+| Revenir aux paroles et accords d'origine | ⇧⌥⌘E |
 | Afficher l'inspecteur | ⌥⌘I |
 
 ## Où sont les données

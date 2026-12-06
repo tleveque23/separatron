@@ -13,6 +13,7 @@
 		1894E259420A588A8C37F1AD /* PeaksTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C77A666768D4DD38F97FD89A /* PeaksTests.swift */; };
 		1B9A14B94E6B856F10DB75D2 /* WorkerProtocolTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B7B4C71A77FCFC02F5869F91 /* WorkerProtocolTests.swift */; };
 		1F38E070EA90CE1EB39D9AAE /* LibraryFiles.swift in Sources */ = {isa = PBXBuildFile; fileRef = 978B0FE18B0A0287C4A92979 /* LibraryFiles.swift */; };
+		20C6A7EFBA2806F31B3ACF54 /* LyricsEdit.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA09BC613B45BF163879547B /* LyricsEdit.swift */; };
 		217A4F1F18517DE6727E057D /* ImportSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 179B3201AB8100DD6D002627 /* ImportSheet.swift */; };
 		2328EA0268F24B9CEB7C620C /* AppearanceSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = 62435B7AEDE2699B9909FEE3 /* AppearanceSettings.swift */; };
 		3016CBE734077597047A1896 /* Snapshot.swift in Sources */ = {isa = PBXBuildFile; fileRef = 88E54EC99BC32C022B49B1E3 /* Snapshot.swift */; };
@@ -37,11 +38,13 @@
 		83602F58214E6371FBA4A49E /* LyricsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 43CEF859EFA112A372B2068E /* LyricsView.swift */; };
 		8362FB150BF0D2C8F71F13C3 /* Chords.swift in Sources */ = {isa = PBXBuildFile; fileRef = 221EE96D6E5CE53A0B64976F /* Chords.swift */; };
 		89EF302432066567B3AD6D5B /* PlaybackSpeed.swift in Sources */ = {isa = PBXBuildFile; fileRef = B027B3A379C24D0934EE7B78 /* PlaybackSpeed.swift */; };
+		919E46BBB92BD0372627F777 /* LyricsEditTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0199F688B3C6602EB6A03EE6 /* LyricsEditTests.swift */; };
 		97911BC899519CCD17589DE9 /* SeparatronKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = DBE3A58ED33F692BE1D4AC87 /* SeparatronKit.framework */; };
 		998790B7CA3E3B8631F6A970 /* Exporter.swift in Sources */ = {isa = PBXBuildFile; fileRef = C5FE83B7FD5C92186AA0A054 /* Exporter.swift */; };
 		9F1BBE9A35DBBD251D161217 /* AddSongsSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 93FB9A4D820FF6994890728C /* AddSongsSheet.swift */; };
 		A4B585C066B342834D99B2BA /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = D80280FB2147FD60CA2CF26D /* Theme.swift */; };
 		AAEA91D302F6FDD622BF624E /* EditSongSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = C9C38DD5E1E2A033D8D83F3D /* EditSongSheet.swift */; };
+		AF718DB25968A07A92848CF9 /* LyricsEditor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 55D98E644B3C1905E4D334B0 /* LyricsEditor.swift */; };
 		B0E7B96C2D69DAB913D115BE /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 0A176BBBCDD50091320C57FC /* Localizable.xcstrings */; };
 		B26E7627550B48625FF8BE1B /* SelfTest.swift in Sources */ = {isa = PBXBuildFile; fileRef = 818A931B11B03DE524BA0EBE /* SelfTest.swift */; };
 		B32C589DECFCB6212C0EC842 /* MultitrackPlayer.swift in Sources */ = {isa = PBXBuildFile; fileRef = DE3C226213D29CDF49602D67 /* MultitrackPlayer.swift */; };
@@ -111,6 +114,7 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		0199F688B3C6602EB6A03EE6 /* LyricsEditTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LyricsEditTests.swift; sourceTree = "<group>"; };
 		0A176BBBCDD50091320C57FC /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Localizable.xcstrings; sourceTree = "<group>"; };
 		0EC104E28BA33F9AFA4429CC /* EngineRuntime.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EngineRuntime.swift; sourceTree = "<group>"; };
 		1214A815695427CB775E631C /* PlaybackSpeedTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlaybackSpeedTests.swift; sourceTree = "<group>"; };
@@ -127,6 +131,7 @@
 		4C975FFB319D1E32AC5C775D /* PresetTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PresetTests.swift; sourceTree = "<group>"; };
 		5300A4566D41C0D216711EDA /* LyricsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LyricsTests.swift; sourceTree = "<group>"; };
 		55C043345F59E9AEEB675379 /* AppIcon.icon */ = {isa = PBXFileReference; lastKnownFileType = wrapper.icon; path = AppIcon.icon; sourceTree = "<group>"; };
+		55D98E644B3C1905E4D334B0 /* LyricsEditor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LyricsEditor.swift; sourceTree = "<group>"; };
 		5E05DFA4F9393E9EF9B6DC9A /* LibraryTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LibraryTests.swift; sourceTree = "<group>"; };
 		62435B7AEDE2699B9909FEE3 /* AppearanceSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppearanceSettings.swift; sourceTree = "<group>"; };
 		644C37E0FB68267AA0AE6BFC /* ChordTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChordTests.swift; sourceTree = "<group>"; };
@@ -166,6 +171,7 @@
 		F2F1EADBD2AFFE89A81419B9 /* MiniPlayer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MiniPlayer.swift; sourceTree = "<group>"; };
 		F951D50A80A918FA0F555F77 /* ExportSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExportSheet.swift; sourceTree = "<group>"; };
 		F9EF3979745D697EFD1F3A03 /* Grid.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Grid.swift; sourceTree = "<group>"; };
+		FA09BC613B45BF163879547B /* LyricsEdit.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LyricsEdit.swift; sourceTree = "<group>"; };
 		FA550CDE0C23F4F8D25134B4 /* StemKind.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StemKind.swift; sourceTree = "<group>"; };
 		FD2CADFDC229CEEBDF036612 /* separatron_chords.py */ = {isa = PBXFileReference; lastKnownFileType = text.script.python; path = separatron_chords.py; sourceTree = "<group>"; };
 		FDE55FE6ADA7152C1BC46894 /* Peaks.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Peaks.swift; sourceTree = "<group>"; };
@@ -207,6 +213,7 @@
 				8972134BEF70569D92C1DBB9 /* Export.swift */,
 				A65786453F4A0D55EFF018F3 /* Library.swift */,
 				E4329D77D8681109256310B2 /* Lyrics.swift */,
+				FA09BC613B45BF163879547B /* LyricsEdit.swift */,
 				B73E343EBD8D4DA9BA085AFB /* MixRules.swift */,
 				FDE55FE6ADA7152C1BC46894 /* Peaks.swift */,
 				B027B3A379C24D0934EE7B78 /* PlaybackSpeed.swift */,
@@ -294,6 +301,7 @@
 				F951D50A80A918FA0F555F77 /* ExportSheet.swift */,
 				179B3201AB8100DD6D002627 /* ImportSheet.swift */,
 				978B0FE18B0A0287C4A92979 /* LibraryFiles.swift */,
+				55D98E644B3C1905E4D334B0 /* LyricsEditor.swift */,
 				43CEF859EFA112A372B2068E /* LyricsView.swift */,
 				24C76C8ECD124BA82DB5BCB1 /* Models.swift */,
 				EC4BDAF9378EF8530EF2C5B2 /* SeedData.swift */,
@@ -341,6 +349,7 @@
 				644C37E0FB68267AA0AE6BFC /* ChordTests.swift */,
 				C3F099C14037477CBF027C81 /* ExportTests.swift */,
 				5E05DFA4F9393E9EF9B6DC9A /* LibraryTests.swift */,
+				0199F688B3C6602EB6A03EE6 /* LyricsEditTests.swift */,
 				5300A4566D41C0D216711EDA /* LyricsTests.swift */,
 				AFA78C1F7B72B400817D4CF2 /* MixRulesTests.swift */,
 				C77A666768D4DD38F97FD89A /* PeaksTests.swift */,
@@ -477,6 +486,7 @@
 				C85AA47391F5530859749975 /* Export.swift in Sources */,
 				DFB0789D9CDC218D900D4B21 /* Library.swift in Sources */,
 				CD6C32C2CADB0B6517505AEC /* Lyrics.swift in Sources */,
+				20C6A7EFBA2806F31B3ACF54 /* LyricsEdit.swift in Sources */,
 				D285E9388E5C2E1F61F130C6 /* MixRules.swift in Sources */,
 				BB39D8C32F01A9D60D5F24D7 /* Peaks.swift in Sources */,
 				89EF302432066567B3AD6D5B /* PlaybackSpeed.swift in Sources */,
@@ -504,6 +514,7 @@
 				0D0E9FA5BC64B881831742AB /* Grid.swift in Sources */,
 				217A4F1F18517DE6727E057D /* ImportSheet.swift in Sources */,
 				1F38E070EA90CE1EB39D9AAE /* LibraryFiles.swift in Sources */,
+				AF718DB25968A07A92848CF9 /* LyricsEditor.swift in Sources */,
 				70454CE97A607FA96BE1D76A /* LyricsSearch.swift in Sources */,
 				83602F58214E6371FBA4A49E /* LyricsView.swift in Sources */,
 				4DD211852BC65F25DCE2A192 /* MiniPlayer.swift in Sources */,
@@ -531,6 +542,7 @@
 				76076F3A22FD79C0C72F4753 /* ChordTests.swift in Sources */,
 				BA6AAB64E4E1B781270116FF /* ExportTests.swift in Sources */,
 				7901D90AAE412759C35A06E1 /* LibraryTests.swift in Sources */,
+				919E46BBB92BD0372627F777 /* LyricsEditTests.swift in Sources */,
 				4B47E57D1B2B4601AE5F9B51 /* LyricsTests.swift in Sources */,
 				B9CB20D4B7D353DAECB7EE76 /* MixRulesTests.swift in Sources */,
 				1894E259420A588A8C37F1AD /* PeaksTests.swift in Sources */,

@@ -66,6 +66,47 @@ public enum ChordRules {
         return name
     }
 
+    /// Suffixes as people type them, to Harte qualities. Display's own names, and common spellings.
+    private static let typedQualities: [String: String] = {
+        var table: [String: String] = ["": "maj"]
+        for (quality, suffix) in qualities where !["1", "maj"].contains(quality) {
+            table[suffix.replacing("♭", with: "b")] = quality
+        }
+        let spellings = ["M": "maj", "maj": "maj", "min": "min", "mi": "min", "-": "min", "M7": "maj7", "Δ": "maj7", "Δ7": "maj7",
+                         "min7": "min7", "-7": "min7", "ø": "hdim7", "ø7": "hdim7", "m7-5": "hdim7", "°": "dim", "o": "dim",
+                         "°7": "dim7", "o7": "dim7", "+": "aug", "mmaj7": "minmaj7", "mM7": "minmaj7", "sus": "sus4", "min6": "min6",
+                         "m9": "min9", "M9": "maj9"]
+        table.merge(spellings) { old, _ in old }
+        return table
+    }()
+
+    /// Degrees for the bass, by semitones above the root.
+    private static let bassDegrees = ["1", "b2", "2", "b3", "3", "4", "b5", "5", "b6", "6", "b7", "7"]
+
+    /// A chord as people write it, in Harte notation: "Am7" → "A:min7",
+    /// "G/B" → "G:maj/3", "B♭" → "Bb:maj". Nil when it can't be read.
+    public static func harte(from typed: String) -> String? {
+        let text = typed.trimmingCharacters(in: .whitespaces).replacing("♯", with: "#").replacing("♭", with: "b")
+        let (main, bassText) = split(text, at: "/")
+        guard let letter = main.first?.uppercased(), let first = letter.first, naturals[first] != nil else { return nil }
+        var rest = main.dropFirst()
+        var root = letter
+        while let accidental = rest.first, accidental == "#" || accidental == "b", root.count < 3 {
+            root.append(accidental)
+            rest = rest.dropFirst()
+        }
+        guard let quality = typedQualities[String(rest)], let rootPitch = pitch(of: root) else { return nil }
+        var harte = "\(root):\(quality)"
+        if let bassText {
+            guard let bassLetter = bassText.first?.uppercased(), let bassFirst = bassLetter.first, naturals[bassFirst] != nil,
+                  bassText.dropFirst().allSatisfy({ $0 == "#" || $0 == "b" }),
+                  let bassPitch = pitch(of: bassLetter + bassText.dropFirst()) else { return nil }
+            let interval = (bassPitch - rootPitch + 12) % 12
+            if interval != 0 { harte += "/" + bassDegrees[interval] }
+        }
+        return harte
+    }
+
     private static func split(_ text: String, at separator: Character) -> (String, String?) {
         guard let index = text.firstIndex(of: separator) else { return (text, nil) }
         return (String(text[..<index]), String(text[text.index(after: index)...]))

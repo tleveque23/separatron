@@ -208,7 +208,9 @@ enum SidebarItem: Hashable {
 final class AppModel {
     let container: ModelContainer
     var sidebar: SidebarItem? = .all
-    var selection: PersistentIdentifier?
+    var selection: PersistentIdentifier? {
+        didSet { leaveLyricsEdit(unless: selection == lyricsDraftSong) }
+    }
     var searchText = ""
     var showInspector = false
     /// The song open in the Edit Song sheet.
@@ -265,7 +267,92 @@ final class AppModel {
     /// Kept between launches.
     var detailMode: DetailMode = Store.isOverridden ? .tracks
         : DetailMode(rawValue: UserDefaults.standard.string(forKey: "detail.mode") ?? "") ?? .tracks {
-        didSet { if !Store.isOverridden { UserDefaults.standard.set(detailMode.rawValue, forKey: "detail.mode") } }
+        didSet {
+            if !Store.isOverridden { UserDefaults.standard.set(detailMode.rawValue, forKey: "detail.mode") }
+            leaveLyricsEdit(unless: detailMode == .lyrics)
+        }
+    }
+
+    // MARK: Editing the lyrics
+
+    /// The lyrics and chords being edited, and their song. Nil when not editing.
+    var lyricsDraft: LyricsDraft?
+    private(set) var lyricsDraftSong: PersistentIdentifier?
+    /// The chord of the draft whose popover is open.
+    var openDraftChord: DraftChord.ID?
+    /// True while asking whether to save the edit of a song left with changes.
+    var askingToSaveLyricsEdit = false
+    /// The song waiting for the person to confirm Revert to Original.
+    var pendingRevert: Song?
+
+    /// True while the selected song's lyrics are edited.
+    var isEditingLyrics: Bool { lyricsDraft != nil && lyricsDraftSong == selection }
+
+    func canEditLyrics(_ song: Song?) -> Bool {
+        guard let song, lyricsDraft == nil else { return false }
+        return separation.canEdit(song)
+    }
+
+    /// Song > Edit Lyrics and Chords: the lyrics view turns into the editor.
+    func startEditingLyrics() {
+        guard let song = selectedSong, canEditLyrics(song), let lyrics = LyricsFile.load(from: song.folder.lyrics) else { return }
+        let chords = ChordRules.load(from: song.folder.chords).map { ChordRules.clean($0) } ?? []
+        lyricsDraftSong = song.id
+        lyricsDraft = LyricsDraft(lyrics: lyrics, chords: chords)
+        detailMode = .lyrics
+    }
+
+    /// After a failed save: the corrections again, to fix them.
+    func editAgain(_ song: Song) {
+        guard let draft = separation.failedEdits[song.id] else { return }
+        separation.forgetFailedEdit(song)
+        lyricsDraftSong = song.id
+        lyricsDraft = draft
+        detailMode = .lyrics
+    }
+
+    func saveLyricsEdit() {
+        guard let draft = lyricsDraft, draft.isValid, let id = lyricsDraftSong,
+              let song = context.registeredModel(for: id) as Song?, !song.isDeleted else { return }
+        if draft.isChanged { separation.saveEdit(draft, of: song) }
+        openDraftChord = nil
+        lyricsDraft = nil
+        lyricsDraftSong = nil
+    }
+
+    func cancelLyricsEdit() {
+        openDraftChord = nil
+        lyricsDraft = nil
+        lyricsDraftSong = nil
+    }
+
+    /// Song > Revert to Original Lyrics and Chords, once confirmed.
+    func revertLyrics(_ song: Song) {
+        if lyricsDraftSong == song.id { cancelLyricsEdit() }
+        separation.revertToOriginal(song)
+    }
+
+    /// Leaving the song or the lyrics while editing: an edit without changes
+    /// just ends; one with changes asks first (Save, Don't Save, Cancel).
+    private func leaveLyricsEdit(unless staying: Bool) {
+        guard !staying, let draft = lyricsDraft else { return }
+        if draft.isChanged {
+            askingToSaveLyricsEdit = true
+        } else {
+            cancelLyricsEdit()
+        }
+    }
+
+    /// Cancel in that question: back to the song and its edit.
+    func returnToLyricsEdit() {
+        guard let id = lyricsDraftSong else { return }
+        selection = id
+        detailMode = .lyrics
+    }
+
+    /// The name of the song being edited, for that question.
+    var lyricsDraftTitle: String {
+        lyricsDraftSong.flatMap { context.registeredModel(for: $0) as Song? }?.title ?? ""
     }
 
     /// Finds the lyrics of a separated song shown in lyrics mode, once, and its chords if missing.

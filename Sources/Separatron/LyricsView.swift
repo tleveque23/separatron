@@ -31,8 +31,12 @@ struct LyricsView: View {
     var body: some View {
         let queue = model.separation
         Group {
-            if let lyrics, !rows.isEmpty {
+            if model.isEditingLyrics, model.lyricsDraft != nil {
+                @Bindable var model = model
+                LyricsEditor(draft: Binding($model.lyricsDraft)!)
+            } else if let lyrics, !rows.isEmpty {
                 content(lyrics)
+                    .safeAreaInset(edge: .top, spacing: 0) { editStatus }
             } else if queue.isFindingLyrics(song) {
                 VStack(spacing: Space.md) {
                     ProgressView()
@@ -64,6 +68,42 @@ struct LyricsView: View {
             lyrics = file
             rows = LyricsLayout.rows(lines: file?.lines ?? [], chords: chords)
             model.findLyricsIfNeeded(song)
+        }
+    }
+
+    /// Saving corrected lyrics: their alignment on the vocals, or why it failed.
+    @ViewBuilder private var editStatus: some View {
+        let queue = model.separation
+        if queue.isRealigning(song) {
+            VStack(spacing: 0) {
+                HStack(spacing: Space.sm) {
+                    ProgressView()
+                        .controlSize(.small)
+                    Text(queue.isRunning(.realign, for: song) && !queue.lyricsStage.isEmpty ? queue.lyricsStage : String(localized: "Waiting to save the corrected lyrics…"))
+                        .foregroundStyle(.secondary)
+                    Spacer(minLength: 0)
+                }
+                .padding(.horizontal, Space.lg)
+                .padding(.vertical, Space.sm)
+                Divider()
+            }
+            .background(.bar)
+        } else if let error = queue.editErrors[song.id] {
+            VStack(spacing: 0) {
+                HStack(spacing: Space.sm) {
+                    Label(error, systemImage: "exclamationmark.triangle")
+                        .lineLimit(2)
+                        .foregroundStyle(.secondary)
+                    Spacer(minLength: 0)
+                    Button("Edit Again") { model.editAgain(song) }
+                    Button("Dismiss") { queue.forgetFailedEdit(song) }
+                }
+                .controlSize(.small)
+                .padding(.horizontal, Space.lg)
+                .padding(.vertical, Space.sm)
+                Divider()
+            }
+            .background(.bar)
         }
     }
 

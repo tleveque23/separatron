@@ -96,6 +96,11 @@ public struct SongFolder: Sendable, Equatable {
     public var chords: URL { url.appending(path: "chords.json") }
     /// The lyrics, timed word by word, as LyricsFile JSON.
     public var lyrics: URL { url.appending(path: "lyrics.json") }
+    /// The chords and lyrics as found, kept at the first edit for Revert to Original.
+    public var chordsOriginal: URL { url.appending(path: "chords.original.json") }
+    public var lyricsOriginal: URL { url.appending(path: "lyrics.original.json") }
+    /// The corrected lyrics while they are aligned on the vocals.
+    public var lyricsEdit: URL { url.appending(path: "lyrics.edit.json") }
 
     public func stem(_ kind: StemKind) -> URL { stems.appending(path: kind.fileName) }
     public func peaks(_ kind: StemKind) -> URL { peaks.appending(path: "\(kind.rawValue).bin") }

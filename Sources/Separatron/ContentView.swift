@@ -57,6 +57,27 @@ struct ContentView: View {
         } message: {
             Text("Only readable audio files (MP3, WAV, AIFF, M4A, FLAC, CAF) can be imported.\n\n\(model.importFailures.prefix(8).joined(separator: "\n"))")
         }
+        .confirmationDialog(
+            "Revert to the original lyrics and chords of “\(model.pendingRevert?.title ?? "")”?",
+            isPresented: Binding(get: { model.pendingRevert != nil }, set: { if !$0 { model.pendingRevert = nil } }),
+            presenting: model.pendingRevert
+        ) { song in
+            Button("Revert", role: .destructive) { model.revertLyrics(song) }
+            Button("Cancel", role: .cancel) {}
+        } message: { _ in
+            Text("Every change to its lyrics and chords is lost: they come back as they were found.")
+        }
+        .alert(
+            "Save the changes to the lyrics of “\(model.lyricsDraftTitle)”?",
+            isPresented: $model.askingToSaveLyricsEdit
+        ) {
+            Button("Save") { model.saveLyricsEdit() }
+                .disabled(model.lyricsDraft?.isValid != true)
+            Button("Don’t Save", role: .destructive) { model.cancelLyricsEdit() }
+            Button("Cancel", role: .cancel) { model.returnToLyricsEdit() }
+        } message: {
+            Text("Your changes are lost if you don’t save them.")
+        }
         .onChange(of: undoManager, initial: true) { _, manager in model.undoManager = manager }
         .task {
             SeedData.insertIfRequested(into: model)
@@ -389,21 +410,32 @@ struct SongDetail: View {
             .navigationTitle(song.title)
             .navigationSubtitle(song.artist)
             .toolbar {
-                ToolbarItem {
-                    DetailModePicker()
-                }
-                ToolbarItem {
-                    SeparateMenu(song: song)
-                }
-                ToolbarItem {
-                    Button("Export", systemImage: "square.and.arrow.up") { model.exporting = song }
-                        .disabled(!model.canExport(song))
-                        .help("Export the tracks or the mix (⌘E)")
-                }
-                ToolbarItem {
-                    @Bindable var model = model
-                    Toggle("Chords", systemImage: "music.quarternote.3", isOn: $model.showsChords)
-                        .help(model.showsChords ? "Hide the chords (⇧⌘K)" : "Show the chords under the tracks (⇧⌘K)")
+                if model.isEditingLyrics {
+                    LyricsEditToolbar(song: song)
+                } else {
+                    ToolbarItem {
+                        DetailModePicker()
+                    }
+                    if model.detailMode == .lyrics && song.state == .separated {
+                        ToolbarItem {
+                            Button("Edit", systemImage: "pencil") { model.startEditingLyrics() }
+                                .disabled(!model.canEditLyrics(song))
+                                .help("Edit the lyrics and chords (⌥⌘E)")
+                        }
+                    }
+                    ToolbarItem {
+                        SeparateMenu(song: song)
+                    }
+                    ToolbarItem {
+                        Button("Export", systemImage: "square.and.arrow.up") { model.exporting = song }
+                            .disabled(!model.canExport(song))
+                            .help("Export the tracks or the mix (⌘E)")
+                    }
+                    ToolbarItem {
+                        @Bindable var model = model
+                        Toggle("Chords", systemImage: "music.quarternote.3", isOn: $model.showsChords)
+                            .help(model.showsChords ? "Hide the chords (⇧⌘K)" : "Show the chords under the tracks (⇧⌘K)")
+                    }
                 }
             }
             // Reload the player when the song, its state, or its tracks change.
