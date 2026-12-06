@@ -156,15 +156,16 @@ public struct ChordScale: Equatable, Sendable {
     /// True when the boxes line up with the waveforms above.
     public var followsTimeline: Bool
 
-    /// A typical chord gets at least `minimumBox` points.
+    /// A typical chord gets at least `minimumBox` points. With `allowsTimeline`
+    /// false, always its own scale (a lane wider than the waveforms).
     public init(spans: [ChordSpan], window: TimelineWindow, duration: Double, position: Double,
-                width: Double, minimumBox: Double = 44) {
+                width: Double, minimumBox: Double = 44, allowsTimeline: Bool = true) {
         let visible = window.length(duration: duration)
         let timeline = visible > 0 && width > 0 ? width / visible : 0
         let lengths = spans.filter { $0.name != nil }.map { $0.end - $0.start }.sorted()
         let typical = lengths.isEmpty ? 2 : max(lengths[lengths.count / 2], 0.5)
         let readable = minimumBox / typical
-        if timeline >= readable {
+        if allowsTimeline, timeline >= readable {
             start = window.start
             pointsPerSecond = timeline
             followsTimeline = true

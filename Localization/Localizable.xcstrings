@@ -539,22 +539,22 @@
         }
       }
     },
-    "Chord now: %@" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Accord actuel : %@"
-          }
-        }
-      }
-    },
     "Chords" : {
       "localizations" : {
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Accords"
+          }
+        }
+      }
+    },
+    "Click or drag to move the playhead" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cliquer ou glisser pour déplacer la tête de lecture"
           }
         }
       }
@@ -2877,16 +2877,6 @@
         }
       }
     },
-    "none" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "aucun"
-          }
-        }
-      }
-    },
     "state.separated" : {
       "extractionState" : "extracted_with_value",
       "localizations" : {
@@ -2900,16 +2890,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Séparé"
-          }
-        }
-      }
-    },
-    "then %@" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "puis %@"
           }
         }
       }

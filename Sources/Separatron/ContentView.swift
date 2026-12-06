@@ -23,6 +23,7 @@ struct ContentView: View {
                 .inspectorColumnWidth(min: 240, ideal: 280, max: 360)
         }
         .searchable(text: $model.searchText, placement: .toolbar, prompt: "Title or artist")
+        .modifier(SpaceToPlay())
         .sheet(isPresented: Binding(get: { !model.importDrafts.isEmpty }, set: { if !$0 { model.cancelImport() } })) {
             ImportSheet(drafts: model.importDrafts)
                 .environment(model)

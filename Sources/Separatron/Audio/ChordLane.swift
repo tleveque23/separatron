@@ -1,10 +1,10 @@
 import SwiftUI
 import SeparatronKit
 
-/// The chords under the tracks, when View > Show Chords is on. On the left,
-/// the chord playing now and the next one; on the right, one box per chord,
-/// lined up with the waveforms when every name fits (ChordScale), else scrolling
-/// past its own playhead. The chord playing is filled with the accent.
+/// The chords under the tracks, when View > Show Chords is on: one box per
+/// chord, the one playing filled with the accent. Lined up with the waveforms
+/// when the view is zoomed in enough to read every chord (ChordScale); else
+/// across the whole width, scrolling past its own playhead.
 /// A click on a box moves the playhead to that chord.
 struct ChordLane: View {
     static let height: CGFloat = 44
@@ -20,23 +20,24 @@ struct ChordLane: View {
         VStack(spacing: 0) {
             Divider()
             GeometryReader { geometry in
-                let origin = geometry.frame(in: .global).minX
-                let laneX = max(model.rulerFrame.minX - origin, 0)
-                let laneWidth = max(min(model.rulerFrame.width, geometry.size.width - laneX), 0)
-                HStack(spacing: 0) {
-                    header
-                        .frame(width: max(laneX - Space.md, 0), alignment: .leading)
-                        .padding(.trailing, Space.md)
-                    Group {
-                        if let spans, !spans.isEmpty {
-                            boxes(spans)
-                        } else {
-                            status
-                                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
-                        }
+                let alignedX = max(model.rulerFrame.minX - geometry.frame(in: .global).minX, 0)
+                let alignedWidth = max(min(model.rulerFrame.width, geometry.size.width - alignedX), 0)
+                if let spans, !spans.isEmpty {
+                    let player = model.player
+                    let aligned = ChordScale(spans: spans, window: model.timeline, duration: player.duration,
+                                             position: player.position, width: Double(alignedWidth)).followsTimeline
+                    if aligned {
+                        boxes(spans, followsTimeline: true)
+                            .frame(width: alignedWidth)
+                            .padding(.leading, alignedX)
+                    } else {
+                        boxes(spans, followsTimeline: false)
+                            .padding(.horizontal, Space.lg)
                     }
-                    .frame(width: laneWidth)
-                    Spacer(minLength: 0)
+                } else {
+                    status
+                        .padding(.horizontal, Space.lg)
+                        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
                 }
             }
             .frame(height: Self.height)
@@ -49,44 +50,15 @@ struct ChordLane: View {
         }
     }
 
-    // MARK: Now and next
-
-    private var header: some View {
-        let position = model.player.position
-        let now = spans.flatMap { list in ChordRules.index(at: position, in: list).flatMap { list[$0].name } }
-        let next = spans.flatMap { ChordRules.next(after: position, in: $0)?.name }
-        return HStack(alignment: .firstTextBaseline, spacing: Space.md) {
-            Label("Chords", systemImage: "music.quarternote.3")
-                .labelStyle(.iconOnly)
-                .foregroundStyle(.secondary)
-            Text(now ?? "–")
-                .font(.title.weight(.semibold))
-                .foregroundStyle(now == nil ? AnyShapeStyle(.secondary) : AnyShapeStyle(Palette.accentText))
-                .lineLimit(1)
-                .minimumScaleFactor(0.6)
-                .contentTransition(.numericText())
-                .animation(.default, value: now)
-            if let next {
-                Text("then \(next)")
-                    .font(.callout)
-                    .foregroundStyle(.secondary)
-                    .lineLimit(1)
-            }
-        }
-        .padding(.leading, Space.lg)
-        .accessibilityElement(children: .combine)
-        .accessibilityLabel("Chord now: \(now ?? String(localized: "none"))")
-    }
-
     // MARK: The boxes
 
-    private func boxes(_ spans: [ChordSpan]) -> some View {
+    private func boxes(_ spans: [ChordSpan], followsTimeline: Bool) -> some View {
         let player = model.player
         let window = model.timeline
         let playing = ChordRules.index(at: player.position, in: spans)
         return GeometryReader { geometry in
-            let scale = ChordScale(spans: spans, window: window, duration: player.duration,
-                                   position: player.position, width: Double(geometry.size.width))
+            let scale = ChordScale(spans: spans, window: window, duration: player.duration, position: player.position,
+                                   width: Double(geometry.size.width), allowsTimeline: followsTimeline)
             Canvas { context, size in
                 let lastTime = scale.time(atX: Double(size.width))
                 for (index, span) in spans.enumerated() {

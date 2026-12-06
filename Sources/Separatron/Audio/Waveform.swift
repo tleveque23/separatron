@@ -47,7 +47,6 @@ struct WaveformCanvas: View {
 struct WaveformLane: View {
     @Environment(AppModel.self) private var model
     @State private var peaks: Peaks?
-    @State private var resumeAfterDrag: Bool?
     let audio: URL
     let cache: URL
     let color: Color
@@ -70,8 +69,7 @@ struct WaveformLane: View {
                 }
                 PlayheadLine()
             }
-            .contentShape(Rectangle())
-            .gesture(scrub(width: geometry.size.width))
+            .modifier(ScrubsPlayhead())
             .onAppear { model.laneWidth = geometry.size.width }
             .onChange(of: geometry.size.width) { _, width in model.laneWidth = width }
         }
@@ -91,23 +89,35 @@ struct WaveformLane: View {
             }
         }
     }
+}
 
-    /// Click to move the playhead, drag to scrub. Playback pauses while dragging.
-    private func scrub(width: CGFloat) -> some Gesture {
-        DragGesture(minimumDistance: 0)
-            .onChanged { value in
-                let player = model.player
-                if resumeAfterDrag == nil {
-                    resumeAfterDrag = player.isPlaying
-                    player.pause()
-                }
-                let fraction = Double(min(max(value.location.x / max(width, 1), 0), 1))
-                player.seek(to: model.timeline.time(atFraction: fraction, duration: player.duration))
-            }
-            .onEnded { _ in
-                if resumeAfterDrag == true { model.player.play() }
-                resumeAfterDrag = nil
-            }
+/// Click to move the playhead, drag to scrub, on a waveform or the time ruler.
+/// Playback pauses while dragging and goes on after.
+struct ScrubsPlayhead: ViewModifier {
+    @Environment(AppModel.self) private var model
+    @State private var resumeAfterDrag: Bool?
+    @State private var width: CGFloat = 1
+
+    func body(content: Content) -> some View {
+        content
+            .contentShape(Rectangle())
+            .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
+            .gesture(
+                DragGesture(minimumDistance: 0)
+                    .onChanged { value in
+                        let player = model.player
+                        if resumeAfterDrag == nil {
+                            resumeAfterDrag = player.isPlaying
+                            player.pause()
+                        }
+                        let fraction = Double(min(max(value.location.x / max(width, 1), 0), 1))
+                        player.seek(to: model.timeline.time(atFraction: fraction, duration: player.duration))
+                    }
+                    .onEnded { _ in
+                        if resumeAfterDrag == true { model.player.play() }
+                        resumeAfterDrag = nil
+                    }
+            )
     }
 }
 
@@ -155,6 +165,8 @@ struct TimeRuler: View {
         }
         .frame(height: 20)
         .overlay { PlayheadLine() }
+        .modifier(ScrubsPlayhead())
+        .help("Click or drag to move the playhead")
         .accessibilityHidden(true)
     }
 }

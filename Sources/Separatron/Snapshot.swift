@@ -9,7 +9,7 @@ import SwiftUI
 /// settings-<tab>-light.png and settings-<tab>-dark.png for every Settings tab, then quits.
 /// Each PNG gets a <page>-<mode>-layout.json with the grid probes (tools/check-layout.swift).
 /// APP_SNAPSHOT_PAGES=all,starred limits the pages. Add "settings" to include Settings,
-/// "export" for the export sheet, "importsheet" for the import sheet, "addsongs" for a playlist's Add Songs sheet, "editsong" for the Edit Song sheet and its artist suggestions, "volume" for the master volume popover, "playlist" for the first playlist. APP_SNAPSHOT_IMPORT=<audio file> imports it and captures the list. APP_SNAPSHOT_SEPARATE=<audio file> imports it with Fast, separates it, and captures the song.
+/// "export" for the export sheet, "importsheet" for the import sheet, "addsongs" for a playlist's Add Songs sheet, "editsong" for the Edit Song sheet and its artist suggestions, "volume" for the master volume popover, "spacekey" to press Space four times and print whether it plays, "playlist" for the first playlist. APP_SNAPSHOT_IMPORT=<audio file> imports it and captures the list. APP_SNAPSHOT_SEPARATE=<audio file> imports it with Fast, separates it, and captures the song.
 /// Add APP_ACCENT=<id> to see the pages in another accent, APP_SNAPSHOT_SIZE=<width>x<height> for the window's size.
 enum Snapshot {
     static func runIfRequested(model: AppModel, openSettings: OpenSettingsAction) {
@@ -175,6 +175,26 @@ enum Snapshot {
                 }
                 model.showingMasterVolume = false
                 try? await Task.sleep(for: .seconds(0.5))
+            }
+            // Space plays and pauses, whatever has focus: a song in the list, a waveform click, a track's switch.
+            if only?.contains("spacekey") == true, let window = NSApp.windows.first(where: { $0.canBecomeMain && !$0.isSheet }) {
+                model.sidebar = .all
+                NSApp.activate()
+                window.makeKeyAndOrderFront(nil)
+                try? await Task.sleep(for: .seconds(1))
+                for step in 1...4 {
+                    // Posted, not sent: through the event queue like a real key, so key monitors see it.
+                    for type in [NSEvent.EventType.keyDown, .keyUp] {
+                        if let event = NSEvent.keyEvent(with: type, location: .zero, modifierFlags: [], timestamp: ProcessInfo.processInfo.systemUptime,
+                                                        windowNumber: window.windowNumber, context: nil, characters: " ",
+                                                        charactersIgnoringModifiers: " ", isARepeat: false, keyCode: 49) {
+                            NSApp.postEvent(event, atStart: false)
+                        }
+                    }
+                    try? await Task.sleep(for: .seconds(0.5))
+                    print("SNAPSHOT space \(step): playing \(model.player.isPlaying)")
+                }
+                model.player.pause()
             }
             // The export sheet, on the selected song (APP_SEED_SELECT picks it).
             if only?.contains("export") == true {

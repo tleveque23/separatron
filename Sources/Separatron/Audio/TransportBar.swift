@@ -201,3 +201,35 @@ final class ResettingSlider: NSSlider {
         }
     }
 }
+
+/// Space plays and pauses from anywhere in the main window, except while
+/// typing in a text field. The Playback menu's Space shortcut alone does not
+/// get the key when nothing in the window has focus.
+struct SpaceToPlay: ViewModifier {
+    @Environment(AppModel.self) private var model
+    @State private var monitor: Any?
+
+    func body(content: Content) -> some View {
+        content
+            .onAppear {
+                guard monitor == nil else { return }
+                let model = model
+                monitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { event in
+                    let modifiers = event.modifierFlags.intersection([.command, .option, .control, .shift])
+                    guard event.keyCode == 49, modifiers.isEmpty, !event.isARepeat else { return event }
+                    let windowNumber = event.windowNumber
+                    let handled = MainActor.assumeIsolated {
+                        guard let window = NSApp.mainWindow, window.windowNumber == windowNumber, window.attachedSheet == nil,
+                              !(window.firstResponder is NSText), model.player.hasTracks else { return false }
+                        model.player.togglePlayback()
+                        return true
+                    }
+                    return handled ? nil : event
+                }
+            }
+            .onDisappear {
+                if let monitor { NSEvent.removeMonitor(monitor) }
+                monitor = nil
+            }
+    }
+}
