@@ -149,35 +149,86 @@ public enum ChordRules {
 /// Where the chord boxes go across the lane. Lined up with the waveforms
 /// when the view is zoomed in enough to read every chord; otherwise its own,
 /// readable scale that scrolls with the playhead, a quarter in from the left.
+/// On its own scale, a chord too short for its name is widened to fit it.
 public struct ChordScale: Equatable, Sendable {
-    /// Time at x = 0, and points per second.
-    public var start: Double
+    /// Points per second, outside the widened chords.
     public var pointsPerSecond: Double
     /// True when the boxes line up with the waveforms above.
     public var followsTimeline: Bool
+    /// Times and where they are, in order: linear between two, and at
+    /// `pointsPerSecond` before the first and after the last.
+    var times: [Double]
+    var xs: [Double]
 
-    /// A typical chord gets at least `minimumBox` points. With `allowsTimeline`
+    /// A typical chord gets at least `minimumBox` points. `labelWidths[i]`:
+    /// the points chord i needs to show its name. With `allowsTimeline`
     /// false, always its own scale (a lane wider than the waveforms).
     public init(spans: [ChordSpan], window: TimelineWindow, duration: Double, position: Double,
-                width: Double, minimumBox: Double = 44, allowsTimeline: Bool = true) {
+                width: Double, minimumBox: Double = 44, labelWidths: [Double] = [], allowsTimeline: Bool = true) {
         let visible = window.length(duration: duration)
         let timeline = visible > 0 && width > 0 ? width / visible : 0
         let lengths = spans.filter { $0.name != nil }.map { $0.end - $0.start }.sorted()
         let typical = lengths.isEmpty ? 2 : max(lengths[lengths.count / 2], 0.5)
         let readable = minimumBox / typical
-        if allowsTimeline, timeline >= readable {
-            start = window.start
+        func needed(_ index: Int) -> Double {
+            spans[index].name != nil && index < labelWidths.count ? labelWidths[index] : 0
+        }
+        let everyNameFits = spans.indices.allSatisfy { (spans[$0].end - spans[$0].start) * timeline >= needed($0) }
+        if allowsTimeline, timeline >= readable, everyNameFits {
             pointsPerSecond = timeline
             followsTimeline = true
-        } else {
-            pointsPerSecond = readable
-            start = position - width / 4 / readable
-            followsTimeline = false
+            times = [window.start]
+            xs = [0]
+            return
         }
+        pointsPerSecond = readable
+        followsTimeline = false
+        var times: [Double] = []
+        var xs: [Double] = []
+        for (index, span) in spans.enumerated() {
+            let start = max(span.start, times.last ?? span.start)
+            guard span.end > start else { continue }
+            if let last = times.last, let x = xs.last {
+                if start > last {
+                    times.append(start)
+                    xs.append(x + (start - last) * readable)
+                }
+            } else {
+                times.append(start)
+                xs.append(0)
+            }
+            times.append(span.end)
+            xs.append((xs.last ?? 0) + max((span.end - start) * readable, needed(index)))
+        }
+        if times.isEmpty {
+            times = [position]
+            xs = [0]
+        }
+        self.times = times
+        self.xs = xs
+        // The playhead a quarter in from the left.
+        let shift = width / 4 - x(of: position)
+        self.xs = xs.map { $0 + shift }
     }
 
-    public func x(of time: Double) -> Double { (time - start) * pointsPerSecond }
-    public func time(atX x: Double) -> Double { start + x / max(pointsPerSecond, 0.0001) }
+    public func x(of time: Double) -> Double {
+        guard let first = times.first, let last = times.last, let firstX = xs.first, let lastX = xs.last else { return 0 }
+        if time <= first { return firstX + (time - first) * pointsPerSecond }
+        if time >= last { return lastX + (time - last) * pointsPerSecond }
+        let index = max((times.lastIndex { $0 <= time } ?? 0), 0)
+        let span = times[index + 1] - times[index]
+        return xs[index] + (span > 0 ? (time - times[index]) / span : 0) * (xs[index + 1] - xs[index])
+    }
+
+    public func time(atX x: Double) -> Double {
+        let speed = max(pointsPerSecond, 0.0001)
+        guard let first = times.first, let last = times.last, let firstX = xs.first, let lastX = xs.last else { return x / speed }
+        if x <= firstX { return first + (x - firstX) / speed }
+        if x >= lastX { return last + (x - lastX) / speed }
+        let index = max((xs.lastIndex { $0 <= x } ?? 0), 0)
+        let span = xs[index + 1] - xs[index]
+        return times[index] + (span > 0 ? (x - xs[index]) / span : 0) * (times[index + 1] - times[index])
+    }
 }
 
 /// What the app sends to `separatron_chords.py` (as JSON on stdin).

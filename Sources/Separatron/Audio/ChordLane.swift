@@ -19,6 +19,8 @@ struct ChordLane: View {
     var isEmbedded = false
     /// The chords from the song's chords.json, cleaned. Nil when there is no file.
     @State private var spans: [ChordSpan]?
+    /// The points each chord needs to show its whole name.
+    @State private var labelWidths: [Double] = []
 
     var body: some View {
         let queue = model.separation
@@ -30,7 +32,7 @@ struct ChordLane: View {
                 if let spans, !spans.isEmpty {
                     let player = model.player
                     let aligned = ChordScale(spans: spans, window: model.timeline, duration: player.duration,
-                                             position: player.position, width: Double(alignedWidth)).followsTimeline
+                                             position: player.position, width: Double(alignedWidth), labelWidths: labelWidths).followsTimeline
                     if aligned, followsTimeline {
                         boxes(spans, followsTimeline: true)
                             .frame(width: alignedWidth)
@@ -51,11 +53,20 @@ struct ChordLane: View {
         .background(isEmbedded ? AnyShapeStyle(.clear) : AnyShapeStyle(.bar))
         .task(id: "\(song.id.hashValue) \(queue.chordsVersion)") {
             spans = ChordRules.load(from: song.folder.chords).map { ChordRules.clean($0) }
+            labelWidths = (spans ?? []).map { Self.labelWidth($0.name ?? "") }
             model.findChordsIfNeeded(song)
         }
     }
 
     // MARK: The boxes
+
+    /// The box a name needs: the text in the label's font, its margins, and the gap between boxes.
+    static func labelWidth(_ name: String) -> Double {
+        let size = NSFont.preferredFont(forTextStyle: .callout).pointSize
+        let font = NSFont.systemFont(ofSize: size, weight: .semibold)
+        let text = (name as NSString).size(withAttributes: [.font: font]).width
+        return ceil(text) + Double(Space.sm + Space.xs)
+    }
 
     private func boxes(_ spans: [ChordSpan], followsTimeline: Bool) -> some View {
         let player = model.player
@@ -63,13 +74,13 @@ struct ChordLane: View {
         let playing = ChordRules.index(at: player.position, in: spans)
         return GeometryReader { geometry in
             let scale = ChordScale(spans: spans, window: window, duration: player.duration, position: player.position,
-                                   width: Double(geometry.size.width), allowsTimeline: followsTimeline)
+                                   width: Double(geometry.size.width), labelWidths: labelWidths, allowsTimeline: followsTimeline)
             Canvas { context, size in
-                let lastTime = scale.time(atX: Double(size.width))
                 for (index, span) in spans.enumerated() {
-                    guard let name = span.name, span.end > scale.start, span.start < lastTime else { continue }
+                    guard let name = span.name else { continue }
                     let left = CGFloat(scale.x(of: span.start))
                     let right = CGFloat(scale.x(of: span.end))
+                    guard right > 0, left < size.width else { continue }
                     let rect = CGRect(x: left + 1, y: 0, width: max(right - left - 2, 1), height: size.height)
                     let shape = Path(roundedRect: rect, cornerRadius: Space.xs, style: .continuous)
                     let isPlaying = index == playing

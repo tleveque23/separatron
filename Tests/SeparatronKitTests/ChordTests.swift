@@ -83,3 +83,27 @@ func chordNames(_ harte: String, expected: String) {
     #expect(zoomed.x(of: 60) == 0)
     #expect(zoomed.x(of: 72) == 600)
 }
+
+@Test func aChordTooShortForItsNameIsWidened() {
+    let spans = [
+        ChordSpan(start: 0, end: 2, chord: "G:maj"),
+        ChordSpan(start: 2, end: 2.5, chord: "C:maj7"),
+        ChordSpan(start: 2.5, end: 4.5, chord: "D:maj"),
+        ChordSpan(start: 6, end: 8, chord: "E:min"),
+    ]
+    let widths = [20.0, 60, 20, 24]
+    let scale = ChordScale(spans: spans, window: TimelineWindow(), duration: 8, position: 1, width: 400,
+                           labelWidths: widths, allowsTimeline: false)
+    // 22 points a second, but Cmaj7 gets the 60 points its name needs.
+    #expect(abs(scale.x(of: 2.5) - scale.x(of: 2) - 60) < 0.0001)
+    #expect(abs(scale.x(of: 2) - scale.x(of: 0) - 44) < 0.0001)
+    // The gap and the times past the end stay at 22 points a second.
+    #expect(abs(scale.x(of: 6) - scale.x(of: 4.5) - 33) < 0.0001)
+    #expect(abs(scale.x(of: 10) - scale.x(of: 8) - 44) < 0.0001)
+    #expect(abs(scale.x(of: 1) - 100) < 0.0001)
+    #expect(abs(scale.time(atX: scale.x(of: 2.25)) - 2.25) < 0.0001)
+    // Zoomed so a typical chord is readable, but Cmaj7 is not: its own scale.
+    let zoomed = ChordScale(spans: spans, window: TimelineWindow(zoom: 2, start: 0), duration: 8, position: 1, width: 100,
+                            labelWidths: widths)
+    #expect(!zoomed.followsTimeline)
+}
