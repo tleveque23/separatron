@@ -80,10 +80,6 @@ struct LyricsView: View {
                         row(rows[index], lines: lyrics.lines, current: current, position: position)
                             .id(index)
                     }
-                    Text(lyrics.source == .lrclib ? "Lyrics from LRCLIB, timed on the vocals." : "Lyrics heard in the vocals; some words may be wrong.")
-                        .font(.footnote)
-                        .foregroundStyle(.tertiary)
-                        .padding(.top, Space.xl)
                 }
                 .frame(maxWidth: 900, alignment: .leading)
                 .padding(.horizontal, Space.section)
