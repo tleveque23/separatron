@@ -73,9 +73,11 @@ public struct LyricCell: Sendable, Equatable {
 }
 
 /// A row of the lyrics view: a sung line with its chords above the words, or
-/// the chords played where nothing is sung (intro, solo, between lines).
+/// the chords played before the first line (the intro).
 public enum LyricRow: Sendable, Equatable {
-    case line(index: Int, cells: [LyricCell])
+    /// `trailing`: the chords played after the line, before the next one
+    /// (a pause, a solo, the outro), shown after its last word.
+    case line(index: Int, cells: [LyricCell], trailing: [ChordSpan])
     case chords([ChordSpan])
 }
 
@@ -101,14 +103,27 @@ public enum LyricsLayout {
             }
         }
         var rows: [LyricRow] = []
+        // Chords with no line before them yet: the intro.
+        var waiting: [ChordSpan] = []
         for index in 0...lines.count {
-            if let spans = gaps[index], !spans.isEmpty { rows.append(.chords(spans)) }
+            let spans = gaps[index] ?? []
+            // Chords after a line go after its last word.
+            if !spans.isEmpty, case .line(let previous, let cells, let trailing)? = rows.last {
+                rows[rows.count - 1] = .line(index: previous, cells: cells, trailing: trailing + spans)
+            } else {
+                waiting += spans
+            }
             guard index < lines.count, !lines[index].words.isEmpty else { continue }
+            if !waiting.isEmpty {
+                rows.append(.chords(waiting))
+                waiting = []
+            }
             let cells = lines[index].words.enumerated().map { word, item in
                 LyricCell(text: item.text, chord: onWord[index]?[word].map { $0.joined(separator: " ") }, word: word)
             }
-            rows.append(.line(index: index, cells: cells))
+            rows.append(.line(index: index, cells: cells, trailing: []))
         }
+        if !waiting.isEmpty { rows.append(.chords(waiting)) }
         return rows
     }
 

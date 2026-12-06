@@ -23,16 +23,26 @@ private func line(_ start: Double, _ words: String) -> LyricLine {
     // The intro: chords with no words.
     #expect(rows[0] == .chords([chords[0], chords[1]]))
     // G just before the line lands on its first word, E on the second, Am on the third.
-    guard case .line(0, let cells) = rows[1] else { Issue.record("no first line"); return }
+    guard case .line(0, let cells, let trailing) = rows[1] else { Issue.record("no first line"); return }
     #expect(cells.map(\.chord) == ["G", "E", "Am"])
-    guard case .line(1, let next) = rows[2] else { Issue.record("no second line"); return }
+    #expect(trailing.isEmpty)
+    guard case .line(1, let next, _) = rows[2] else { Issue.record("no second line"); return }
     #expect(next.allSatisfy { $0.chord == nil })
+}
+
+@Test func chordsBetweenTwoLinesGoAfterTheFirst() {
+    let lines = [line(0, "jouer avec les enfants"), line(10, "Tu disais")]
+    let pause = [ChordSpan(start: 5, end: 7, chord: "A:maj"), ChordSpan(start: 7, end: 9, chord: "E:min")]
+    let rows = LyricsLayout.rows(lines: lines, chords: pause)
+    #expect(rows.count == 2)
+    guard case .line(0, _, let trailing) = rows[0] else { Issue.record("no first line"); return }
+    #expect(trailing == pause)
 }
 
 @Test func twoChordsOnOneWordShowSideBySide() {
     let lines = [line(0, "long")]
     let chords = [ChordSpan(start: 0, end: 0.4, chord: "G:maj"), ChordSpan(start: 0.4, end: 0.9, chord: "E:min")]
-    guard case .line(_, let cells) = LyricsLayout.rows(lines: lines, chords: chords).first else { Issue.record("no line"); return }
+    guard case .line(_, let cells, _) = LyricsLayout.rows(lines: lines, chords: chords).first else { Issue.record("no line"); return }
     #expect(cells.first?.chord == "G Em")
 }
 
@@ -40,8 +50,9 @@ private func line(_ start: Double, _ words: String) -> LyricLine {
     let lines = [line(0, "one two")]
     let outro = ChordSpan(start: 30, end: 34, chord: "D:maj")
     let rows = LyricsLayout.rows(lines: lines, chords: [ChordSpan(start: 0, end: 30, chord: "N"), outro])
-    #expect(rows.count == 2)
-    #expect(rows.last == .chords([outro]))
+    #expect(rows.count == 1)
+    guard case .line(0, _, let trailing) = rows[0] else { Issue.record("no line"); return }
+    #expect(trailing == [outro])
     #expect(LyricsLayout.rows(lines: lines, chords: []).count == 1)
     #expect(LyricsLayout.rows(lines: [LyricLine(start: 0, end: 1, words: [])], chords: []).isEmpty)
 }

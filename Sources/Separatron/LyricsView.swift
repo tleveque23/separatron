@@ -71,7 +71,7 @@ struct LyricsView: View {
         let position = model.player.position
         let current = LyricsLayout.lineIndex(at: position, in: lyrics.lines)
         let currentRow = rows.firstIndex { row in
-            if case .line(let index, _) = row { index == current } else { false }
+            if case .line(let index, _, _) = row { index == current } else { false }
         }
         return ScrollViewReader { proxy in
             ScrollView {
@@ -116,10 +116,10 @@ struct LyricsView: View {
             .onTapGesture { if let first = spans.first { model.player.seek(to: first.start) } }
             .accessibilityElement(children: .combine)
             .accessibilityLabel("Chords \(spans.compactMap(\.name).joined(separator: ", "))")
-        case .line(let index, let cells):
+        case .line(let index, let cells, let trailing):
             let line = lines[index]
             let sung = index == current ? LyricsLayout.wordsSung(at: position, in: line) : 0
-            let hasChords = cells.contains { $0.chord != nil }
+            let hasChords = !trailing.isEmpty || cells.contains { $0.chord != nil }
             WordFlow(spacing: Space.sm, lineSpacing: Space.sm) {
                 ForEach(cells.indices, id: \.self) { cell in
                     VStack(alignment: .leading, spacing: 0) {
@@ -133,11 +133,24 @@ struct LyricsView: View {
                             .foregroundStyle(style(line: index, current: current, word: cell, sung: sung))
                     }
                 }
+                // Chords played after the line, before the next one, after its last word.
+                ForEach(trailing.indices, id: \.self) { chord in
+                    VStack(alignment: .leading, spacing: 0) {
+                        Text(trailing[chord].name ?? "")
+                            .font(.title3.weight(.semibold))
+                            .foregroundStyle(Palette.accentText)
+                        Text(verbatim: " ")
+                            .font(.largeTitle.weight(.medium))
+                            .accessibilityHidden(true)
+                    }
+                    // As far apart as in a row of chords (WordFlow adds Space.sm).
+                    .padding(.leading, chord == 0 ? Space.md : Space.lg - Space.sm)
+                }
             }
             .contentShape(Rectangle())
             .onTapGesture { model.player.seek(to: max(line.start - 0.3, 0)) }
             .accessibilityElement(children: .ignore)
-            .accessibilityLabel(line.text)
+            .accessibilityLabel(trailing.isEmpty ? line.text : "\(line.text), \(String(localized: "then")) \(trailing.compactMap(\.name).joined(separator: ", "))")
             .accessibilityHint("Click to play from this line")
             .accessibilityAddTraits(index == current ? .isSelected : [])
         }

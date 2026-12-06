@@ -3124,6 +3124,16 @@
         }
       }
     },
+    "then" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "puis"
+          }
+        }
+      }
+    },
     "vocals and instrumental" : {
       "localizations" : {
         "fr" : {

@@ -12,6 +12,9 @@ struct ChordLane: View {
 
     @Environment(AppModel.self) private var model
     let song: Song
+    /// Under the tracks, the chords line up with the waveforms when the zoom
+    /// lets them be read. Elsewhere (lyrics), they keep their own scale.
+    var followsTimeline = true
     /// The chords from the song's chords.json, cleaned. Nil when there is no file.
     @State private var spans: [ChordSpan]?
 
@@ -26,7 +29,7 @@ struct ChordLane: View {
                     let player = model.player
                     let aligned = ChordScale(spans: spans, window: model.timeline, duration: player.duration,
                                              position: player.position, width: Double(alignedWidth)).followsTimeline
-                    if aligned {
+                    if aligned, followsTimeline {
                         boxes(spans, followsTimeline: true)
                             .frame(width: alignedWidth)
                             .padding(.leading, alignedX)
