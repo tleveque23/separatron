@@ -343,6 +343,24 @@ enum SelfTest {
         model.unmuteAll()
         check("All On turns every track on", !model.hasMutedTrack && model.hasUnmutedTrack)
 
+        // S: only that track on; a second S turns every track back on.
+        model.solo([bass])
+        try? await Task.sleep(for: .milliseconds(50))
+        check("Solo turns the track on and every other one off",
+              !bass.isMuted && song.stems.filter { $0 !== bass }.allSatisfy(\.isMuted) && model.isSolo([bass]))
+        check("Solo silences the other tracks", player.gain(of: drums) == 0 && player.gain(of: bass) == 0.25)
+        model.solo([drums])
+        check("Solo on another track moves the solo", model.isSolo([drums]) && bass.isMuted)
+        model.solo([drums])
+        check("Solo again turns every track back on", !model.hasMutedTrack && !model.isSolo([drums]))
+
+        // Master volume: the whole mix, squared, from 0 to 1.
+        player.masterVolume = 0.5
+        check("master volume is applied (squared)", player.masterGain == 0.25, "\(player.masterGain)")
+        player.masterVolume += 0.8
+        check("master volume stops at full", player.masterVolume == 1)
+        player.masterVolume = 1
+
         // The pan slider goes back to the center on a double-click.
         let panSlider = CenteringSlider(value: 0.5, minValue: -1, maxValue: 1, target: nil, action: nil)
         var centered = false

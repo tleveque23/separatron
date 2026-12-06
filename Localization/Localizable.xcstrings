@@ -1259,6 +1259,36 @@
         }
       }
     },
+    "Louder" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plus fort"
+          }
+        }
+      }
+    },
+    "Master Volume" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Volume général"
+          }
+        }
+      }
+    },
+    "Master volume: double-click for full (⌘↑ louder, ⌘↓ softer)" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Volume général : double-clic pour le maximum (⌘↑ plus fort, ⌘↓ moins fort)"
+          }
+        }
+      }
+    },
     "Maximum" : {
       "localizations" : {
         "fr" : {
@@ -2051,6 +2081,56 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Caisse claire"
+          }
+        }
+      }
+    },
+    "Softer" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Moins fort"
+          }
+        }
+      }
+    },
+    "Solo %@" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solo %@"
+          }
+        }
+      }
+    },
+    "Solo Track" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piste en solo"
+          }
+        }
+      }
+    },
+    "Solo: only the drum tracks on, click again for all" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solo : seulement les pistes de batterie, cliquer de nouveau pour toutes"
+          }
+        }
+      }
+    },
+    "Solo: only this track on, click again for all (S on the chosen track)" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solo : seulement cette piste, cliquer de nouveau pour toutes (S sur la piste choisie)"
           }
         }
       }

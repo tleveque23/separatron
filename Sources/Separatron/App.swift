@@ -105,6 +105,13 @@ struct SeparatronApp: App {
                     .keyboardShortcut(.rightArrow, modifiers: [.command, .option])
                     .disabled(!model.player.hasTracks)
                 Divider()
+                Button("Louder") { model.player.masterVolume += 0.1 }
+                    .keyboardShortcut(.upArrow)
+                    .disabled(model.player.masterVolume >= 1)
+                Button("Softer") { model.player.masterVolume -= 0.1 }
+                    .keyboardShortcut(.downArrow)
+                    .disabled(model.player.masterVolume <= 0)
+                Divider()
                 Button("Slower") { model.player.rate = PlaybackSpeed.slower(than: model.player.rate) }
                     .keyboardShortcut("[")
                     .disabled(model.player.rate <= PlaybackSpeed.range.lowerBound)
@@ -134,6 +141,12 @@ struct SeparatronApp: App {
                     }))
                     .keyboardShortcut("m", modifiers: [])
                     .disabled(model.selectedStemRecord == nil)
+                Button("Solo Track") {
+                    // S in a text field types an S.
+                    if !TextInput.type("s"), let stem = model.selectedStemRecord { model.solo([stem]) }
+                }
+                .keyboardShortcut("s", modifiers: [])
+                .disabled(model.selectedStemRecord == nil)
                 Divider()
                 Button(model.drumsExpanded ? "Hide Drum Tracks" : "Show Drum Tracks") {
                     withAnimation { model.drumsExpanded.toggle() }

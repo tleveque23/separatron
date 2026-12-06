@@ -590,8 +590,8 @@ struct StemList: View {
 }
 
 struct StemRow: View {
-    /// On/off switch, label, volume, and pan. The ruler leaves this much room so times line up.
-    static let headerWidth: CGFloat = 352
+    /// On/off switch, solo, label, volume, and pan. The ruler leaves this much room so times line up.
+    static let headerWidth: CGFloat = 392
     static let labelWidth: CGFloat = 120
 
     @Environment(AppModel.self) private var model
@@ -630,6 +630,8 @@ struct StemRow: View {
                 .controlSize(.small)
                 .labelsHidden()
                 .help("Turn the track on or off (M on the chosen track)")
+            SoloButton(stems: [stem], title: stem.title)
+                .help("Solo: only this track on, click again for all (S on the chosen track)")
             Label(stem.title, systemImage: stem.kind?.symbol ?? "waveform")
                 .lineLimit(1)
                 .padding(.leading, isIndented ? DrumGroupRow.indent : 0)
@@ -655,6 +657,25 @@ struct StemRow: View {
     }
 }
 
+/// S: only these tracks on, every other one off. Lit while they are the only
+/// ones on; a second click turns every track back on.
+struct SoloButton: View {
+    @Environment(AppModel.self) private var model
+    let stems: [Stem]
+    let title: String
+
+    var body: some View {
+        Toggle(isOn: Binding(get: { model.isSolo(stems) }, set: { _ in model.solo(stems) })) {
+            Text(verbatim: "S")
+                .font(.callout.weight(.semibold))
+                .frame(width: Space.lg)
+        }
+        .toggleStyle(.button)
+        .controlSize(.small)
+        .accessibilityLabel("Solo \(title)")
+    }
+}
+
 /// The Drums row above the drum parts: a switch for all of them, and a chevron that shows or hides them.
 /// Folded, its lane shows the drum parts that are on, drawn over each other.
 struct DrumGroupRow: View {
@@ -674,6 +695,8 @@ struct DrumGroupRow: View {
                     .controlSize(.small)
                     .labelsHidden()
                     .help("Turn every drum track on or off (⌥⇧⌘D)")
+                SoloButton(stems: parts, title: String(localized: "Drums"))
+                    .help("Solo: only the drum tracks on, click again for all")
                 Button {
                     withAnimation { model.drumsExpanded.toggle() }
                 } label: {

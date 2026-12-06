@@ -1,3 +1,4 @@
+import AppKit
 import SwiftUI
 import SeparatronKit
 
@@ -45,6 +46,9 @@ struct TransportBar: View {
                     .monospacedDigit()
                     .foregroundStyle(.secondary)
                     .frame(minWidth: 44, alignment: .leading)
+                Divider()
+                    .frame(height: Space.xxl)
+                MasterVolume()
                 Divider()
                     .frame(height: Space.xxl)
                 SpeedControl()
@@ -113,6 +117,73 @@ struct SpeedControl: View {
                 .font(.title3)
                 .disabled(player.rate == PlaybackSpeed.normal)
                 .help("Back to normal speed (⌥⌘0)")
+        }
+    }
+}
+
+/// The volume of the whole mix: a speaker and a vertical slider.
+struct MasterVolume: View {
+    @Environment(AppModel.self) private var model
+
+    var body: some View {
+        let player = model.player
+        HStack(spacing: Space.xs) {
+            Image(systemName: "speaker.wave.2.fill", variableValue: player.masterVolume)
+                .font(.title3)
+                .foregroundStyle(.secondary)
+                .frame(width: Space.xxl)
+                .accessibilityHidden(true)
+            VerticalSlider(value: Binding(get: { player.masterVolume }, set: { player.masterVolume = $0 }), resetValue: 1)
+                .frame(width: Space.lg, height: Space.section + Space.sm)
+                .accessibilityLabel("Master Volume")
+                .accessibilityValue(Text(player.masterVolume, format: .percent.precision(.fractionLength(0))))
+        }
+        .help("Master volume: double-click for full (⌘↑ louder, ⌘↓ softer)")
+    }
+}
+
+/// A vertical NSSlider, 0...1. A double-click puts it back at `resetValue`.
+struct VerticalSlider: NSViewRepresentable {
+    @Binding var value: Double
+    var resetValue: Double
+
+    func makeNSView(context: Context) -> ResettingSlider {
+        let slider = ResettingSlider(value: value, minValue: 0, maxValue: 1,
+                                     target: context.coordinator, action: #selector(Coordinator.moved(_:)))
+        slider.isVertical = true
+        slider.isContinuous = true
+        slider.controlSize = .small
+        slider.resetValue = resetValue
+        slider.onReset = { [coordinator = context.coordinator] in coordinator.value.wrappedValue = resetValue }
+        return slider
+    }
+
+    func updateNSView(_ slider: ResettingSlider, context: Context) {
+        context.coordinator.value = $value
+        if slider.doubleValue != value { slider.doubleValue = value }
+    }
+
+    func makeCoordinator() -> Coordinator { Coordinator(value: $value) }
+
+    final class Coordinator: NSObject {
+        var value: Binding<Double>
+
+        init(value: Binding<Double>) { self.value = value }
+
+        @objc func moved(_ sender: NSSlider) { value.wrappedValue = sender.doubleValue }
+    }
+}
+
+final class ResettingSlider: NSSlider {
+    var resetValue: Double = 0
+    var onReset: (() -> Void)?
+
+    override func mouseDown(with event: NSEvent) {
+        if event.clickCount == 2 {
+            doubleValue = resetValue
+            onReset?()
+        } else {
+            super.mouseDown(with: event)
         }
     }
 }

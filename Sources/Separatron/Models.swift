@@ -304,6 +304,23 @@ final class AppModel {
         for stem in drumParts { stem.isMuted = !on }
     }
 
+    /// Solo: turns these tracks on and every other track of the song off.
+    /// When they are already the only ones on, turns every track back on.
+    func solo(_ stems: [Stem]) {
+        guard let song = selectedSong, !stems.isEmpty else { return }
+        if isSolo(stems) {
+            unmuteAll()
+        } else {
+            for stem in song.stems { stem.isMuted = !stems.contains { $0 === stem } }
+        }
+    }
+
+    /// True when these tracks are on and every other track of the song is off.
+    func isSolo(_ stems: [Stem]) -> Bool {
+        guard let song = selectedSong, !stems.isEmpty, stems.count < song.stems.count else { return false }
+        return song.stems.allSatisfy { stem in stem.isMuted != stems.contains { $0 === stem } }
+    }
+
     /// Turns every track of the selected song on.
     func unmuteAll() {
         for stem in selectedSong?.stems ?? [] { stem.isMuted = false }

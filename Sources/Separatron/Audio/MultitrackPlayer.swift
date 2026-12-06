@@ -26,6 +26,21 @@ final class MultitrackPlayer {
         didSet { timePitch.rate = Float(rate) }
     }
 
+    /// The volume of the whole mix, 0...1, squared like a track's. Kept between launches.
+    var masterVolume: Double {
+        get { storedMasterVolume }
+        set {
+            storedMasterVolume = min(max(newValue, 0), 1)
+            if !Store.isOverridden { UserDefaults.standard.set(storedMasterVolume, forKey: "master.volume") }
+            applyMasterVolume()
+        }
+    }
+    private var storedMasterVolume: Double = MultitrackPlayer.savedMasterVolume
+
+    private static var savedMasterVolume: Double {
+        Store.isOverridden ? 1 : UserDefaults.standard.object(forKey: "master.volume") as? Double ?? 1
+    }
+
     private let engine = AVAudioEngine()
     /// Between the mix and the output: changes the speed, keeps the pitch.
     private let timePitch = AVAudioUnitTimePitch()
@@ -39,8 +54,7 @@ final class MultitrackPlayer {
     private var configObserver: NSObjectProtocol?
 
     init() {
-        // Started from the self-test: stay silent.
-        if SelfTest.requested { engine.mainMixerNode.outputVolume = 0 }
+        applyMasterVolume()
         engine.attach(timePitch)
         engine.disconnectNodeOutput(engine.mainMixerNode)
         engine.connect(engine.mainMixerNode, to: timePitch, format: nil)
@@ -125,6 +139,14 @@ final class MultitrackPlayer {
             track.node.volume = Float(MixRules.gain(volume: stem.volume, isMuted: stem.isMuted))
             track.node.pan = Float(stem.pan)
         }
+    }
+
+    /// The gain of the whole mix: the master volume, squared.
+    var masterGain: Float { Float(MixRules.gain(volume: masterVolume, isMuted: false)) }
+
+    private func applyMasterVolume() {
+        // Started from the self-test: stay silent.
+        engine.mainMixerNode.outputVolume = SelfTest.requested ? 0 : masterGain
     }
 
     /// The speed the audio unit plays at right now, for tests.
