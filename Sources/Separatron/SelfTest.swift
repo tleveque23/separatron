@@ -260,6 +260,26 @@ enum SelfTest {
         check("saving ends the edit", !model.isEditingLyrics)
         model.revertLyrics(edited)
         check("Revert to Original puts the chords back", (try? Data(contentsOf: edited.folder.chords)) == foundChords && !model.separation.hasOriginal(edited))
+        // Song > Move Chord Right: the chord starts on the next word once saved.
+        model.startEditingLyrics()
+        let sung = (LyricsFile.load(from: edited.folder.lyrics)?.lines ?? []).filter { !$0.words.isEmpty }
+        // A chord with a word after it on its line.
+        var movable: (line: Int, chord: DraftChord)?
+        for (index, item) in (model.lyricsDraft?.lines ?? []).enumerated() where movable == nil {
+            if let chord = item.chords.first(where: { chord in chord.word + 1 < item.words.count }) { movable = (index, chord) }
+        }
+        if let (line, chord) = movable, let next = sung[safe: line]?.words[safe: chord.word + 1] {
+            model.openDraftChord = chord.id
+            model.moveOpenChord(by: 1)
+            check("Move Chord Right puts the chord on the next word", model.lyricsDraft?.place(of: chord.id) == .word(line: line, word: chord.word + 1))
+            model.openDraftChord = nil
+            model.saveLyricsEdit()
+            let saved = ChordRules.load(from: edited.folder.chords) ?? []
+            check("a moved chord is saved at its new word's time", saved.contains { span in span.start == next.start && span.name == chord.name })
+            model.revertLyrics(edited)
+        } else {
+            check("the sample lyrics have a chord with a word after it", false)
+        }
         model.startEditingLyrics()
         if var draft = model.lyricsDraft, let first = draft.lines.first?.chords.first {
             draft.remove(first.id)

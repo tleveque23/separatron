@@ -639,12 +639,12 @@
         }
       }
     },
-    "Click a chord to change or delete it, or + to add one. Click a line to edit its words." : {
+    "Click a chord to change it, drag it to move it, or click + to add one. Click a line to edit its words." : {
       "localizations" : {
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cliquez sur un accord pour le changer ou le supprimer, ou sur + pour en ajouter un. Cliquez sur une ligne pour modifier ses mots."
+            "value" : "Cliquez sur un accord pour le changer, faites-le glisser pour le déplacer, ou cliquez sur + pour en ajouter un. Cliquez sur une ligne pour modifier ses mots."
           }
         }
       }
@@ -655,6 +655,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cliquer ou glisser pour déplacer la tête de lecture"
+          }
+        }
+      }
+    },
+    "Click to change this chord, drag it to move it" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cliquez pour changer cet accord, faites-le glisser pour le déplacer"
           }
         }
       }
@@ -1749,6 +1759,66 @@
         }
       }
     },
+    "Move Chord Left" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Déplacer l’accord vers la gauche"
+          }
+        }
+      }
+    },
+    "Move Chord Right" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Déplacer l’accord vers la droite"
+          }
+        }
+      }
+    },
+    "Move Left" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vers la gauche"
+          }
+        }
+      }
+    },
+    "Move Right" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vers la droite"
+          }
+        }
+      }
+    },
+    "Move the chord to the word after (⌥⌘→)" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Déplacer l’accord sur le mot suivant (⌥⌘→)"
+          }
+        }
+      }
+    },
+    "Move the chord to the word before (⌥⌘←)" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Déplacer l’accord sur le mot précédent (⌥⌘←)"
+          }
+        }
+      }
+    },
     "Name" : {
       "localizations" : {
         "fr" : {
@@ -2311,16 +2381,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Renommer la liste de lecture"
-          }
-        }
-      }
-    },
-    "Rename or delete this chord" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Renommer ou supprimer cet accord"
           }
         }
       }

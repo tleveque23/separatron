@@ -56,7 +56,7 @@ enum LyricLineText {
 }
 
 /// Where a view goes in a line of the editor: over a word, or after the line.
-nonisolated enum ChordPlace: LayoutValueKey {
+nonisolated enum LinePlace: LayoutValueKey {
     static let defaultValue = Place.text
 
     enum Place: Equatable {
@@ -98,7 +98,7 @@ struct LyricLineLayout: Layout {
         var reach: [CGFloat: CGFloat] = [:]
         for index in subviews.indices {
             let size = subviews[index].sizeThatFits(.unspecified)
-            switch subviews[index][ChordPlace.self] {
+            switch subviews[index][LinePlace.self] {
             case .text:
                 textIndex = index
                 points[index] = CGPoint(x: 0, y: band)
@@ -115,7 +115,7 @@ struct LyricLineLayout: Layout {
         var height = band + measure.height
         var x = max(measure.end.x + Space.xl, reach[measure.end.y] ?? 0)
         var top = measure.end.y
-        for index in subviews.indices where subviews[index][ChordPlace.self] == .after {
+        for index in subviews.indices where subviews[index][LinePlace.self] == .after {
             let size = subviews[index].sizeThatFits(.unspecified)
             if x + size.width > width, x > 0 {
                 top = height + Space.sm - band
@@ -230,12 +230,18 @@ final class LyricLineTextView: NSTextView {
     var onFocus: (() -> Void)?
     var onBlur: (() -> Void)?
     private var focusPending = false
+    /// The lines on screen, so the one taking the keyboard can quiet the others.
+    private static let onScreen = NSHashTable<LyricLineTextView>.weakObjects()
 
     var isFocused: Bool { window?.firstResponder === self }
 
     override func becomeFirstResponder() -> Bool {
         let became = super.becomeFirstResponder()
-        if became { onFocus?() }
+        if became {
+            // One caret at a time, whatever left one behind on another line.
+            for line in Self.onScreen.allObjects where line !== self { line.hideCaret() }
+            onFocus?()
+        }
         return became
     }
 
@@ -244,10 +250,20 @@ final class LyricLineTextView: NSTextView {
         if resigned {
             undoManager?.removeAllActions(withTarget: self)
             if let textStorage { undoManager?.removeAllActions(withTarget: textStorage) }
-            setSelectedRange(NSRange(location: 0, length: 0))
             onBlur?()
+            // Once the window has another first responder: no caret or
+            // selection left behind. Done now, the caret would blink again.
+            DispatchQueue.main.async { [weak self] in self?.hideCaret() }
         }
         return resigned
+    }
+
+    /// No caret and no selection, unless this line has the keyboard.
+    func hideCaret() {
+        guard !isFocused else { return }
+        if selectedRange().length > 0 { setSelectedRange(NSRange(location: selectedRange().location, length: 0)) }
+        updateInsertionPointStateAndRestartTimer(false)
+        for indicator in subviews.compactMap({ $0 as? NSTextInsertionIndicator }) { indicator.displayMode = .hidden }
     }
 
     /// Takes the keyboard once it is in a window, with the caret at the end.
@@ -258,6 +274,7 @@ final class LyricLineTextView: NSTextView {
 
     override func viewDidMoveToWindow() {
         super.viewDidMoveToWindow()
+        if window == nil { Self.onScreen.remove(self) } else { Self.onScreen.add(self) }
         focusIfPending()
     }
 

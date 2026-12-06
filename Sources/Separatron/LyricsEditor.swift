@@ -2,8 +2,8 @@ import SwiftUI
 import SeparatronKit
 
 /// The lyrics with their chords while they are edited (Song > Edit Lyrics and
-/// Chords, ⌥⌘E). A click on a chord renames or deletes it; + above a word or
-/// after a line adds one. The words are always ready to type in: a click puts
+/// Chords, ⌥⌘E). A click on a chord renames, moves, or deletes it; dragging
+/// it puts it on another word; + above a word or after a line adds one. The words are always ready to type in: a click puts
 /// the caret there, and nothing moves; a click elsewhere ends the typing.
 /// Nothing is written until Save.
 ///
@@ -11,6 +11,23 @@ import SeparatronKit
 /// Cancel take it away while this view is still on screen.
 struct LyricsEditor: View {
     @Environment(AppModel.self) private var model
+    /// Where each row is, in the editor, to find the word a chord is dragged to.
+    @State private var rows: [RowKey: CGRect] = [:]
+    /// The chord being dragged, and where it would go.
+    @State private var drag: ChordDrag?
+
+    nonisolated static let space = "lyricsEditor"
+
+    enum RowKey: Hashable { case intro, line(DraftLine.ID) }
+
+    struct ChordDrag {
+        var chord: DraftChord
+        /// The chord's frame under the pointer, in the editor.
+        var frame: CGRect
+        var place: ChordPlace?
+        /// Where the chord would go: the top left of its spot.
+        var marker: CGPoint?
+    }
 
     /// The draft as it is now; empty for the moment after Save or Cancel.
     private var draft: LyricsDraft { model.lyricsDraft ?? LyricsDraft(lyrics: LyricsFile(source: .edited, lines: []), chords: []) }
@@ -18,7 +35,7 @@ struct LyricsEditor: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: Space.xl) {
-                Text("Click a chord to change or delete it, or + to add one. Click a line to edit its words.")
+                Text("Click a chord to change it, drag it to move it, or click + to add one. Click a line to edit its words.")
                     .font(.callout)
                     .foregroundStyle(.secondary)
                 introRow
@@ -27,6 +44,8 @@ struct LyricsEditor: View {
                 }
             }
             .frame(maxWidth: 900, alignment: .leading)
+            .coordinateSpace(.named(Self.space))
+            .overlay(alignment: .topLeading) { dragOverlay }
             .padding(.horizontal, Space.section)
             .padding(.vertical, Space.section)
             .frame(maxWidth: .infinity)
@@ -45,10 +64,11 @@ struct LyricsEditor: View {
     private var introRow: some View {
         WordFlow(spacing: Space.lg, lineSpacing: Space.sm) {
             ForEach(draft.intro) { chord in
-                chordButton(chord)
+                chordButton(chord, at: .intro)
             }
             AddChordButton(help: "Add a chord before the first line") { add(line: nil, word: nil) }
         }
+        .onGeometryChange(for: CGRect.self) { $0.frame(in: .named(Self.space)) } action: { rows[.intro] = $0 }
         .accessibilityElement(children: .contain)
         .accessibilityLabel("Chords before the lyrics")
     }
@@ -80,44 +100,63 @@ struct LyricsEditor: View {
                 endTyping()
                 model.lyricsDraft?.deleteLine(index)
             }
-            .layoutValue(key: ChordPlace.self, value: .text)
+            .layoutValue(key: LinePlace.self, value: .text)
             ForEach(Array(words.indices), id: \.self) { word in
                 let chords = shown.chords.filter { $0.word == word }
                 if chords.isEmpty {
                     AddChordButton(help: "Add a chord on this word", hidesUntilHover: true) { add(line: index, word: word) }
-                        .layoutValue(key: ChordPlace.self, value: .word(word, pushes: false))
+                        .layoutValue(key: LinePlace.self, value: .word(word, pushes: false))
                 }
                 ForEach(chords) { chord in
-                    chordButton(chord)
-                        .layoutValue(key: ChordPlace.self, value: .word(word, pushes: true))
+                    chordButton(chord, at: .word(line: index, word: word))
+                        .layoutValue(key: LinePlace.self, value: .word(word, pushes: true))
                 }
             }
             ForEach(line.trailing) { chord in
-                chordButton(chord)
-                    .layoutValue(key: ChordPlace.self, value: .after)
+                chordButton(chord, at: .after(line: index))
+                    .layoutValue(key: LinePlace.self, value: .after)
             }
             AddChordButton(help: "Add a chord after this line") { add(line: index, word: nil) }
-                .layoutValue(key: ChordPlace.self, value: .after)
+                .layoutValue(key: LinePlace.self, value: .after)
+        }
+        .onGeometryChange(for: CGRect.self) { $0.frame(in: .named(Self.space)) } action: { rows[.line(line.id)] = $0 }
+    }
+
+    /// The chord being dragged, over everything, and the spot it would go to.
+    @ViewBuilder
+    private var dragOverlay: some View {
+        if let drag {
+            if let marker = drag.marker {
+                Capsule()
+                    .fill(Palette.accent)
+                    .frame(width: Space.xs / 2, height: LyricLineText.chordBand)
+                    .offset(x: marker.x - Space.xs, y: marker.y) // grid: ok where the dragged chord would land
+                    .allowsHitTesting(false)
+            }
+            ChordLabel(chord: drag.chord)
+                .shadow(radius: Space.xs)
+                .offset(x: drag.frame.minX, y: drag.frame.minY) // grid: ok follows the pointer
+                .allowsHitTesting(false)
         }
     }
 
-    private func chordButton(_ chord: DraftChord) -> some View {
-        Button {
+    /// A chord, shown at a place. Its popover follows it when it moves.
+    private func chordButton(_ chord: DraftChord, at place: ChordPlace) -> some View {
+        ChordChip(chord: chord, isDragged: drag?.chord.id == chord.id) {
+            endTyping()
             model.openDraftChord = chord.id
-        } label: {
-            Text(chord.name.isEmpty ? " " : chord.name)
-                .font(.title3.weight(.semibold))
-                .foregroundStyle(chord.isValid ? AnyShapeStyle(Palette.accentText) : AnyShapeStyle(.red))
-                .padding(.horizontal, Space.xs)
-                .background(.quaternary, in: .rect(cornerRadius: Space.xs))
+        } onDrag: { frame in
+            dragChord(chord, to: frame)
+        } onDrop: {
+            dropChord()
         }
-        .buttonStyle(.plain)
-        .help("Rename or delete this chord")
-        .accessibilityLabel("Chord \(chord.name)")
-        .popover(isPresented: Binding(get: { model.openDraftChord == chord.id }, set: { if !$0 { closeChord(chord.id) } }), arrowEdge: .top) {
+        .popover(isPresented: Binding(get: { model.openDraftChord == chord.id }, set: { if !$0 { closeChord(chord.id, shownAt: place) } }), arrowEdge: .top) {
             ChordPopover(name: chord.name, isNew: chord.span == nil && chord.name.isEmpty) { name in
                 model.lyricsDraft?.rename(chord.id, to: name)
                 model.openDraftChord = nil
+            } onMove: { name, delta in
+                if ChordRules.harte(from: name) != nil { model.lyricsDraft?.rename(chord.id, to: name) }
+                model.moveOpenChord(by: delta)
             } onDelete: {
                 model.openDraftChord = nil
                 model.lyricsDraft?.remove(chord.id)
@@ -125,15 +164,65 @@ struct LyricsEditor: View {
         }
     }
 
+    // MARK: Dragging a chord
+
+    private func dragChord(_ chord: DraftChord, to frame: CGRect) {
+        if drag == nil { endTyping() }
+        let target = place(for: frame)
+        drag = ChordDrag(chord: chord, frame: frame, place: target?.place, marker: target?.marker)
+    }
+
+    private func dropChord() {
+        if let drag, let place = drag.place { model.lyricsDraft?.move(drag.chord.id, to: place) }
+        drag = nil
+    }
+
+    /// The place for a chord dropped with this frame: the word its left edge
+    /// is over, after the line past its last word, or before the first line.
+    private func place(for frame: CGRect) -> (place: ChordPlace, marker: CGPoint)? {
+        let lines = draft.lines
+        // The row under the chord's middle, or the nearest one.
+        let candidates = rows.filter { key, _ in
+            if case .line(let id) = key { return lines.contains { $0.id == id } }
+            return true
+        }
+        guard let (key, row) = candidates.min(by: { distance(frame.midY, $0.value) < distance(frame.midY, $1.value) }),
+              distance(frame.midY, row) < LyricLineText.chordBand * 2 else { return nil }
+        guard case .line(let id) = key, let index = lines.firstIndex(where: { $0.id == id }) else {
+            return (.intro, CGPoint(x: max(frame.minX, row.minX) + Space.xs, y: row.minY))
+        }
+        let measure = LyricLineText.measure(lines[index].text, width: row.width)
+        let x = frame.minX - row.minX + Space.sm, y = frame.midY - row.minY
+        let band = LyricLineText.chordBand, height = band + LyricLineText.lineHeight
+        // The wrapped line of words nearest the chord.
+        let tops = Set(measure.words.map(\.y)).sorted()
+        guard let top = tops.min(by: { abs($0 + height / 2 - y) < abs($1 + height / 2 - y) }) else {
+            return (.after(line: index), CGPoint(x: row.minX + Space.xs, y: row.minY))
+        }
+        if top == tops.last, x > measure.end.x + Space.sm {
+            return (.after(line: index), CGPoint(x: row.minX + measure.end.x + Space.xl, y: row.minY + top))
+        }
+        let inLine = measure.words.indices.filter { measure.words[$0].y == top }
+        let word = inLine.last { measure.words[$0].x <= x } ?? inLine[0]
+        return (.word(line: index, word: word), CGPoint(x: row.minX + measure.words[word].x, y: row.minY + top))
+    }
+
+    /// How far a height is from a row, 0 inside it.
+    private func distance(_ y: CGFloat, _ row: CGRect) -> CGFloat {
+        y < row.minY ? row.minY - y : y > row.maxY ? y - row.maxY : 0
+    }
+
     // MARK: Actions
 
     private func add(line: Int?, word: Int?) {
-        model.commitLyricsTyping()
+        endTyping()
         model.openDraftChord = model.lyricsDraft?.addChord(line: line, word: word)
     }
 
     /// A chord left without a name when its popover closes is taken out.
-    private func closeChord(_ id: DraftChord.ID) {
+    /// A chord moved elsewhere keeps its popover: it opens again there.
+    private func closeChord(_ id: DraftChord.ID, shownAt place: ChordPlace) {
+        if let now = model.lyricsDraft?.place(of: id), now != place { return }
         if model.openDraftChord == id { model.openDraftChord = nil }
         if model.lyricsDraft?.chord(id)?.name.isEmpty == true { model.lyricsDraft?.remove(id) }
     }
@@ -175,6 +264,8 @@ private struct ChordPopover: View {
     @State var name: String
     let isNew: Bool
     let onDone: (String) -> Void
+    /// Moves the chord a word to the left (-1) or right (+1).
+    let onMove: (String, Int) -> Void
     let onDelete: () -> Void
     @FocusState private var focused: Bool
 
@@ -192,6 +283,15 @@ private struct ChordPopover: View {
                     .font(.callout)
                     .foregroundStyle(.secondary)
             }
+            ControlGroup {
+                Button("Move Left", systemImage: "arrow.left") { onMove(name, -1) }
+                    .help("Move the chord to the word before (⌥⌘←)")
+                Button("Move Right", systemImage: "arrow.right") { onMove(name, 1) }
+                    .help("Move the chord to the word after (⌥⌘→)")
+            }
+            .labelStyle(.iconOnly)
+            .frame(width: 160)
+            .disabled(isNew)
             HStack {
                 Button(isNew ? "Cancel" : "Delete", role: isNew ? .cancel : .destructive, action: onDelete)
                 Spacer()
@@ -229,5 +329,48 @@ struct LyricsEditToolbar: ToolbarContent {
                 .disabled(model.lyricsDraft?.isValid != true)
                 .help("Save the lyrics and chords (⌘S)")
         }
+    }
+}
+
+/// A chord's name in the editor, on a light fill.
+private struct ChordLabel: View {
+    let chord: DraftChord
+
+    var body: some View {
+        Text(chord.name.isEmpty ? " " : chord.name)
+            .font(.title3.weight(.semibold))
+            .foregroundStyle(chord.isValid ? AnyShapeStyle(Palette.accentText) : AnyShapeStyle(.red))
+            .padding(.horizontal, Space.xs)
+            .background(.quaternary, in: .rect(cornerRadius: Space.xs))
+    }
+}
+
+/// A chord over the words: a click opens its popover, a drag moves it.
+private struct ChordChip: View {
+    let chord: DraftChord
+    let isDragged: Bool
+    let onClick: () -> Void
+    /// The chord's frame under the pointer, in the editor.
+    let onDrag: (CGRect) -> Void
+    let onDrop: () -> Void
+    @State private var frame: CGRect = .zero
+
+    var body: some View {
+        ChordLabel(chord: chord)
+            .opacity(isDragged ? 0.3 : 1)
+            .contentShape(Rectangle())
+            .onGeometryChange(for: CGRect.self) { $0.frame(in: .named(LyricsEditor.space)) } action: { frame = $0 }
+            .onTapGesture(perform: onClick)
+            .gesture(
+                DragGesture(minimumDistance: Space.xs)
+                    .onChanged { onDrag(frame.offsetBy(dx: $0.translation.width, dy: $0.translation.height)) }
+                    .onEnded { _ in onDrop() }
+            )
+            .pointerStyle(isDragged ? .grabActive : .grabIdle)
+            .help("Click to change this chord, drag it to move it")
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel("Chord \(chord.name)")
+            .accessibilityAddTraits(.isButton)
+            .accessibilityAction { onClick() }
     }
 }

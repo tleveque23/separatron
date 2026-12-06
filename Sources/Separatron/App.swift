@@ -208,6 +208,12 @@ struct SeparatronApp: App {
                 Button("Cancel Editing") { model.cancelLyricsEdit() }
                     .keyboardShortcut(".", modifiers: [.command, .option])
                     .disabled(!model.isEditingLyrics)
+                Button("Move Chord Left") { model.moveOpenChord(by: -1) }
+                    .keyboardShortcut(.leftArrow, modifiers: [.command, .option])
+                    .disabled(!model.isEditingLyrics || model.openDraftChord == nil)
+                Button("Move Chord Right") { model.moveOpenChord(by: 1) }
+                    .keyboardShortcut(.rightArrow, modifiers: [.command, .option])
+                    .disabled(!model.isEditingLyrics || model.openDraftChord == nil)
                 Button("Revert to Original Lyrics and Chords…") { model.pendingRevert = model.selectedSong }
                     .keyboardShortcut("e", modifiers: [.command, .option, .shift])
                     .disabled(!(model.selectedSong.map { model.separation.hasOriginal($0) && !model.separation.isRealigning($0) } ?? false))

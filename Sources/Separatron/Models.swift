@@ -292,6 +292,13 @@ final class AppModel {
         lyricsTyping = line.id
     }
 
+    /// Song > Move Chord Left or Right: the chord whose popover is open goes
+    /// to the word before or after.
+    func moveOpenChord(by delta: Int) {
+        guard let id = openDraftChord else { return }
+        lyricsDraft?.step(id, by: delta)
+    }
+
     /// The words of a line as they are typed.
     func typeLyrics(_ text: String, inLine id: DraftLine.ID) {
         if lyricsTyping != id {

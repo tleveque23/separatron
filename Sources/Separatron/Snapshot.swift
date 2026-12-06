@@ -9,7 +9,7 @@ import SwiftUI
 /// settings-<tab>-light.png and settings-<tab>-dark.png for every Settings tab, then quits.
 /// Each PNG gets a <page>-<mode>-layout.json with the grid probes (tools/check-layout.swift).
 /// APP_SNAPSHOT_PAGES=all,starred limits the pages. Add "settings" to include Settings,
-/// "export" for the export sheet, "importsheet" for the import sheet, "addsongs" for a playlist's Add Songs sheet, "editsong" for the Edit Song sheet and its artist suggestions, "volume" for the master volume popover, "trackcontrols" for the tracks popover under the lyrics, "lyricsedit" for the lyrics editor, a line with the caret (lyricstyping) and a chord's popover, "spacekey" to press Space four times and print whether it plays, "playlist" for the first playlist. APP_SNAPSHOT_IMPORT=<audio file> imports it and captures the list. APP_SNAPSHOT_SEPARATE=<audio file> imports it with Fast, separates it, and captures the song.
+/// "export" for the export sheet, "importsheet" for the import sheet, "addsongs" for a playlist's Add Songs sheet, "editsong" for the Edit Song sheet and its artist suggestions, "volume" for the master volume popover, "trackcontrols" for the tracks popover under the lyrics, "lyricsedit" for the lyrics editor, a line with the caret (lyricstyping) and a chord's popover, "lyricsclicks" to drive the lyrics editor with real clicks and drags and print CHECK lines, "spacekey" to press Space four times and print whether it plays, "playlist" for the first playlist. APP_SNAPSHOT_IMPORT=<audio file> imports it and captures the list. APP_SNAPSHOT_SEPARATE=<audio file> imports it with Fast, separates it, and captures the song.
 /// Add APP_ACCENT=<id> to see the pages in another accent, APP_SNAPSHOT_SIZE=<width>x<height> for the window's size.
 enum Snapshot {
     static func runIfRequested(model: AppModel, openSettings: OpenSettingsAction) {
@@ -233,6 +233,10 @@ enum Snapshot {
                 }
                 model.cancelLyricsEdit()
                 try? await Task.sleep(for: .seconds(0.5))
+            }
+            // The lyrics editor driven with real clicks, drags, and keys (EditorProbe).
+            if only?.contains("lyricsclicks") == true {
+                await EditorProbe.run(model: model, dir: dir)
             }
             // Space plays and pauses, whatever has focus: a song in the list, a waveform click, a track's switch.
             if only?.contains("spacekey") == true, let window = NSApp.windows.first(where: { $0.canBecomeMain && !$0.isSheet }) {

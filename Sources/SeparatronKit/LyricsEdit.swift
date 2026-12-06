@@ -10,16 +10,29 @@ public struct DraftChord: Sendable, Equatable, Identifiable {
     public var span: ChordSpan?
     /// The word it starts on, in a line's chords (not in the intro or after a line).
     public var word: Int
+    /// True when it was moved to another place: it starts there, not at its old time.
+    public var isMoved: Bool
 
-    public init(name: String, span: ChordSpan? = nil, word: Int = 0, id: UUID = UUID()) {
+    public init(name: String, span: ChordSpan? = nil, word: Int = 0, isMoved: Bool = false, id: UUID = UUID()) {
         self.id = id
         self.name = name
         self.span = span
         self.word = word
+        self.isMoved = isMoved
     }
 
     /// True when the name can be saved.
     public var isValid: Bool { ChordRules.harte(from: name) != nil }
+}
+
+/// Where a chord is in the lyrics editor.
+public enum ChordPlace: Sendable, Equatable {
+    /// Before the first line.
+    case intro
+    /// On a word of a line.
+    case word(line: Int, word: Int)
+    /// After a line, before the next one.
+    case after(line: Int)
 }
 
 /// A sung line in the lyrics editor.
@@ -177,6 +190,68 @@ public struct LyricsDraft: Sendable, Equatable {
         return chord.id
     }
 
+    /// Where a chord is.
+    public func place(of id: DraftChord.ID) -> ChordPlace? {
+        switch slot(of: id) {
+        case .intro: .intro
+        case .word(let line, let index): .word(line: line, word: lines[line].chords[index].word)
+        case .trailing(let line, _): .after(line: line)
+        case nil: nil
+        }
+    }
+
+    /// Moves a chord to another place: there it starts on its word (or after
+    /// the line, or before the first line). Back in its first place, it gets
+    /// its first time back.
+    public mutating func move(_ id: DraftChord.ID, to place: ChordPlace) {
+        guard var chord = chord(id), let from = self.place(of: id), from != place else { return }
+        switch place {
+        case .intro: break
+        case .word(let line, let word): guard lines.indices.contains(line), lines[line].words.indices.contains(word) else { return }
+        case .after(let line): guard lines.indices.contains(line) else { return }
+        }
+        remove(id)
+        if case .word(_, let word) = place { chord.word = word } else { chord.word = 0 }
+        chord.isMoved = startPlace(of: id) != place
+        switch place {
+        case .intro:
+            intro.append(chord)
+        case .word(let line, let word):
+            // After the chords already on that word.
+            let at = lines[line].chords.lastIndex { $0.word <= word }.map { $0 + 1 } ?? 0
+            lines[line].chords.insert(chord, at: at)
+        case .after(let line):
+            lines[line].trailing.append(chord)
+        }
+    }
+
+    /// The places a chord can go, in the order they are sung.
+    public var places: [ChordPlace] {
+        [.intro] + lines.indices.flatMap { line in
+            lines[line].words.indices.map { ChordPlace.word(line: line, word: $0) } + [.after(line: line)]
+        }
+    }
+
+    /// Moves a chord to the place before (-1) or after (+1) its own.
+    public mutating func step(_ id: DraftChord.ID, by delta: Int) {
+        guard let from = place(of: id) else { return }
+        let all = places
+        guard let index = all.firstIndex(of: from), all.indices.contains(index + delta) else { return }
+        move(id, to: all[index + delta])
+    }
+
+    /// Where a chord was when the edit started.
+    private func startPlace(of id: DraftChord.ID) -> ChordPlace? {
+        if startIntro.contains(where: { $0.id == id }) { return .intro }
+        for item in startLines {
+            // The same line, with the same words: the same place.
+            guard let line = lines.firstIndex(where: { $0.id == item.id }), lines[line].text == item.text else { continue }
+            if let chord = item.chords.first(where: { $0.id == id }) { return .word(line: line, word: chord.word) }
+            if item.trailing.contains(where: { $0.id == id }) { return .after(line: line) }
+        }
+        return nil
+    }
+
     /// Lines left empty are taken out, keeping their chords.
     public mutating func removeEmptyLines() {
         for index in lines.indices.reversed() where lines[index].words.isEmpty {
@@ -239,9 +314,10 @@ public enum LyricsEdit {
         var offset = 0
         var lastTime = 0.0
         func add(_ chord: DraftChord, at time: Double) {
-            let start = chord.span?.start ?? time
+            let span = chord.isMoved ? nil : chord.span
+            let start = span?.start ?? time
             let harte = chord.span.flatMap { $0.name == chord.name ? $0.chord : nil } ?? ChordRules.harte(from: chord.name) ?? chord.name
-            points.append(ChordSpan(start: start, end: chord.span?.end ?? .infinity, chord: harte))
+            points.append(ChordSpan(start: start, end: span?.end ?? .infinity, chord: harte))
             lastTime = max(lastTime, start)
         }
         for chord in draft.intro {

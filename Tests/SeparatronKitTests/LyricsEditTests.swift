@@ -154,3 +154,69 @@ func typedChordNames(_ typed: String, expected: String) {
     draft.remove(draft.intro[0].id)
     #expect(draft.intro.isEmpty && draft.chord(after) == nil)
 }
+
+@Test func aMovedChordStartsOnItsNewWord() {
+    let (lyrics, chords) = sample()
+    var draft = LyricsDraft(lyrics: lyrics, chords: chords)
+    // Em, on "maison" (14 s), goes to "la" (13 s).
+    let em = draft.lines[0].chords[1].id
+    draft.move(em, to: .word(line: 0, word: 3))
+    #expect(draft.place(of: em) == .word(line: 0, word: 3))
+    #expect(draft.isChanged)
+    let saved = LyricsEdit.chords(draft, timed: lyrics.lines)
+    #expect(saved.first { $0.chord == "E:min" }?.start == 13)
+    #expect(saved.first { $0.chord == "G:maj" }?.end == 13)
+    #expect(saved.first { $0.chord == "E:min" }?.end == 16)
+}
+
+@Test func aChordMovedToAnotherLineOrAfterIt() {
+    let (lyrics, chords) = sample()
+    var draft = LyricsDraft(lyrics: lyrics, chords: chords)
+    let g = draft.lines[0].chords[0].id
+    // G goes to "bon", the third word of the second line (22 s).
+    draft.move(g, to: .word(line: 1, word: 2))
+    #expect(draft.lines[0].chords.map(\.name) == ["Em"])
+    #expect(draft.lines[1].chords.map(\.name) == ["C", "G"])
+    var saved = LyricsEdit.chords(draft, timed: lyrics.lines)
+    #expect(saved.first { $0.chord == "G:maj" }?.start == 22)
+    #expect(saved.first { $0.chord == "F:maj" }?.end == 14)
+    // Then after the second line: at its end.
+    draft.move(g, to: .after(line: 1))
+    #expect(draft.lines[1].trailing.map(\.name) == ["G"])
+    saved = LyricsEdit.chords(draft, timed: lyrics.lines)
+    #expect(saved.first { $0.chord == "G:maj" }?.start == 23.9)
+}
+
+@Test func aChordMovedBackGetsItsTimeBack() {
+    let (lyrics, chords) = sample()
+    var draft = LyricsDraft(lyrics: lyrics, chords: chords)
+    let em = draft.lines[0].chords[1].id
+    draft.step(em, by: -1)
+    #expect(draft.place(of: em) == .word(line: 0, word: 3))
+    draft.step(em, by: 1)
+    #expect(draft.place(of: em) == .word(line: 0, word: 4))
+    #expect(draft.chord(em)?.isMoved == false)
+    #expect(!draft.isChanged)
+    #expect(LyricsEdit.chords(draft, timed: lyrics.lines) == chords)
+}
+
+@Test func chordsStepThroughEveryPlace() {
+    let (lyrics, chords) = sample()
+    var draft = LyricsDraft(lyrics: lyrics, chords: chords)
+    // A: after the first line, then the first word of the second, then back twice.
+    let a = draft.lines[0].trailing[0].id
+    draft.step(a, by: 1)
+    #expect(draft.place(of: a) == .word(line: 1, word: 0))
+    draft.step(a, by: -1)
+    draft.step(a, by: -1)
+    #expect(draft.place(of: a) == .word(line: 0, word: 4))
+    // The intro's F can't go before the intro.
+    let f = draft.intro[0].id
+    draft.step(f, by: -1)
+    #expect(draft.place(of: f) == .intro)
+    draft.step(f, by: 1)
+    #expect(draft.place(of: f) == .word(line: 0, word: 0))
+    // A place that isn't there changes nothing.
+    draft.move(f, to: .word(line: 0, word: 9))
+    #expect(draft.place(of: f) == .word(line: 0, word: 0))
+}
