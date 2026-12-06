@@ -939,6 +939,16 @@
         }
       }
     },
+    "FFmpeg can’t be found in the engine." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "FFmpeg est introuvable dans le moteur."
+          }
+        }
+      }
+    },
     "FLAC (lossless, smaller)" : {
       "localizations" : {
         "fr" : {

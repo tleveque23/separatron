@@ -59,18 +59,24 @@ On an M2 Max, a 4-minute song takes about 30 seconds with Fast. For 5 minutes of
 ## Requirements
 
 - macOS 26 or later, on an Apple Silicon Mac.
-- [Homebrew](https://brew.sh) with `uv` and `ffmpeg`:
+- An internet connection the first time, and about 1 GB for the engine, plus the size of the models you use (and 1.6 GB for Whisper, if you use the lyrics).
 
-  ```bash
-  brew install uv ffmpeg
-  ```
-
-- Xcode 26 or later (or its command line tools) to build.
-- About 1 GB for the engine, plus the size of the models you use (and 1.6 GB for Whisper, if you use the lyrics).
+Nothing else to install: the app brings [uv](https://github.com/astral-sh/uv), which installs its Python, and the engine comes with its own FFmpeg.
 
 ## Install
 
+1. Download `Separatron-<version>.dmg` from the [latest release](https://github.com/tleveque23/separatron/releases/latest).
+2. Open it and drag Separatron to Applications.
+3. Open Separatron. The app is signed with a Developer ID and notarized by Apple, so it opens like any other app.
+
+On the first separation, the app installs its engine (Python 3.12, PyTorch, [audio-separator](https://github.com/nomadkaraoke/python-audio-separator), lv-chordia, stable-ts, and FFmpeg, about 1 GB, with `uv`), then downloads the models the preset needs. It can take a few minutes. You can also install it ahead of time in Settings > Engine.
+
+## Build from source
+
+You need Xcode 26 or later (or its command line tools) and `uv`, which the build puts inside the app:
+
 ```bash
+brew install uv
 git clone git@github.com:tleveque23/separatron.git
 cd separatron
 ./build.sh --open
@@ -78,7 +84,15 @@ cd separatron
 
 `build.sh` builds the app, signs it (with your Apple Development certificate if you have one, otherwise for this Mac only), and installs it in `~/Applications/Separatron.app`.
 
-On the first separation, the app installs its engine (Python 3.12, PyTorch, [audio-separator](https://github.com/nomadkaraoke/python-audio-separator), lv-chordia, and stable-ts, about 1 GB, with `uv`), then downloads the models the preset needs. You can also install it ahead of time in Settings > Engine.
+### Make a release
+
+`tools/release.sh` builds `Separatron-<version>.dmg`: signed with a Developer ID, with the hardened runtime, notarized by Apple, and stapled. The version is `CFBundleShortVersionString` in `Info.plist.in`. Once per Mac, it needs a Developer ID Application certificate (Xcode > Settings > Accounts > Manage Certificates) and the notary credentials:
+
+```bash
+xcrun notarytool store-credentials separatron-notary --apple-id <Apple ID> --team-id <Team ID> --password <app-specific password>
+```
+
+`tools/release.sh --publish` also uploads the image to a GitHub release.
 
 ### With Xcode
 
@@ -169,6 +183,8 @@ Tests, the self-test, and screenshots never touch the real library.
 
 Separatron builds on audio-separator, Demucs, lv-chordia, stable-ts, and OpenAI Whisper (MIT license). Lyrics from LRCLIB belong to their authors and are for personal use. Some community models, such as the RoFormer and DrumSep models from Ultimate Vocal Remover, have their own terms: check them before any use other than personal.
 
+The app includes [uv](https://github.com/astral-sh/uv) (MIT or Apache 2.0). The engine installs FFmpeg on your Mac from PyPI with [imageio-ffmpeg](https://github.com/imageio/imageio-ffmpeg); FFmpeg is under the LGPL or GPL, and is not part of the app.
+
 ---
 
 <a id="francais"></a>
@@ -234,18 +250,24 @@ Sur un M2 Max, un morceau de 4 minutes prend environ 30 secondes en Rapide. Pour
 ## Configuration requise
 
 - macOS 26 ou plus récent, sur un Mac Apple Silicon.
-- [Homebrew](https://brew.sh) avec `uv` et `ffmpeg` :
+- Une connexion Internet la première fois, et environ 1 Go pour le moteur, plus la taille des modèles utilisés (et 1,6 Go pour Whisper, si vous utilisez les paroles).
 
-  ```bash
-  brew install uv ffmpeg
-  ```
-
-- Xcode 26 ou plus récent (ou ses outils en ligne de commande) pour compiler.
-- Environ 1 Go pour le moteur, plus la taille des modèles utilisés (et 1,6 Go pour Whisper, si vous utilisez les paroles).
+Rien d'autre à installer : l'app contient [uv](https://github.com/astral-sh/uv), qui installe son Python, et le moteur vient avec son propre FFmpeg.
 
 ## Installation
 
+1. Téléchargez `Separatron-<version>.dmg` depuis la [dernière version](https://github.com/tleveque23/separatron/releases/latest).
+2. Ouvrez-le et glissez Separatron dans Applications.
+3. Ouvrez Separatron. L'app est signée avec un Developer ID et notarisée par Apple : elle s'ouvre comme n'importe quelle autre app.
+
+À la première séparation, l'app installe son moteur (Python 3.12, PyTorch, [audio-separator](https://github.com/nomadkaraoke/python-audio-separator), lv-chordia, stable-ts et FFmpeg, environ 1 Go, avec `uv`), puis télécharge les modèles dont le préréglage a besoin. Ça peut prendre quelques minutes. On peut aussi l'installer à l'avance dans Réglages > Moteur.
+
+## Compiler à partir des sources
+
+Il faut Xcode 26 ou plus récent (ou ses outils en ligne de commande) et `uv`, que la compilation place dans l'app :
+
 ```bash
+brew install uv
 git clone git@github.com:tleveque23/separatron.git
 cd separatron
 ./build.sh --open
@@ -253,7 +275,15 @@ cd separatron
 
 `build.sh` compile l'app, la signe (avec votre certificat Apple Development si vous en avez un, sinon pour ce Mac seulement) et l'installe dans `~/Applications/Separatron.app`.
 
-À la première séparation, l'app installe son moteur (Python 3.12, PyTorch, [audio-separator](https://github.com/nomadkaraoke/python-audio-separator), lv-chordia et stable-ts, environ 1 Go, avec `uv`), puis télécharge les modèles dont le préréglage a besoin. On peut aussi l'installer à l'avance dans Réglages > Moteur.
+### Publier une version
+
+`tools/release.sh` crée `Separatron-<version>.dmg` : signée avec un Developer ID, avec le runtime renforcé, notarisée par Apple et agrafée. La version est `CFBundleShortVersionString` dans `Info.plist.in`. Une fois par Mac, il faut un certificat Developer ID Application (Xcode > Réglages > Comptes > Gérer les certificats) et les identifiants de notarisation :
+
+```bash
+xcrun notarytool store-credentials separatron-notary --apple-id <identifiant Apple> --team-id <Team ID> --password <mot de passe pour app>
+```
+
+`tools/release.sh --publish` envoie aussi l'image dans une version GitHub.
 
 ### Avec Xcode
 
@@ -343,3 +373,5 @@ Les tests, l'auto-test et les captures ne touchent jamais la vraie bibliothèque
 ## Licences des modèles
 
 Separatron s'appuie sur audio-separator, Demucs, lv-chordia, stable-ts et OpenAI Whisper (licence MIT). Les paroles de LRCLIB appartiennent à leurs auteurs et sont pour un usage personnel. Certains modèles de la communauté, comme les modèles RoFormer et DrumSep d'Ultimate Vocal Remover, ont leurs propres conditions : vérifiez-les avant tout usage autre que personnel.
+
+L'app contient [uv](https://github.com/astral-sh/uv) (MIT ou Apache 2.0). Le moteur installe FFmpeg sur votre Mac depuis PyPI avec [imageio-ffmpeg](https://github.com/imageio/imageio-ffmpeg) ; FFmpeg est sous licence LGPL ou GPL et ne fait pas partie de l'app.

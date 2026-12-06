@@ -217,6 +217,7 @@ enum SelfTest {
         check("the worker script is in the app", Bundle.main.url(forResource: "separatron_worker", withExtension: "py") != nil)
         check("the chord script is in the app", Bundle.main.url(forResource: "separatron_chords", withExtension: "py") != nil)
         check("the lyrics script is in the app", Bundle.main.url(forResource: "separatron_lyrics", withExtension: "py") != nil)
+        check("uv is in the app", FileManager.default.isExecutableFile(atPath: Bundle.main.bundleURL.appending(path: "Contents/Helpers/uv").path))
         check("the tracks show by default", model.detailMode == .tracks)
 
         // Show Chords: off by default in tests; a song with its chords file finds nothing again.
@@ -270,6 +271,7 @@ enum SelfTest {
         let files = kinds.filter { FileManager.default.fileExists(atPath: song.folder.stem($0).path) }
         check("every track has its file", files.count == kinds.count, "\(files.count) of \(kinds.count)")
         check("the processing time is kept", (song.processingSeconds ?? 0) > 0)
+        check("the engine has its own FFmpeg", FileManager.default.isExecutableFile(atPath: EngineRuntime.root.appending(path: "venv/bin/ffmpeg").path))
         print("INFO separation took \(Int(Date.now.timeIntervalSince(started))) s")
 
         model.separation.separate(song, preset: .standard)

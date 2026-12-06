@@ -3,7 +3,10 @@ import SeparatronKit
 
 /// The Python runtime that runs the separation models:
 ///   ~/Library/Application Support/Separatron/runtime/venv   Python 3.12 + audio-separator (PyTorch, MPS)
+///   ~/Library/Application Support/Separatron/runtime/python Python itself, downloaded by uv
 ///   ~/Library/Application Support/Separatron/models         model files, downloaded on first use
+/// uv comes inside the app (Contents/Helpers) and FFmpeg with the Python packages,
+/// so nothing needs to be installed first.
 /// Test runs share it: it holds no user data.
 @Observable
 final class EngineRuntime {
@@ -38,7 +41,13 @@ final class EngineRuntime {
 
     private(set) var status: Status = .unknown
 
-    static var root: URL { Store.supportRoot.appending(path: "runtime", directoryHint: .isDirectory) }
+    /// APP_RUNTIME=<folder in /tmp> tests a first install without touching the shared runtime.
+    static var root: URL {
+        if let path = ProcessInfo.processInfo.environment["APP_RUNTIME"], path.hasPrefix("/tmp/") || path.hasPrefix("/private/tmp/") {
+            return URL(fileURLWithPath: path, isDirectory: true)
+        }
+        return Store.supportRoot.appending(path: "runtime", directoryHint: .isDirectory)
+    }
     static var models: URL { Store.supportRoot.appending(path: "models", directoryHint: .isDirectory) }
     private var venv: URL { Self.root.appending(path: "venv", directoryHint: .isDirectory) }
     /// True when the Python environment exists. A quick look, not a full check.
@@ -50,23 +59,37 @@ final class EngineRuntime {
     /// Packages the workers need. audioread is missing from audio-separator's own list.
     /// lv-chordia finds the chords (MIT, Jiang et al., ISMIR 2019), pinned to a tested commit.
     /// stable-ts times the lyrics with Whisper (both MIT).
+    /// lv-chordia comes as a GitHub archive, so installing it needs no git.
+    /// imageio-ffmpeg brings an FFmpeg binary, linked as venv/bin/ffmpeg.
     private static let packages = [
         "audio-separator[cpu]", "audioread",
-        "lv-chordia @ git+https://github.com/openmirlab/lv-chordia.git@91f77c5f829cf5839b7a28af84728153eebd7a53",
-        "stable-ts==2.19.1",
+        "lv-chordia @ https://github.com/openmirlab/lv-chordia/archive/91f77c5f829cf5839b7a28af84728153eebd7a53.zip",
+        "stable-ts==2.19.1", "imageio-ffmpeg",
     ]
 
-    /// GUI apps start without the Homebrew folders in PATH.
-    private static let searchPath = ["/opt/homebrew/bin", "/usr/local/bin", NSHomeDirectory() + "/.local/bin", NSHomeDirectory() + "/.cargo/bin", "/usr/bin", "/bin"]
+    /// The venv first (python, ffmpeg), then the system. GUI apps start
+    /// without the Homebrew folders in PATH: they are there for a uv built
+    /// without the app (swift run, Xcode).
+    private var searchPath: [String] {
+        [venv.appending(path: "bin").path, "/opt/homebrew/bin", "/usr/local/bin", NSHomeDirectory() + "/.local/bin", "/usr/bin", "/bin"]
+    }
 
     private var environment: [String: String] {
-        ["PATH": Self.searchPath.joined(separator: ":"), "PYTHONUNBUFFERED": "1", "PYTHONIOENCODING": "utf-8"]
+        ["PATH": searchPath.joined(separator: ":"), "PYTHONUNBUFFERED": "1", "PYTHONIOENCODING": "utf-8",
+         // uv keeps Python and its downloads with the runtime, not in the home folder.
+         "UV_PYTHON_INSTALL_DIR": Self.root.appending(path: "python").path,
+         "UV_CACHE_DIR": Self.root.appending(path: "cache").path]
     }
 
-    private static func tool(_ name: String) -> URL? {
-        searchPath.map { URL(fileURLWithPath: $0).appending(path: name) }
+    /// The uv inside the app, else one on the Mac.
+    private var uv: URL? {
+        let bundled = Bundle.main.bundleURL.appending(path: "Contents/Helpers/uv")
+        if FileManager.default.isExecutableFile(atPath: bundled.path) { return bundled }
+        return searchPath.dropFirst().map { URL(fileURLWithPath: $0).appending(path: "uv") }
             .first { FileManager.default.isExecutableFile(atPath: $0.path) }
     }
+
+    private var ffmpeg: URL { venv.appending(path: "bin/ffmpeg") }
 
     /// Checks the runtime once per launch, installs it when missing.
     func ensureReady() async throws {
@@ -79,11 +102,8 @@ final class EngineRuntime {
     @discardableResult
     func check() async -> Bool {
         status = .checking
-        guard Self.tool("ffmpeg") != nil else {
-            status = .failed(Failure.toolMissing("FFmpeg", install: "brew install ffmpeg").localizedDescription)
-            return false
-        }
-        guard FileManager.default.isExecutableFile(atPath: python.path) else {
+        guard FileManager.default.isExecutableFile(atPath: python.path),
+              FileManager.default.isExecutableFile(atPath: ffmpeg.path) else {
             status = .missing
             return false
         }
@@ -102,19 +122,22 @@ final class EngineRuntime {
     func install() async throws {
         status = .installing
         do {
-            guard let uv = Self.tool("uv") else { throw Failure.toolMissing("uv", install: "brew install uv") }
+            guard let uv else { throw Failure.toolMissing("uv", install: "brew install uv") }
             let add = ["pip", "install", "--python", python.path] + Self.packages
             if FileManager.default.isExecutableFile(atPath: python.path),
-               (try? await ProcessRunner.run(uv, add, environment: environment))?.status == 0, await check() {
+               (try? await ProcessRunner.run(uv, add, environment: environment))?.status == 0,
+               linkFFmpeg(), await check() {
                 return
             }
             status = .installing
             try? FileManager.default.removeItem(at: venv)
             try FileManager.default.createDirectory(at: Self.root, withIntermediateDirectories: true)
-            for arguments in [["venv", "--python", "3.12", venv.path], add] {
+            // A Python of uv's own, the same on every Mac, downloaded when missing.
+            for arguments in [["venv", "--managed-python", "--python", "3.12", venv.path], add] {
                 let result = try await ProcessRunner.run(uv, arguments, environment: environment)
                 guard result.status == 0 else { throw Failure.installFailed(String(result.errorTail.suffix(600))) }
             }
+            guard linkFFmpeg() else { throw Failure.installFailed(String(localized: "FFmpeg can’t be found in the engine.")) }
             guard await check() else { throw Failure.installFailed(String(localized: "audio-separator doesn’t load.")) }
         } catch is CancellationError {
             status = .missing
@@ -123,6 +146,21 @@ final class EngineRuntime {
             status = .failed(error.localizedDescription)
             throw error
         }
+    }
+
+    /// Links venv/bin/ffmpeg to the binary of imageio-ffmpeg, where every
+    /// library of the engine looks for it (on PATH). False when it is missing.
+    private func linkFFmpeg() -> Bool {
+        let files = FileManager.default
+        let lib = venv.appending(path: "lib")
+        let binary = ((try? files.contentsOfDirectory(atPath: lib.path)) ?? [])
+            .filter { $0.hasPrefix("python") }
+            .map { lib.appending(path: "\($0)/site-packages/imageio_ffmpeg/binaries") }
+            .flatMap { folder in ((try? files.contentsOfDirectory(atPath: folder.path)) ?? []).map { folder.appending(path: $0) } }
+            .first { $0.lastPathComponent.hasPrefix("ffmpeg-") && files.isExecutableFile(atPath: $0.path) }
+        guard let binary else { return false }
+        try? files.removeItem(at: ffmpeg)
+        return (try? files.createSymbolicLink(at: ffmpeg, withDestinationURL: binary)) != nil
     }
 
     /// Runs one separation job. Calls `onEvent` on the main actor for each event,

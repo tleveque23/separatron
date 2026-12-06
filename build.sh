@@ -6,6 +6,10 @@
 # Usage: ./build.sh            release build, install
 #        ./build.sh --debug    debug build, install
 #        ./build.sh --open     install, then quit the running copy and open the new one
+#
+# APP_DEST=<folder> builds the app there instead of ~/Applications (tools/release.sh).
+# SIGN_IDENTITY=<name> signs with that certificate. A Developer ID one adds the
+# hardened runtime and a secure timestamp, which notarization needs.
 set -euo pipefail
 here=${0:A:h}
 name="Separatron"
@@ -32,10 +36,11 @@ if [[ -n "$stale" ]]; then
   exit 1
 fi
 
-app="$HOME/Applications/$name.app"
-mkdir -p "$HOME/Applications"
+dest="${APP_DEST:-$HOME/Applications}"
+app="$dest/$name.app"
+mkdir -p "$dest"
 rm -rf "$app"
-mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources"
+mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources" "$app/Contents/Helpers"
 cp "$bin" "$app/Contents/MacOS/$name"
 sed -e "s/__BUILD__/$(date +%Y%m%d%H%M)/" "$here/Info.plist.in" > "$app/Contents/Info.plist"
 # The icon: Icon/AppIcon.icon -> Resources/Assets.car + AppIcon.icns, rebuilt when it changed.
@@ -50,8 +55,17 @@ fi
 xcrun xcstringstool compile "$here/Localization/Localizable.xcstrings" --output-directory "$app/Contents/Resources" >/dev/null
 # The separation worker, run by the app with its own Python runtime.
 cp "$here/Worker/separatron_worker.py" "$here/Worker/separatron_chords.py" "$here/Worker/separatron_lyrics.py" "$app/Contents/Resources/"
+# uv, which installs the engine's Python and packages: nothing to install with Homebrew.
+uv="${UV_BINARY:-$(command -v uv || true)}"
+[[ -x "$uv" ]] || { echo "build failed: uv not found (brew install uv, or set UV_BINARY)"; exit 1; }
+cp "${uv:A}" "$app/Contents/Helpers/uv"
+chmod 755 "$app/Contents/Helpers/uv"
 xattr -cr "$app"
-codesign --force --sign "$identity" "$app" 2>&1 | grep -v "replacing existing signature" || true
+sign_flags=()
+[[ "$identity" == "Developer ID Application:"* ]] && sign_flags=(--options runtime --timestamp)
+# The helper first, then the app around it (no --deep).
+codesign --force "${sign_flags[@]}" --sign "$identity" "$app/Contents/Helpers/uv" 2>&1 | grep -v "replacing existing signature" || true
+codesign --force "${sign_flags[@]}" --sign "$identity" "$app" 2>&1 | grep -v "replacing existing signature" || true
 echo "installed $app (signed: ${identity})"
 
 if [[ " $* " == *" --open "* ]]; then

@@ -19,7 +19,8 @@ SwiftData database and no server.
 - Model chains per preset: `SeparationPreset.steps` in `Sources/SeparatronKit/SeparationPreset.swift`. Check model file names and stem names with `"~/Library/Application Support/Separatron/runtime/venv/bin/audio-separator" --list_models`.
 - `Worker/separatron_chords.py` finds the chords with lv-chordia (CPU) in the tracks without vocals and drums, into `<song>/chords.json`; rules in `Sources/SeparatronKit/Chords.swift`. `build.sh` copies it too.
 - `Sources/Separatron/Engine/`: `EngineRuntime` (installs Python 3.12 + audio-separator with uv into `~/Library/Application Support/Separatron/runtime`, models in `.../models`), `SeparationQueue` (one song at a time, cancel), `ProcessRunner`.
-- The runtime and models are shared by test runs (no user data in them). Needs `uv` and `ffmpeg` from Homebrew.
+- The runtime and models are shared by test runs (no user data in them). `build.sh` copies `uv` (from Homebrew) into `Contents/Helpers`; the engine installs FFmpeg with pip (`imageio-ffmpeg`, linked as `venv/bin/ffmpeg`). `APP_RUNTIME=/tmp/<folder>` tests a first install.
+- Release: `tools/release.sh` (Developer ID, notarized DMG in `~/Library/Developer/Separatron/release`).
 - Real separation in the self-test: `SEPARATRON_TEST_AUDIO=<audio file> tools/selftest.sh` (Fast preset, about 15 s for 30 s of music once the model is downloaded).
 
 ## Build and check
