@@ -1,5 +1,7 @@
 # Separatron
 
+[Version française plus bas](#francais)
+
 A native macOS app that splits a song into tracks (vocals, backing vocals, drums, bass, guitar, piano…), then plays them back together with a waveform, volume, pan, and an on/off switch for each track.
 
 Everything runs on your Mac, with no online service: the AI models run locally on the Apple Silicon GPU.
@@ -166,3 +168,178 @@ Tests, the self-test, and screenshots never touch the real library.
 ## Model licenses
 
 Separatron builds on audio-separator, Demucs, lv-chordia, stable-ts, and OpenAI Whisper (MIT license). Lyrics from LRCLIB belong to their authors and are for personal use. Some community models, such as the RoFormer and DrumSep models from Ultimate Vocal Remover, have their own terms: check them before any use other than personal.
+
+---
+
+<a id="francais"></a>
+
+# Separatron (français)
+
+[English version above](#separatron)
+
+Une app macOS native qui sépare un morceau en pistes (voix, chœurs, batterie, basse, guitare, piano…), puis les fait jouer ensemble avec, pour chaque piste, sa forme d'onde, son volume, son panoramique et un interrupteur.
+
+Tout se passe sur votre Mac, sans service en ligne : les modèles d'IA tournent en local sur le processeur graphique Apple Silicon.
+
+L'app est en anglais et en français. Elle suit la langue du système, et on peut la changer dans Réglages > Général.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/fr/screenshot-dark.png">
+  <img alt="Un morceau séparé en 12 pistes : la barre de lecture en haut, puis chaque piste avec son interrupteur, son bouton solo, son volume, son panoramique et sa forme d'onde, les parties de batterie dans un groupe Batterie ouvert, et la bande d'accords en bas" src="docs/fr/screenshot-light.png">
+</picture>
+
+## Ce que fait l'app
+
+- **Bibliothèque** : importez des fichiers audio (MP3, WAV, AIFF, M4A, FLAC, CAF) depuis le menu ou en les glissant dans la fenêtre. Une feuille demande le titre, l'artiste (les artistes de la bibliothèque sont proposés pendant la frappe) et le préréglage de séparation, puis la séparation commence. On peut modifier le titre et l'artiste d'un morceau (Modifier le morceau), écrire des notes dans l'inspecteur, chercher, et supprimer (avec annulation).
+- **Listes de lecture** : créez vos propres listes dans la barre latérale, et ajoutez-y des morceaux depuis le menu d'un morceau, en les glissant sur une liste, ou avec le bouton + d'une liste, qui propose les morceaux de la bibliothèque qui n'y sont pas encore. Un morceau peut être dans plusieurs listes ; le retirer d'une liste le garde dans la bibliothèque.
+- **Séparation** avec trois préréglages, choisis à l'importation, un morceau à la fois, avec la progression de chaque étape et un bouton pour annuler. On peut séparer de nouveau un morceau avec un autre préréglage depuis la barre d'outils.
+- **Lecteur multipiste** synchronisé, avec la barre de lecture au-dessus des pistes (Espace lance et met en pause ; un clic ou un glissement dans la règle du temps ou dans une forme d'onde déplace la tête de lecture). Pour chaque piste : volume, panoramique, interrupteur (M) et bouton solo (S). Aussi : toutes les pistes activées ou désactivées d'un clic, un volume général sous le bouton du haut-parleur, la lecture en boucle, la navigation dans le morceau, et une vitesse de 50 % à 150 % sans changer la hauteur. Un double-clic sur le panoramique le recentre. Les parties de batterie (grosse caisse, caisse claire…) se replient dans une rangée Batterie qui a son propre interrupteur.
+- **Accords** sous les pistes, pendant la lecture (Présentation > Afficher les accords, ou Réglages > Général) : une bande d'accords qui défile avec la tête de lecture, l'accord joué en surbrillance ; un clic sur un accord y amène la lecture. Chaque case montre le nom complet de l'accord : un accord court au nom long, comme Cmaj7, a une case plus large. Ils sont trouvés sur votre Mac par [lv-chordia](https://github.com/openmirlab/lv-chordia), dans les pistes sans voix ni batterie, après chaque séparation (quelques secondes par morceau).
+- **Paroles avec les accords**, dans un mode à part (voir plus bas).
+- **Formes d'onde** pour chaque piste, avec zoom (pincement ou ⌘+/⌘-) et défilement.
+- **Exportation** des pistes une par une, ou du mélange tel qu'on l'entend, en WAV 24 bits, FLAC ou AAC.
+- **Réglages** : langue, affichage des accords, recherche des paroles en ligne, préréglage par défaut, format d'exportation, état du moteur, modèles téléchargés et leur taille, couleur d'accent.
+
+## Paroles et accords
+
+On passe des pistes aux paroles avec les boutons de la barre d'outils, ou avec Présentation > Pistes (⌘1) et Présentation > Paroles (⌘2).
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/fr/lyrics-dark.png">
+  <img alt="Le mode paroles : chaque ligne des paroles avec ses accords au-dessus des mots, la ligne chantée qui s'allume mot par mot, les accords des passages instrumentaux après la ligne qu'ils suivent, et en bas le lecteur à côté de la bande d'accords" src="docs/fr/lyrics-light.png">
+</picture>
+
+- **Les paroles prennent toute la vue**, en grand, avec chaque accord au-dessus du mot chanté quand il commence. Les accords de l'intro ont leur propre rangée ; les accords joués après une ligne, avant la suivante (une pause, un solo, la fin), suivent son dernier mot.
+- **Elles suivent le morceau** : la ligne chantée s'allume mot par mot et reste au tiers du haut de la vue. Un clic sur une ligne lance la lecture à cet endroit.
+- **En bas**, le lecteur est à gauche de la bande d'accords : retour au début, lecture ou pause, le morceau, le volume général et le bouton Pistes. Un clic sur un accord de la bande y amène la lecture.
+- **Le bouton Pistes** (⌘T) montre chaque piste avec son interrupteur, son bouton solo et son volume, les boutons Tout désactiver et Tout activer, et les parties de batterie dans leur groupe.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/fr/lyrics-tracks-dark.png">
+  <img alt="Le panneau Pistes au-dessus du lecteur, en mode paroles : chaque piste avec son interrupteur, son bouton solo et son volume, et les boutons Tout désactiver et Tout activer" src="docs/fr/lyrics-tracks-light.png">
+</picture>
+
+**D'où viennent les paroles.** La première fois qu'on ouvre les paroles d'un morceau, l'app cherche le texte sur [LRCLIB](https://lrclib.net), une base de paroles gratuite, avec le titre et l'artiste du morceau (rien d'autre n'est envoyé ; on peut couper cette recherche dans Réglages > Général). Elle cale ensuite chaque mot sur la piste de voix avec [stable-ts](https://github.com/jianfch/stable-ts). Quand LRCLIB n'a pas le morceau, Whisper reconnaît les mots dans la voix, sur votre Mac ; certains mots peuvent alors être faux. La première fois, l'app télécharge le modèle Whisper turbo (1,6 Go) ; ensuite, il faut environ 30 s pour un morceau de 4 minutes. Morceau > Trouver les paroles de nouveau (⌥⌘L) recommence, par exemple après avoir corrigé le titre ou l'artiste.
+
+## Préréglages
+
+| Préréglage | Pistes | Modèles | Téléchargement au premier usage |
+|---|---|---|---|
+| Rapide | 6 : voix, batterie, basse, guitare, piano, autres | HTDemucs 6s | 55 Mo |
+| Standard | 6 : les mêmes, avec une meilleure voix | BS-RoFormer, puis HTDemucs 6s sur l'instrumental | 695 Mo |
+| Maximum | 12 : voix principale, chœurs, grosse caisse, caisse claire, toms, charleston, ride, crash, basse, guitare, piano, autres | BS-RoFormer, Mel-RoFormer Karaoke, HTDemucs 6s, MDX23C DrumSep | 2 Go |
+
+Sur un M2 Max, un morceau de 4 minutes prend environ 30 secondes en Rapide. Pour 5 minutes de musique, Standard a pris un peu moins de 7 minutes, et Maximum prend encore plus de temps (RoFormer est le modèle le plus lent).
+
+## Configuration requise
+
+- macOS 26 ou plus récent, sur un Mac Apple Silicon.
+- [Homebrew](https://brew.sh) avec `uv` et `ffmpeg` :
+
+  ```bash
+  brew install uv ffmpeg
+  ```
+
+- Xcode 26 ou plus récent (ou ses outils en ligne de commande) pour compiler.
+- Environ 1 Go pour le moteur, plus la taille des modèles utilisés (et 1,6 Go pour Whisper, si vous utilisez les paroles).
+
+## Installation
+
+```bash
+git clone git@github.com:tleveque23/separatron.git
+cd separatron
+./build.sh --open
+```
+
+`build.sh` compile l'app, la signe (avec votre certificat Apple Development si vous en avez un, sinon pour ce Mac seulement) et l'installe dans `~/Applications/Separatron.app`.
+
+À la première séparation, l'app installe son moteur (Python 3.12, PyTorch, [audio-separator](https://github.com/nomadkaraoke/python-audio-separator), lv-chordia et stable-ts, environ 1 Go, avec `uv`), puis télécharge les modèles dont le préréglage a besoin. On peut aussi l'installer à l'avance dans Réglages > Moteur.
+
+### Avec Xcode
+
+```bash
+open Separatron.xcodeproj
+```
+
+Le projet est généré par [XcodeGen](https://github.com/yonaskolb/XcodeGen) à partir de `project.yml`. Après avoir ajouté, déplacé ou supprimé des fichiers :
+
+```bash
+brew install xcodegen
+xcodegen generate
+```
+
+Le schéma désactive la validation de l'API Metal : elle bloque PyTorch sur le processeur graphique.
+
+## Raccourcis clavier
+
+| Action | Raccourci |
+|---|---|
+| Importer | ⌘O |
+| Nouvelle liste de lecture | ⌘N |
+| Ajouter des morceaux à la liste | ⇧⌘A |
+| Retirer de la liste | ⌥⌘⌫ |
+| Modifier le morceau (titre et artiste) | ⌘I ou Retour |
+| Exporter | ⌘E |
+| Supprimer le morceau | ⌘⌫ |
+| Afficher dans le Finder | ⇧⌘R |
+| Séparer / annuler la séparation | ⌘↩ / ⌘. |
+| Lecture / pause | Espace |
+| Retour au début | ⌘← |
+| Reculer / avancer de 5 secondes | ⌥⌘← / ⌥⌘→ |
+| Lire en boucle | ⌘L |
+| Plus lent / plus rapide / vitesse normale | ⌘[ / ⌘] / ⌥⌘0 |
+| Piste précédente / suivante | ⌥↑ / ⌥↓ |
+| Activer ou désactiver la piste choisie | M |
+| Mettre la piste choisie en solo (de nouveau pour toutes) | S |
+| Plus fort / moins fort | ⌘↑ / ⌘↓ |
+| Désactiver toutes les pistes | ⌥⇧⌘M |
+| Activer toutes les pistes | ⇧⌘M |
+| Afficher / masquer les pistes de batterie | ⇧⌘D |
+| Activer ou désactiver les pistes de batterie | ⌥⇧⌘D |
+| Zoom avant / arrière / morceau entier | ⌘+ / ⌘- / ⌘0 |
+| Afficher / masquer les accords | ⇧⌘K |
+| Trouver les accords de nouveau | ⌥⌘K |
+| Pistes / paroles | ⌘1 / ⌘2 |
+| Contrôle des pistes (paroles) | ⌘T |
+| Trouver les paroles de nouveau | ⌥⌘L |
+| Afficher l'inspecteur | ⌥⌘I |
+
+## Où sont les données
+
+Tout est dans `~/Library/Application Support/Separatron/` :
+
+- `Separatron.store` : la bibliothèque (SwiftData).
+- `songs/<id>/` : le fichier d'origine, les pistes en FLAC, le cache des formes d'onde, les accords (`chords.json`) et les paroles (`lyrics.json`).
+- `runtime/` : le moteur Python.
+- `models/` : les modèles téléchargés (on les supprime dans Réglages > Moteur), avec Whisper dans `models/whisper/`.
+
+Un morceau supprimé va à la Corbeille avec ses pistes.
+
+## Développement
+
+```text
+Sources/Separatron/          l'app SwiftUI (fenêtre, menus, lecteur, moteur, exportation)
+Sources/SeparatronKit/       les règles et la logique sans SwiftUI, testées à part
+Tests/SeparatronKitTests/    les tests unitaires (Swift Testing)
+Localization/                le catalogue de chaînes (anglais d'origine, traductions françaises)
+Worker/                      les scripts Python : séparation, accords et paroles
+Icon/AppIcon.icon            l'icône (Icon Composer)
+tools/                       auto-test, captures d'écran, vérifications de la mise en page
+```
+
+L'app lance `Worker/separatron_worker.py` avec la tâche en JSON. Le script exécute chaque étape dans son propre processus Python et répond par des événements JSON, un par ligne (`Sources/SeparatronKit/WorkerProtocol.swift`). Si une étape plante sur le processeur graphique, elle est relancée sur le processeur central. `Worker/separatron_chords.py` et `Worker/separatron_lyrics.py` fonctionnent de la même façon, un morceau à la fois, après les séparations.
+
+```bash
+swift test --scratch-path ~/Library/Developer/Separatron/test-build   # tests unitaires
+tools/selftest.sh                                                    # l'auto-test de l'app, sur une bibliothèque dans /tmp
+SEPARATRON_TEST_AUDIO=song.flac tools/selftest.sh                    # avec une vraie séparation
+tools/snap.sh                                                        # captures en mode clair et sombre
+APP_LANGUAGE=fr tools/snap.sh                                        # les mêmes, en français
+APP_SEED_CHORDS=on APP_SEED_LYRICS=on tools/snap.sh                 # le mode paroles, avec des accords d'exemple
+```
+
+Les tests, l'auto-test et les captures ne touchent jamais la vraie bibliothèque.
+
+## Licences des modèles
+
+Separatron s'appuie sur audio-separator, Demucs, lv-chordia, stable-ts et OpenAI Whisper (licence MIT). Les paroles de LRCLIB appartiennent à leurs auteurs et sont pour un usage personnel. Certains modèles de la communauté, comme les modèles RoFormer et DrumSep d'Ultimate Vocal Remover, ont leurs propres conditions : vérifiez-les avant tout usage autre que personnel.
