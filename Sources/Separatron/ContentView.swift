@@ -363,6 +363,11 @@ struct SongDetail: View {
                 case .separated:
                     if model.detailMode == .lyrics {
                         LyricsView(song: song)
+                            // A bar, so the lyrics blur under the player as they scroll.
+                            .safeAreaBar(edge: .bottom, spacing: 0) {
+                                MiniPlayer(song: song)
+                                    .padding(.bottom, Space.lg)
+                            }
                             .safeAreaInset(edge: .bottom, spacing: 0) {
                                 if model.showsChords { ChordLane(song: song, followsTimeline: false) }
                             }
@@ -380,7 +385,8 @@ struct SongDetail: View {
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .safeAreaInset(edge: .top, spacing: 0) {
-                if song.state != .queued && song.state != .separating {
+                // The lyrics take the whole view; their player floats at the bottom.
+                if song.state != .queued && song.state != .separating && !(song.state == .separated && model.detailMode == .lyrics) {
                     VStack(spacing: 0) {
                         TransportBar(fallbackDuration: song.duration)
                         Divider()

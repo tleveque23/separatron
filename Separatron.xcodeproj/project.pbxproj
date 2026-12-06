@@ -20,6 +20,7 @@
 		477B2F2D0A22FAEA32143BF5 /* AppLanguage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 25FFA4CC67EBB52424B76D6F /* AppLanguage.swift */; };
 		4A377E29E2F57CD33BC75EBB /* SeparatronKit.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = DBE3A58ED33F692BE1D4AC87 /* SeparatronKit.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 		4B47E57D1B2B4601AE5F9B51 /* LyricsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5300A4566D41C0D216711EDA /* LyricsTests.swift */; };
+		4DD211852BC65F25DCE2A192 /* MiniPlayer.swift in Sources */ = {isa = PBXBuildFile; fileRef = F2F1EADBD2AFFE89A81419B9 /* MiniPlayer.swift */; };
 		5B1625BA43FA3577CE139075 /* EngineRuntime.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0EC104E28BA33F9AFA4429CC /* EngineRuntime.swift */; };
 		5BA0E88A135CD2153EAFFA47 /* separatron_worker.py in Resources */ = {isa = PBXBuildFile; fileRef = 90EEF36DE13B4C83A47FA5BF /* separatron_worker.py */; };
 		5E1F1E8E2345794C1EBBC0EB /* PresetTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4C975FFB319D1E32AC5C775D /* PresetTests.swift */; };
@@ -162,6 +163,7 @@
 		EA51F35BC13CDDCCA5D760E2 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
 		EC4BDAF9378EF8530EF2C5B2 /* SeedData.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SeedData.swift; sourceTree = "<group>"; };
 		ED9802D0B70152D8F2B0C1B9 /* WorkerProtocol.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WorkerProtocol.swift; sourceTree = "<group>"; };
+		F2F1EADBD2AFFE89A81419B9 /* MiniPlayer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MiniPlayer.swift; sourceTree = "<group>"; };
 		F951D50A80A918FA0F555F77 /* ExportSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExportSheet.swift; sourceTree = "<group>"; };
 		F9EF3979745D697EFD1F3A03 /* Grid.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Grid.swift; sourceTree = "<group>"; };
 		FA550CDE0C23F4F8D25134B4 /* StemKind.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StemKind.swift; sourceTree = "<group>"; };
@@ -231,6 +233,7 @@
 			children = (
 				B57B0B92788A641DE9AB7825 /* ChordLane.swift */,
 				C5FE83B7FD5C92186AA0A054 /* Exporter.swift */,
+				F2F1EADBD2AFFE89A81419B9 /* MiniPlayer.swift */,
 				DE3C226213D29CDF49602D67 /* MultitrackPlayer.swift */,
 				B8A8B31AEF3DDC006295330F /* PeakStore.swift */,
 				26FECC6A02629D8B97A417A4 /* TransportBar.swift */,
@@ -503,6 +506,7 @@
 				1F38E070EA90CE1EB39D9AAE /* LibraryFiles.swift in Sources */,
 				70454CE97A607FA96BE1D76A /* LyricsSearch.swift in Sources */,
 				83602F58214E6371FBA4A49E /* LyricsView.swift in Sources */,
+				4DD211852BC65F25DCE2A192 /* MiniPlayer.swift in Sources */,
 				CD67875780DE0E8EEC5B83B1 /* Models.swift in Sources */,
 				B32C589DECFCB6212C0EC842 /* MultitrackPlayer.swift in Sources */,
 				EB0C0832A8B34F72A61CF558 /* PanSlider.swift in Sources */,

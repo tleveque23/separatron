@@ -90,6 +90,8 @@ struct LyricsView: View {
                 .padding(.vertical, Space.section)
                 .frame(maxWidth: .infinity)
             }
+            // The player floats over the bottom: the lyrics fade out under it.
+            .scrollEdgeEffectStyle(.hard, for: .bottom)
             .onChange(of: currentRow) { _, row in
                 guard let row else { return }
                 if reduceMotion {

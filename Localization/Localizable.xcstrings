@@ -2445,6 +2445,16 @@
         }
       }
     },
+    "Solo: only this track on, click again for all" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solo : seulement cette piste, cliquez de nouveau pour toutes"
+          }
+        }
+      }
+    },
     "Solo: only this track on, click again for all (S on the chosen track)" : {
       "localizations" : {
         "fr" : {
@@ -2787,6 +2797,16 @@
         }
       }
     },
+    "Track Controls" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Contrôle des pistes"
+          }
+        }
+      }
+    },
     "Track On" : {
       "localizations" : {
         "fr" : {
@@ -2867,12 +2887,32 @@
         }
       }
     },
+    "Turn the track on or off" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activer ou désactiver la piste"
+          }
+        }
+      }
+    },
     "Turn the track on or off (M on the chosen track)" : {
       "localizations" : {
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Activer ou désactiver la piste (M sur la piste choisie)"
+          }
+        }
+      }
+    },
+    "Turn the tracks on or off and set their volume (⌘T)" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activer ou désactiver les pistes et régler leur volume (⌘T)"
           }
         }
       }

@@ -354,6 +354,8 @@ final class AppModel {
 
     /// The master volume slider, in a popover under the speaker.
     var showingMasterVolume = false
+    /// The tracks popover of the player under the lyrics.
+    var showingTrackControls = false
 
     /// Solo: turns these tracks on and every other track of the song off.
     /// When they are already the only ones on, turns every track back on.

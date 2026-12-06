@@ -204,6 +204,9 @@ struct SeparatronApp: App {
                     .keyboardShortcut("1")
                 Toggle("Lyrics", isOn: Binding(get: { model.detailMode == .lyrics }, set: { if $0 { model.detailMode = .lyrics } }))
                     .keyboardShortcut("2")
+                Button("Track Controls") { model.showingTrackControls.toggle() }
+                    .keyboardShortcut("t")
+                    .disabled(model.detailMode != .lyrics || model.selectedSong?.state != .separated || !model.player.hasTracks)
                 Divider()
                 Toggle("Show Chords", isOn: Binding(get: { model.showsChords }, set: { model.showsChords = $0 }))
                     .keyboardShortcut("k", modifiers: [.command, .shift])
