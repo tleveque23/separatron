@@ -55,7 +55,7 @@ echo "== Build $name $version, signed by $identity"
 APP_DEST="$work" SIGN_IDENTITY="$identity" "$here/build.sh"
 app="$work/$name.app"
 codesign --verify --strict --deep "$app"
-codesign -dv "$app" 2>&1 | grep -q "flags=0x10000(runtime)" || { echo "The app lacks the hardened runtime."; exit 1; }
+[[ "$(codesign -dv "$app" 2>&1)" == *"(runtime)"* ]] || { echo "The app lacks the hardened runtime."; exit 1; }
 
 if $notarize; then
   echo "== Notarize the app"
