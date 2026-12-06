@@ -49,7 +49,7 @@ fi
 # Translations: Localization/Localizable.xcstrings -> <lang>.lproj/Localizable.strings.
 xcrun xcstringstool compile "$here/Localization/Localizable.xcstrings" --output-directory "$app/Contents/Resources" >/dev/null
 # The separation worker, run by the app with its own Python runtime.
-cp "$here/Worker/separatron_worker.py" "$app/Contents/Resources/"
+cp "$here/Worker/separatron_worker.py" "$here/Worker/separatron_chords.py" "$app/Contents/Resources/"
 xattr -cr "$app"
 codesign --force --sign "$identity" "$app" 2>&1 | grep -v "replacing existing signature" || true
 echo "installed $app (signed: ${identity})"

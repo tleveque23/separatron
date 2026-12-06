@@ -361,6 +361,9 @@ struct SongDetail: View {
                 switch song.state {
                 case .separated:
                     StemList(song: song)
+                        .safeAreaInset(edge: .bottom, spacing: 0) {
+                            if model.showsChords { ChordLane(song: song) }
+                        }
                 case .queued, .separating:
                     SeparationProgressView(song: song)
                 case .notSeparated, .failed:
@@ -387,6 +390,11 @@ struct SongDetail: View {
                         .disabled(!model.canExport(song))
                         .help("Export the tracks or the mix (⌘E)")
                 }
+                ToolbarItem {
+                    @Bindable var model = model
+                    Toggle("Chords", systemImage: "music.quarternote.3", isOn: $model.showsChords)
+                        .help(model.showsChords ? "Hide the chords (⇧⌘K)" : "Show the chords under the tracks (⇧⌘K)")
+                }
             }
             // Reload the player when the song, its state, or its tracks change.
             .onChange(of: PlayerKey(song: song), initial: true) { old, new in
@@ -406,6 +414,10 @@ struct SongDetail: View {
                     }
                     ToolbarItem {
                         Button("Export", systemImage: "square.and.arrow.up") {}
+                            .disabled(true)
+                    }
+                    ToolbarItem {
+                        Button("Chords", systemImage: "music.quarternote.3") {}
                             .disabled(true)
                     }
                 }
@@ -555,6 +567,7 @@ struct StemList: View {
                 .controlSize(.small)
                 .frame(width: StemRow.headerWidth, alignment: .leading)
                 TimeRuler()
+                    .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { model.rulerFrame = $0 }
             }
             .listRowSeparator(.hidden)
             let drumParts = song.orderedStems.filter { $0.kind?.isDrumPart == true }

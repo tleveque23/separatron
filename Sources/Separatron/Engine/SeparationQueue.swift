@@ -2,7 +2,8 @@ import Foundation
 import SwiftData
 import SeparatronKit
 
-/// Separates songs one at a time (the GPU is shared), in the order asked.
+/// Separates songs one at a time (the GPU is shared), in the order asked,
+/// then finds chords, one song at a time too.
 @Observable
 final class SeparationQueue {
     enum Failure: LocalizedError {
@@ -21,6 +22,15 @@ final class SeparationQueue {
     private(set) var waiting: [PersistentIdentifier] = []
     private(set) var progress = SeparationProgress()
     private var task: Task<Void, Never>?
+    /// The song whose chords are being found, and the songs waiting for it.
+    private(set) var chordsCurrent: PersistentIdentifier?
+    private(set) var chordsWaiting: [PersistentIdentifier] = []
+    /// Why finding the chords failed, per song, until it is tried again.
+    private(set) var chordErrors: [PersistentIdentifier: String] = [:]
+    /// Goes up each time a chords file is written, so the chord lane reads it again.
+    private(set) var chordsVersion = 0
+    /// True when chords are found after each separation (the Show Chords option).
+    @ObservationIgnored var findsChordsAfterSeparating: () -> Bool = { false }
 
     init(container: ModelContainer, engine: EngineRuntime) {
         self.container = container
@@ -31,6 +41,19 @@ final class SeparationQueue {
 
     func isBusy(with song: Song) -> Bool {
         current == song.id || waiting.contains(song.id)
+    }
+
+    /// True while the chords of the song are waiting or being found.
+    func isFindingChords(_ song: Song) -> Bool {
+        chordsCurrent == song.id || chordsWaiting.contains(song.id)
+    }
+
+    /// Finds the chords of a separated song again, after the separations waiting.
+    func findChords(_ song: Song) {
+        guard song.state == .separated, !isBusy(with: song), !isFindingChords(song) else { return }
+        chordErrors[song.id] = nil
+        chordsWaiting.append(song.id)
+        startNext()
     }
 
     /// Queues a song. The old tracks stay until the new ones are ready.
@@ -46,6 +69,11 @@ final class SeparationQueue {
 
     /// Stops a running separation or takes a song out of the queue.
     func cancel(_ song: Song) {
+        if chordsCurrent == song.id {
+            chordsTask?.cancel()
+        } else if let index = chordsWaiting.firstIndex(of: song.id) {
+            chordsWaiting.remove(at: index)
+        }
         if current == song.id {
             task?.cancel()
         } else if let index = waiting.firstIndex(of: song.id) {
@@ -64,8 +92,14 @@ final class SeparationQueue {
         try? context.save()
     }
 
+    private var chordsTask: Task<Void, Never>?
+
     private func startNext() {
-        guard current == nil, !waiting.isEmpty else { return }
+        guard current == nil, chordsCurrent == nil else { return }
+        guard !waiting.isEmpty else {
+            startNextChords()
+            return
+        }
         let id = waiting.removeFirst()
         guard let song = context.registeredModel(for: id) as Song?, !song.isDeleted, let preset = song.preset else {
             startNext()
@@ -111,6 +145,11 @@ final class SeparationQueue {
             replaceStems(of: song, with: made)
             song.processingSeconds = seconds
             song.state = .separated
+            // New tracks, new chords.
+            try? FileManager.default.removeItem(at: song.folder.chords)
+            chordErrors[song.id] = nil
+            chordsVersion += 1
+            if findsChordsAfterSeparating() { chordsWaiting.append(song.id) }
         } catch is CancellationError {
             guard isAlive(song) else { return }
             song.state = song.stems.isEmpty ? .notSeparated : .separated
@@ -120,6 +159,45 @@ final class SeparationQueue {
             song.lastError = error.localizedDescription
         }
         try? context.save()
+    }
+
+    private func startNextChords() {
+        guard !chordsWaiting.isEmpty else { return }
+        let id = chordsWaiting.removeFirst()
+        guard let song = context.registeredModel(for: id) as Song?, isAlive(song), song.state == .separated else {
+            startNext()
+            return
+        }
+        chordsCurrent = id
+        chordsTask = Task {
+            await findChordsNow(song)
+            chordsCurrent = nil
+            chordsTask = nil
+            startNext()
+        }
+    }
+
+    /// Mixes every track but vocals and drums and finds its chords (lv-chordia, on the CPU).
+    private func findChordsNow(_ song: Song) async {
+        let id = song.id
+        do {
+            if engine.status != .ready { try await engine.ensureReady() }
+            let folder = song.folder
+            let kinds = ChordRules.harmonicKinds(song.orderedStems.compactMap(\.kind))
+            let inputs = kinds.isEmpty ? [folder.original(extension: song.sourceExtension)] : kinds.map(folder.stem)
+            var message: String?
+            let result = try await engine.runChords(ChordJob(inputs: inputs, output: folder.chords)) { event in
+                if case .failed(let text) = event { message = text }
+            }
+            try Task.checkCancellation()
+            guard result.status == 0, message == nil, FileManager.default.fileExists(atPath: folder.chords.path) else {
+                throw Failure.worker(message ?? WorkerFailure.readable(result.errorTail))
+            }
+        } catch is CancellationError {
+        } catch {
+            chordErrors[id] = error.localizedDescription
+        }
+        chordsVersion += 1
     }
 
     /// False once the song was deleted while it was being separated.

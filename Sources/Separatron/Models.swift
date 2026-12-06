@@ -250,6 +250,27 @@ final class AppModel {
         engine = EngineRuntime()
         separation = SeparationQueue(container: container, engine: engine)
         separation.resetInterrupted()
+        separation.findsChordsAfterSeparating = { [weak self] in self?.showsChords ?? false }
+    }
+
+    // MARK: Chords
+
+    /// The chord lane under the tracks. Kept between launches; off by default.
+    var showsChords: Bool = Store.isOverridden ? false : UserDefaults.standard.bool(forKey: "chords.shown") {
+        didSet {
+            if !Store.isOverridden { UserDefaults.standard.set(showsChords, forKey: "chords.shown") }
+            if let song = selectedSong { findChordsIfNeeded(song) }
+        }
+    }
+
+    /// Where the time ruler is on screen, so the chord lane lines up with the waveforms.
+    var rulerFrame: CGRect = .zero
+
+    /// Finds the chords of a separated song shown with the option on, once.
+    func findChordsIfNeeded(_ song: Song) {
+        guard showsChords, song.state == .separated, separation.chordErrors[song.id] == nil,
+              !FileManager.default.fileExists(atPath: song.folder.chords.path) else { return }
+        separation.findChords(song)
     }
 
     /// The preset chosen in Settings.

@@ -44,6 +44,9 @@ targets:
       # The separation worker, run by the app with its own Python runtime.
       - path: Worker/separatron_worker.py
         buildPhase: resources
+      # The chord finder, run the same way.
+      - path: Worker/separatron_chords.py
+        buildPhase: resources
       # English source strings, French translations.
       - path: Localization/Localizable.xcstrings
         buildPhase: resources

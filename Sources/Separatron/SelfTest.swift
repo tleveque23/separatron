@@ -215,6 +215,23 @@ enum SelfTest {
     private static func separationChecks(model: AppModel) async {
         let context = model.container.mainContext
         check("the worker script is in the app", Bundle.main.url(forResource: "separatron_worker", withExtension: "py") != nil)
+        check("the chord script is in the app", Bundle.main.url(forResource: "separatron_chords", withExtension: "py") != nil)
+
+        // Show Chords: off by default in tests; a song with its chords file finds nothing again.
+        check("chords are hidden by default", !model.showsChords)
+        let charted = Song(title: "Accords")
+        charted.state = .separated
+        context.insert(charted)
+        SeedData.writeSampleChords(seconds: 10, to: charted.folder.chords)
+        model.selection = charted.id
+        model.showsChords = true
+        check("a song with chords is not analyzed again", !model.separation.isFindingChords(charted))
+        let read = ChordRules.load(from: charted.folder.chords).map { ChordRules.clean($0) } ?? []
+        check("the chords file is read and named", read.first?.name == "C" && read.dropFirst().first?.name == "G/B")
+        check("the chord playing is found", read.indices.contains(ChordRules.index(at: 3, in: read) ?? -1) && read[ChordRules.index(at: 3, in: read)!].name == "G/B")
+        model.showsChords = false
+        model.selection = nil
+        model.delete(charted)
 
         let stuck = Song(title: "Interrompu")
         stuck.state = .separating
@@ -265,6 +282,21 @@ enum SelfTest {
         check("cancelling keeps the earlier tracks", song.state == .separated && song.stems.count == 6, "\(song.state) \(song.stems.count)")
         let still = kinds.filter { FileManager.default.fileExists(atPath: song.folder.stem($0).path) }
         check("the earlier track files are still there", still.count == kinds.count)
+
+        // Chords from the tracks without vocals and drums (lv-chordia, on the CPU).
+        try? FileManager.default.removeItem(at: song.folder.chords)
+        let chordsStarted = Date.now
+        model.separation.findChords(song)
+        check("finding the chords starts", model.separation.isFindingChords(song))
+        while model.separation.isFindingChords(song), Date.now.timeIntervalSince(chordsStarted) < 600 {
+            try? await Task.sleep(for: .seconds(1))
+        }
+        let found = ChordRules.load(from: song.folder.chords) ?? []
+        check("the chords are found", !found.isEmpty, model.separation.chordErrors[song.id] ?? "no file")
+        check("the chords are in order", zip(found, found.dropFirst()).allSatisfy { $0.start <= $1.start && $0.end <= $1.start + 0.01 })
+        check("the chords cover the song", abs((found.last?.end ?? 0) - song.duration) < 2, "\(found.last?.end ?? 0) of \(song.duration)")
+        let named = ChordRules.clean(found).compactMap(\.name)
+        print("INFO chords took \(Int(Date.now.timeIntervalSince(chordsStarted))) s: \(named.prefix(16).joined(separator: " "))")
         model.delete(song)
     }
 

@@ -52,6 +52,17 @@ enum SeedData {
         }
     }
 
+    /// A chord progression over the whole song, two seconds a chord, with a slash chord and a 7th.
+    static func writeSampleChords(seconds: Double, to url: URL) {
+        let progression = ["C:maj", "G:maj/3", "A:min", "F:maj", "C:maj", "G:7", "C:maj", "N"]
+        let step = 2.0
+        let spans = stride(from: 0.0, to: seconds, by: step).enumerated().map { index, start in
+            ChordSpan(start: start, end: min(start + step, seconds), chord: progression[index % progression.count])
+        }
+        try? FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
+        try? ChordRules.save(spans, to: url)
+    }
+
     static func insertIfRequested(into model: AppModel) {
         guard ProcessInfo.processInfo.environment["APP_SEED"] == "1" else { return }
         guard Store.isOverridden else {
@@ -94,6 +105,7 @@ enum SeedData {
                     if preset == .standard && (kind == .drums || kind == .other) { stem.isMuted = true }
                     writeSampleTrack(kind, seconds: sample.seconds, to: song.folder.stem(kind))
                 }
+                writeSampleChords(seconds: sample.seconds, to: song.folder.chords)
             }
         }
         try? context.save()
@@ -103,6 +115,8 @@ enum SeedData {
         context.insert(practice)
         practice.songs = fetched.filter { ["Bohemian Rhapsody", "Take Five"].contains($0.title) }
         try? context.save()
+        // APP_SEED_CHORDS=on shows the chord lane.
+        if ProcessInfo.processInfo.environment["APP_SEED_CHORDS"] == "on" { model.showsChords = true }
         // APP_SEED_DRUMS=open or folded shows the drum parts or folds them, whatever the Mac remembers.
         switch ProcessInfo.processInfo.environment["APP_SEED_DRUMS"] {
         case "open": model.drumsExpanded = true

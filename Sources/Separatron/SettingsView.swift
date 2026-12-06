@@ -174,6 +174,7 @@ struct StorageSettings: View {
 }
 
 struct GeneralSettings: View {
+    @Environment(AppModel.self) private var model
     @AppStorage("confirmDelete") private var confirmDelete = true
     @AppStorage("defaultPreset") private var defaultPreset = SeparationPreset.standard
     @AppStorage("exportFormat") private var exportFormat = ExportFormat.wav
@@ -212,6 +213,14 @@ struct GeneralSettings: View {
             Text("Separation")
         } footer: {
             Text(defaultPreset.summary)
+                .foregroundStyle(.secondary)
+        }
+        Section {
+            Toggle("Show the chords under the tracks", isOn: Binding(get: { model.showsChords }, set: { model.showsChords = $0 }))
+        } header: {
+            Text("Chords")
+        } footer: {
+            Text("Found on your Mac in the tracks without vocals and drums, after each separation. Also in View > Show Chords (⇧⌘K).")
                 .foregroundStyle(.secondary)
         }
         Section("Export") {

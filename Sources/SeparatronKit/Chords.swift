@@ -1,0 +1,193 @@
+import Foundation
+
+/// One chord of a song, from `start` to `end` in seconds. `chord` is in
+/// Harte notation as the chord model writes it: "C:maj", "A:min7", "G:maj/3",
+/// or "N" when no chord plays.
+public struct ChordSpan: Codable, Sendable, Equatable {
+    public var start: Double
+    public var end: Double
+    public var chord: String
+
+    public init(start: Double, end: Double, chord: String) {
+        self.start = start
+        self.end = end
+        self.chord = chord
+    }
+
+    /// The chord as musicians write it ("Am7", "G/B"), nil when no chord plays.
+    public var name: String? { ChordRules.display(chord) }
+}
+
+/// Reading, cleaning, and finding the chords of a song.
+public enum ChordRules {
+    /// Chords shorter than this are folded into the one before (or after).
+    public static let shortest = 0.3
+
+    /// Tracks the chords are found in: everything but vocals and drums.
+    /// The bass helps with roots and inversions; drums and vocals only add noise.
+    public static func harmonicKinds(_ kinds: [StemKind]) -> [StemKind] {
+        kinds.filter { kind in
+            switch kind {
+            case .vocals, .leadVocals, .backingVocals, .drums: false
+            default: !kind.isDrumPart
+            }
+        }
+    }
+
+    // MARK: Names
+
+    private static let sharps = ["C", "C♯", "D", "D♯", "E", "F", "F♯", "G", "G♯", "A", "A♯", "B"]
+    private static let flats = ["C", "D♭", "D", "E♭", "E", "F", "G♭", "G", "A♭", "A", "B♭", "B"]
+    private static let naturals: [Character: Int] = ["C": 0, "D": 2, "E": 4, "F": 5, "G": 7, "A": 9, "B": 11]
+    private static let degrees: [Int: Int] = [1: 0, 2: 2, 3: 4, 4: 5, 5: 7, 6: 9, 7: 11, 9: 2, 11: 5, 13: 9]
+    private static let qualities: [String: String] = [
+        "maj": "", "min": "m", "7": "7", "maj7": "maj7", "min7": "m7", "dim": "dim", "aug": "aug",
+        "dim7": "dim7", "hdim7": "m7♭5", "minmaj7": "m(maj7)", "maj6": "6", "min6": "m6",
+        "9": "9", "maj9": "maj9", "min9": "m9", "11": "11", "13": "13",
+        "sus2": "sus2", "sus4": "sus4", "1": "", "5": "5",
+    ]
+
+    /// "C:maj" → "C", "A:min7" → "Am7", "Bb:maj/3" → "B♭/D", "N" → nil.
+    public static func display(_ harte: String) -> String? {
+        let text = harte.trimmingCharacters(in: .whitespaces)
+        guard !text.isEmpty, text != "N", text != "X" else { return nil }
+        let (main, bass) = split(text, at: "/")
+        let (rootText, qualityText) = split(main, at: ":")
+        guard let root = pitch(of: rootText) else { return text }
+        let useFlats = rootText.contains("b") || rootText == "F"
+        let names = useFlats ? flats : sharps
+        let quality = qualityText ?? "maj"
+        let suffix = qualities[quality] ?? quality
+        var name = names[root] + suffix
+        if let bass, let interval = semitones(of: bass) {
+            let note = names[(root + interval) % 12]
+            if interval != 0 { name += "/" + note }
+        }
+        return name
+    }
+
+    private static func split(_ text: String, at separator: Character) -> (String, String?) {
+        guard let index = text.firstIndex(of: separator) else { return (text, nil) }
+        return (String(text[..<index]), String(text[text.index(after: index)...]))
+    }
+
+    /// 0...11 for "C", "F#", "Bb".
+    private static func pitch(of root: String) -> Int? {
+        guard let letter = root.first, let base = naturals[letter] else { return nil }
+        let shift = root.dropFirst().reduce(0) { $0 + ($1 == "#" ? 1 : $1 == "b" ? -1 : 0) }
+        return ((base + shift) % 12 + 12) % 12
+    }
+
+    /// Semitones above the root for a degree: "3" → 4, "b7" → 10.
+    private static func semitones(of degree: String) -> Int? {
+        let shift = degree.reduce(0) { $0 + ($1 == "#" ? 1 : $1 == "b" ? -1 : 0) }
+        guard let number = Int(degree.filter(\.isNumber)), let base = degrees[number] else { return nil }
+        return ((base + shift) % 12 + 12) % 12
+    }
+
+    // MARK: Cleaning
+
+    /// In order, no flicker: chords shorter than `shortest` join their
+    /// neighbor, and the same chord twice in a row becomes one.
+    public static func clean(_ spans: [ChordSpan], shortest: Double = shortest) -> [ChordSpan] {
+        let sorted = spans.filter { $0.end > $0.start }.sorted { $0.start < $1.start }
+        var kept: [ChordSpan] = []
+        var carry: Double?
+        for var span in sorted {
+            if let start = carry {
+                span.start = start
+                carry = nil
+            }
+            if span.end - span.start < shortest {
+                if kept.isEmpty { carry = span.start } else { kept[kept.count - 1].end = span.end }
+                continue
+            }
+            kept.append(span)
+        }
+        if let start = carry, !kept.isEmpty { kept[kept.count - 1].end = max(kept[kept.count - 1].end, start) }
+        var merged: [ChordSpan] = []
+        for span in kept {
+            if let last = merged.last, last.name == span.name {
+                merged[merged.count - 1].end = span.end
+            } else {
+                merged.append(span)
+            }
+        }
+        return merged
+    }
+
+    // MARK: Finding
+
+    /// Index of the chord playing at `time`, nil in a gap or outside the song.
+    public static func index(at time: Double, in spans: [ChordSpan]) -> Int? {
+        var low = 0, high = spans.count - 1
+        while low <= high {
+            let middle = (low + high) / 2
+            let span = spans[middle]
+            if time < span.start { high = middle - 1 } else if time >= span.end { low = middle + 1 } else { return middle }
+        }
+        return nil
+    }
+
+    /// The next real chord (not "N") that starts after `time`.
+    public static func next(after time: Double, in spans: [ChordSpan]) -> ChordSpan? {
+        spans.first { $0.start > time && $0.name != nil }
+    }
+
+    // MARK: File
+
+    public static func load(from url: URL) -> [ChordSpan]? {
+        guard let data = try? Data(contentsOf: url) else { return nil }
+        return try? JSONDecoder().decode([ChordSpan].self, from: data)
+    }
+
+    public static func save(_ spans: [ChordSpan], to url: URL) throws {
+        try JSONEncoder().encode(spans).write(to: url, options: .atomic)
+    }
+}
+
+/// Where the chord boxes go across the lane. Lined up with the waveforms
+/// when the view is zoomed in enough to read every chord; otherwise its own,
+/// readable scale that scrolls with the playhead, a quarter in from the left.
+public struct ChordScale: Equatable, Sendable {
+    /// Time at x = 0, and points per second.
+    public var start: Double
+    public var pointsPerSecond: Double
+    /// True when the boxes line up with the waveforms above.
+    public var followsTimeline: Bool
+
+    /// A typical chord gets at least `minimumBox` points.
+    public init(spans: [ChordSpan], window: TimelineWindow, duration: Double, position: Double,
+                width: Double, minimumBox: Double = 44) {
+        let visible = window.length(duration: duration)
+        let timeline = visible > 0 && width > 0 ? width / visible : 0
+        let lengths = spans.filter { $0.name != nil }.map { $0.end - $0.start }.sorted()
+        let typical = lengths.isEmpty ? 2 : max(lengths[lengths.count / 2], 0.5)
+        let readable = minimumBox / typical
+        if timeline >= readable {
+            start = window.start
+            pointsPerSecond = timeline
+            followsTimeline = true
+        } else {
+            pointsPerSecond = readable
+            start = position - width / 4 / readable
+            followsTimeline = false
+        }
+    }
+
+    public func x(of time: Double) -> Double { (time - start) * pointsPerSecond }
+    public func time(atX x: Double) -> Double { start + x / max(pointsPerSecond, 0.0001) }
+}
+
+/// What the app sends to `separatron_chords.py` (as JSON on stdin).
+public struct ChordJob: Codable, Sendable, Equatable {
+    /// Audio files mixed together before the chords are found.
+    public var inputs: [String]
+    /// Where the chords are written, as [ChordSpan] JSON.
+    public var output: String
+
+    public init(inputs: [URL], output: URL) {
+        self.inputs = inputs.map(\.path)
+        self.output = output.path
+    }
+}

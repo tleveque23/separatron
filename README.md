@@ -16,7 +16,8 @@ The app is in English and French. It follows the system language, and you can ch
 - **Library**: import audio files (MP3, WAV, AIFF, M4A, FLAC, CAF) from the menu or by dragging them into the window. A sheet asks for the title, the artist (with the library's artists suggested as you type), and the separation preset, then the separation starts. Edit a song's title and artist (Edit Song, with the library's artists suggested as you type), edit notes in the inspector, search, and delete (with undo).
 - **Playlists**: make your own lists in the sidebar, and add songs from a song's menu, by dragging them onto a list, or with the + button of a list, which offers the library songs not in it yet. A song can be in several lists; taking it out of a list keeps it in the library.
 - **Separation** with three presets, chosen at import, one song at a time, with progress for each step and cancel. Separate a song again with another preset from the toolbar.
-- **Multitrack player**, in sync, with the play bar above the tracks: volume, pan, and an on/off switch (M) for each track, all tracks on or off in one click, loop, seeking, and playback speed from 50 % to 150 % with the same pitch. Double-click the pan slider to center it. The drum parts (kick, snare…) fold under one Drums row with its own switch.
+- **Multitrack player**, in sync, with the play bar above the tracks: volume, pan, an on/off switch (M) and a solo button (S) for each track, all tracks on or off in one click, a master volume under the speaker button, loop, seeking, and playback speed from 50 % to 150 % with the same pitch. Double-click the pan slider to center it. The drum parts (kick, snare…) fold under one Drums row with its own switch.
+- **Chords** under the tracks, as the song plays (View > Show Chords, or Settings > General): the chord playing, the next one, and a lane of chords you can click to jump to. They are found on your Mac by [lv-chordia](https://github.com/openmirlab/lv-chordia) in the tracks without vocals and drums, after each separation (a few seconds a song).
 - **Waveforms** for each track, with zoom (pinch or ⌘+/⌘-) and scrolling.
 - **Export** the tracks one by one, or the mix as you hear it, as 24-bit WAV, FLAC, or AAC.
 - **Settings**: language, default preset, export format, engine status, downloaded models and the space they use, accent color.
@@ -90,11 +91,15 @@ The scheme turns off Metal API validation: it stops PyTorch on the GPU.
 | Slower / faster / normal speed | ⌘[ / ⌘] / ⌥⌘0 |
 | Previous / next track | ⌥↑ / ⌥↓ |
 | Turn the chosen track on or off | M |
+| Solo the chosen track (again for all) | S |
+| Louder / softer | ⌘↑ / ⌘↓ |
 | Turn all tracks off | ⌥⇧⌘M |
 | Turn all tracks on | ⇧⌘M |
 | Show / hide the drum tracks | ⇧⌘D |
 | Turn the drum tracks on or off | ⌥⇧⌘D |
 | Zoom in / out / whole song | ⌘+ / ⌘- / ⌘0 |
+| Show / hide the chords | ⇧⌘K |
+| Find the chords again | ⌥⌘K |
 | Show inspector | ⌥⌘I |
 
 ## Where the data lives
@@ -134,4 +139,4 @@ Tests, the self-test, and screenshots never touch the real library.
 
 ## Model licenses
 
-Separatron builds on audio-separator and Demucs (MIT license). Some community models, such as the RoFormer and DrumSep models from Ultimate Vocal Remover, have their own terms: check them before any use other than personal.
+Separatron builds on audio-separator, Demucs, and lv-chordia (MIT license). Some community models, such as the RoFormer and DrumSep models from Ultimate Vocal Remover, have their own terms: check them before any use other than personal.

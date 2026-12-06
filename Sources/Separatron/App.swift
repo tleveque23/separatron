@@ -187,8 +187,17 @@ struct SeparatronApp: App {
                 }
                 .keyboardShortcut(".")
                 .disabled(!(model.selectedSong.map { model.separation.isBusy(with: $0) } ?? false))
+                Divider()
+                Button("Find Chords Again") {
+                    if let song = model.selectedSong { model.separation.findChords(song) }
+                }
+                .keyboardShortcut("k", modifiers: [.command, .option])
+                .disabled(!(model.selectedSong.map { $0.state == .separated && !model.separation.isFindingChords($0) && !model.separation.isBusy(with: $0) } ?? false))
             }
             CommandGroup(after: .toolbar) {
+                Toggle("Show Chords", isOn: Binding(get: { model.showsChords }, set: { model.showsChords = $0 }))
+                    .keyboardShortcut("k", modifiers: [.command, .shift])
+                Divider()
                 Button("Zoom In") { model.zoom(by: 2) }
                     .keyboardShortcut("+")
                     .disabled(!model.player.hasTracks)

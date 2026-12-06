@@ -47,8 +47,12 @@ final class EngineRuntime {
     }
     private var python: URL { venv.appending(path: "bin/python") }
 
-    /// Packages the worker needs. audioread is missing from audio-separator's own list.
-    private static let packages = ["audio-separator[cpu]", "audioread"]
+    /// Packages the workers need. audioread is missing from audio-separator's own list.
+    /// lv-chordia finds the chords (MIT, Jiang et al., ISMIR 2019), pinned to a tested commit.
+    private static let packages = [
+        "audio-separator[cpu]", "audioread",
+        "lv-chordia @ git+https://github.com/openmirlab/lv-chordia.git@91f77c5f829cf5839b7a28af84728153eebd7a53",
+    ]
 
     /// GUI apps start without the Homebrew folders in PATH.
     private static let searchPath = ["/opt/homebrew/bin", "/usr/local/bin", NSHomeDirectory() + "/.local/bin", NSHomeDirectory() + "/.cargo/bin", "/usr/bin", "/bin"]
@@ -85,23 +89,27 @@ final class EngineRuntime {
         // the check and leave the engine shown as missing.
         let python = python, environment = environment
         let result = try? await Task {
-            try await ProcessRunner.run(python, ["-c", "import audio_separator.separator, audioread"], environment: environment)
+            try await ProcessRunner.run(python, ["-c", "import audio_separator.separator, audioread, lv_chordia"], environment: environment)
         }.value
         status = result?.status == 0 ? .ready : .missing
         return status == .ready
     }
 
     /// Creates the Python environment with uv and installs the packages (about 1 GB).
+    /// An existing environment first only gets what it lacks (lv-chordia, added later).
     func install() async throws {
         status = .installing
         do {
             guard let uv = Self.tool("uv") else { throw Failure.toolMissing("uv", install: "brew install uv") }
+            let add = ["pip", "install", "--python", python.path] + Self.packages
+            if FileManager.default.isExecutableFile(atPath: python.path),
+               (try? await ProcessRunner.run(uv, add, environment: environment))?.status == 0, await check() {
+                return
+            }
+            status = .installing
             try? FileManager.default.removeItem(at: venv)
             try FileManager.default.createDirectory(at: Self.root, withIntermediateDirectories: true)
-            for arguments in [
-                ["venv", "--python", "3.12", venv.path],
-                ["pip", "install", "--python", python.path] + Self.packages,
-            ] {
+            for arguments in [["venv", "--python", "3.12", venv.path], add] {
                 let result = try await ProcessRunner.run(uv, arguments, environment: environment)
                 guard result.status == 0 else { throw Failure.installFailed(String(result.errorTail.suffix(600))) }
             }
@@ -118,8 +126,16 @@ final class EngineRuntime {
     /// Runs one separation job. Calls `onEvent` on the main actor for each event,
     /// in order. Cancelling the task stops the worker.
     func runWorker(_ job: WorkerJob, onEvent: (WorkerEvent) -> Void) async throws -> ProcessRunner.Result {
-        guard let script = Bundle.main.url(forResource: "separatron_worker", withExtension: "py") else { throw Failure.workerMissing }
-        let input = try JSONEncoder().encode(job)
+        try await run(script: "separatron_worker", input: JSONEncoder().encode(job), onEvent: onEvent)
+    }
+
+    /// Finds the chords of a song (separatron_chords.py). Same events as a separation.
+    func runChords(_ job: ChordJob, onEvent: (WorkerEvent) -> Void) async throws -> ProcessRunner.Result {
+        try await run(script: "separatron_chords", input: JSONEncoder().encode(job), onEvent: onEvent)
+    }
+
+    private func run(script name: String, input: Data, onEvent: (WorkerEvent) -> Void) async throws -> ProcessRunner.Result {
+        guard let script = Bundle.main.url(forResource: name, withExtension: "py") else { throw Failure.workerMissing }
         let (lines, sink) = AsyncStream.makeStream(of: String.self)
         let python = python
         let environment = environment
