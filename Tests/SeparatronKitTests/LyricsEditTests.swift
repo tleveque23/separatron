@@ -391,3 +391,29 @@ func typedChordNames(_ typed: String, expected: String) {
     #expect(result[2].start == lines[1].end && result[2].end == lines[1].end)
     #expect(LyricsLayout.paragraphs(from: "Je rentre\nPis", in: lines) == lines)
 }
+
+@Test func withACapoTheEditorShowsTheShapes() {
+    let (lyrics, chords) = sample()
+    let draft = LyricsDraft(lyrics: lyrics, chords: chords, capo: 2)
+    #expect(draft.intro.map(\.name) == ["E♭"])
+    #expect(draft.lines[0].chords.map(\.name) == ["F", "Dm"])
+    #expect(draft.lines[0].trailing.map(\.name) == ["G"])
+    #expect(draft.lines[1].chords.map(\.name) == ["B♭"])
+    // Nothing changed: the chords are saved as they were, spelled the same.
+    #expect(!draft.isChanged)
+    #expect(LyricsEdit.chords(draft) == chords)
+}
+
+@Test func withACapoATypedChordIsSavedAsItSounds() {
+    let (lyrics, chords) = sample()
+    var draft = LyricsDraft(lyrics: lyrics, chords: chords, capo: 2)
+    // The shape Dm becomes Em7: played with the capo on 2, it sounds G♭m7 (the song is in F, with flats).
+    draft.lines[0].chords[1].name = "Em7"
+    draft.lines[0].chords.append(DraftChord(name: "C", word: 3))
+    let saved = LyricsEdit.chords(draft)
+    #expect(saved.first { $0.start == 14 }?.chord == "Gb:min7")
+    #expect(saved.contains { $0.chord == "D:maj" })
+    // The chords not touched keep their names.
+    #expect(saved.first { $0.start == 2 }?.chord == "F:maj")
+    #expect(saved.first { $0.start == 19.8 }?.chord == "C:maj")
+}

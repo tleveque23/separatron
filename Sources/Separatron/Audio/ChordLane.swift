@@ -51,8 +51,8 @@ struct ChordLane: View {
             .padding(.vertical, Space.sm)
         }
         .background(isEmbedded ? AnyShapeStyle(.clear) : AnyShapeStyle(.bar))
-        .task(id: "\(song.id.hashValue) \(queue.chordsVersion)") {
-            spans = ChordRules.load(from: song.folder.chords).map { ChordRules.clean($0) }
+        .task(id: "\(song.id.hashValue) \(queue.chordsVersion) \(song.capo)") {
+            spans = song.shownChords()
             labelWidths = (spans ?? []).map { Self.labelWidth($0.name ?? "") }
             model.findChordsIfNeeded(song)
         }

@@ -202,6 +202,17 @@ struct SeparatronApp: App {
                 .keyboardShortcut("l", modifiers: [.command, .option])
                 .disabled(model.isEditingLyrics || !(model.selectedSong.map { $0.state == .separated && !model.separation.isFindingLyrics($0) && !model.separation.isBusy(with: $0) } ?? false))
                 Divider()
+                Menu("Capo") {
+                    CapoPicker(song: model.selectedSong)
+                }
+                .disabled(!model.canSetCapo(model.selectedSong))
+                Button("Raise Capo") { model.moveCapo(by: 1) }
+                    .keyboardShortcut(.upArrow, modifiers: [.command, .option])
+                    .disabled(!model.canMoveCapo(by: 1))
+                Button("Lower Capo") { model.moveCapo(by: -1) }
+                    .keyboardShortcut(.downArrow, modifiers: [.command, .option])
+                    .disabled(!model.canMoveCapo(by: -1))
+                Divider()
                 Button("Edit Lyrics and Chords") { model.startEditingLyrics() }
                     .keyboardShortcut("e", modifiers: [.command, .option])
                     .disabled(!model.canEditLyrics(model.selectedSong))

@@ -59,14 +59,15 @@ enum LyricsPDF {
         }
     }
 
-    /// The PDF of these lyrics, on the Mac's paper size.
-    static func make(title: String, artist: String, lines: [LyricLine], chords: [ChordSpan], options: LyricsPDFOptions,
+    /// The PDF of these lyrics, on the Mac's paper size. `chords` as they sound:
+    /// with a capo, they are printed as the shapes played, and the capo under the title.
+    static func make(title: String, artist: String, lines: [LyricLine], chords: [ChordSpan], capo: Int = 0, options: LyricsPDFOptions,
                      paper: CGSize = NSPrintInfo.shared.paperSize) -> Document {
         let fonts = Fonts(options)
         let size = CGFloat(options.fontSize)
         let columns = max(options.columns, 1)
         let width = (paper.width - margin * 2 - columnGap * CGFloat(columns - 1)) / CGFloat(columns)
-        let blocks = LyricsSheet.blocks(lines: lines, chords: chords)
+        let blocks = LyricsSheet.blocks(lines: lines, chords: ChordRules.shapes(chords, capo: capo))
         let laid = blocks.map { layout($0, width: width, fonts: fonts) }
 
         // The title and the artist over the first page; the page numbers under every page.
@@ -74,7 +75,11 @@ enum LyricsPDF {
                                                                          .foregroundColor: NSColor.black])
         let artistText = NSAttributedString(string: artist, attributes: [.font: NSFont.systemFont(ofSize: max(size * 1.1, 11)),
                                                                            .foregroundColor: NSColor.black])
-        let header = titleText.size().height + (artist.isEmpty ? 0 : artistText.size().height) + size * 1.5
+        let capoText = NSAttributedString(string: String(localized: "Capo \(capo)"),
+                                          attributes: [.font: NSFont.systemFont(ofSize: max(size * 1.1, 11), weight: .bold),
+                                                       .foregroundColor: NSColor.black])
+        let header = titleText.size().height + (artist.isEmpty ? 0 : artistText.size().height)
+            + (capo == 0 ? 0 : capoText.size().height) + size * 1.5
         let footerFont = NSFont.systemFont(ofSize: max(size * 0.8, 9))
         let footer = ceil(NSLayoutManager().defaultLineHeight(for: footerFont)) + size
         let top = CGFloat(options.topMargin), bottom = CGFloat(options.bottomMargin)
@@ -100,7 +105,12 @@ enum LyricsPDF {
             var first = top
             if number == 0 {
                 titleText.draw(at: CGPoint(x: margin, y: top))
-                if !artist.isEmpty { artistText.draw(at: CGPoint(x: margin, y: top + titleText.size().height)) }
+                var y = top + titleText.size().height
+                if !artist.isEmpty {
+                    artistText.draw(at: CGPoint(x: margin, y: y))
+                    y += artistText.size().height
+                }
+                if capo != 0 { capoText.draw(at: CGPoint(x: margin, y: y)) }
                 first += header
             }
             for (index, blocksInColumn) in page.enumerated() {

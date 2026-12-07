@@ -160,6 +160,8 @@ enum SeedData {
             model.selection = song.id
             // A chosen track, to show its highlight.
             model.selectedStem = song.orderedStems.dropFirst(2).first?.kind
+            // APP_SEED_CAPO=<fret> puts a capo on that song.
+            if let fret = ProcessInfo.processInfo.environment["APP_SEED_CAPO"].flatMap(Int.init) { model.setCapo(fret, of: song) }
             // APP_SEED_POSITION=<seconds> moves the playhead once the song is loaded.
             if let seconds = ProcessInfo.processInfo.environment["APP_SEED_POSITION"].flatMap(Double.init) {
                 Task {
