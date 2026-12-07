@@ -144,14 +144,22 @@ struct LyricLineLayout: Layout {
 struct LyricLineField: NSViewRepresentable {
     let text: String
     let label: String
-    /// True to take the keyboard (a line just inserted).
+    /// True to take the keyboard (a line just inserted, cut, or joined).
     let wantsFocus: Bool
+    /// Where the caret goes then (UTF-16), nil at the end.
+    var focusCaret: Int?
     let onFocus: () -> Void
     let onType: (String) -> Void
     let onBlur: () -> Void
     let onCancel: () -> Void
     let onInsertLine: () -> Void
     let onDeleteLine: () -> Void
+    /// Return: the text as typed, and the caret (UTF-16) where it is cut.
+    let onSplit: (String, Int) -> Void
+    /// Delete at the start: this line goes to the end of the one above.
+    let onJoinAbove: () -> Void
+    /// Forward Delete at the end: the line below comes to the end of this one.
+    let onJoinBelow: () -> Void
 
     func makeNSView(context: Context) -> LyricLineTextView {
         let view = LyricLineTextView(usingTextLayoutManager: false)
@@ -185,7 +193,7 @@ struct LyricLineField: NSViewRepresentable {
         if !view.isFocused, view.string != text {
             view.textStorage?.setAttributedString(NSAttributedString(string: text, attributes: LyricLineText.attributes))
         }
-        if wantsFocus, !view.isFocused { view.takeFocus() }
+        if wantsFocus, !view.isFocused { view.takeFocus(at: focusCaret) }
     }
 
     func sizeThatFits(_ proposal: ProposedViewSize, nsView: LyricLineTextView, context: Context) -> CGSize? {
@@ -207,7 +215,17 @@ struct LyricLineField: NSViewRepresentable {
 
         func textView(_ view: NSTextView, doCommandBy selector: Selector) -> Bool {
             switch selector {
-            case #selector(NSResponder.insertNewline(_:)), #selector(NSResponder.insertTab(_:)):
+            case #selector(NSResponder.insertNewline(_:)):
+                parent.onSplit(view.string, view.selectedRange().location)
+                return true
+            case #selector(NSResponder.deleteBackward(_:)) where view.selectedRange() == NSRange(location: 0, length: 0):
+                parent.onJoinAbove()
+                return true
+            case #selector(NSResponder.deleteForward(_:))
+                where view.selectedRange() == NSRange(location: (view.string as NSString).length, length: 0):
+                parent.onJoinBelow()
+                return true
+            case #selector(NSResponder.insertTab(_:)):
                 view.window?.makeFirstResponder(nil)
                 return true
             case #selector(NSResponder.cancelOperation(_:)):
@@ -240,6 +258,7 @@ final class LyricLineTextView: NSTextView {
     var onFocus: (() -> Void)?
     var onBlur: (() -> Void)?
     private var focusPending = false
+    private var focusCaret: Int?
     /// The lines on screen, so the one taking the keyboard can quiet the others.
     private static let onScreen = NSHashTable<LyricLineTextView>.weakObjects()
 
@@ -276,9 +295,10 @@ final class LyricLineTextView: NSTextView {
         for indicator in subviews.compactMap({ $0 as? NSTextInsertionIndicator }) { indicator.displayMode = .hidden }
     }
 
-    /// Takes the keyboard once it is in a window, with the caret at the end.
-    func takeFocus() {
+    /// Takes the keyboard once it is in a window, with the caret there (UTF-16), or at the end.
+    func takeFocus(at caret: Int? = nil) {
         focusPending = true
+        focusCaret = caret
         DispatchQueue.main.async { [weak self] in self?.focusIfPending() }
     }
 
@@ -292,6 +312,7 @@ final class LyricLineTextView: NSTextView {
         guard focusPending, let window else { return }
         focusPending = false
         window.makeFirstResponder(self)
-        setSelectedRange(NSRange(location: (string as NSString).length, length: 0))
+        let length = (string as NSString).length
+        setSelectedRange(NSRange(location: min(focusCaret ?? length, length), length: 0))
     }
 }

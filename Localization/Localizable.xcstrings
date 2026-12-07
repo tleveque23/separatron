@@ -609,6 +609,16 @@
         }
       }
     },
+    "Chord Positions Only" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Position des accords seulement"
+          }
+        }
+      }
+    },
     "Chords" : {
       "localizations" : {
         "fr" : {
@@ -639,12 +649,12 @@
         }
       }
     },
-    "Click a chord to change it, drag it to move it, or click + to add one. Click a line to edit its words." : {
+    "Click a chord to change it, drag it to move it, or click + to add one. Click a line to edit its words: Return cuts it in two, Delete at its start joins it to the line above." : {
       "localizations" : {
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cliquez sur un accord pour le changer, faites-le glisser pour le déplacer, ou cliquez sur + pour en ajouter un. Cliquez sur une ligne pour modifier ses mots."
+            "value" : "Cliquez sur un accord pour le changer, faites-le glisser pour le déplacer, ou cliquez sur + pour en ajouter un. Cliquez sur une ligne pour modifier ses mots : Retour la coupe en deux, Supprimer à son début la joint à la ligne du dessus."
           }
         }
       }
@@ -839,16 +849,6 @@
         }
       }
     },
-    "Dismiss" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Fermer"
-          }
-        }
-      }
-    },
     "Done" : {
       "localizations" : {
         "fr" : {
@@ -979,16 +979,6 @@
         }
       }
     },
-    "Edit Again" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Modifier de nouveau"
-          }
-        }
-      }
-    },
     "Edit Lyrics and Chords" : {
       "localizations" : {
         "fr" : {
@@ -1055,16 +1045,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tous les morceaux y sont déjà"
-          }
-        }
-      }
-    },
-    "Every change to its lyrics and chords is lost: they come back as they were found." : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Toutes les modifications de ses paroles et de ses accords sont perdues : ils reviennent tels qu’ils ont été trouvés."
           }
         }
       }
@@ -1599,16 +1579,6 @@
         }
       }
     },
-    "Lining the corrected lyrics up with the vocals…" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Alignement des paroles corrigées sur la voix…"
-          }
-        }
-      }
-    },
     "Lining the lyrics up with the vocals…" : {
       "localizations" : {
         "fr" : {
@@ -2059,12 +2029,32 @@
         }
       }
     },
+    "Only the chords were changed. They come back where they were found, and your changes are lost." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seuls les accords ont été modifiés. Ils reviennent là où ils avaient été trouvés, et vos modifications sont perdues."
+          }
+        }
+      }
+    },
     "Only the title and the artist are sent to lrclib.net. Songs it doesn’t know are heard in the vocals on your Mac." : {
       "localizations" : {
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Seuls le titre et l’artiste sont envoyés à lrclib.net. Les morceaux qu’il ne connaît pas sont écoutés dans la voix, sur votre Mac."
+          }
+        }
+      }
+    },
+    "Only the words were changed. They come back as they were found, and your changes are lost." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seules les paroles ont été modifiées. Elles reviennent telles qu’elles avaient été trouvées, et vos modifications sont perdues."
           }
         }
       }
@@ -2315,6 +2305,16 @@
         }
       }
     },
+    "Put back the words as they were found, the chords where they were found, or both. The changes you revert are lost." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remettez les paroles telles qu’elles avaient été trouvées, les accords là où ils avaient été trouvés, ou les deux. Les modifications annulées sont perdues."
+          }
+        }
+      }
+    },
     "Python, PyTorch, and audio-separator (about 1 GB), installed with uv." : {
       "localizations" : {
         "fr" : {
@@ -2415,16 +2415,6 @@
         }
       }
     },
-    "Revert" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Revenir"
-          }
-        }
-      }
-    },
     "Revert to Original Lyrics and Chords…" : {
       "localizations" : {
         "fr" : {
@@ -2451,16 +2441,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Revenir aux paroles et aux accords tels qu’ils ont été trouvés (⇧⌥⌘E)"
-          }
-        }
-      }
-    },
-    "Revert to the original lyrics and chords of “%@”?" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Revenir aux paroles et aux accords d’origine de « %@ » ?"
           }
         }
       }
@@ -2957,16 +2937,6 @@
         }
       }
     },
-    "The corrected lyrics can’t be lined up with the vocals." : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Les paroles corrigées ne peuvent pas être alignées sur la voix."
-          }
-        }
-      }
-    },
     "The engine installation failed.\n%@" : {
       "localizations" : {
         "fr" : {
@@ -3407,16 +3377,6 @@
         }
       }
     },
-    "Waiting to save the corrected lyrics…" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "En attente pour enregistrer les paroles corrigées…"
-          }
-        }
-      }
-    },
     "Waveform" : {
       "localizations" : {
         "fr" : {
@@ -3433,6 +3393,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Forme d’onde %@"
+          }
+        }
+      }
+    },
+    "What do you want to revert in “%@”?" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Que voulez-vous rétablir dans « %@ » ?"
+          }
+        }
+      }
+    },
+    "Words Only" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paroles seulement"
+          }
+        }
+      }
+    },
+    "Words and Chords" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paroles et accords"
           }
         }
       }

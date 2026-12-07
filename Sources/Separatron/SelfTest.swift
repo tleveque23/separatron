@@ -306,6 +306,63 @@ enum SelfTest {
         check("Cancel in that question goes back to the edit", model.selection == edited.id && model.isEditingLyrics)
         model.cancelLyricsEdit()
         check("Cancel leaves the files alone", (try? Data(contentsOf: edited.folder.chords)) == foundChords && !model.separation.hasOriginal(edited))
+        // A corrected line with a chord on its new word: saved at once, the other words and chords where they were.
+        let foundLyrics = LyricsFile.load(from: edited.folder.lyrics)
+        model.startEditingLyrics()
+        if var draft = model.lyricsDraft, draft.lines.count > 1 {
+            let places = draft.lines.map { $0.chords.map { [$0.word, $0.letter] } }
+            draft.setText(draft.lines[0].text + " yeah", ofLine: 0)
+            let added = draft.addChord(line: 0, word: draft.lines[0].words.count - 1)
+            draft.rename(added, to: "D/F#")
+            model.lyricsDraft = draft
+            model.saveLyricsEdit()
+            let corrected = LyricsFile.load(from: edited.folder.lyrics)
+            let oldWords = (foundLyrics?.lines ?? []).flatMap(\.words)
+            let newWords = (corrected?.lines ?? []).flatMap(\.words)
+            check("corrected words are saved at once", !model.isEditingLyrics && corrected?.source == .edited
+                  && corrected?.lines.first?.text.hasSuffix("yeah") == true)
+            check("the other words keep their times", newWords.filter { $0.text != "yeah" } == oldWords)
+            let saved = ChordRules.load(from: edited.folder.chords) ?? []
+            let yeah = corrected?.lines.first?.words.last
+            check("the added chord starts on its word", saved.contains { $0.chord == "D:maj/3" && $0.start == yeah?.start })
+            let found = ChordRules.clean(ChordRules.load(from: edited.folder.chordsOriginal) ?? []).filter { $0.name != nil }
+            check("the other chords keep their times", found.allSatisfy { chord in saved.contains { $0.start == chord.start && $0.chord == chord.chord } })
+            model.startEditingLyrics()
+            let again = model.lyricsDraft?.lines.map { $0.chords.filter { $0.name != "D/F♯" }.map { [$0.word, $0.letter] } }
+            check("the chords show where they were", again == places, "\(again ?? []) vs \(places)")
+            model.cancelLyricsEdit()
+            check("both changed parts can be reverted", model.separation.hasOriginal(edited, .words) && model.separation.hasOriginal(edited, .chords))
+            model.revertLyrics(edited, [.words])
+            check("Revert Words Only keeps the chords", LyricsFile.load(from: edited.folder.lyrics) == foundLyrics
+                  && ChordRules.load(from: edited.folder.chords)?.contains { $0.chord == "D:maj/3" } == true
+                  && !model.separation.hasOriginal(edited, .words))
+            model.revertLyrics(edited, [.chords])
+            check("Revert Chords Only puts the chords back", (try? Data(contentsOf: edited.folder.chords)) == foundChords && !model.separation.hasOriginal(edited))
+        } else {
+            check("the sample lyrics have two lines", false)
+        }
+        // Two lines joined, then cut again: the chords never move.
+        model.startEditingLyrics()
+        if var draft = model.lyricsDraft, draft.lines.count > 1 {
+            let texts = draft.lines.map(\.text)
+            let names = draft.lines[0].chords.map(\.name) + draft.lines[0].trailing.map(\.name) + draft.lines[1].chords.map(\.name)
+            let cut = draft.joinLine(1) ?? 0
+            check("Delete at a line's start joins it, its chords with it", draft.lines[0].chords.map(\.name) == names)
+            model.lyricsDraft = draft
+            model.saveLyricsEdit()
+            check("joined lines keep every chord in its place", model.separation.hasOriginal(edited, .words) && !model.separation.hasOriginal(edited, .chords))
+            model.startEditingLyrics()
+            if var joined = model.lyricsDraft {
+                check("joined lines are saved", joined.lines.first?.chords.map(\.name) == names)
+                joined.splitLine(0, text: joined.lines[0].text, at: cut)
+                model.lyricsDraft = joined
+                model.saveLyricsEdit()
+            }
+            check("Return cuts the line again", LyricsFile.load(from: edited.folder.lyrics)?.lines.map(\.text) == texts.filter { !$0.isEmpty }
+                  && (try? Data(contentsOf: edited.folder.chords)) == foundChords)
+            model.revertLyrics(edited)
+            check("Revert puts the words and chords back", LyricsFile.load(from: edited.folder.lyrics) == foundLyrics && !model.separation.hasOriginal(edited))
+        }
         model.selection = nil
         model.detailMode = .tracks
         model.delete(edited)
@@ -404,31 +461,6 @@ enum SelfTest {
             print("INFO alignment took \(Int(Date.now.timeIntervalSince(alignStarted))) s")
             try? FileManager.default.removeItem(at: aligned)
 
-            // A corrected first line, with a chord on its new last word: aligned again, the chord on that word.
-            model.selection = song.id
-            model.startEditingLyrics()
-            if var draft = model.lyricsDraft, !draft.lines.isEmpty {
-                draft.setText(draft.lines[0].text + " yeah", ofLine: 0)
-                let word = draft.lines[0].words.count - 1
-                let added = draft.addChord(line: 0, word: word)
-                draft.rename(added, to: "D/F#")
-                model.lyricsDraft = draft
-                model.saveLyricsEdit()
-                let editStarted = Date.now
-                check("corrected lyrics are aligned again", model.separation.isRealigning(song))
-                while model.separation.isRealigning(song), Date.now.timeIntervalSince(editStarted) < 600 {
-                    try? await Task.sleep(for: .seconds(1))
-                }
-                let corrected = LyricsFile.load(from: song.folder.lyrics)
-                check("the corrected lyrics are saved", corrected?.source == .edited && corrected?.lines.first?.text.hasSuffix("yeah") == true,
-                      model.separation.editErrors[song.id] ?? corrected?.lines.first?.text ?? "no file")
-                let yeah = corrected?.lines.first?.words.last
-                let chord = ChordRules.load(from: song.folder.chords)?.first { $0.chord == "D:maj/3" }
-                check("the added chord starts on its word", chord != nil && chord?.start == yeah?.start, "\(chord?.start ?? -1) vs \(yeah?.start ?? -1)")
-                print("INFO saving corrected lyrics took \(Int(Date.now.timeIntervalSince(editStarted))) s")
-                model.revertLyrics(song)
-                check("Revert to Original puts the lyrics back", LyricsFile.load(from: song.folder.lyrics)?.source == .transcribed)
-            }
             model.selection = nil
         }
         model.delete(song)

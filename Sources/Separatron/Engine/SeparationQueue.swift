@@ -24,8 +24,7 @@ final class SeparationQueue {
     private var task: Task<Void, Never>?
     /// What is found in a separated song after the separation.
     enum Analysis: Sendable, Equatable {
-        /// `realign`: corrected lyrics lined up with the vocals again.
-        case chords, lyrics, realign
+        case chords, lyrics
     }
 
     private struct AnalysisJob: Equatable {
@@ -43,11 +42,6 @@ final class SeparationQueue {
     /// Go up each time a chords or lyrics file is written, so the views read it again.
     private(set) var chordsVersion = 0
     private(set) var lyricsVersion = 0
-    /// Corrected lyrics waiting to be aligned, per song.
-    private var pendingEdits: [PersistentIdentifier: LyricsDraft] = [:]
-    /// Why saving corrected lyrics failed, with the draft to edit again.
-    private(set) var editErrors: [PersistentIdentifier: String] = [:]
-    private(set) var failedEdits: [PersistentIdentifier: LyricsDraft] = [:]
     /// What the lyrics job is doing now, for its progress.
     private(set) var lyricsStage = ""
     /// True when chords are found after each separation (the Show Chords option).
@@ -72,78 +66,75 @@ final class SeparationQueue {
     /// True while the lyrics of the song are waiting or being found.
     func isFindingLyrics(_ song: Song) -> Bool { isAnalyzing(song, .lyrics) }
 
-    /// True while corrected lyrics of the song wait or are aligned.
-    func isRealigning(_ song: Song) -> Bool { isAnalyzing(song, .realign) }
-
     /// True when the lyrics or chords can be edited: both are not being found or saved.
     func canEdit(_ song: Song) -> Bool {
-        song.state == .separated && !isBusy(with: song) && !isFindingLyrics(song) && !isFindingChords(song) && !isRealigning(song)
+        song.state == .separated && !isBusy(with: song) && !isFindingLyrics(song) && !isFindingChords(song)
             && FileManager.default.fileExists(atPath: song.folder.lyrics.path)
     }
 
-    /// True when the lyrics or chords were edited: Revert to Original puts them back.
-    func hasOriginal(_ song: Song) -> Bool {
-        FileManager.default.fileExists(atPath: song.folder.lyricsOriginal.path)
+    /// True when the words or the chords were edited: Revert to Original puts them back.
+    func hasOriginal(_ song: Song, _ part: LyricsPart? = nil) -> Bool {
+        let files = FileManager.default
+        let words = files.fileExists(atPath: song.folder.lyricsOriginal.path)
+        let chords = files.fileExists(atPath: song.folder.chordsOriginal.path)
+        switch part {
+        case .words: return words
+        case .chords: return chords
+        case nil: return words || chords
+        }
     }
 
-    /// Saves an edit. Chords alone are written now; a corrected text is first
-    /// lined up with the vocals again, after the jobs waiting.
+    /// Saves an edit now, without hearing the vocals again: the words keep
+    /// their times (`LyricsEdit.timed`), the chords stay where they are shown
+    /// (`LyricsEdit.chords`). A copy of each file as found is kept first, once.
     func saveEdit(_ draft: LyricsDraft, of song: Song) {
         var draft = draft
         draft.removeEmptyLines()
-        editErrors[song.id] = nil
-        failedEdits[song.id] = nil
-        if draft.isTextChanged {
-            pendingEdits[song.id] = draft
-            analysisWaiting.append(AnalysisJob(kind: .realign, id: song.id))
-            startNext()
-        } else {
-            let lines = LyricsFile.load(from: song.folder.lyrics)?.lines ?? []
-            write(draft, lyrics: nil, timed: lines, of: song)
+        let folder = song.folder
+        let files = FileManager.default
+        if draft.isTextChanged, let found = LyricsFile.load(from: folder.lyrics) {
+            if !files.fileExists(atPath: folder.lyricsOriginal.path) { try? files.copyItem(at: folder.lyrics, to: folder.lyricsOriginal) }
+            try? LyricsFile(source: .edited, language: found.language, lines: draft.timed).save(to: folder.lyrics)
+            lyricsVersion += 1
+        }
+        let chords = LyricsEdit.chords(draft)
+        if chords != draft.original {
+            if !files.fileExists(atPath: folder.chordsOriginal.path) {
+                // No chords before: an empty copy, so Revert takes the chords out.
+                if files.fileExists(atPath: folder.chords.path) {
+                    try? files.copyItem(at: folder.chords, to: folder.chordsOriginal)
+                } else {
+                    try? ChordRules.save([], to: folder.chordsOriginal)
+                }
+            }
+            try? ChordRules.save(chords, to: folder.chords)
+            chordsVersion += 1
         }
     }
 
-    func forgetFailedEdit(_ song: Song) {
-        failedEdits[song.id] = nil
-        editErrors[song.id] = nil
-    }
-
-    /// Puts back the lyrics and chords as they were found, before any edit.
-    func revertToOriginal(_ song: Song) {
+    /// Puts back the words, the chords, or both, as they were found before any edit.
+    func revert(_ parts: [LyricsPart], of song: Song) {
         let folder = song.folder
         let files = FileManager.default
-        guard files.fileExists(atPath: folder.lyricsOriginal.path) else { return }
-        try? files.removeItem(at: folder.lyrics)
-        try? files.moveItem(at: folder.lyricsOriginal, to: folder.lyrics)
-        try? files.removeItem(at: folder.chords)
-        // No copy: the song had no chords before the first edit.
-        if files.fileExists(atPath: folder.chordsOriginal.path) { try? files.moveItem(at: folder.chordsOriginal, to: folder.chords) }
-        editErrors[song.id] = nil
-        failedEdits[song.id] = nil
-        lyricsVersion += 1
-        chordsVersion += 1
-    }
-
-    /// Writes an edit: a copy of the files as found first (once), then the
-    /// corrected lyrics and the chords at their new times.
-    private func write(_ draft: LyricsDraft, lyrics: LyricsFile?, timed: [LyricLine], of song: Song) {
-        let folder = song.folder
-        let files = FileManager.default
-        if !files.fileExists(atPath: folder.lyricsOriginal.path) {
-            try? files.copyItem(at: folder.lyrics, to: folder.lyricsOriginal)
-            if files.fileExists(atPath: folder.chords.path) { try? files.copyItem(at: folder.chords, to: folder.chordsOriginal) }
+        if parts.contains(.words), files.fileExists(atPath: folder.lyricsOriginal.path) {
+            try? files.removeItem(at: folder.lyrics)
+            try? files.moveItem(at: folder.lyricsOriginal, to: folder.lyrics)
+            lyricsVersion += 1
         }
-        if let lyrics { try? lyrics.save(to: folder.lyrics) }
-        try? ChordRules.save(LyricsEdit.chords(draft, timed: timed), to: folder.chords)
-        lyricsVersion += 1
-        chordsVersion += 1
+        if parts.contains(.chords), files.fileExists(atPath: folder.chordsOriginal.path) {
+            try? files.removeItem(at: folder.chords)
+            if ChordRules.load(from: folder.chordsOriginal)?.isEmpty == false {
+                try? files.moveItem(at: folder.chordsOriginal, to: folder.chords)
+            } else {
+                try? files.removeItem(at: folder.chordsOriginal)
+            }
+            chordsVersion += 1
+        }
     }
 
-    /// After finding the chords or lyrics again, what was found is the new original.
-    private func keepAsOriginal(_ file: URL, copy: URL, of song: Song) {
-        guard hasOriginal(song) else { return }
+    /// After finding the chords or lyrics again, what was found is the original.
+    private func forgetOriginal(_ copy: URL) {
         try? FileManager.default.removeItem(at: copy)
-        try? FileManager.default.copyItem(at: file, to: copy)
     }
 
     /// True when this analysis of the song is the one running now.
@@ -288,7 +279,6 @@ final class SeparationQueue {
             switch job.kind {
             case .chords: await findChordsNow(song)
             case .lyrics: await findLyricsNow(song)
-            case .realign: await realignNow(song)
             }
             analysisCurrent = nil
             analysisTask = nil
@@ -312,7 +302,7 @@ final class SeparationQueue {
             guard result.status == 0, message == nil, FileManager.default.fileExists(atPath: folder.chords.path) else {
                 throw Failure.worker(message ?? WorkerFailure.readable(result.errorTail))
             }
-            keepAsOriginal(folder.chords, copy: folder.chordsOriginal, of: song)
+            forgetOriginal(folder.chordsOriginal)
         } catch is CancellationError {
         } catch {
             chordErrors[id] = error.localizedDescription
@@ -352,7 +342,7 @@ final class SeparationQueue {
             guard result.status == 0, message == nil, FileManager.default.fileExists(atPath: folder.lyrics.path) else {
                 throw Failure.worker(message ?? WorkerFailure.readable(result.errorTail))
             }
-            keepAsOriginal(folder.lyrics, copy: folder.lyricsOriginal, of: song)
+            forgetOriginal(folder.lyricsOriginal)
         } catch is CancellationError {
         } catch {
             lyricsErrors[id] = error.localizedDescription
@@ -368,45 +358,6 @@ final class SeparationQueue {
             throw Failure.worker(String(localized: "This song has no vocals track."))
         }
         return voice
-    }
-
-    /// Lines corrected lyrics up with the vocals (stable-ts), then writes them
-    /// and the chords. On failure nothing changes and the draft is kept.
-    private func realignNow(_ song: Song) async {
-        let id = song.id
-        guard let draft = pendingEdits.removeValue(forKey: id) else { return }
-        let folder = song.folder
-        do {
-            let voice = try vocals(of: song)
-            if engine.status != .ready {
-                lyricsStage = String(localized: "Preparing the engine…")
-                try await engine.ensureReady()
-            }
-            lyricsStage = String(localized: "Lining the corrected lyrics up with the vocals…")
-            try? FileManager.default.removeItem(at: folder.lyricsEdit)
-            var message: String?
-            let job = LyricsJob(vocals: folder.stem(voice), text: draft.text, modelDir: EngineRuntime.models, output: folder.lyricsEdit, alignOnly: true)
-            let result = try await engine.runLyrics(job) { event in
-                switch event {
-                case .failed(let text): message = text
-                case .downloading: lyricsStage = String(localized: "Downloading the lyrics model (1.5 GB, once)…")
-                default: break
-                }
-            }
-            try Task.checkCancellation()
-            guard result.status == 0, message == nil, let lyrics = LyricsFile.load(from: folder.lyricsEdit), !lyrics.lines.isEmpty else {
-                throw Failure.worker(message ?? WorkerFailure.readable(result.errorTail))
-            }
-            write(draft, lyrics: lyrics, timed: lyrics.lines, of: song)
-        } catch is CancellationError {
-            failedEdits[id] = draft
-        } catch {
-            let message = error.localizedDescription
-            editErrors[id] = message.contains("corrected lyrics") ? String(localized: "The corrected lyrics can’t be lined up with the vocals.") : message
-            failedEdits[id] = draft
-        }
-        try? FileManager.default.removeItem(at: folder.lyricsEdit)
-        lyricsStage = ""
     }
 
     /// False once the song was deleted while it was being separated.

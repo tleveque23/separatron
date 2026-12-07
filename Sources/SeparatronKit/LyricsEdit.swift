@@ -68,6 +68,8 @@ public struct LyricsDraft: Sendable, Equatable {
     private let startIntro: [DraftChord]
     private let startLines: [DraftLine]
     private let startText: String
+    /// The lines as they were, with their times.
+    private let timedLines: [LyricLine]
 
     public init(lyrics: LyricsFile, chords: [ChordSpan]) {
         let lines = lyrics.lines.filter { !$0.words.isEmpty }
@@ -90,10 +92,13 @@ public struct LyricsDraft: Sendable, Equatable {
         startIntro = intro
         startLines = drafts
         startText = LyricsEdit.text(of: drafts)
+        timedLines = lines
     }
 
-    /// The lyrics to align, one line per line, without empty lines.
+    /// The lyrics, one line per line, without empty lines.
     public var text: String { LyricsEdit.text(of: lines) }
+    /// The lines with times, without empty lines (`LyricsEdit.timed`).
+    public var timed: [LyricLine] { LyricsEdit.timed(lines.map(\.words).filter { !$0.isEmpty }, from: timedLines) }
     public var isTextChanged: Bool { text != startText }
     public var isChanged: Bool { lines != startLines || intro != startIntro }
     /// True when every chord name can be read.
@@ -121,6 +126,83 @@ public struct LyricsDraft: Sendable, Equatable {
     /// An empty line after the line, to type in.
     public mutating func insertLine(after index: Int) {
         lines.insert(DraftLine(text: ""), at: min(index + 1, lines.count))
+    }
+
+    /// Joins a line to the end of the line before, as Delete at its start does.
+    /// Its chords stay over their letters; the chords played between the two
+    /// lines go over its first word. Returns where its text starts in the
+    /// joined line, in characters.
+    @discardableResult
+    public mutating func joinLine(_ index: Int) -> Int? {
+        guard index > 0, lines.indices.contains(index) else { return nil }
+        let line = lines.remove(at: index)
+        let before = index - 1
+        let count = lines[before].words.count
+        let head = lines[before].words.joined(separator: " ")
+        let tail = line.words.joined(separator: " ")
+        guard !tail.isEmpty else {
+            lines[before].trailing += line.trailing
+            return head.count
+        }
+        let between = lines[before].trailing.map { chord in
+            var chord = chord
+            chord.word = 0
+            chord.letter = 0
+            return chord
+        }
+        lines[before].text = head.isEmpty ? tail : head + " " + tail
+        lines[before].chords += (between + line.chords).map { chord in
+            var chord = chord
+            chord.word += count
+            return chord
+        }
+        lines[before].trailing = line.trailing
+        return head.isEmpty ? 0 : head.count + 1
+    }
+
+    /// Cuts a line in two at a place in its text (in characters), as Return
+    /// does: the words after it go on a new line below, with their chords.
+    /// `text`: the line's text as typed. Returns the new line's id.
+    @discardableResult
+    public mutating func splitLine(_ index: Int, text: String, at offset: Int) -> DraftLine.ID? {
+        guard lines.indices.contains(index) else { return nil }
+        setText(text, ofLine: index)
+        let sung = lines[..<index].filter { !$0.words.isEmpty }.count
+        let cut = text.index(text.startIndex, offsetBy: min(max(offset, 0), text.count))
+        let left = LyricsEdit.words(of: String(text[..<cut]))
+        let right = LyricsEdit.words(of: String(text[cut...]))
+        // The letters before the cut, without spaces.
+        let before = left.reduce(0) { $0 + $1.count }
+        let words = lines[index].words
+        var starts: [Int] = []
+        var total = 0
+        for word in words {
+            starts.append(total)
+            total += word.count
+        }
+        // When the first word after the cut starts, and whether the cut is between two words.
+        let cutWord = left.count < words.count && starts[safe: left.count] == before ? left.count : nil
+        let wordStart = cutWord.flatMap { word in timed[safe: sung]?.words[safe: word]?.start }
+        var stay: [DraftChord] = [], go: [DraftChord] = [], between: [DraftChord] = []
+        for var chord in lines[index].chords {
+            // Played well before that word: between the two lines, as before they were joined.
+            if chord.word == cutWord, chord.letter == 0, !chord.isMoved, let start = chord.span?.start, let wordStart, start < wordStart - LyricsLayout.lead {
+                between.append(chord)
+                continue
+            }
+            let at = (starts[safe: chord.word] ?? total) + chord.letter
+            let goes = at >= before
+            let place = LyricsEdit.letter(goes ? at - before : at, in: goes ? right : left)
+            chord.word = place.word
+            chord.letter = place.letter
+            if goes { go.append(chord) } else { stay.append(chord) }
+        }
+        let below = DraftLine(text: right.joined(separator: " "), chords: go, trailing: right.isEmpty ? [] : lines[index].trailing)
+        lines[index].text = left.joined(separator: " ")
+        lines[index].chords = stay
+        if !right.isEmpty { lines[index].trailing = between }
+        lines.insert(below, at: index + 1)
+        return below.id
     }
 
     /// Takes a line out. Its chords stay, after the line before (or in the intro).
@@ -279,7 +361,7 @@ public struct LyricsDraft: Sendable, Equatable {
     }
 }
 
-/// Saving an edit: the text to align and the chords' new times.
+/// Saving an edit: the words' and the chords' new times.
 public enum LyricsEdit {
     /// A line's words, as the lyrics view shows them.
     public static func words(of text: String) -> [String] {
@@ -292,26 +374,8 @@ public enum LyricsEdit {
 
     /// For each old word, the new word in its place (longest common run of words).
     static func wordMap(from old: [String], to new: [String]) -> [Int] {
-        let a = old.map { $0.lowercased() }, b = new.map { $0.lowercased() }
-        var table = Array(repeating: Array(repeating: 0, count: b.count + 1), count: a.count + 1)
-        for i in stride(from: a.count - 1, through: 0, by: -1) {
-            for j in stride(from: b.count - 1, through: 0, by: -1) {
-                table[i][j] = a[i] == b[j] ? table[i + 1][j + 1] + 1 : max(table[i + 1][j], table[i][j + 1])
-            }
-        }
         var matched: [Int: Int] = [:]
-        var i = 0, j = 0
-        while i < a.count, j < b.count {
-            if a[i] == b[j] {
-                matched[i] = j
-                i += 1
-                j += 1
-            } else if table[i + 1][j] >= table[i][j + 1] {
-                i += 1
-            } else {
-                j += 1
-            }
-        }
+        for pair in matches(old, new) { matched[pair.old] = pair.new }
         // A word changed or taken out: the word after the last one kept, as far along.
         return old.indices.map { index in
             if let found = matched[index] { return found }
@@ -321,44 +385,171 @@ public enum LyricsEdit {
         }
     }
 
-    /// The chords after an edit, in order, with their times. `timed`: the
-    /// lyrics the draft's text gives (as they were when only chords changed,
-    /// else aligned on the vocals again). A chord kept keeps its time; a chord
-    /// added starts on its word; a chord taken out leaves its time to the one
-    /// before. Each chord ends where the next starts.
-    public static func chords(_ draft: LyricsDraft, timed: [LyricLine]) -> [ChordSpan] {
-        let find = WordFinder(timed)
+    /// The word and the letter at a place in words, counted in letters without spaces.
+    static func letter(_ offset: Int, in words: [String]) -> (word: Int, letter: Int) {
+        var rest = offset
+        for (index, word) in words.enumerated() {
+            if rest < word.count { return (index, rest) }
+            rest -= word.count
+        }
+        guard let last = words.indices.last else { return (0, 0) }
+        return (last, max(words[last].count - 1, 0))
+    }
+
+    /// The pairs of words (old, new) kept from old to new: the longest common
+    /// run of words, case ignored.
+    static func matches(_ old: [String], _ new: [String]) -> [(old: Int, new: Int)] {
+        let a = old.map { $0.lowercased() }, b = new.map { $0.lowercased() }
+        var table = Array(repeating: Array(repeating: 0, count: b.count + 1), count: a.count + 1)
+        for i in stride(from: a.count - 1, through: 0, by: -1) {
+            for j in stride(from: b.count - 1, through: 0, by: -1) {
+                table[i][j] = a[i] == b[j] ? table[i + 1][j + 1] + 1 : max(table[i + 1][j], table[i][j + 1])
+            }
+        }
+        var pairs: [(old: Int, new: Int)] = []
+        var i = 0, j = 0
+        while i < a.count, j < b.count {
+            if a[i] == b[j] {
+                pairs.append((i, j))
+                i += 1
+                j += 1
+            } else if table[i + 1][j] >= table[i][j + 1] {
+                i += 1
+            } else {
+                j += 1
+            }
+        }
+        return pairs
+    }
+
+    /// Times for edited lines, from the lines as they were, without hearing
+    /// the vocals again. A word kept keeps its time; words changed share the
+    /// time of the words they replace, by letters; words added share the pause
+    /// they are in. A line keeps the start and end of the lines its first and
+    /// last words started and ended.
+    public static func timed(_ lines: [[String]], from old: [LyricLine]) -> [LyricLine] {
+        let oldWords = old.flatMap(\.words)
+        let newWords = lines.flatMap { $0 }
+        guard !newWords.isEmpty else { return [] }
+        // A word added in a pause takes this long.
+        let wordLength = 0.4
+        var lineStarts = Set<Int>()
+        var count = 0
+        for line in lines where !line.isEmpty {
+            lineStarts.insert(count)
+            count += line.count
+        }
+        var times = [(start: Double, end: Double)](repeating: (0, 0), count: newWords.count)
+        var kept = [Int?](repeating: nil, count: newWords.count)
+        let pairs = matches(oldWords.map(\.text), newWords)
+        for pair in pairs {
+            times[pair.new] = (oldWords[pair.old].start, oldWords[pair.old].end)
+            kept[pair.new] = pair.old
+        }
+        let bounds = [(old: -1, new: -1)] + pairs + [(old: oldWords.count, new: newWords.count)]
+        for (from, to) in zip(bounds, bounds.dropFirst()) {
+            let added = Array(from.new + 1 ..< to.new)
+            guard !added.isEmpty else { continue }
+            let replaced = from.old + 1 ..< to.old
+            var start: Double, end: Double
+            if !replaced.isEmpty {
+                start = oldWords[replaced.lowerBound].start
+                end = oldWords[replaced.upperBound - 1].end
+            } else {
+                let next = to.old < oldWords.count ? oldWords[to.old].start : nil
+                let length = wordLength * Double(added.count)
+                start = from.old >= 0 ? oldWords[from.old].end : max((next ?? 0) - length, 0)
+                end = next ?? start + length
+                // In a long pause (between two lines), next to the words of their line.
+                if end - start > length {
+                    if lineStarts.contains(added[0]) || from.new < 0 { start = end - length } else { end = start + length }
+                }
+                // No pause there: the second half of the word before.
+                if end - start < 0.1 * Double(added.count), from.new >= 0 {
+                    let word = times[from.new]
+                    start = min(start, word.start + (word.end - word.start) / 2)
+                    times[from.new].end = start
+                }
+            }
+            let letters = added.map { max(newWords[$0].count, 1) }
+            let total = Double(letters.reduce(0, +))
+            var done = 0
+            for (index, word) in added.enumerated() {
+                let a = start + (end - start) * Double(done) / total
+                done += letters[index]
+                times[word] = (a, start + (end - start) * Double(done) / total)
+            }
+        }
+        // The old line each old word is in, and whether it starts or ends it.
+        var firstOf: [Int: Int] = [:], lastOf: [Int: Int] = [:]
+        var offset = 0
+        for (index, line) in old.enumerated() where !line.words.isEmpty {
+            firstOf[offset] = index
+            lastOf[offset + line.words.count - 1] = index
+            offset += line.words.count
+        }
+        var result: [LyricLine] = []
+        var next = 0
+        for line in lines where !line.isEmpty {
+            let range = next ..< next + line.count
+            next += line.count
+            let words = range.map { LyricWord(text: newWords[$0], start: times[$0].start, end: max(times[$0].end, times[$0].start)) }
+            var start = words[0].start, end = words[words.count - 1].end
+            if let word = kept[range.lowerBound], let index = firstOf[word] { start = min(start, old[index].start) }
+            if let word = kept[range.upperBound - 1], let index = lastOf[word] { end = max(end, old[index].end) }
+            result.append(LyricLine(start: start, end: end, words: words))
+        }
+        return result
+    }
+
+    /// The chords after an edit, in order, with their times, from the draft's
+    /// lines and their times (`LyricsDraft.timed`). A chord still shown where
+    /// it was keeps its time; a chord moved, added, or no longer shown there
+    /// gets the time of its place: over a letter, that letter's share of its
+    /// word's time. A chord taken out leaves its time to the one before. Each
+    /// chord ends where the next starts.
+    public static func chords(_ draft: LyricsDraft) -> [ChordSpan] {
+        let timed = draft.timed
         var points: [ChordSpan] = draft.original.filter { $0.name == nil }
         let songEnd = max(draft.original.map(\.end).max() ?? 0, timed.last?.end ?? 0)
-        var offset = 0
-        var lastTime = 0.0
-        func add(_ chord: DraftChord, at time: Double) {
-            let span = chord.isMoved ? nil : chord.span
-            let start = span?.start ?? time
+        var previous = 0.0
+        func add(_ chord: DraftChord, shownThere: (ChordSpan) -> Bool, at time: () -> Double) {
+            let span = chord.span.flatMap { !chord.isMoved && shownThere($0) ? $0 : nil }
+            var start = span?.start ?? time()
+            // Two chords over the same letter: one after the other.
+            if span == nil, !points.isEmpty, start <= previous { start = previous + 0.01 }
             let harte = chord.span.flatMap { $0.name == chord.name ? $0.chord : nil } ?? ChordRules.harte(from: chord.name) ?? chord.name
             points.append(ChordSpan(start: start, end: span?.end ?? .infinity, chord: harte))
-            lastTime = max(lastTime, start)
+            previous = start
         }
         for chord in draft.intro {
             let firstLine = timed.first?.start ?? songEnd
-            add(chord, at: min(lastTime + 1, max(firstLine - ChordRules.shortest, 0)))
+            add(chord, shownThere: { span in LyricsLayout.place(span, in: timed) == nil && !timed.contains { $0.start <= span.start } },
+                at: { min(previous + 1, max(firstLine - LyricsLayout.lead - ChordRules.shortest, 0)) })
         }
-        for line in draft.lines {
-            let words = line.words
-            guard !words.isEmpty else { continue }
-            var starts: [Int] = []
-            for word in words {
-                starts.append(offset)
-                offset += word.count
+        var line = -1
+        for item in draft.lines where !item.words.isEmpty {
+            line += 1
+            guard timed.indices.contains(line) else { break }
+            let words = timed[line].words
+            let ordered = item.chords.enumerated().sorted { ($0.element.word, $0.element.letter, $0.offset) < ($1.element.word, $1.element.letter, $1.offset) }
+            for chord in ordered.map(\.element) {
+                let word = min(chord.word, words.count - 1)
+                let letter = min(chord.letter, max(words[word].text.count - 1, 0))
+                add(chord, shownThere: { span in
+                    guard let place = LyricsLayout.place(span, in: timed), place.line == line, place.word == word else { return false }
+                    return LyricsLayout.letter(at: span.start, in: words[word]) == letter
+                }, at: { time(line: line, word: word, letter: letter, in: timed) })
             }
-            for chord in line.chords.sorted(by: { ($0.word, $0.letter) < ($1.word, $1.letter) }) {
-                let word = min(chord.word, starts.count - 1)
-                add(chord, at: find.time(at: starts[word] + min(chord.letter, max(words[word].count - 1, 0))) ?? lastTime)
-            }
-            let lineEnd = find.word(at: starts[starts.count - 1])?.end ?? lastTime
-            for chord in line.trailing {
-                // A chord added after the line: at its end, or a second after the chord before.
-                add(chord, at: chord.id == line.trailing.first?.id ? lineEnd : max(lineEnd, lastTime + 1))
+            let lineEnd = timed[line].end
+            let limit = timed.indices.contains(line + 1) ? timed[line + 1].start - LyricsLayout.lead : songEnd
+            for (index, chord) in item.trailing.enumerated() {
+                add(chord, shownThere: { span in
+                    LyricsLayout.place(span, in: timed) == nil && timed.lastIndex { $0.start <= span.start } == line
+                }, at: {
+                    // After the line, before the next one: one after the other.
+                    index == 0 ? lineEnd : min(previous + 1, lineEnd + max(limit - lineEnd, 0) * Double(index) / Double(item.trailing.count))
+                })
             }
         }
         points.sort { $0.start < $1.start }
@@ -369,34 +560,20 @@ public enum LyricsEdit {
         return points.filter { $0.end > $0.start }
     }
 
-    /// Finds the timed word at a place in the text, counted in letters
-    /// without spaces: Whisper may cut words differently ("l'Amérique" → "l 'Amérique").
-    struct WordFinder {
-        private var starts: [Int] = []
-        private var words: [LyricWord] = []
-
-        init(_ lines: [LyricLine]) {
-            var offset = 0
-            for word in lines.flatMap(\.words) {
-                starts.append(offset)
-                words.append(word)
-                offset += word.text.filter { !$0.isWhitespace }.count
-            }
+    /// When a chord over a letter starts: the letter's share of its word's
+    /// time, or the time nearest to it that the lyrics view shows over the
+    /// same letter (very short words, lines sung over each other).
+    static func time(line: Int, word: Int, letter: Int, in lines: [LyricLine]) -> Double {
+        let item = lines[line].words[word]
+        let guess = item.start + (item.end - item.start) * Double(letter) / Double(max(item.text.count, 1))
+        func shown(_ time: Double) -> Bool {
+            guard let place = LyricsLayout.place(ChordSpan(start: time, end: time + 1, chord: "N"), in: lines) else { return false }
+            return place.line == line && place.word == word && LyricsLayout.letter(at: time, in: item) == letter
         }
-
-        func word(at offset: Int) -> LyricWord? {
-            guard let index = starts.lastIndex(where: { $0 <= offset }) else { return words.first }
-            return words[index]
-        }
-
-        /// When the letter at this place is sung: its share of its word's time.
-        func time(at offset: Int) -> Double? {
-            guard let index = starts.lastIndex(where: { $0 <= offset }) else { return words.first?.start }
-            let word = words[index]
-            let letters = word.text.filter { !$0.isWhitespace }.count
-            guard letters > 0, offset > starts[index] else { return word.start }
-            return word.start + (word.end - word.start) * Double(min(offset - starts[index], letters - 1)) / Double(letters)
-        }
+        if shown(guess) { return guess }
+        let from = item.start - LyricsLayout.lead, to = max(item.end, item.start + 0.01)
+        let times = (0...200).map { from + (to - from) * Double($0) / 200 }.filter(shown)
+        return times.min { abs($0 - guess) < abs($1 - guess) } ?? guess
     }
 }
 

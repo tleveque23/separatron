@@ -9,7 +9,7 @@ import SwiftUI
 /// settings-<tab>-light.png and settings-<tab>-dark.png for every Settings tab, then quits.
 /// Each PNG gets a <page>-<mode>-layout.json with the grid probes (tools/check-layout.swift).
 /// APP_SNAPSHOT_PAGES=all,starred limits the pages. Add "settings" to include Settings,
-/// "export" for the export sheet, "importsheet" for the import sheet, "addsongs" for a playlist's Add Songs sheet, "editsong" for the Edit Song sheet and its artist suggestions, "volume" for the master volume popover, "trackcontrols" for the tracks popover under the lyrics, "lyricsedit" for the lyrics editor, a line with the caret (lyricstyping) and a chord's popover, "lyricsclicks" to drive the lyrics editor with real clicks and drags and print CHECK lines, "spacekey" to press Space four times and print whether it plays, "playlist" for the first playlist. APP_SNAPSHOT_IMPORT=<audio file> imports it and captures the list. APP_SNAPSHOT_SEPARATE=<audio file> imports it with Fast, separates it, and captures the song.
+/// "export" for the export sheet, "importsheet" for the import sheet, "addsongs" for a playlist's Add Songs sheet, "editsong" for the Edit Song sheet and its artist suggestions, "volume" for the master volume popover, "trackcontrols" for the tracks popover under the lyrics, "lyricsedit" for the lyrics editor, a line with the caret (lyricstyping), a chord's popover, and the Revert to Original choice (printed), "lyricsclicks" to drive the lyrics editor with real clicks and drags and print CHECK lines, "spacekey" to press Space four times and print whether it plays, "playlist" for the first playlist. APP_SNAPSHOT_IMPORT=<audio file> imports it and captures the list. APP_SNAPSHOT_SEPARATE=<audio file> imports it with Fast, separates it, and captures the song.
 /// Add APP_ACCENT=<id> to see the pages in another accent, APP_SNAPSHOT_SIZE=<width>x<height> for the window's size.
 enum Snapshot {
     static func runIfRequested(model: AppModel, openSettings: OpenSettingsAction) {
@@ -233,6 +233,26 @@ enum Snapshot {
                 }
                 model.cancelLyricsEdit()
                 try? await Task.sleep(for: .seconds(0.5))
+                // Words and chords saved, then Revert to Original: which to put back.
+                model.startEditingLyrics()
+                if var draft = model.lyricsDraft, let song = model.selectedSong, let first = draft.lines.first?.chords.first {
+                    draft.setText(draft.lines[0].text + " yeah", ofLine: 0)
+                    draft.step(first.id, by: 1)
+                    model.lyricsDraft = draft
+                    model.saveLyricsEdit()
+                    model.pendingRevert = song
+                    try? await Task.sleep(for: .seconds(1))
+                    // An alert draws itself on screen only: its words and buttons, as text.
+                    @MainActor func texts(_ view: NSView) -> [String] {
+                        let own = (view as? NSButton).map { ["[\($0.title)]"] } ?? (view as? NSTextField).map { [$0.stringValue] } ?? []
+                        return own + view.subviews.flatMap(texts)
+                    }
+                    let sheet = NSApp.windows.first { $0.isVisible && $0.isSheet }
+                    print("SNAPSHOT revert dialog says: \(sheet?.contentView.map(texts) ?? [])")
+                    model.pendingRevert = nil
+                    model.revertLyrics(song)
+                    try? await Task.sleep(for: .seconds(0.5))
+                }
             }
             // The lyrics editor driven with real clicks, drags, and keys (EditorProbe).
             if only?.contains("lyricsclicks") == true {

@@ -283,8 +283,10 @@ final class AppModel {
     /// The line of the draft whose words are being typed, and the words so far.
     var lyricsTyping: DraftLine.ID?
     var lyricsTyped = ""
-    /// The line that takes the keyboard next (a line just inserted).
+    /// The line that takes the keyboard next (a line just inserted, cut, or
+    /// joined), and where its caret goes, in characters (nil: at the end).
     var lyricsFocusRequest: DraftLine.ID?
+    var lyricsFocusCaret: Int?
 
     func startLyricsTyping(_ line: DraftLine) {
         commitLyricsTyping()
@@ -337,15 +339,6 @@ final class AppModel {
         detailMode = .lyrics
     }
 
-    /// After a failed save: the corrections again, to fix them.
-    func editAgain(_ song: Song) {
-        guard let draft = separation.failedEdits[song.id] else { return }
-        separation.forgetFailedEdit(song)
-        lyricsDraftSong = song.id
-        lyricsDraft = draft
-        detailMode = .lyrics
-    }
-
     func saveLyricsEdit() {
         // The line being typed counts, even if Save is clicked before it ends.
         commitLyricsTyping()
@@ -367,10 +360,10 @@ final class AppModel {
         lyricsDraftSong = nil
     }
 
-    /// Song > Revert to Original Lyrics and Chords, once confirmed.
-    func revertLyrics(_ song: Song) {
+    /// Song > Revert to Original Lyrics and Chords, once the parts are chosen.
+    func revertLyrics(_ song: Song, _ parts: [LyricsPart] = LyricsPart.allCases) {
         if lyricsDraftSong == song.id { cancelLyricsEdit() }
-        separation.revertToOriginal(song)
+        separation.revert(parts, of: song)
     }
 
     /// Leaving the song or the lyrics while editing: an edit without changes

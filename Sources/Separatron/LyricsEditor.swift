@@ -35,7 +35,7 @@ struct LyricsEditor: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: Space.xl) {
-                Text("Click a chord to change it, drag it to move it, or click + to add one. Click a line to edit its words.")
+                Text("Click a chord to change it, drag it to move it, or click + to add one. Click a line to edit its words: Return cuts it in two, Delete at its start joins it to the line above.")
                     .font(.callout)
                     .foregroundStyle(.secondary)
                 introRow
@@ -85,8 +85,12 @@ struct LyricsEditor: View {
         let text = typing ? model.lyricsTyped : line.text
         let words = LyricsEdit.words(of: text)
         return LyricLineLayout(text: text) {
-            LyricLineField(text: line.text, label: String(localized: "Line \(index + 1)"), wantsFocus: model.lyricsFocusRequest == line.id) {
-                if model.lyricsFocusRequest == line.id { model.lyricsFocusRequest = nil }
+            LyricLineField(text: line.text, label: String(localized: "Line \(index + 1)"), wantsFocus: model.lyricsFocusRequest == line.id,
+                           focusCaret: model.lyricsFocusCaret.map { Self.utf16(characters: $0, in: line.text) }) {
+                if model.lyricsFocusRequest == line.id {
+                    model.lyricsFocusRequest = nil
+                    model.lyricsFocusCaret = nil
+                }
                 model.startLyricsTyping(line)
             } onType: { typed in
                 model.typeLyrics(typed, inLine: line.id)
@@ -99,6 +103,12 @@ struct LyricsEditor: View {
             } onDeleteLine: {
                 endTyping()
                 model.lyricsDraft?.deleteLine(index)
+            } onSplit: { typed, caret in
+                splitLine(index, typed: typed, at: caret)
+            } onJoinAbove: {
+                joinLine(index)
+            } onJoinBelow: {
+                joinLine(index + 1)
             }
             .layoutValue(key: LinePlace.self, value: .text)
             ForEach(Array(words.indices), id: \.self) { word in
@@ -243,7 +253,33 @@ struct LyricsEditor: View {
     private func insertLine(after index: Int) {
         endTyping()
         model.lyricsDraft?.insertLine(after: index)
+        model.lyricsFocusCaret = nil
         model.lyricsFocusRequest = model.lyricsDraft?.lines[safe: index + 1]?.id
+    }
+
+    /// Return: the words after the caret go on a new line below, their
+    /// chords with them, and the caret goes to its start.
+    private func splitLine(_ index: Int, typed: String, at caret: Int) {
+        endTyping()
+        let cut = String.Index(utf16Offset: min(caret, typed.utf16.count), in: typed)
+        guard let id = model.lyricsDraft?.splitLine(index, text: typed, at: typed.distance(from: typed.startIndex, to: cut)) else { return }
+        model.lyricsFocusCaret = 0
+        model.lyricsFocusRequest = id
+    }
+
+    /// Delete at a line's start: it goes to the end of the line above, its
+    /// chords with it, and the caret stays where the two meet.
+    private func joinLine(_ index: Int) {
+        guard index > 0, let lines = model.lyricsDraft?.lines, lines.indices.contains(index) else { return }
+        endTyping()
+        guard let caret = model.lyricsDraft?.joinLine(index) else { return }
+        model.lyricsFocusCaret = caret
+        model.lyricsFocusRequest = model.lyricsDraft?.lines[safe: index - 1]?.id
+    }
+
+    /// A place in characters, in UTF-16 as the text view counts.
+    static func utf16(characters: Int, in text: String) -> Int {
+        text.index(text.startIndex, offsetBy: min(max(characters, 0), text.count)).utf16Offset(in: text)
     }
 }
 

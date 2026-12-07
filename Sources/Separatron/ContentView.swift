@@ -58,14 +58,23 @@ struct ContentView: View {
             Text("Only readable audio files (MP3, WAV, AIFF, M4A, FLAC, CAF) can be imported.\n\n\(model.importFailures.prefix(8).joined(separator: "\n"))")
         }
         .confirmationDialog(
-            "Revert to the original lyrics and chords of “\(model.pendingRevert?.title ?? "")”?",
+            "What do you want to revert in “\(model.pendingRevert?.title ?? "")”?",
             isPresented: Binding(get: { model.pendingRevert != nil }, set: { if !$0 { model.pendingRevert = nil } }),
             presenting: model.pendingRevert
         ) { song in
-            Button("Revert", role: .destructive) { model.revertLyrics(song) }
+            let words = model.separation.hasOriginal(song, .words), chords = model.separation.hasOriginal(song, .chords)
+            if words && chords {
+                Button("Words and Chords", role: .destructive) { model.revertLyrics(song, [.words, .chords]) }
+            }
+            if words {
+                Button("Words Only", role: .destructive) { model.revertLyrics(song, [.words]) }
+            }
+            if chords {
+                Button("Chord Positions Only", role: .destructive) { model.revertLyrics(song, [.chords]) }
+            }
             Button("Cancel", role: .cancel) {}
-        } message: { _ in
-            Text("Every change to its lyrics and chords is lost: they come back as they were found.")
+        } message: { song in
+            Text(revertMessage(song))
         }
         .alert(
             "Save the changes to the lyrics of “\(model.lyricsDraftTitle)”?",
@@ -83,6 +92,15 @@ struct ContentView: View {
             SeedData.insertIfRequested(into: model)
             SelfTest.runIfRequested(model: model)
             Snapshot.runIfRequested(model: model, openSettings: openSettings)
+        }
+    }
+
+    /// What Revert to Original puts back: the words, the chords, or both.
+    private func revertMessage(_ song: Song) -> String {
+        switch (model.separation.hasOriginal(song, .words), model.separation.hasOriginal(song, .chords)) {
+        case (true, true): String(localized: "Put back the words as they were found, the chords where they were found, or both. The changes you revert are lost.")
+        case (true, false): String(localized: "Only the words were changed. They come back as they were found, and your changes are lost.")
+        default: String(localized: "Only the chords were changed. They come back where they were found, and your changes are lost.")
         }
     }
 

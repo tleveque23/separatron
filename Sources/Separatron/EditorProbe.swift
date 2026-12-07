@@ -3,9 +3,10 @@ import SeparatronKit
 
 /// APP_SNAPSHOT_PAGES=lyricsclicks: drives the lyrics editor with real mouse
 /// and key events, through the event queue like a person's, and prints a
-/// CHECK line for each result: one caret at a time, a click elsewhere ends the
-/// typing, Esc puts the words back, chords dragged to another word or after a
-/// line, Move Right in the popover, then Save. Writes lyricsclicks-*.png.
+/// CHECK line for each result: one caret at a time, Return cuts a line and
+/// Delete joins it back, a click elsewhere ends the typing, Esc puts the words
+/// back, chords dragged to another word or after a line, Move Right in the
+/// popover, then Save. Writes lyricsclicks-*.png.
 @MainActor
 enum EditorProbe {
     private static var failures = 0
@@ -88,10 +89,45 @@ enum EditorProbe {
             try? await Task.sleep(for: .seconds(0.15))
         }
 
+        // Return cuts a line at the caret, Delete at its start joins it back,
+        // Forward Delete at its end joins the next line: the chords go with their words.
+        await click(word: 1, ofLine: 3, in: window)
+        if let third = model.lyricsDraft?.lines[3], let fourth = model.lyricsDraft?.lines[4], third.words.count > 2 {
+            // Every chord's name, in the order they are shown.
+            let order = { (model.lyricsDraft?.lines.flatMap { $0.chords.map(\.name) + $0.trailing.map(\.name) }) ?? [] }
+            let chords = order()
+            let head = third.words.prefix(2).joined(separator: " ")
+            let cut = (head as NSString).length + 1
+            textViews(in: window)[safe: 3]?.setSelectedRange(NSRange(location: cut, length: 0))
+            await key(36, "\r", in: window)
+            try? await Task.sleep(for: .seconds(0.4))
+            check("Return cuts the line at the caret", model.lyricsDraft?.lines[3].text == head
+                  && model.lyricsDraft?.lines[4].text == third.words.dropFirst(2).joined(separator: " "))
+            check("the chords go with their words", order() == chords)
+            await caret("at the start of the new line", line: 4, at: 0, in: window)
+            capture(window, to: "\(dir)/lyricsclicks-split.png")
+            await key(51, "\u{7f}", in: window)
+            try? await Task.sleep(for: .seconds(0.4))
+            check("Delete at its start joins it back", model.lyricsDraft?.lines[3].text == third.text && model.lyricsDraft?.lines[4].text == fourth.text)
+            check("the chords are back over their words", model.lyricsDraft?.lines[3].chords.map(\.name) == third.chords.map(\.name)
+                  && model.lyricsDraft?.lines[3].chords.map(\.word) == third.chords.map(\.word))
+            await caret("where the two lines met", line: 3, at: cut, in: window)
+            let end = (third.text as NSString).length
+            textViews(in: window)[safe: 3]?.setSelectedRange(NSRange(location: end, length: 0))
+            await key(117, String(UnicodeScalar(NSDeleteFunctionKey)!), in: window)
+            try? await Task.sleep(for: .seconds(0.4))
+            check("Forward Delete at its end joins the next line", model.lyricsDraft?.lines[3].text == third.text + " " + fourth.text)
+            await caret("where the joined line starts", line: 3, at: end + 1, in: window)
+            await key(36, "\r", in: window)
+            try? await Task.sleep(for: .seconds(0.4))
+            check("Return there cuts it as it was", model.lyricsDraft?.lines[3].text == third.text && model.lyricsDraft?.lines[4].text == fourth.text
+                  && model.lyricsDraft?.lines[4].chords.map(\.name) == fourth.chords.map(\.name))
+        } else {
+            check("the fourth line has three words", false)
+        }
+
         // More ways from line to line: Return then a click, a chord's popover
         // then a click, a new line, then a click on another line.
-        await click(word: 1, ofLine: 3, in: window)
-        await key(36, "\r", in: window)
         await click(word: 2, ofLine: 4, in: window)
         await oneCaret("after Return and a click on another line", focused: 4, in: window)
         if let chord = model.lyricsDraft?.lines[5].chords.first {
@@ -179,6 +215,15 @@ enum EditorProbe {
         let selections = lines.indices.filter { $0 != index && lines[$0].selectedRange().length > 0 }
         check("one caret \(name)", window.firstResponder === lines[safe: index] && showing == [index] && selections.isEmpty)
         if showing != [index] { print("CHECK INFO carets on lines \(showing), keyboard on line \(lines.firstIndex { $0 === window.firstResponder } ?? -1)") }
+    }
+
+    /// This line has the keyboard, with the caret at this place (UTF-16).
+    private static func caret(_ name: String, line index: Int, at location: Int, in window: NSWindow) async {
+        try? await Task.sleep(for: .seconds(0.4))
+        let lines = textViews(in: window)
+        let range = lines[safe: index]?.selectedRange()
+        check("the caret is \(name)", window.firstResponder === lines[safe: index] && range == NSRange(location: location, length: 0))
+        if range != NSRange(location: location, length: 0) { print("CHECK INFO caret at \(range.map { "\($0)" } ?? "-"), keyboard on line \(lines.firstIndex { $0 === window.firstResponder } ?? -1)") }
     }
 
     /// A text view's caret is on screen.

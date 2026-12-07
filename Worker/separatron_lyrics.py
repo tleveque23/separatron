@@ -75,14 +75,10 @@ def main():
                 language = None
             try:
                 result = model.align(job["vocals"], text, language=language or "en", original_split=True, verbose=None)
-                source = "edited" if job.get("alignOnly") else "lrclib"
+                source = "lrclib"
             except Exception as error:  # noqa: BLE001 - a text that does not fit the vocals: hear the words instead
-                if job.get("alignOnly"):
-                    raise RuntimeError("The corrected lyrics can’t be lined up with the vocals.") from error
                 print(f"alignment failed, transcribing: {error}", file=sys.stderr)
                 result = None
-        if job.get("alignOnly") and (result is None or not lines_of(result)):
-            raise RuntimeError("The corrected lyrics can’t be lined up with the vocals.")
         if result is None or not lines_of(result):
             emit(event="step", index=0, count=1, model="transcribe")
             result = model.transcribe(job["vocals"], word_timestamps=True, condition_on_previous_text=False, verbose=None)

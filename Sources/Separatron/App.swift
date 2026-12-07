@@ -216,7 +216,7 @@ struct SeparatronApp: App {
                     .disabled(!model.isEditingLyrics || model.openDraftChord == nil)
                 Button("Revert to Original Lyrics and Chords…") { model.pendingRevert = model.selectedSong }
                     .keyboardShortcut("e", modifiers: [.command, .option, .shift])
-                    .disabled(!(model.selectedSong.map { model.separation.hasOriginal($0) && !model.separation.isRealigning($0) } ?? false))
+                    .disabled(!(model.selectedSong.map { model.separation.hasOriginal($0) } ?? false))
             }
             CommandGroup(after: .toolbar) {
                 Toggle("Tracks", isOn: Binding(get: { model.detailMode == .tracks }, set: { if $0 { model.detailMode = .tracks } }))

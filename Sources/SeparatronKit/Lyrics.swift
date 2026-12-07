@@ -28,6 +28,11 @@ public struct LyricLine: Codable, Sendable, Equatable {
     public var text: String { words.map(\.text).joined(separator: " ") }
 }
 
+/// The parts of a song's lyrics that can be put back as they were found.
+public enum LyricsPart: Sendable, CaseIterable {
+    case words, chords
+}
+
 /// A song's lyrics as `separatron_lyrics.py` writes them (`<song>/lyrics.json`).
 public struct LyricsFile: Codable, Sendable, Equatable {
     public enum Source: String, Codable, Sendable {
@@ -35,7 +40,7 @@ public struct LyricsFile: Codable, Sendable, Equatable {
         case lrclib
         /// The text was heard in the vocals (Whisper).
         case transcribed
-        /// The text was corrected in the app and aligned on the vocals again.
+        /// The text was corrected in the app: its words keep the times they had.
         case edited
     }
 
@@ -138,7 +143,11 @@ public enum LyricsLayout {
         guard let index = lines.firstIndex(where: { chord.start >= $0.start - lead && chord.start < $0.end && !$0.words.isEmpty }) else {
             return nil
         }
-        return (index, lines[index].words.lastIndex { $0.start <= chord.start + 0.15 } ?? 0)
+        let words = lines[index].words
+        var word = words.lastIndex { $0.start <= chord.start + 0.15 } ?? 0
+        // Between two words, after one is sung: on the next one.
+        if chord.start >= words[word].end, words[word].end > words[word].start, word + 1 < words.count { word += 1 }
+        return (index, word)
     }
 
     /// The letter of a word sung at `time`: its share of the word's time, in
@@ -239,15 +248,11 @@ public struct LyricsJob: Codable, Sendable, Equatable {
     public var text: String?
     public var modelDir: String
     public var output: String
-    /// A text corrected in the app: when it does not fit the vocals, fail
-    /// rather than hear other words in its place.
-    public var alignOnly: Bool
 
-    public init(vocals: URL, text: String?, modelDir: URL, output: URL, alignOnly: Bool = false) {
+    public init(vocals: URL, text: String?, modelDir: URL, output: URL) {
         self.vocals = vocals.path
         self.text = text
         self.modelDir = modelDir.path
         self.output = output.path
-        self.alignOnly = alignOnly
     }
 }
