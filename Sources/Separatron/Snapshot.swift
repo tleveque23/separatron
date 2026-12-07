@@ -326,7 +326,11 @@ enum Snapshot {
                             NSApp.sendEvent(event)
                         }
                         try? await Task.sleep(for: .seconds(0.8))
-                        capture(to: "\(dir)/lyricspdf-\(key == "0" ? "wholepage" : "zoomout")-dark.png", window: sheet)
+                        for mode in key == "0" ? ["dark", "light"] : ["light"] {
+                            NSApp.appearance = NSAppearance(named: mode == "light" ? .aqua : .darkAqua)
+                            try? await Task.sleep(for: .seconds(0.8))
+                            capture(to: "\(dir)/lyricspdf-\(key == "0" ? "wholepage" : "zoomout")-\(mode).png", window: sheet)
+                        }
                     }
                 }
                 model.exportingLyricsPDF = nil
