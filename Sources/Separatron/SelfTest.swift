@@ -227,6 +227,8 @@ enum SelfTest {
         let charted = Song(title: "Accords")
         charted.state = .separated
         context.insert(charted)
+        // Saved like an import, so its id stays the same when Song > Capo saves.
+        try? context.save()
         SeedData.writeSampleChords(seconds: 10, to: charted.folder.chords)
         model.selection = charted.id
         model.showsChords = true
@@ -258,6 +260,7 @@ enum SelfTest {
         let capoed = Song(title: "Capo")
         capoed.state = .separated
         context.insert(capoed)
+        try? context.save()
         SeedData.writeSampleLyrics(seconds: 60, to: capoed.folder.lyrics)
         SeedData.writeSampleChords(seconds: 60, to: capoed.folder.chords)
         model.selection = capoed.id

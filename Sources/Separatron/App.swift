@@ -203,7 +203,9 @@ struct SeparatronApp: App {
                 .disabled(model.isEditingLyrics || !(model.selectedSong.map { $0.state == .separated && !model.separation.isFindingLyrics($0) && !model.separation.isBusy(with: $0) } ?? false))
                 Divider()
                 Menu("Capo") {
+                    // The menu bar has no window environment: the picker gets the model here.
                     CapoPicker(song: model.selectedSong)
+                        .environment(model)
                 }
                 .disabled(!model.canSetCapo(model.selectedSong))
                 Button("Raise Capo") { model.moveCapo(by: 1) }
