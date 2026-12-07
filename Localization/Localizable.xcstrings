@@ -499,6 +499,16 @@
         }
       }
     },
+    "Bottom Margin" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Marge du bas"
+          }
+        }
+      }
+    },
     "By default, Separatron uses the language of your Mac." : {
       "localizations" : {
         "fr" : {
@@ -2189,6 +2199,16 @@
         }
       }
     },
+    "Page Width" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Largeur de la page"
+          }
+        }
+      }
+    },
     "Pan %@" : {
       "localizations" : {
         "fr" : {
@@ -2775,6 +2795,16 @@
         }
       }
     },
+    "Show a whole page in the preview (⌘0)" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Afficher une page entière dans l’aperçu (⌘0)"
+          }
+        }
+      }
+    },
     "Show in Finder" : {
       "localizations" : {
         "fr" : {
@@ -2811,6 +2841,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Afficher les pistes de batterie (⇧⌘D)"
+          }
+        }
+      }
+    },
+    "Show the pages as wide as the preview (⌘0)" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Afficher les pages sur toute la largeur de l’aperçu (⌘0)"
           }
         }
       }
@@ -3227,6 +3267,16 @@
         }
       }
     },
+    "Top Margin" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Marge du haut"
+          }
+        }
+      }
+    },
     "Track" : {
       "localizations" : {
         "fr" : {
@@ -3527,6 +3577,16 @@
         }
       }
     },
+    "Whole Page" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Page entière"
+          }
+        }
+      }
+    },
     "Words Only" : {
       "localizations" : {
         "fr" : {
@@ -3607,12 +3667,32 @@
         }
       }
     },
+    "Zoom in on the preview (⌘+)" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Agrandir l’aperçu (⌘+)"
+          }
+        }
+      }
+    },
     "Zoom out (⌘-)" : {
       "localizations" : {
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Zoom arrière (⌘-)"
+          }
+        }
+      }
+    },
+    "Zoom out of the preview (⌘-)" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Réduire l’aperçu (⌘-)"
           }
         }
       }

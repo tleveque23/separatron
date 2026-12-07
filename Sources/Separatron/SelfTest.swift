@@ -395,6 +395,23 @@ enum SelfTest {
             check("the PDF has pages", one.pages > 0 && one.data.starts(with: Data("%PDF".utf8)), "\(one.pages) pages")
             check("two columns take fewer pages than one", two.pages < one.pages, "\(two.pages) vs \(one.pages)")
             check("a larger font takes more pages", large.pages > two.pages, "\(large.pages) vs \(two.pages)")
+            var narrow = LyricsPDFOptions(columns: 1, fontSize: 20, boldChords: true)
+            narrow.topMargin = LyricsPDFOptions.margins.lowerBound
+            narrow.bottomMargin = LyricsPDFOptions.margins.lowerBound
+            var wide = narrow
+            wide.topMargin = LyricsPDFOptions.margins.upperBound
+            wide.bottomMargin = LyricsPDFOptions.margins.upperBound
+            let roomy = LyricsPDF.make(title: edited.title, artist: edited.artist, lines: lines, chords: chords, options: narrow)
+            let tight = LyricsPDF.make(title: edited.title, artist: edited.artist, lines: lines, chords: chords, options: wide)
+            check("larger top and bottom margins take more pages", tight.pages > roomy.pages, "\(tight.pages) vs \(roomy.pages)")
+            // The title starts at the top margin.
+            func titleTop(_ document: LyricsPDF.Document) -> CGFloat? {
+                guard let page = PDFDocument(data: document.data)?.page(at: 0),
+                      let title = page.selection(for: page.bounds(for: .mediaBox))?.selectionsByLine().first else { return nil }
+                return page.bounds(for: .mediaBox).height - title.bounds(for: page).maxY
+            }
+            let top = titleTop(tight) ?? 0
+            check("the title is under the top margin", abs(top - wide.topMargin) < 12, "\(top) pt from the top")
             let paper = PDFDocument(data: one.data)?.page(at: 0)?.bounds(for: .mediaBox).size
             check("the pages are the Mac's paper size", paper == NSPrintInfo.shared.paperSize, "\(paper.map { "\($0)" } ?? "-")")
         } else {

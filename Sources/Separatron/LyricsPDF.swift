@@ -8,8 +8,13 @@ struct LyricsPDFOptions: Hashable {
     /// The words' size, in points; the chords have the same.
     var fontSize = 12.0
     var boldChords = true
+    /// The room over and under the text, in points.
+    var topMargin = 54.0
+    var bottomMargin = 54.0
 
     static let fontSizes = 8.0...24.0
+    /// From 5 mm to 2 inches.
+    static let margins = 14.0...144.0
 }
 
 /// A song's lyrics and chords as a PDF: the lines, the chords over their
@@ -21,7 +26,7 @@ enum LyricsPDF {
         let pages: Int
     }
 
-    /// The page's margins and the room between two columns, in points.
+    /// The page's side margins and the room between two columns, in points.
     static let margin: CGFloat = 54
     static let columnGap: CGFloat = 24
 
@@ -72,7 +77,8 @@ enum LyricsPDF {
         let header = titleText.size().height + (artist.isEmpty ? 0 : artistText.size().height) + size * 1.5
         let footerFont = NSFont.systemFont(ofSize: max(size * 0.8, 9))
         let footer = ceil(NSLayoutManager().defaultLineHeight(for: footerFont)) + size
-        let column = paper.height - margin * 2 - footer
+        let top = CGFloat(options.topMargin), bottom = CGFloat(options.bottomMargin)
+        let column = paper.height - top - bottom - footer
         let pages = LyricsSheet.paginate(heights: laid.map { Double($0.height) }, isBlank: blocks.map { $0 == .blank },
                                          firstColumnHeight: Double(column - header), columnHeight: Double(column), columns: columns)
 
@@ -91,15 +97,15 @@ enum LyricsPDF {
             NSGraphicsContext.current = NSGraphicsContext(cgContext: context, flipped: true)
             NSColor.white.setFill()
             CGRect(origin: .zero, size: paper).fill()
-            var top = margin
+            var first = top
             if number == 0 {
-                titleText.draw(at: CGPoint(x: margin, y: margin))
-                if !artist.isEmpty { artistText.draw(at: CGPoint(x: margin, y: margin + titleText.size().height)) }
-                top += header
+                titleText.draw(at: CGPoint(x: margin, y: top))
+                if !artist.isEmpty { artistText.draw(at: CGPoint(x: margin, y: top + titleText.size().height)) }
+                first += header
             }
             for (index, blocksInColumn) in page.enumerated() {
                 let x = margin + CGFloat(index) * (width + columnGap)
-                var y = top
+                var y = first
                 for block in blocksInColumn {
                     for item in laid[block].items { item.text.draw(at: CGPoint(x: x + item.at.x, y: y + item.at.y)) }
                     y += laid[block].height
@@ -107,7 +113,7 @@ enum LyricsPDF {
             }
             if pages.count > 1 {
                 let label = NSAttributedString(string: "\(number + 1) / \(pages.count)", attributes: [.font: footerFont, .foregroundColor: NSColor.black])
-                label.draw(at: CGPoint(x: (paper.width - label.size().width) / 2, y: paper.height - margin - label.size().height))
+                label.draw(at: CGPoint(x: (paper.width - label.size().width) / 2, y: paper.height - bottom - label.size().height))
             }
             NSGraphicsContext.restoreGraphicsState()
             context.endPDFPage()

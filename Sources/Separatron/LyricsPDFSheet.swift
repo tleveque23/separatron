@@ -12,6 +12,9 @@ struct LyricsPDFSheet: View {
     @AppStorage("lyricsPDFColumns") private var columns = 2
     @AppStorage("lyricsPDFFontSize") private var fontSize = 12.0
     @AppStorage("lyricsPDFBoldChords") private var boldChords = true
+    @AppStorage("lyricsPDFTopMargin") private var topMargin = 54.0
+    @AppStorage("lyricsPDFBottomMargin") private var bottomMargin = 54.0
+    @State private var preview = PreviewZoom()
     @State private var lines: [LyricLine] = []
     @State private var chords: [ChordSpan] = []
     @State private var document: LyricsPDF.Document?
@@ -19,7 +22,7 @@ struct LyricsPDFSheet: View {
     let song: Song
 
     private var options: LyricsPDFOptions {
-        LyricsPDFOptions(columns: columns, fontSize: fontSize, boldChords: boldChords)
+        LyricsPDFOptions(columns: columns, fontSize: fontSize, boldChords: boldChords, topMargin: topMargin, bottomMargin: bottomMargin)
     }
 
     var body: some View {
@@ -45,6 +48,14 @@ struct LyricsPDFSheet: View {
                         }
                         .labelsHidden()
                         Toggle("Bold Chords", isOn: $boldChords)
+                        LabeledContent("Top Margin") {
+                            Stepper(MarginUnit.text(topMargin), value: MarginUnit.binding($topMargin), in: MarginUnit.range, step: MarginUnit.step)
+                                .monospacedDigit()
+                        }
+                        LabeledContent("Bottom Margin") {
+                            Stepper(MarginUnit.text(bottomMargin), value: MarginUnit.binding($bottomMargin), in: MarginUnit.range, step: MarginUnit.step)
+                                .monospacedDigit()
+                        }
                     } header: {
                         Text("“\(song.title)”")
                     } footer: {
@@ -55,11 +66,23 @@ struct LyricsPDFSheet: View {
                 .formStyle(.grouped)
                 .frame(width: 288)
                 Divider()
-                PDFPreview(data: document?.data)
+                PDFPreview(data: document?.data, zoom: preview)
                     .accessibilityLabel("Preview of the PDF")
             }
             Divider()
             HStack(spacing: Space.sm) {
+                ControlGroup {
+                    Button("Zoom Out", systemImage: "minus.magnifyingglass") { preview.zoomOut() }
+                        .keyboardShortcut("-")
+                        .help("Zoom out of the preview (⌘-)")
+                    Button("Zoom In", systemImage: "plus.magnifyingglass") { preview.zoomIn() }
+                        .keyboardShortcut("+")
+                        .help("Zoom in on the preview (⌘+)")
+                }
+                .fixedSize()
+                Button(preview.showsWholePage ? "Page Width" : "Whole Page") { preview.toggleWholePage() }
+                    .keyboardShortcut("0")
+                    .help(preview.showsWholePage ? "Show the pages as wide as the preview (⌘0)" : "Show a whole page in the preview (⌘0)")
                 if let error {
                     Label(error, systemImage: "exclamationmark.triangle")
                         .foregroundStyle(.secondary)
@@ -110,25 +133,101 @@ struct LyricsPDFSheet: View {
     }
 }
 
-/// The pages of a PDF, one under the other, scaled to the width. It stays on
-/// the page it shows when the PDF is redrawn.
+/// The top and bottom margins in millimetres or inches, as the Mac measures.
+private enum MarginUnit {
+    static let metric = Locale.current.measurementSystem != .us
+    /// Points in one unit.
+    static let points = metric ? 72 / 25.4 : 72.0
+    static let step = metric ? 5.0 : 0.25
+    static let range = (LyricsPDFOptions.margins.lowerBound / points)...(LyricsPDFOptions.margins.upperBound / points)
+
+    static func text(_ points: Double) -> String {
+        let value = (points / self.points / step).rounded() * step
+        let length = Measurement(value: value, unit: metric ? UnitLength.millimeters : .inches)
+        return length.formatted(.measurement(width: .abbreviated, usage: .asProvided, numberFormatStyle: .number.precision(.fractionLength(0...2))))
+    }
+
+    /// The margin in units, on whole steps.
+    static func binding(_ margin: Binding<Double>) -> Binding<Double> {
+        Binding(get: { margin.wrappedValue / points },
+                set: { margin.wrappedValue = min(max(($0 / step).rounded() * step, range.lowerBound), range.upperBound) * points })
+    }
+}
+
+/// How large the preview shows the pages: as wide as the preview (at first),
+/// a whole page, or zoomed in or out from there.
+@Observable
+final class PreviewZoom {
+    @ObservationIgnored weak var view: PDFView?
+    private(set) var showsWholePage = false
+
+    func zoomIn() {
+        guard let view, view.canZoomIn else { return }
+        view.autoScales = false
+        view.zoomIn(nil)
+        showsWholePage = false
+    }
+
+    func zoomOut() {
+        guard let view, view.canZoomOut else { return }
+        view.autoScales = false
+        view.zoomOut(nil)
+        showsWholePage = false
+    }
+
+    func toggleWholePage() {
+        guard let view else { return }
+        if showsWholePage {
+            view.autoScales = true
+            showsWholePage = false
+        } else {
+            fitPage(in: view)
+            showsWholePage = true
+        }
+    }
+
+    /// The scale that shows the current page whole.
+    func fitPage(in view: PDFView) {
+        guard let page = view.currentPage ?? view.document?.page(at: 0) else { return }
+        let size = page.bounds(for: view.displayBox).size
+        let room = view.bounds.insetBy(dx: Space.lg, dy: Space.lg).size
+        guard size.width > 0, size.height > 0 else { return }
+        view.autoScales = false
+        view.scaleFactor = min(room.width / size.width, room.height / size.height)
+        view.go(to: page)
+    }
+}
+
+/// The pages of a PDF, one under the other. It keeps its page and its zoom
+/// when the PDF is redrawn.
 private struct PDFPreview: NSViewRepresentable {
     let data: Data?
+    let zoom: PreviewZoom
 
     func makeNSView(context: Context) -> PDFView {
         let view = PDFView()
         view.autoScales = true
         view.displayMode = .singlePageContinuous
         view.displaysPageBreaks = true
+        zoom.view = view
         return view
     }
 
     func updateNSView(_ view: PDFView, context: Context) {
+        zoom.view = view
         guard context.coordinator.data != data else { return }
         context.coordinator.data = data
         let page = view.currentPage.flatMap { view.document?.index(for: $0) } ?? 0
+        let autoScales = view.autoScales, scale = view.scaleFactor
         view.document = data.flatMap(PDFDocument.init(data:))
-        if let shown = view.document?.page(at: min(page, max((view.document?.pageCount ?? 1) - 1, 0))), page > 0 { view.go(to: shown) }
+        let shown = view.document?.page(at: min(page, max((view.document?.pageCount ?? 1) - 1, 0)))
+        if zoom.showsWholePage {
+            zoom.fitPage(in: view)
+        } else if !autoScales {
+            view.autoScales = false
+            view.scaleFactor = scale
+        }
+        if let shown, page > 0 { view.go(to: shown) }
     }
 
     func makeCoordinator() -> Coordinator { Coordinator() }
