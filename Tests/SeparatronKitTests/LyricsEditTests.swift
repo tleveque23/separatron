@@ -111,7 +111,8 @@ func typedChordNames(_ typed: String, expected: String) {
     draft.deleteLine(0)
     // The chords of the line taken out go to the intro.
     #expect(draft.intro.map(\.name) == ["F", "G", "Em", "A"])
-    draft.removeEmptyLines()
+    // An empty line at the end goes.
+    draft.tidyBlankLines()
     #expect(draft.text == "une ligne de plus\nPis un bon café")
     #expect(draft.lines.count == 2)
 }
@@ -335,4 +336,58 @@ func typedChordNames(_ typed: String, expected: String) {
     draft.splitLine(0, text: "Je rentre chez nous", at: 10)
     #expect(draft.lines[0].text == "Je rentre" && draft.lines[1].text == "chez nous")
     #expect(draft.lines[0].chords.map(\.name) == ["G"] && draft.lines[1].chords.map(\.name) == ["Em"])
+}
+
+@Test func aBlankLineBetweenVersesStays() {
+    let (lyrics, chords) = sample()
+    var draft = LyricsDraft(lyrics: lyrics, chords: chords)
+    // Return at the end of the first line: an empty line below it.
+    draft.splitLine(0, text: draft.lines[0].text, at: draft.lines[0].text.count)
+    #expect(draft.lines.count == 3 && draft.lines[1].text.isEmpty)
+    #expect(draft.isTextChanged && draft.text == "Je rentre à la maison\n\nPis un bon café")
+    draft.tidyBlankLines()
+    #expect(draft.lines.count == 3)
+    let timed = draft.timed
+    #expect(timed.count == 3 && timed[1].words.isEmpty && timed[1].start == 14.9)
+    #expect(timed[0] == lyrics.lines[0] && timed[2] == lyrics.lines[1])
+    #expect(LyricsEdit.chords(draft) == chords)
+    // Opened again: the paragraph is there, and the chords where they were.
+    let again = LyricsDraft(lyrics: LyricsFile(source: .edited, lines: timed), chords: chords)
+    #expect(again.lines.map(\.text) == ["Je rentre à la maison", "", "Pis un bon café"])
+    #expect(again.lines[0].trailing.map(\.name) == ["A"] && again.lines[2].chords.map(\.name) == ["C"])
+    #expect(!again.isChanged && LyricsEdit.chords(again) == chords)
+    let rows = LyricsLayout.rows(lines: timed, chords: chords)
+    #expect(rows.count == 4)
+    if case .blank = rows[safe: 2] {} else { Issue.record("no paragraph between the lines") }
+    if case .line(0, _, let trailing) = rows[safe: 1] { #expect(trailing.map(\.name) == ["A"]) } else { Issue.record("no first line") }
+}
+
+@Test func blankLinesAtTheEndsGoAndTheirChordsStay() {
+    let (lyrics, chords) = sample()
+    var draft = LyricsDraft(lyrics: lyrics, chords: chords)
+    draft.insertLine(after: 1)
+    draft.insertLine(after: 0)
+    draft.insertLine(after: -1)
+    let added = draft.addChord(line: 2, word: nil)
+    draft.rename(added, to: "D")
+    draft.tidyBlankLines()
+    #expect(draft.lines.map(\.text) == ["Je rentre à la maison", "", "Pis un bon café"])
+    #expect(draft.lines[0].trailing.map(\.name) == ["A", "D"])
+    // Blank lines are not places for a chord.
+    #expect(!draft.places.contains(.after(line: 1)))
+}
+
+@Test func lrclibStanzasKeepOneBlankLine() {
+    #expect(LRCLib.tidy("\n  Un  \n\n\nDeux\nTrois\n\n") == "Un\n\nDeux\nTrois")
+    #expect(LRCLib.sungText("Un\n\nDeux\nTrois") == "Un\nDeux\nTrois")
+}
+
+@Test func stanzasBecomeParagraphsEvenCutDifferently() {
+    let text = "Je rentre à la maison\nPis un bon café\n\nOn s'en va, oh oui\nDemain matin"
+    // The alignment cut the second stanza another way.
+    let lines = [line(10, "Je rentre à la maison"), line(20, "Pis un bon café"), line(30, "on s'en va"), line(40, "oh oui Demain matin")]
+    let result = LyricsLayout.paragraphs(from: text, in: lines)
+    #expect(result.map(\.text) == ["Je rentre à la maison", "Pis un bon café", "", "on s'en va", "oh oui Demain matin"])
+    #expect(result[2].start == lines[1].end && result[2].end == lines[1].end)
+    #expect(LyricsLayout.paragraphs(from: "Je rentre\nPis", in: lines) == lines)
 }

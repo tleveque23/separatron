@@ -35,6 +35,10 @@ struct ContentView: View {
             AddSongsSheet(playlist: playlist)
                 .environment(model)
         }
+        .sheet(item: $model.exportingLyricsPDF) { song in
+            LyricsPDFSheet(song: song)
+                .environment(model)
+        }
         .sheet(item: $model.exporting) { song in
             ExportSheet(song: song)
                 .environment(model)
@@ -240,6 +244,8 @@ struct SongList: View {
                     Button("Show in Finder") { model.revealInFinder(song) }
                     Button("Export…") { model.exporting = song }
                         .disabled(!model.canExport(song))
+                    Button("Export Lyrics as PDF…") { model.exportingLyricsPDF = song }
+                        .disabled(!model.canExportLyricsPDF(song))
                     Divider()
                     AddToPlaylistMenu(songs: [song])
                     if let playlist = model.selectedPlaylist {
@@ -439,6 +445,11 @@ struct SongDetail: View {
                             Button("Edit", systemImage: "pencil") { model.startEditingLyrics() }
                                 .disabled(!model.canEditLyrics(song))
                                 .help("Edit the lyrics and chords (⌥⌘E)")
+                        }
+                        ToolbarItem {
+                            Button("PDF", systemImage: "doc.richtext") { model.exportingLyricsPDF = song }
+                                .disabled(!model.canExportLyricsPDF(song))
+                                .help("Export the lyrics and chords as a PDF (⇧⌘E)")
                         }
                     }
                     ToolbarItem {

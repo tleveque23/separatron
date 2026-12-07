@@ -46,6 +46,9 @@ struct SeparatronApp: App {
                 Button("Export…") { model.exporting = model.selectedSong }
                     .keyboardShortcut("e")
                     .disabled(!model.canExport(model.selectedSong))
+                Button("Export Lyrics as PDF…") { model.exportingLyricsPDF = model.selectedSong }
+                    .keyboardShortcut("e", modifiers: [.command, .shift])
+                    .disabled(!model.canExportLyricsPDF(model.selectedSong))
             }
             CommandGroup(after: .pasteboard) {
                 Divider()

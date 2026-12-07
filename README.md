@@ -48,6 +48,10 @@ Switch between the tracks and the lyrics with the buttons in the toolbar, or Vie
 
 **Correct the lyrics and chords.** Click Edit in the toolbar (Song > Edit Lyrics and Chords, ⌥⌘E). Click a chord to rename or delete it, or drag it over any letter of a word, or past the end of a line, to move it (over a letter halfway through a word, it starts halfway through that word's singing) (its popover also has Move Left and Move Right, ⌥⌘← and ⌥⌘→); + above a word, after a line, or before the first line adds one (C, Am7, G/B, F♯m7♭5…). Click a line to change its words (a click elsewhere ends it). As in a text editor, Return cuts a line in two at the caret, Delete at the start of a line joins it to the line above, and Forward Delete at its end joins the line below; the chords go with their words. The line's context menu inserts or deletes lines. Save (⌘S) keeps the changes at once, Cancel (⌥⌘.) drops them. Saving never listens to the vocals again: the words you kept keep their times, a corrected word takes the time of the word it replaces, and every chord stays exactly where you see it. Revert to Original (⇧⌥⌘E, also in the … menu while editing) asks what to put back as it was found: the words, the chord positions, or both.
 
+**Paragraphs.** Lyrics found on LRCLIB keep their blank lines between verses and choruses. In the editor, Return at the end of a line adds an empty line: it stays after Save, as a space between two paragraphs in the lyrics, the editor, and the PDF.
+
+**Lyrics and chords as a PDF.** File > Export Lyrics as PDF… (⇧⌘E, or PDF in the toolbar of the lyrics) shows the pages beside their options: one or two columns, the font size (a slider and a stepper, from 8 to 24 pt), and bold chords (on at first). The preview changes as you go, and says whether it fits on one page. The PDF is black on white, on the Mac's paper size, with the title and artist on top; every chord is over its letter, the lines and paragraphs are those of the lyrics, a paragraph stays in one column when it fits, and a line too wide for a column goes on at a word with its chords. Export… saves it.
+
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/lyrics-edit-dark.png">
   <img alt="The lyrics being edited: each chord in a small button above its word, a chord with a name that can't be read in red, + after each line, and Cancel and Save in the toolbar" src="docs/lyrics-edit-light.png">
@@ -126,6 +130,7 @@ The scheme turns off Metal API validation: it stops PyTorch on the GPU.
 | Remove from playlist | ⌥⌘⌫ |
 | Edit song (title and artist) | ⌘I or Return |
 | Export | ⌘E |
+| Export the lyrics as a PDF | ⇧⌘E |
 | Delete song | ⌘⌫ |
 | Show in Finder | ⇧⌘R |
 | Separate / cancel separation | ⌘↩ / ⌘. |
@@ -248,6 +253,10 @@ On passe des pistes aux paroles avec les boutons de la barre d'outils, ou avec P
 
 **Corriger les paroles et les accords.** Cliquez sur Modifier dans la barre d'outils (Morceau > Modifier les paroles et les accords, ⌥⌘E). Cliquez sur un accord pour le renommer ou le supprimer, ou faites-le glisser au-dessus de n'importe quelle lettre d'un mot, ou après la fin d'une ligne, pour le déplacer (au-dessus d'une lettre au milieu d'un mot, il commence au milieu du chant de ce mot) (sa fenêtre offre aussi Vers la gauche et Vers la droite, ⌥⌘← et ⌥⌘→) ; le + au-dessus d'un mot, après une ligne ou avant la première ligne en ajoute un (C, Am7, G/B, F♯m7♭5…). Cliquez sur une ligne pour changer ses mots (un clic ailleurs termine). Comme dans un éditeur de texte, Retour coupe une ligne en deux au curseur, Supprimer au début d'une ligne la joint à la ligne du dessus, et Supprimer vers l'avant à sa fin y joint la ligne du dessous ; les accords suivent leurs mots. Le menu contextuel de la ligne insère ou supprime des lignes. Enregistrer (⌘S) garde les modifications tout de suite, Annuler (⌥⌘.) les abandonne. L'enregistrement n'écoute jamais la voix de nouveau : les mots gardés gardent leur temps, un mot corrigé prend le temps du mot qu'il remplace, et chaque accord reste exactement là où vous le voyez. Revenir à l'original (⇧⌥⌘E, aussi dans le menu … pendant la modification) demande quoi remettre tel que trouvé : les paroles, la position des accords, ou les deux.
 
+**Paragraphes.** Les paroles trouvées sur LRCLIB gardent leurs lignes vides entre les couplets et les refrains. Dans l'éditeur, Retour à la fin d'une ligne ajoute une ligne vide : elle reste après l'enregistrement, comme un espace entre deux paragraphes dans les paroles, l'éditeur et le PDF.
+
+**Les paroles et les accords en PDF.** Fichier > Exporter les paroles en PDF… (⇧⌘E, ou PDF dans la barre d'outils des paroles) montre les pages à côté de leurs options : une ou deux colonnes, la taille de la police (un curseur et des flèches, de 8 à 24 pt) et les accords en gras (cochés au départ). L'aperçu change à mesure, et dit si tout tient sur une page. Le PDF est noir sur blanc, au format de papier du Mac, avec le titre et l'artiste en haut ; chaque accord est au-dessus de sa lettre, les lignes et les paragraphes sont ceux des paroles, un paragraphe reste dans une seule colonne quand il y tient, et une ligne trop large pour une colonne continue à un mot avec ses accords. Exporter… l'enregistre.
+
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/fr/lyrics-edit-dark.png">
   <img alt="Les paroles en cours de modification : chaque accord dans un petit bouton au-dessus de son mot, un accord au nom illisible en rouge, un + après chaque ligne, et Annuler et Enregistrer dans la barre d'outils" src="docs/fr/lyrics-edit-light.png">
@@ -326,6 +335,7 @@ Le schéma désactive la validation de l'API Metal : elle bloque PyTorch sur le 
 | Retirer de la liste | ⌥⌘⌫ |
 | Modifier le morceau (titre et artiste) | ⌘I ou Retour |
 | Exporter | ⌘E |
+| Exporter les paroles en PDF | ⇧⌘E |
 | Supprimer le morceau | ⌘⌫ |
 | Afficher dans le Finder | ⇧⌘R |
 | Séparer / annuler la séparation | ⌘↩ / ⌘. |

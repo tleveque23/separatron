@@ -1,7 +1,9 @@
 import AppKit
+import PDFKit
 import IOKit.pwr_mgt
 import SwiftData
 import SwiftUI
+import SeparatronKit
 
 /// Screenshot mode for agents.
 ///   APP_STORE=/tmp/test.store APP_SNAPSHOT=/tmp/shots ~/Applications/Separatron.app/Contents/MacOS/Separatron
@@ -9,7 +11,7 @@ import SwiftUI
 /// settings-<tab>-light.png and settings-<tab>-dark.png for every Settings tab, then quits.
 /// Each PNG gets a <page>-<mode>-layout.json with the grid probes (tools/check-layout.swift).
 /// APP_SNAPSHOT_PAGES=all,starred limits the pages. Add "settings" to include Settings,
-/// "export" for the export sheet, "importsheet" for the import sheet, "addsongs" for a playlist's Add Songs sheet, "editsong" for the Edit Song sheet and its artist suggestions, "volume" for the master volume popover, "trackcontrols" for the tracks popover under the lyrics, "lyricsedit" for the lyrics editor, a line with the caret (lyricstyping), a chord's popover, and the Revert to Original choice (printed), "lyricsclicks" to drive the lyrics editor with real clicks and drags and print CHECK lines, "spacekey" to press Space four times and print whether it plays, "playlist" for the first playlist. APP_SNAPSHOT_IMPORT=<audio file> imports it and captures the list. APP_SNAPSHOT_SEPARATE=<audio file> imports it with Fast, separates it, and captures the song.
+/// "export" for the export sheet, "importsheet" for the import sheet, "addsongs" for a playlist's Add Songs sheet, "editsong" for the Edit Song sheet and its artist suggestions, "volume" for the master volume popover, "trackcontrols" for the tracks popover under the lyrics, "lyricsedit" for the lyrics editor, a line with the caret (lyricstyping), a chord's popover, and the Revert to Original choice (printed), "lyricspdf" for the Export Lyrics as PDF window and page 1 of the PDF (one and two columns, two sizes), "lyricsclicks" to drive the lyrics editor with real clicks and drags and print CHECK lines, "spacekey" to press Space four times and print whether it plays, "playlist" for the first playlist. APP_SNAPSHOT_IMPORT=<audio file> imports it and captures the list. APP_SNAPSHOT_SEPARATE=<audio file> imports it with Fast, separates it, and captures the song.
 /// Add APP_ACCENT=<id> to see the pages in another accent, APP_SNAPSHOT_SIZE=<width>x<height> for the window's size.
 enum Snapshot {
     static func runIfRequested(model: AppModel, openSettings: OpenSettingsAction) {
@@ -277,6 +279,44 @@ enum Snapshot {
                     print("SNAPSHOT space \(step): playing \(model.player.isPlaying)")
                 }
                 model.player.pause()
+            }
+            // Lyrics as a PDF: the export window, and page 1 of the PDF in one
+            // and two columns, at a small and a large size, with paragraphs.
+            if only?.contains("lyricspdf") == true, let song = model.selectedSong {
+                model.sidebar = .all
+                model.detailMode = .lyrics
+                if var lyrics = LyricsFile.load(from: song.folder.lyrics) {
+                    let text = stride(from: 0, to: lyrics.lines.count, by: 4).map { start in
+                        lyrics.lines[start ..< min(start + 4, lyrics.lines.count)].map(\.text).joined(separator: "\n")
+                    }.joined(separator: "\n\n")
+                    lyrics.lines = LyricsLayout.paragraphs(from: text, in: lyrics.lines)
+                    try? lyrics.save(to: song.folder.lyrics)
+                }
+                let lines = LyricsFile.load(from: song.folder.lyrics)?.lines ?? []
+                let chords = ChordRules.load(from: song.folder.chords).map { ChordRules.clean($0) } ?? []
+                for (columns, size) in [(1, 10.0), (2, 10.0), (2, 18.0)] {
+                    let pdf = LyricsPDF.make(title: song.title, artist: song.artist, lines: lines, chords: chords,
+                                             options: LyricsPDFOptions(columns: columns, fontSize: size, boldChords: true))
+                    let name = "\(dir)/lyricspdf-\(columns)col-\(Int(size))pt"
+                    try? pdf.data.write(to: URL(fileURLWithPath: name + ".pdf"))
+                    if let page = PDFDocument(data: pdf.data)?.page(at: 0) {
+                        let bounds = page.bounds(for: .mediaBox)
+                        let image = page.thumbnail(of: NSSize(width: bounds.width * 2, height: bounds.height * 2), for: .mediaBox)
+                        if let tiff = image.tiffRepresentation, let png = NSBitmapImageRep(data: tiff)?.representation(using: .png, properties: [:]) {
+                            try? png.write(to: URL(fileURLWithPath: name + ".png"))
+                        }
+                    }
+                    print("SNAPSHOT lyrics PDF \(columns) column(s), \(Int(size)) pt: \(pdf.pages) page(s)")
+                }
+                model.exportingLyricsPDF = song
+                try? await Task.sleep(for: .seconds(1.5))
+                for mode in ["light", "dark"] {
+                    NSApp.appearance = NSAppearance(named: mode == "light" ? .aqua : .darkAqua)
+                    try? await Task.sleep(for: .seconds(0.8))
+                    capture(to: "\(dir)/lyricspdf-\(mode).png", window: NSApp.windows.first(where: \.isSheet))
+                }
+                model.exportingLyricsPDF = nil
+                try? await Task.sleep(for: .seconds(0.5))
             }
             // The export sheet, on the selected song (APP_SEED_SELECT picks it).
             if only?.contains("export") == true {

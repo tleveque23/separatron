@@ -102,6 +102,11 @@ struct LyricsView: View {
     @ViewBuilder
     private func row(_ row: LyricRow, lines: [LyricLine], current: Int?, position: Double) -> some View {
         switch row {
+        case .blank:
+            // A new paragraph: a space, as between two verses.
+            Color.clear
+                .frame(height: Space.lg)
+                .accessibilityHidden(true)
         case .chords(let spans):
             WordFlow(spacing: Space.lg, lineSpacing: Space.sm) {
                 ForEach(spans.indices, id: \.self) { index in

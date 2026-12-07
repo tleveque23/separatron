@@ -796,6 +796,14 @@ final class AppModel {
 
     /// The song whose export sheet is open.
     var exporting: Song?
+    /// The song whose lyrics are being put in a PDF.
+    var exportingLyricsPDF: Song?
+
+    /// True when the song has lyrics, and they are not being edited.
+    func canExportLyricsPDF(_ song: Song?) -> Bool {
+        guard let song, lyricsDraftSong != song.id else { return false }
+        return FileManager.default.fileExists(atPath: song.folder.lyrics.path)
+    }
 
     func canExport(_ song: Song?) -> Bool {
         guard let song else { return false }

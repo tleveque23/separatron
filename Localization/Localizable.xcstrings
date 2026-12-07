@@ -99,6 +99,26 @@
         }
       }
     },
+    "%lld pages." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld pages."
+          }
+        }
+      }
+    },
+    "%lld pt" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld pt"
+          }
+        }
+      }
+    },
     "%lld tracks" : {
       "localizations" : {
         "fr" : {
@@ -469,6 +489,16 @@
         }
       }
     },
+    "Bold Chords" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Accords en gras"
+          }
+        }
+      }
+    },
     "By default, Separatron uses the language of your Mac." : {
       "localizations" : {
         "fr" : {
@@ -705,6 +735,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cliquer pour jouer à partir de cette ligne"
+          }
+        }
+      }
+    },
+    "Columns" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Colonnes"
           }
         }
       }
@@ -1069,6 +1109,26 @@
         }
       }
     },
+    "Export Lyrics as PDF…" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exporter les paroles en PDF…"
+          }
+        }
+      }
+    },
+    "Export the lyrics and chords as a PDF (⇧⌘E)" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exporter les paroles et les accords en PDF (⇧⌘E)"
+          }
+        }
+      }
+    },
     "Export the tracks or the mix (⌘E)" : {
       "localizations" : {
         "fr" : {
@@ -1235,6 +1295,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Recherche des accords…"
+          }
+        }
+      }
+    },
+    "Fits on one page." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tient sur une page."
+          }
+        }
+      }
+    },
+    "Font Size" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Taille de la police"
           }
         }
       }
@@ -1999,6 +2079,16 @@
         }
       }
     },
+    "One" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Une"
+          }
+        }
+      }
+    },
     "One file per track, in a new folder." : {
       "localizations" : {
         "fr" : {
@@ -2085,6 +2175,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Autres"
+          }
+        }
+      }
+    },
+    "PDF" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PDF"
           }
         }
       }
@@ -2281,6 +2381,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Préréglage"
+          }
+        }
+      }
+    },
+    "Preview of the PDF" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aperçu du PDF"
           }
         }
       }
@@ -3257,6 +3367,16 @@
         }
       }
     },
+    "Two" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deux"
+          }
+        }
+      }
+    },
     "Unknown error" : {
       "localizations" : {
         "fr" : {
@@ -3580,6 +3700,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "·"
+          }
+        }
+      }
+    },
+    "“%@”" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "« %@ »"
           }
         }
       }

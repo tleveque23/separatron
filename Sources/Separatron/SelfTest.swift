@@ -1,5 +1,6 @@
 import AppKit
 import AVFoundation
+import PDFKit
 import SwiftData
 import SeparatronKit
 
@@ -362,6 +363,42 @@ enum SelfTest {
                   && (try? Data(contentsOf: edited.folder.chords)) == foundChords)
             model.revertLyrics(edited)
             check("Revert puts the words and chords back", LyricsFile.load(from: edited.folder.lyrics) == foundLyrics && !model.separation.hasOriginal(edited))
+        }
+        // Return at the end of a line: an empty line between two verses, kept by Save.
+        model.startEditingLyrics()
+        if var draft = model.lyricsDraft, draft.lines.count > 2 {
+            draft.splitLine(1, text: draft.lines[1].text, at: draft.lines[1].text.count)
+            model.lyricsDraft = draft
+            model.saveLyricsEdit()
+            let saved = LyricsFile.load(from: edited.folder.lyrics)?.lines ?? []
+            check("a blank line between verses is saved", saved.count == (foundLyrics?.lines.count ?? 0) + 1 && saved[safe: 2]?.words.isEmpty == true)
+            check("a paragraph moves no chord", !model.separation.hasOriginal(edited, .chords))
+            model.startEditingLyrics()
+            check("the paragraph is there when edited again", model.lyricsDraft?.lines[safe: 2]?.text.isEmpty == true && model.lyricsDraft?.isChanged == false)
+            model.cancelLyricsEdit()
+            let rows = LyricsLayout.rows(lines: saved, chords: ChordRules.clean(ChordRules.load(from: edited.folder.chords) ?? []))
+            check("the lyrics view shows the paragraph", rows.contains(.blank))
+
+            model.revertLyrics(edited)
+            // A whole song as a PDF: two columns take fewer pages than one, a larger size more.
+            let song = FileManager.default.temporaryDirectory.appending(path: "pdf-\(UUID())")
+            SeedData.writeSampleLyrics(seconds: 300, to: song.appending(path: "lyrics.json"))
+            SeedData.writeSampleChords(seconds: 300, to: song.appending(path: "chords.json"))
+            let lines = LyricsFile.load(from: song.appending(path: "lyrics.json"))?.lines ?? []
+            let chords = ChordRules.clean(ChordRules.load(from: song.appending(path: "chords.json")) ?? [])
+            try? FileManager.default.removeItem(at: song)
+            func pages(_ columns: Int, _ size: Double) -> LyricsPDF.Document {
+                LyricsPDF.make(title: edited.title, artist: edited.artist, lines: lines, chords: chords,
+                               options: LyricsPDFOptions(columns: columns, fontSize: size, boldChords: true))
+            }
+            let one = pages(1, 12), two = pages(2, 12), large = pages(2, 20)
+            check("the PDF has pages", one.pages > 0 && one.data.starts(with: Data("%PDF".utf8)), "\(one.pages) pages")
+            check("two columns take fewer pages than one", two.pages < one.pages, "\(two.pages) vs \(one.pages)")
+            check("a larger font takes more pages", large.pages > two.pages, "\(large.pages) vs \(two.pages)")
+            let paper = PDFDocument(data: one.data)?.page(at: 0)?.bounds(for: .mediaBox).size
+            check("the pages are the Mac's paper size", paper == NSPrintInfo.shared.paperSize, "\(paper.map { "\($0)" } ?? "-")")
+        } else {
+            check("the sample lyrics have three lines", false)
         }
         model.selection = nil
         model.detailMode = .tracks

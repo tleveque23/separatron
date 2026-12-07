@@ -126,8 +126,11 @@ struct LyricsEditor: View {
                 chordButton(chord, at: .after(line: index))
                     .layoutValue(key: LinePlace.self, value: .after)
             }
-            AddChordButton(help: "Add a chord after this line") { add(line: index, word: nil) }
-                .layoutValue(key: LinePlace.self, value: .after)
+            // A blank line is a paragraph break: no chords on it.
+            if !words.isEmpty {
+                AddChordButton(help: "Add a chord after this line") { add(line: index, word: nil) }
+                    .layoutValue(key: LinePlace.self, value: .after)
+            }
         }
         .onGeometryChange(for: CGRect.self) { $0.frame(in: .named(Self.space)) } action: { rows[.line(line.id)] = $0 }
     }

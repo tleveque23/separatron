@@ -89,6 +89,8 @@ public enum LyricRow: Sendable, Equatable {
     /// (a pause, a solo, the outro), shown after its last word.
     case line(index: Int, cells: [LyricCell], trailing: [ChordSpan])
     case chords([ChordSpan])
+    /// A line without words between two sung lines: a new paragraph.
+    case blank
 }
 
 /// Puts each chord above the word sung when it starts.
@@ -108,22 +110,29 @@ public enum LyricsLayout {
                 if onWord[index]?[word] == nil { letters[index, default: [:]][word] = letter(at: chord.start, in: lines[index].words[word]) }
                 onWord[index, default: [:]][word, default: []].append(chord.name ?? "")
             } else {
-                let gap = lines.firstIndex { $0.start > chord.start } ?? lines.count
+                let gap = lines.firstIndex { !$0.words.isEmpty && $0.start > chord.start } ?? lines.count
                 gaps[gap, default: []].append(chord)
             }
         }
         var rows: [LyricRow] = []
         // Chords with no line before them yet: the intro.
         var waiting: [ChordSpan] = []
+        let lastSung = lines.lastIndex { !$0.words.isEmpty } ?? -1
         for index in 0...lines.count {
             let spans = gaps[index] ?? []
-            // Chords after a line go after its last word.
-            if !spans.isEmpty, case .line(let previous, let cells, let trailing)? = rows.last {
-                rows[rows.count - 1] = .line(index: previous, cells: cells, trailing: trailing + spans)
+            // Chords after a line go after its last word, paragraphs or not.
+            let last = rows.lastIndex { if case .line = $0 { true } else { false } }
+            if !spans.isEmpty, let last, case .line(let previous, let cells, let trailing) = rows[last] {
+                rows[last] = .line(index: previous, cells: cells, trailing: trailing + spans)
             } else {
                 waiting += spans
             }
-            guard index < lines.count, !lines[index].words.isEmpty else { continue }
+            guard index < lines.count else { continue }
+            if lines[index].words.isEmpty {
+                // Between two sung lines only.
+                if last != nil, index < lastSung { rows.append(.blank) }
+                continue
+            }
             if !waiting.isEmpty {
                 rows.append(.chords(waiting))
                 waiting = []
@@ -148,6 +157,48 @@ public enum LyricsLayout {
         // Between two words, after one is sung: on the next one.
         if chord.start >= words[word].end, words[word].end > words[word].start, word + 1 < words.count { word += 1 }
         return (index, word)
+    }
+
+    /// Aligned lines with the paragraphs of the text they were aligned from:
+    /// a line without words before the line where each stanza starts. The
+    /// words are matched, case and punctuation aside, so lines cut
+    /// differently by the alignment still find their stanza.
+    public static func paragraphs(from text: String, in lines: [LyricLine]) -> [LyricLine] {
+        let sung = lines.filter { !$0.words.isEmpty }
+        var textWords: [String] = [], stanzas: [Int] = []
+        var blank = false
+        for line in text.split(separator: "\n", omittingEmptySubsequences: false) {
+            let words = LyricsEdit.words(of: String(line))
+            if words.isEmpty {
+                blank = true
+                continue
+            }
+            if blank, !textWords.isEmpty { stanzas.append(textWords.count) }
+            blank = false
+            textWords += words
+        }
+        guard !stanzas.isEmpty else { return sung }
+        func plain(_ word: String) -> String { word.lowercased().filter { $0.isLetter || $0.isNumber } }
+        var lineOf: [Int] = [], firstOfLine: Set<Int> = []
+        for (index, line) in sung.enumerated() {
+            firstOfLine.insert(lineOf.count)
+            lineOf += Array(repeating: index, count: line.words.count)
+        }
+        var matched: [Int: Int] = [:]
+        for pair in LyricsEdit.matches(textWords.map(plain), sung.flatMap(\.words).map { plain($0.text) }) { matched[pair.old] = pair.new }
+        var breaks = Set<Int>()
+        for start in stanzas {
+            // The first word of the stanza heard: before its line, or after it when inside one.
+            guard let word = (start..<textWords.count).lazy.compactMap({ matched[$0] }).first else { continue }
+            let line = firstOfLine.contains(word) ? lineOf[word] : lineOf[word] + 1
+            if line > 0, line < sung.count { breaks.insert(line) }
+        }
+        var result: [LyricLine] = []
+        for (index, line) in sung.enumerated() {
+            if breaks.contains(index), let before = result.last { result.append(LyricLine(start: before.end, end: before.end, words: [])) }
+            result.append(line)
+        }
+        return result
     }
 
     /// The letter of a word sung at `time`: its share of the word's time, in
@@ -234,9 +285,20 @@ public enum LRCLib {
             .joined(separator: "\n"))
     }
 
-    /// Lines without extra spaces, no empty lines.
+    /// Lines without extra spaces, one blank line between stanzas, none at the ends.
     static func tidy(_ text: String) -> String {
-        text.split(separator: "\n").map { LibraryRules.cleanText(String($0)) }.filter { !$0.isEmpty }.joined(separator: "\n")
+        var lines: [String] = []
+        for line in text.split(separator: "\n", omittingEmptySubsequences: false).map({ LibraryRules.cleanText(String($0)) }) {
+            if line.isEmpty, lines.last?.isEmpty ?? true { continue }
+            lines.append(line)
+        }
+        while lines.last?.isEmpty == true { lines.removeLast() }
+        return lines.joined(separator: "\n")
+    }
+
+    /// The sung lines of a text, without its blank lines: what is aligned on the vocals.
+    public static func sungText(_ text: String) -> String {
+        text.split(separator: "\n").map(String.init).filter { !$0.trimmingCharacters(in: .whitespaces).isEmpty }.joined(separator: "\n")
     }
 }
 

@@ -89,7 +89,7 @@ final class SeparationQueue {
     /// (`LyricsEdit.chords`). A copy of each file as found is kept first, once.
     func saveEdit(_ draft: LyricsDraft, of song: Song) {
         var draft = draft
-        draft.removeEmptyLines()
+        draft.tidyBlankLines()
         let folder = song.folder
         let files = FileManager.default
         if draft.isTextChanged, let found = LyricsFile.load(from: folder.lyrics) {
@@ -328,7 +328,7 @@ final class SeparationQueue {
             }
             lyricsStage = text == nil ? String(localized: "Listening to the vocals…") : String(localized: "Lining the lyrics up with the vocals…")
             var message: String?
-            let job = LyricsJob(vocals: folder.stem(voice), text: text, modelDir: EngineRuntime.models, output: folder.lyrics)
+            let job = LyricsJob(vocals: folder.stem(voice), text: text.map(LRCLib.sungText), modelDir: EngineRuntime.models, output: folder.lyrics)
             let result = try await engine.runLyrics(job) { event in
                 switch event {
                 case .failed(let text): message = text
@@ -341,6 +341,11 @@ final class SeparationQueue {
             try Task.checkCancellation()
             guard result.status == 0, message == nil, FileManager.default.fileExists(atPath: folder.lyrics.path) else {
                 throw Failure.worker(message ?? WorkerFailure.readable(result.errorTail))
+            }
+            // The stanzas of the text found online become paragraphs.
+            if let text, var found = LyricsFile.load(from: folder.lyrics), found.source == .lrclib {
+                found.lines = LyricsLayout.paragraphs(from: text, in: found.lines)
+                try? found.save(to: folder.lyrics)
             }
             forgetOriginal(folder.lyricsOriginal)
         } catch is CancellationError {

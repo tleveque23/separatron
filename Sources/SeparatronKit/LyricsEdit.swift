@@ -72,7 +72,10 @@ public struct LyricsDraft: Sendable, Equatable {
     private let timedLines: [LyricLine]
 
     public init(lyrics: LyricsFile, chords: [ChordSpan]) {
-        let lines = lyrics.lines.filter { !$0.words.isEmpty }
+        // Blank lines are paragraphs, between sung lines only.
+        var lines = lyrics.lines
+        while lines.first?.words.isEmpty == true { lines.removeFirst() }
+        while lines.last?.words.isEmpty == true { lines.removeLast() }
         var intro: [DraftChord] = []
         var drafts = lines.map { DraftLine(text: $0.text) }
         for span in chords {
@@ -80,7 +83,7 @@ public struct LyricsDraft: Sendable, Equatable {
             if let (line, word) = LyricsLayout.place(span, in: lines) {
                 let letter = LyricsLayout.letter(at: span.start, in: lines[line].words[word])
                 drafts[line].chords.append(DraftChord(name: name, span: span, word: word, letter: letter))
-            } else if let before = lines.lastIndex(where: { $0.start <= span.start }) {
+            } else if let before = lines.lastIndex(where: { !$0.words.isEmpty && $0.start <= span.start }) {
                 drafts[before].trailing.append(DraftChord(name: name, span: span))
             } else {
                 intro.append(DraftChord(name: name, span: span))
@@ -95,10 +98,10 @@ public struct LyricsDraft: Sendable, Equatable {
         timedLines = lines
     }
 
-    /// The lyrics, one line per line, without empty lines.
+    /// The lyrics, one line per line, blank lines between paragraphs.
     public var text: String { LyricsEdit.text(of: lines) }
-    /// The lines with times, without empty lines (`LyricsEdit.timed`).
-    public var timed: [LyricLine] { LyricsEdit.timed(lines.map(\.words).filter { !$0.isEmpty }, from: timedLines) }
+    /// The lines with times, one for each line, blank ones too (`LyricsEdit.timed`).
+    public var timed: [LyricLine] { LyricsEdit.timed(lines.map(\.words), from: timedLines) }
     public var isTextChanged: Bool { text != startText }
     public var isChanged: Bool { lines != startLines || intro != startIntro }
     /// True when every chord name can be read.
@@ -167,7 +170,6 @@ public struct LyricsDraft: Sendable, Equatable {
     public mutating func splitLine(_ index: Int, text: String, at offset: Int) -> DraftLine.ID? {
         guard lines.indices.contains(index) else { return nil }
         setText(text, ofLine: index)
-        let sung = lines[..<index].filter { !$0.words.isEmpty }.count
         let cut = text.index(text.startIndex, offsetBy: min(max(offset, 0), text.count))
         let left = LyricsEdit.words(of: String(text[..<cut]))
         let right = LyricsEdit.words(of: String(text[cut...]))
@@ -182,7 +184,7 @@ public struct LyricsDraft: Sendable, Equatable {
         }
         // When the first word after the cut starts, and whether the cut is between two words.
         let cutWord = left.count < words.count && starts[safe: left.count] == before ? left.count : nil
-        let wordStart = cutWord.flatMap { word in timed[safe: sung]?.words[safe: word]?.start }
+        let wordStart = cutWord.flatMap { word in timed[safe: index]?.words[safe: word]?.start }
         var stay: [DraftChord] = [], go: [DraftChord] = [], between: [DraftChord] = []
         for var chord in lines[index].chords {
             // Played well before that word: between the two lines, as before they were joined.
@@ -323,7 +325,7 @@ public struct LyricsDraft: Sendable, Equatable {
 
     /// The places a chord can go, in the order they are sung.
     public var places: [ChordPlace] {
-        [.intro] + lines.indices.flatMap { line in
+        [.intro] + lines.indices.filter { !lines[$0].words.isEmpty }.flatMap { line in
             lines[line].words.indices.map { ChordPlace.word(line: line, word: $0) } + [.after(line: line)]
         }
     }
@@ -353,11 +355,23 @@ public struct LyricsDraft: Sendable, Equatable {
         return nil
     }
 
-    /// Lines left empty are taken out, keeping their chords.
-    public mutating func removeEmptyLines() {
-        for index in lines.indices.reversed() where lines[index].words.isEmpty {
-            deleteLine(index)
+    /// Before saving: blank lines stay as paragraphs, but not before the first
+    /// sung line or after the last. Chords left on a blank line go after the
+    /// sung line before it.
+    public mutating func tidyBlankLines() {
+        for index in lines.indices where lines[index].words.isEmpty {
+            let kept = lines[index].chords + lines[index].trailing
+            guard !kept.isEmpty else { continue }
+            lines[index].chords = []
+            lines[index].trailing = []
+            if let before = lines[..<index].lastIndex(where: { !$0.words.isEmpty }) {
+                lines[before].trailing += kept
+            } else {
+                intro += kept
+            }
         }
+        while lines.first?.words.isEmpty == true { lines.removeFirst() }
+        while lines.last?.words.isEmpty == true { lines.removeLast() }
     }
 }
 
@@ -369,7 +383,10 @@ public enum LyricsEdit {
     }
 
     static func text(of lines: [DraftLine]) -> String {
-        lines.map { $0.words.joined(separator: " ") }.filter { !$0.isEmpty }.joined(separator: "\n")
+        var texts = lines.map { $0.words.joined(separator: " ") }
+        while texts.first?.isEmpty == true { texts.removeFirst() }
+        while texts.last?.isEmpty == true { texts.removeLast() }
+        return texts.joined(separator: "\n")
     }
 
     /// For each old word, the new word in its place (longest common run of words).
@@ -426,7 +443,7 @@ public enum LyricsEdit {
     /// the vocals again. A word kept keeps its time; words changed share the
     /// time of the words they replace, by letters; words added share the pause
     /// they are in. A line keeps the start and end of the lines its first and
-    /// last words started and ended.
+    /// last words started and ended. A blank line stays, without words.
     public static func timed(_ lines: [[String]], from old: [LyricLine]) -> [LyricLine] {
         let oldWords = old.flatMap(\.words)
         let newWords = lines.flatMap { $0 }
@@ -490,7 +507,13 @@ public enum LyricsEdit {
         }
         var result: [LyricLine] = []
         var next = 0
-        for line in lines where !line.isEmpty {
+        for line in lines {
+            // A blank line: a paragraph, at the end of the line before.
+            guard !line.isEmpty else {
+                let at = result.last?.end ?? times.first?.start ?? 0
+                result.append(LyricLine(start: at, end: at, words: []))
+                continue
+            }
             let range = next ..< next + line.count
             next += line.count
             let words = range.map { LyricWord(text: newWords[$0], start: times[$0].start, end: max(times[$0].end, times[$0].start)) }
@@ -522,15 +545,14 @@ public enum LyricsEdit {
             points.append(ChordSpan(start: start, end: span?.end ?? .infinity, chord: harte))
             previous = start
         }
+        let sung = timed.filter { !$0.words.isEmpty }
         for chord in draft.intro {
-            let firstLine = timed.first?.start ?? songEnd
-            add(chord, shownThere: { span in LyricsLayout.place(span, in: timed) == nil && !timed.contains { $0.start <= span.start } },
+            let firstLine = sung.first?.start ?? songEnd
+            add(chord, shownThere: { span in LyricsLayout.place(span, in: timed) == nil && !sung.contains { $0.start <= span.start } },
                 at: { min(previous + 1, max(firstLine - LyricsLayout.lead - ChordRules.shortest, 0)) })
         }
-        var line = -1
-        for item in draft.lines where !item.words.isEmpty {
-            line += 1
-            guard timed.indices.contains(line) else { break }
+        for (line, item) in draft.lines.enumerated() where !item.words.isEmpty {
+            guard timed.indices.contains(line), !timed[line].words.isEmpty else { break }
             let words = timed[line].words
             let ordered = item.chords.enumerated().sorted { ($0.element.word, $0.element.letter, $0.offset) < ($1.element.word, $1.element.letter, $1.offset) }
             for chord in ordered.map(\.element) {
@@ -542,10 +564,10 @@ public enum LyricsEdit {
                 }, at: { time(line: line, word: word, letter: letter, in: timed) })
             }
             let lineEnd = timed[line].end
-            let limit = timed.indices.contains(line + 1) ? timed[line + 1].start - LyricsLayout.lead : songEnd
+            let limit = timed[(line + 1)...].first { !$0.words.isEmpty }.map { $0.start - LyricsLayout.lead } ?? songEnd
             for (index, chord) in item.trailing.enumerated() {
                 add(chord, shownThere: { span in
-                    LyricsLayout.place(span, in: timed) == nil && timed.lastIndex { $0.start <= span.start } == line
+                    LyricsLayout.place(span, in: timed) == nil && timed.lastIndex { !$0.words.isEmpty && $0.start <= span.start } == line
                 }, at: {
                     // After the line, before the next one: one after the other.
                     index == 0 ? lineEnd : min(previous + 1, lineEnd + max(limit - lineEnd, 0) * Double(index) / Double(item.trailing.count))

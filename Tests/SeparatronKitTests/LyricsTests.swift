@@ -94,6 +94,7 @@ func searchTitles(_ title: String, expected: String) {
         LRCLib.Result(duration: 283, instrumental: true),
         LRCLib.Result(duration: 284, plainLyrics: nil, syncedLyrics: "[00:12.34] J'tire une coupe\n[00:15.00]\n[00:16.10]Pis un bon café"),
     ]
-    #expect(LRCLib.pick(results, duration: 283) == "J'tire une coupe\nPis un bon café")
+    // The empty timed line is a break between stanzas.
+    #expect(LRCLib.pick(results, duration: 283) == "J'tire une coupe\n\nPis un bon café")
     #expect(LRCLib.pick([results[0]], duration: 283) == nil)
 }
