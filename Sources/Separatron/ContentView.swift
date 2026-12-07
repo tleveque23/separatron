@@ -499,7 +499,7 @@ struct SongDetail: View {
                             .disabled(true)
                     }
                     ToolbarItem {
-                        Button("Capo", systemImage: "guitars") {}
+                        Button("No Capo") {}
                             .disabled(true)
                     }
                 }
@@ -521,8 +521,8 @@ private struct PlayerKey: Equatable {
     }
 }
 
-/// Toolbar menu: the fret of the capo. With one, the chords are the shapes
-/// played with it, and the button says where it is.
+/// Toolbar menu: the fret of the capo, in words ("No Capo", "Capo 3"). With
+/// one, the chords are the shapes played with it.
 struct CapoMenu: View {
     @Environment(AppModel.self) private var model
     let song: Song
@@ -531,9 +531,8 @@ struct CapoMenu: View {
         Menu {
             CapoPicker(song: song)
         } label: {
-            Label(song.capo == 0 ? String(localized: "Capo") : Self.title(song.capo), systemImage: "guitars")
+            Text(Self.title(song.capo))
         }
-        .labelStyle(CapoLabelStyle(showsTitle: song.capo != 0))
         .disabled(!model.canSetCapo(song))
         .help("Put a capo on a fret: the chords show the shapes to play (⌥⌘↑ ⌥⌘↓)")
     }
@@ -557,19 +556,6 @@ struct CapoPicker: View {
         }
         .pickerStyle(.inline)
         .labelsHidden()
-    }
-}
-
-/// The capo's fret beside its icon once it is on; the icon alone without one.
-private struct CapoLabelStyle: LabelStyle {
-    let showsTitle: Bool
-
-    func makeBody(configuration: Configuration) -> some View {
-        if showsTitle {
-            Label(configuration).labelStyle(.titleAndIcon)
-        } else {
-            Label(configuration).labelStyle(.iconOnly)
-        }
     }
 }
 
