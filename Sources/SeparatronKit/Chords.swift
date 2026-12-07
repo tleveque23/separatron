@@ -175,6 +175,66 @@ public enum ChordRules {
         spans.first { $0.start > time && $0.name != nil }
     }
 
+    // MARK: Capo
+
+    /// The frets a capo can go on: 0 is no capo.
+    public static let capoFrets = 0...11
+
+    private static let sharpRoots = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"]
+    private static let flatRoots = ["C", "Db", "D", "Eb", "E", "F", "Gb", "G", "Ab", "A", "Bb", "B"]
+    /// Keys written with flats, by their tonic: F, B♭, E♭, A♭, D♭ major; D, G, C, F, B♭ minor.
+    private static let flatMajors: Set<Int> = [1, 3, 5, 8, 10]
+    private static let flatMinors: Set<Int> = [0, 2, 5, 7, 10]
+
+    /// The chord `semitones` higher (lower when negative), its root spelled
+    /// with flats or sharps. The bass is a degree, so it follows. "N", "X",
+    /// and what can't be read stay as they are, and so does every chord at 0.
+    public static func transpose(_ harte: String, by semitones: Int, flats: Bool) -> String {
+        let text = harte.trimmingCharacters(in: .whitespaces)
+        guard semitones % 12 != 0, !text.isEmpty, text != "N", text != "X" else { return harte }
+        let (rootText, rest) = text.firstIndex { $0 == ":" || $0 == "/" }.map { (String(text[..<$0]), String(text[$0...])) } ?? (text, "")
+        guard let root = pitch(of: rootText) else { return harte }
+        let shifted = ((root + semitones) % 12 + 12) % 12
+        return (flats ? flatRoots : sharpRoots)[shifted] + rest
+    }
+
+    /// The key of the song as the chord that plays longest in all: its root
+    /// (0...11) and whether it is minor. Nil without a chord.
+    public static func key(of spans: [ChordSpan]) -> (root: Int, minor: Bool)? {
+        var time: [Int: Double] = [:]
+        var order: [Int] = []
+        for span in spans where span.name != nil {
+            let text = span.chord.trimmingCharacters(in: .whitespaces)
+            let (main, _) = split(text, at: "/")
+            let (rootText, quality) = split(main, at: ":")
+            guard let root = pitch(of: rootText) else { continue }
+            let minor = quality?.hasPrefix("min") == true
+            let id = root * 2 + (minor ? 1 : 0)
+            if time[id] == nil { order.append(id) }
+            time[id, default: 0] += span.end - span.start
+        }
+        // The first one heard wins a tie.
+        var best: Int?
+        for id in order where best.map({ time[id, default: 0] > time[$0, default: 0] }) ?? true { best = id }
+        guard let best else { return nil }
+        return (best / 2, best % 2 == 1)
+    }
+
+    /// True when the key of `spans`, moved by `semitones`, is written with flats.
+    public static func usesFlats(_ spans: [ChordSpan], movedBy semitones: Int = 0) -> Bool {
+        guard let key = key(of: spans) else { return false }
+        let tonic = ((key.root + semitones) % 12 + 12) % 12
+        return key.minor ? flatMinors.contains(tonic) : flatMajors.contains(tonic)
+    }
+
+    /// The chords as played with a capo on `capo`: each one `capo` semitones
+    /// lower, spelled in the key they make. With no capo, as they are.
+    public static func shapes(_ spans: [ChordSpan], capo: Int) -> [ChordSpan] {
+        guard capo % 12 != 0 else { return spans }
+        let flats = usesFlats(spans, movedBy: -capo)
+        return spans.map { ChordSpan(start: $0.start, end: $0.end, chord: transpose($0.chord, by: -capo, flats: flats)) }
+    }
+
     // MARK: File
 
     public static func load(from url: URL) -> [ChordSpan]? {

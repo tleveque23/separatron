@@ -107,3 +107,69 @@ func chordNames(_ harte: String, expected: String) {
                             labelWidths: widths)
     #expect(!zoomed.followsTimeline)
 }
+
+@Test("A chord moved by semitones", arguments: [
+    ("C:maj", -3, false, "A:maj"),
+    ("Bb:maj", -3, false, "G:maj"),
+    ("C:min7", 2, false, "D:min7"),
+    ("B:7", 1, false, "C:7"),
+    ("C:maj", -1, false, "B:maj"),
+    ("A:min", 1, true, "Bb:min"),
+    ("A:min", 1, false, "A#:min"),
+    ("G:maj/3", -2, false, "F:maj/3"),
+    ("E", 5, false, "A"),
+    ("D:maj", 12, false, "D:maj"),
+    ("Db:maj", 0, false, "Db:maj"),
+    ("N", 3, false, "N"),
+    ("X", 3, false, "X"),
+    ("Q:maj", 3, false, "Q:maj"),
+])
+func transposedChords(_ harte: String, semitones: Int, flats: Bool, expected: String) {
+    #expect(ChordRules.transpose(harte, by: semitones, flats: flats) == expected)
+}
+
+@Test func theKeyIsTheChordHeardLongest() {
+    let spans = [
+        ChordSpan(start: 0, end: 4, chord: "C:maj"),
+        ChordSpan(start: 4, end: 6, chord: "A:min7"),
+        ChordSpan(start: 6, end: 8, chord: "N"),
+        ChordSpan(start: 8, end: 11, chord: "A:min"),
+        ChordSpan(start: 11, end: 12, chord: "G:maj/3"),
+    ]
+    #expect(ChordRules.key(of: spans)?.root == 9)
+    #expect(ChordRules.key(of: spans)?.minor == true)
+    #expect(ChordRules.key(of: [ChordSpan(start: 0, end: 1, chord: "N")]) == nil)
+    // A tie: the first one heard.
+    let tie = [ChordSpan(start: 0, end: 2, chord: "G:maj"), ChordSpan(start: 2, end: 4, chord: "D:maj")]
+    #expect(ChordRules.key(of: tie)?.root == 7)
+}
+
+@Test func keysWithFlatsAreSpelledWithFlats() {
+    let f = [ChordSpan(start: 0, end: 4, chord: "F:maj"), ChordSpan(start: 4, end: 5, chord: "C:maj")]
+    #expect(ChordRules.usesFlats(f))
+    #expect(!ChordRules.usesFlats(f, movedBy: 2))
+    #expect(ChordRules.usesFlats([ChordSpan(start: 0, end: 4, chord: "D:min")]))
+    #expect(!ChordRules.usesFlats([ChordSpan(start: 0, end: 4, chord: "E:min")]))
+    #expect(!ChordRules.usesFlats([]))
+}
+
+@Test func withACapoTheChordsAreTheShapesPlayed() {
+    // In B♭ with the capo on 3: G, C, D and Em shapes.
+    let spans = [
+        ChordSpan(start: 0, end: 1, chord: "N"),
+        ChordSpan(start: 1, end: 5, chord: "Bb:maj"),
+        ChordSpan(start: 5, end: 7, chord: "Eb:maj"),
+        ChordSpan(start: 7, end: 9, chord: "F:7"),
+        ChordSpan(start: 9, end: 11, chord: "G:min"),
+        ChordSpan(start: 11, end: 12, chord: "Bb:maj/3"),
+    ]
+    let shapes = ChordRules.shapes(spans, capo: 3)
+    #expect(shapes.map(\.name) == [nil, "G", "C", "D7", "Em", "G/B"])
+    #expect(shapes.map(\.start) == spans.map(\.start))
+    #expect(shapes.map(\.end) == spans.map(\.end))
+    // No capo: as they are.
+    #expect(ChordRules.shapes(spans, capo: 0) == spans)
+    // A sharp key with the capo: F♯m, not G♭m.
+    let e = [ChordSpan(start: 0, end: 4, chord: "E:maj"), ChordSpan(start: 4, end: 6, chord: "G#:min")]
+    #expect(ChordRules.shapes(e, capo: 2).map(\.name) == ["D", "F♯m"])
+}

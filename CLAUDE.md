@@ -32,6 +32,7 @@ SwiftData database and no server.
   `APP_SEED_SELECT="Take Five" tools/snap.sh` shows that sample song in the detail (failed, queued, not separated states); `APP_SEED_SELECT=none` chooses no song.
   It writes `/tmp/Separatron-shots/<page>-light.png` and `-dark.png` for every sidebar page, and `settings-<tab>-light.png` and `-dark.png` for every Settings tab, then quits. `APP_SNAPSHOT_PAGES=all,settings tools/snap.sh` limits the pages.
   For a panel, sheet, or popover, add a capture to `Snapshot.swift` like the Settings loop.
+- The capo: add `APP_SEED_CAPO=3` to any snapshot command (with `APP_SEED_CHORDS=on`) to see the chords as shapes and the Capo button with its fret.
 - The lyrics PDF: `APP_SEED_LYRICS=on APP_SEED_CHORDS=on APP_SNAPSHOT_PAGES=lyricspdf tools/snap.sh` writes the export window (`lyricspdf-light/dark.png`) and page 1 of the PDF in one and two columns and with 2 in margins (`lyricspdf-1col-10pt.png`…), and the preview zoomed to a whole page and out (`lyricspdf-wholepage-light/dark.png`, `lyricspdf-zoomout-light.png`); look at them.
 - The lyrics editor with real clicks, keys, and drags: `APP_SEED_LYRICS=on APP_SEED_CHORDS=on APP_SNAPSHOT_PAGES=lyricsclicks tools/snap.sh`, then read its `CHECK` lines (`EditorProbe.swift`).
 - Snapshots, seed data, and the self-test refuse to run without `APP_STORE` in /tmp.

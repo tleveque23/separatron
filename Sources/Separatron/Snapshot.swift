@@ -293,12 +293,12 @@ enum Snapshot {
                     try? lyrics.save(to: song.folder.lyrics)
                 }
                 let lines = LyricsFile.load(from: song.folder.lyrics)?.lines ?? []
-                let chords = ChordRules.load(from: song.folder.chords).map { ChordRules.clean($0) } ?? []
+                let chords = song.chords() ?? []
                 for (columns, size, margin) in [(1, 10.0, 54.0), (2, 10.0, 54.0), (2, 18.0, 54.0), (2, 10.0, 144.0)] {
                     var options = LyricsPDFOptions(columns: columns, fontSize: size, boldChords: true)
                     options.topMargin = margin
                     options.bottomMargin = margin
-                    let pdf = LyricsPDF.make(title: song.title, artist: song.artist, lines: lines, chords: chords, options: options)
+                    let pdf = LyricsPDF.make(title: song.title, artist: song.artist, lines: lines, chords: chords, capo: song.capo, options: options)
                     let name = "\(dir)/lyricspdf-\(columns)col-\(Int(size))pt" + (margin == 54 ? "" : "-margins\(Int(margin))")
                     try? pdf.data.write(to: URL(fileURLWithPath: name + ".pdf"))
                     if let page = PDFDocument(data: pdf.data)?.page(at: 0) {

@@ -60,9 +60,9 @@ struct LyricsView: View {
                 }
             }
         }
-        .task(id: "\(song.id.hashValue) \(queue.lyricsVersion) \(queue.chordsVersion)") {
+        .task(id: "\(song.id.hashValue) \(queue.lyricsVersion) \(queue.chordsVersion) \(song.capo)") {
             let file = LyricsFile.load(from: song.folder.lyrics)
-            let chords = ChordRules.load(from: song.folder.chords).map { ChordRules.clean($0) } ?? []
+            let chords = song.shownChords() ?? []
             lyrics = file
             rows = LyricsLayout.rows(lines: file?.lines ?? [], chords: chords)
             model.findLyricsIfNeeded(song)

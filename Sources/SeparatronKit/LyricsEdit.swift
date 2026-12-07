@@ -70,16 +70,26 @@ public struct LyricsDraft: Sendable, Equatable {
     private let startText: String
     /// The lines as they were, with their times.
     private let timedLines: [LyricLine]
+    /// The capo's fret: the chords are shown and typed as played with it.
+    public let capo: Int
+    /// How the chords are spelled with the capo, and in the song.
+    private let shapeFlats: Bool
+    private let songFlats: Bool
 
-    public init(lyrics: LyricsFile, chords: [ChordSpan]) {
+    /// `chords` as they sound; with a capo, they are shown and typed `capo` semitones lower.
+    public init(lyrics: LyricsFile, chords: [ChordSpan], capo: Int = 0) {
         // Blank lines are paragraphs, between sung lines only.
         var lines = lyrics.lines
         while lines.first?.words.isEmpty == true { lines.removeFirst() }
         while lines.last?.words.isEmpty == true { lines.removeLast() }
         var intro: [DraftChord] = []
         var drafts = lines.map { DraftLine(text: $0.text) }
+        let shapeFlats = ChordRules.usesFlats(chords, movedBy: -capo)
+        self.capo = capo
+        self.shapeFlats = shapeFlats
+        songFlats = ChordRules.usesFlats(chords)
         for span in chords {
-            guard let name = span.name else { continue }
+            guard let name = ChordRules.display(ChordRules.transpose(span.chord, by: -capo, flats: shapeFlats)) else { continue }
             if let (line, word) = LyricsLayout.place(span, in: lines) {
                 let letter = LyricsLayout.letter(at: span.start, in: lines[line].words[word])
                 drafts[line].chords.append(DraftChord(name: name, span: span, word: word, letter: letter))
@@ -104,6 +114,17 @@ public struct LyricsDraft: Sendable, Equatable {
     public var timed: [LyricLine] { LyricsEdit.timed(lines.map(\.words), from: timedLines) }
     public var isTextChanged: Bool { text != startText }
     public var isChanged: Bool { lines != startLines || intro != startIntro }
+
+    /// A chord of the song as the editor shows it: with the capo, the shape played.
+    func shapeName(_ span: ChordSpan) -> String? {
+        ChordRules.display(ChordRules.transpose(span.chord, by: -capo, flats: shapeFlats))
+    }
+
+    /// A chord typed as a shape, as it sounds in the song.
+    func sounding(_ harte: String) -> String {
+        ChordRules.transpose(harte, by: capo, flats: songFlats)
+    }
+
     /// True when every chord name can be read.
     public var isValid: Bool {
         intro.allSatisfy(\.isValid) && lines.allSatisfy { $0.chords.allSatisfy(\.isValid) && $0.trailing.allSatisfy(\.isValid) }
@@ -541,7 +562,8 @@ public enum LyricsEdit {
             var start = span?.start ?? time()
             // Two chords over the same letter: one after the other.
             if span == nil, !points.isEmpty, start <= previous { start = previous + 0.01 }
-            let harte = chord.span.flatMap { $0.name == chord.name ? $0.chord : nil } ?? ChordRules.harte(from: chord.name) ?? chord.name
+            let harte = chord.span.flatMap { draft.shapeName($0) == chord.name ? $0.chord : nil }
+                ?? ChordRules.harte(from: chord.name).map { draft.sounding($0) } ?? chord.name
             points.append(ChordSpan(start: start, end: span?.end ?? .infinity, chord: harte))
             previous = start
         }

@@ -227,6 +227,8 @@ enum SelfTest {
         let charted = Song(title: "Accords")
         charted.state = .separated
         context.insert(charted)
+        // Saved like an import, so its id stays the same when Song > Capo saves.
+        try? context.save()
         SeedData.writeSampleChords(seconds: 10, to: charted.folder.chords)
         model.selection = charted.id
         model.showsChords = true
@@ -234,9 +236,53 @@ enum SelfTest {
         let read = ChordRules.load(from: charted.folder.chords).map { ChordRules.clean($0) } ?? []
         check("the chords file is read and named", read.first?.name == "C" && read.dropFirst().first?.name == "G/B")
         check("the chord playing is found", read.indices.contains(ChordRules.index(at: 3, in: read) ?? -1) && read[ChordRules.index(at: 3, in: read)!].name == "G/B")
+
+        // Song > Capo: the chords show the shapes played with it; the file keeps them as they sound.
+        check("a song has no capo at first", charted.capo == 0 && model.canMoveCapo(by: 1) && !model.canMoveCapo(by: -1))
+        model.setCapo(3)
+        check("the capo is kept with the song", charted.capo == 3)
+        let shapes = charted.shownChords() ?? []
+        check("with the capo on 3, C is played as A and G/B as E/G♯", shapes.first?.name == "A" && shapes.dropFirst().first?.name == "E/G♯")
+        check("the chords file keeps the chords as they sound", charted.chords()?.first?.name == "C")
+        model.moveCapo(by: 1)
+        check("Raise Capo moves it up a fret", charted.capo == 4)
+        model.moveCapo(by: -1)
+        check("Lower Capo moves it down a fret", charted.capo == 3)
+        model.setCapo(40)
+        check("the capo stays on the neck", charted.capo == ChordRules.capoFrets.upperBound && !model.canMoveCapo(by: 1))
+        model.setCapo(0)
+        check("without the capo, the chords are as they sound", charted.shownChords()?.first?.name == "C")
         model.showsChords = false
         model.selection = nil
         model.delete(charted)
+
+        // The editor with a capo: it shows the shapes, and a typed chord is saved as it sounds.
+        let capoed = Song(title: "Capo")
+        capoed.state = .separated
+        context.insert(capoed)
+        try? context.save()
+        SeedData.writeSampleLyrics(seconds: 60, to: capoed.folder.lyrics)
+        SeedData.writeSampleChords(seconds: 60, to: capoed.folder.chords)
+        model.selection = capoed.id
+        model.setCapo(2)
+        model.startEditingLyrics()
+        check("the capo can't move while the lyrics are edited", !model.canSetCapo(capoed) && !model.canMoveCapo(by: 1))
+        let sounding = capoed.chords() ?? []
+        if var draft = model.lyricsDraft, let chord = draft.lines.first(where: { !$0.chords.isEmpty })?.chords.first, let span = chord.span {
+            check("the editor shows the shapes", chord.name == ChordRules.shapes([span], capo: 2).first?.name && chord.name != span.name)
+            draft.rename(chord.id, to: "Dmaj7")
+            model.lyricsDraft = draft
+            model.saveLyricsEdit()
+            let saved = ChordRules.load(from: capoed.folder.chords) ?? []
+            check("a chord typed with the capo is saved as it sounds", saved.contains { $0.chord == "E:maj7" && $0.start == span.start })
+            check("the other chords keep their names", saved.filter { $0.start != span.start }.allSatisfy { item in
+                sounding.contains { $0.start == item.start && $0.chord == item.chord } || item.chord == "N" })
+        } else {
+            check("the sample lyrics have chords on their words", false)
+        }
+        model.cancelLyricsEdit()
+        model.selection = nil
+        model.delete(capoed)
 
         // Editing the lyrics and chords: Save keeps the original, Revert puts it back.
         let edited = Song(title: "Paroles")

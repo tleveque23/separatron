@@ -3793,6 +3793,66 @@
           }
         }
       }
+    },
+    "Capo" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Capo"
+          }
+        }
+      }
+    },
+    "Capo %lld" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Capo %lld"
+          }
+        }
+      }
+    },
+    "No Capo" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sans capo"
+          }
+        }
+      }
+    },
+    "Raise Capo" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Monter le capo"
+          }
+        }
+      }
+    },
+    "Lower Capo" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Descendre le capo"
+          }
+        }
+      }
+    },
+    "Put a capo on a fret: the chords show the shapes to play (⌥⌘↑ ⌥⌘↓)" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Placer un capo sur une case : les accords montrent les formes à jouer (⌥⌘↑ ⌥⌘↓)"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

@@ -465,6 +465,9 @@ struct SongDetail: View {
                         Toggle("Chords", systemImage: "music.quarternote.3", isOn: $model.showsChords)
                             .help(model.showsChords ? "Hide the chords (⇧⌘K)" : "Show the chords under the tracks (⇧⌘K)")
                     }
+                    ToolbarItem {
+                        CapoMenu(song: song)
+                    }
                 }
             }
             // Reload the player when the song, its state, or its tracks change.
@@ -495,6 +498,10 @@ struct SongDetail: View {
                         Button("Chords", systemImage: "music.quarternote.3") {}
                             .disabled(true)
                     }
+                    ToolbarItem {
+                        Button("No Capo") {}
+                            .disabled(true)
+                    }
                 }
                 .onAppear { model.player.load(nil) }
         }
@@ -511,6 +518,44 @@ private struct PlayerKey: Equatable {
         id = song.id
         state = song.state
         stems = song.stems.count
+    }
+}
+
+/// Toolbar menu: the fret of the capo, in words ("No Capo", "Capo 3"). With
+/// one, the chords are the shapes played with it.
+struct CapoMenu: View {
+    @Environment(AppModel.self) private var model
+    let song: Song
+
+    var body: some View {
+        Menu {
+            CapoPicker(song: song)
+        } label: {
+            Text(Self.title(song.capo))
+        }
+        .disabled(!model.canSetCapo(song))
+        .help("Put a capo on a fret: the chords show the shapes to play (⌥⌘↑ ⌥⌘↓)")
+    }
+
+    /// "No Capo", "Capo 3".
+    static func title(_ fret: Int) -> String {
+        fret == 0 ? String(localized: "No Capo") : String(localized: "Capo \(fret)")
+    }
+}
+
+/// The frets, with a check on the capo's; in the toolbar menu and Song > Capo.
+struct CapoPicker: View {
+    @Environment(AppModel.self) private var model
+    let song: Song?
+
+    var body: some View {
+        Picker("Capo", selection: Binding(get: { song?.capo ?? 0 }, set: { model.setCapo($0, of: song) })) {
+            ForEach(ChordRules.capoFrets, id: \.self) { fret in
+                Text(CapoMenu.title(fret)).tag(fret)
+            }
+        }
+        .pickerStyle(.inline)
+        .labelsHidden()
     }
 }
 

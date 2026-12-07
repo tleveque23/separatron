@@ -102,7 +102,7 @@ struct LyricsPDFSheet: View {
         .noInitialFocus()
         .task {
             lines = LyricsFile.load(from: song.folder.lyrics)?.lines ?? []
-            chords = ChordRules.load(from: song.folder.chords).map { ChordRules.clean($0) } ?? []
+            chords = song.chords() ?? []
             render()
         }
         .onChange(of: options) { render() }
@@ -114,7 +114,7 @@ struct LyricsPDFSheet: View {
     }
 
     private func render() {
-        document = LyricsPDF.make(title: song.title, artist: song.artist, lines: lines, chords: chords, options: options)
+        document = LyricsPDF.make(title: song.title, artist: song.artist, lines: lines, chords: chords, capo: song.capo, options: options)
     }
 
     private func export() {

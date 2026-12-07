@@ -22,6 +22,8 @@ final class Song {
     var presetRaw: String?
     var lastError: String?
     var processingSeconds: Double?
+    /// The fret the capo is on, 0 without one: the chords are shown as the shapes played with it.
+    var capo: Int = 0
     @Relationship(deleteRule: .cascade, inverse: \Stem.song) var stems: [Stem] = []
     /// The person's playlists this song is in.
     var playlists: [Playlist] = []
@@ -41,6 +43,16 @@ final class Song {
     }
 
     var folder: SongFolder { SongFolder(root: Store.libraryRoot, id: uuid) }
+
+    /// The chords from chords.json, cleaned, as they sound. Nil without the file.
+    func chords() -> [ChordSpan]? {
+        ChordRules.load(from: folder.chords).map { ChordRules.clean($0) }
+    }
+
+    /// The chords as they are shown: with the capo, the shapes played.
+    func shownChords() -> [ChordSpan]? {
+        chords().map { ChordRules.shapes($0, capo: capo) }
+    }
 
     /// Tracks in mixer order.
     var orderedStems: [Stem] {
@@ -333,9 +345,9 @@ final class AppModel {
     /// Song > Edit Lyrics and Chords: the lyrics view turns into the editor.
     func startEditingLyrics() {
         guard let song = selectedSong, canEditLyrics(song), let lyrics = LyricsFile.load(from: song.folder.lyrics) else { return }
-        let chords = ChordRules.load(from: song.folder.chords).map { ChordRules.clean($0) } ?? []
+        let chords = song.chords() ?? []
         lyricsDraftSong = song.id
-        lyricsDraft = LyricsDraft(lyrics: lyrics, chords: chords)
+        lyricsDraft = LyricsDraft(lyrics: lyrics, chords: chords, capo: song.capo)
         detailMode = .lyrics
     }
 
@@ -421,6 +433,31 @@ final class AppModel {
         guard showsChords, song.state == .separated, separation.chordErrors[song.id] == nil,
               !FileManager.default.fileExists(atPath: song.folder.chords.path) else { return }
         separation.findChords(song)
+    }
+
+    // MARK: Capo
+
+    /// The capo can move on a song, but not while its lyrics are edited.
+    func canSetCapo(_ song: Song?) -> Bool {
+        song != nil && lyricsDraft == nil
+    }
+
+    /// Song > Capo: puts the capo on a fret (0 takes it off).
+    func setCapo(_ fret: Int, of song: Song? = nil) {
+        guard let song = song ?? selectedSong, canSetCapo(song) else { return }
+        song.capo = min(max(fret, ChordRules.capoFrets.lowerBound), ChordRules.capoFrets.upperBound)
+        try? context.save()
+    }
+
+    /// Song > Raise Capo (+1) and Lower Capo (-1).
+    func moveCapo(by frets: Int) {
+        guard let song = selectedSong, canMoveCapo(by: frets) else { return }
+        setCapo(song.capo + frets, of: song)
+    }
+
+    func canMoveCapo(by frets: Int) -> Bool {
+        guard let song = selectedSong, canSetCapo(song) else { return false }
+        return ChordRules.capoFrets.contains(song.capo + frets)
     }
 
     /// The preset chosen in Settings.
