@@ -20,7 +20,7 @@ The app is in English and French. It follows the system language, and you can ch
 - **Separation** with three presets, chosen at import, one song at a time, with progress for each step and cancel. Separate a song again with another preset from the toolbar.
 - **Multitrack player**, in sync, with the play bar above the tracks (Space plays and pauses; click or drag in the time ruler or a waveform to move the playhead): volume, pan, an on/off switch (M) and a solo button (S) for each track, all tracks on or off in one click, a master volume under the speaker button, loop, seeking, and playback speed from 50 % to 150 % with the same pitch. Double-click the pan slider to center it. The drum parts (kick, snare…) fold under one Drums row with its own switch.
 - **Chords** under the tracks, as the song plays (View > Show Chords, or Settings > General): a lane of chords that scrolls with the playhead, the one playing lit, and a click on a chord jumps to it. Every box shows its whole name: a short chord with a long name, like Cmaj7, gets a wider box. They are found on your Mac by [lv-chordia](https://github.com/openmirlab/lv-chordia) in the tracks without vocals and drums, after each separation (a few seconds a song).
-- **Lyrics with chords**, in a mode of their own (see below).
+- **Lyrics with chords**, in a mode of their own (see below), with a **capo** for each song: the chords then show the shapes to play.
 - **Waveforms** for each track, with zoom (pinch or ⌘+/⌘-) and scrolling.
 - **Export** the tracks one by one, or the mix as you hear it, as 24-bit WAV, FLAC, or AAC.
 - **Settings**: language, show the chords, look for the lyrics online, default preset, export format, engine status, downloaded models and the space they use, accent color.
@@ -31,7 +31,7 @@ Switch between the tracks and the lyrics with the buttons in the toolbar, or Vie
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/lyrics-dark.png">
-  <img alt="Lyrics mode: each line of the lyrics with its chords above the words, the line being sung lit word by word, the chords of the instrumental parts after the line they follow, and at the bottom the player beside the chord lane" src="docs/lyrics-light.png">
+  <img alt="Lyrics mode with a capo on fret 3 (the Capo 3 button in the toolbar): each line of the lyrics with the chord shapes above the words, the line being sung lit word by word, the chords of the instrumental parts after the line they follow, and at the bottom the player beside the chord lane" src="docs/lyrics-light.png">
 </picture>
 
 - **The lyrics take the whole view**, in large type, with each chord above the word sung when it starts. The chords of an intro sit on their own row; the chords played after a line, before the next one (a pause, a solo, the outro), follow its last word.
@@ -52,6 +52,8 @@ Switch between the tracks and the lyrics with the buttons in the toolbar, or Vie
   <source media="(prefers-color-scheme: dark)" srcset="docs/lyrics-edit-dark.png">
   <img alt="The lyrics being edited: a hint on clicking, dragging, Return, and Delete, each chord in a small button above its letter, a chord with a name that can't be read in red, + after each line, and Cancel and Save in the toolbar" src="docs/lyrics-edit-light.png">
 </picture>
+
+**Capo.** Play with a capo: the Capo button in the toolbar (or Song > Capo) puts one on fret 1 to 11, and Song > Raise Capo and Lower Capo (⌥⌘↑ and ⌥⌘↓) move it a fret at a time. Every chord you see, over the lyrics, in the chord lane, in the editor, and in the PDF, is then the shape you play: with a capo on 3, an E♭ shows as C. The shapes are spelled in the key they make, the PDF prints "Capo 3" under the title, and each song keeps its own capo. The chords found in the song don't change, so taking the capo off brings them back as they sound. In the editor, a chord you type is read as a shape too.
 
 **Paragraphs.** Lyrics found on LRCLIB keep their blank lines between verses and choruses. In the editor, Return at the end of a line adds an empty line: it stays after Save, as a space between two paragraphs in the lyrics, the editor, and the PDF.
 
@@ -108,7 +110,7 @@ cd separatron
 xcrun notarytool store-credentials separatron-notary --apple-id <Apple ID> --team-id <Team ID> --password <app-specific password>
 ```
 
-`tools/release.sh --publish` also uploads the image to a GitHub release.
+`tools/release.sh --publish` also uploads the image to a GitHub release `v<version>`, with `docs/release-notes/v<version>.md` as its notes when that file exists.
 
 ### With Xcode
 
@@ -158,6 +160,7 @@ The scheme turns off Metal API validation: it stops PyTorch on the GPU.
 | Tracks / lyrics | ⌘1 / ⌘2 |
 | Track controls (lyrics) | ⌘T |
 | Find the lyrics again | ⌥⌘L |
+| Raise / lower the capo | ⌥⌘↑ / ⌥⌘↓ |
 | Edit the lyrics and chords / save / cancel | ⌥⌘E / ⌘S / ⌥⌘. |
 | Revert to the original lyrics and chords | ⇧⌥⌘E |
 | Show inspector | ⌥⌘I |
@@ -230,7 +233,7 @@ L'app est en anglais et en français. Elle suit la langue du système, et on peu
 - **Séparation** avec trois préréglages, choisis à l'importation, un morceau à la fois, avec la progression de chaque étape et un bouton pour annuler. On peut séparer de nouveau un morceau avec un autre préréglage depuis la barre d'outils.
 - **Lecteur multipiste** synchronisé, avec la barre de lecture au-dessus des pistes (Espace lance et met en pause ; un clic ou un glissement dans la règle du temps ou dans une forme d'onde déplace la tête de lecture). Pour chaque piste : volume, panoramique, interrupteur (M) et bouton solo (S). Aussi : toutes les pistes activées ou désactivées d'un clic, un volume général sous le bouton du haut-parleur, la lecture en boucle, la navigation dans le morceau, et une vitesse de 50 % à 150 % sans changer la hauteur. Un double-clic sur le panoramique le recentre. Les parties de batterie (grosse caisse, caisse claire…) se replient dans une rangée Batterie qui a son propre interrupteur.
 - **Accords** sous les pistes, pendant la lecture (Présentation > Afficher les accords, ou Réglages > Général) : une bande d'accords qui défile avec la tête de lecture, l'accord joué en surbrillance ; un clic sur un accord y amène la lecture. Chaque case montre le nom complet de l'accord : un accord court au nom long, comme Cmaj7, a une case plus large. Ils sont trouvés sur votre Mac par [lv-chordia](https://github.com/openmirlab/lv-chordia), dans les pistes sans voix ni batterie, après chaque séparation (quelques secondes par morceau).
-- **Paroles avec les accords**, dans un mode à part (voir plus bas).
+- **Paroles avec les accords**, dans un mode à part (voir plus bas), avec un **capo** pour chaque morceau : les accords montrent alors les formes à jouer.
 - **Formes d'onde** pour chaque piste, avec zoom (pincement ou ⌘+/⌘-) et défilement.
 - **Exportation** des pistes une par une, ou du mélange tel qu'on l'entend, en WAV 24 bits, FLAC ou AAC.
 - **Réglages** : langue, affichage des accords, recherche des paroles en ligne, préréglage par défaut, format d'exportation, état du moteur, modèles téléchargés et leur taille, couleur d'accent.
@@ -241,7 +244,7 @@ On passe des pistes aux paroles avec les boutons de la barre d'outils, ou avec P
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/fr/lyrics-dark.png">
-  <img alt="Le mode paroles : chaque ligne des paroles avec ses accords au-dessus des mots, la ligne chantée qui s'allume mot par mot, les accords des passages instrumentaux après la ligne qu'ils suivent, et en bas le lecteur à côté de la bande d'accords" src="docs/fr/lyrics-light.png">
+  <img alt="Le mode paroles avec un capo sur la case 3 (le bouton Capo 3 dans la barre d'outils) : chaque ligne des paroles avec les formes d'accords au-dessus des mots, la ligne chantée qui s'allume mot par mot, les accords des passages instrumentaux après la ligne qu'ils suivent, et en bas le lecteur à côté de la bande d'accords" src="docs/fr/lyrics-light.png">
 </picture>
 
 - **Les paroles prennent toute la vue**, en grand, avec chaque accord au-dessus du mot chanté quand il commence. Les accords de l'intro ont leur propre rangée ; les accords joués après une ligne, avant la suivante (une pause, un solo, la fin), suivent son dernier mot.
@@ -262,6 +265,8 @@ On passe des pistes aux paroles avec les boutons de la barre d'outils, ou avec P
   <source media="(prefers-color-scheme: dark)" srcset="docs/fr/lyrics-edit-dark.png">
   <img alt="Les paroles en cours de modification : une aide sur les clics, le glisser, Retour et Supprimer, chaque accord dans un petit bouton au-dessus de sa lettre, un accord au nom illisible en rouge, un + après chaque ligne, et Annuler et Enregistrer dans la barre d'outils" src="docs/fr/lyrics-edit-light.png">
 </picture>
+
+**Capo.** Pour jouer avec un capo : le bouton Capo de la barre d'outils (ou Morceau > Capo) en met un sur la case 1 à 11, et Morceau > Monter le capo et Descendre le capo (⌥⌘↑ et ⌥⌘↓) le déplacent d'une case à la fois. Chaque accord affiché, au-dessus des paroles, dans la bande d'accords, dans l'éditeur et dans le PDF, est alors la forme à jouer : avec un capo sur la case 3, un E♭ s'affiche C. Les formes sont écrites dans la tonalité qu'elles donnent, le PDF indique « Capo 3 » sous le titre, et chaque morceau garde son propre capo. Les accords trouvés dans le morceau ne changent pas : sans capo, ils reviennent tels qu'ils sonnent. Dans l'éditeur, un accord tapé est lu comme une forme lui aussi.
 
 **Paragraphes.** Les paroles trouvées sur LRCLIB gardent leurs lignes vides entre les couplets et les refrains. Dans l'éditeur, Retour à la fin d'une ligne ajoute une ligne vide : elle reste après l'enregistrement, comme un espace entre deux paragraphes dans les paroles, l'éditeur et le PDF.
 
@@ -318,7 +323,7 @@ cd separatron
 xcrun notarytool store-credentials separatron-notary --apple-id <identifiant Apple> --team-id <Team ID> --password <mot de passe pour app>
 ```
 
-`tools/release.sh --publish` envoie aussi l'image dans une version GitHub.
+`tools/release.sh --publish` envoie aussi l'image dans une version GitHub `v<version>`, avec `docs/release-notes/v<version>.md` comme notes quand ce fichier existe.
 
 ### Avec Xcode
 
@@ -368,6 +373,7 @@ Le schéma désactive la validation de l'API Metal : elle bloque PyTorch sur le 
 | Pistes / paroles | ⌘1 / ⌘2 |
 | Contrôle des pistes (paroles) | ⌘T |
 | Trouver les paroles de nouveau | ⌥⌘L |
+| Monter / descendre le capo | ⌥⌘↑ / ⌥⌘↓ |
 | Modifier les paroles et les accords / enregistrer / annuler | ⌥⌘E / ⌘S / ⌥⌘. |
 | Revenir aux paroles et accords d'origine | ⇧⌥⌘E |
 | Afficher l'inspecteur | ⌥⌘I |
