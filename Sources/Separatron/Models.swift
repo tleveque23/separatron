@@ -681,6 +681,8 @@ final class AppModel {
         if let playlist = selectedPlaylist { add(added, to: playlist) }
         if let last = added.last {
             if let page = sidebar, !page.includes(last) { sidebar = .all }
+            // A new song opens on its tracks, whatever the last song showed.
+            detailMode = .tracks
             searchText = ""
             selection = last.id
         }
