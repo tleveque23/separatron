@@ -351,6 +351,8 @@ enum MuteProbe {
         let link = content.displayLink(target: counter, selector: #selector(FrameCounter.tick(_:)))
         link.add(to: .main, forMode: .common)
         defer { link.invalidate() }
+        // Silent: the test store keeps this volume to itself.
+        model.player.masterVolume = 0
         model.player.play()
         try? await Task.sleep(for: .seconds(2))
         counter.count = 0
