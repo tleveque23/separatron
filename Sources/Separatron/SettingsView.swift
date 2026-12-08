@@ -30,7 +30,7 @@ struct SettingsView: View {
             }
         }
         .formStyle(.grouped)
-        .fitsContent()
+        .fitsContent(max: 680)
         .frame(width: 520)
     }
 }
@@ -160,22 +160,23 @@ struct YouTubeSettings: View {
                 ForEach(CookieBrowser.allCases) { Text($0.displayName).tag($0) }
             }
             LabeledContent("Downloader") {
-                Text(engine.downloaderVersion.map { "yt-dlp \($0)" } ?? String(localized: "Installed at the first download"))
-                    .foregroundStyle(.secondary)
-            }
-            HStack {
-                Button("Update Downloader") {
-                    updating = true
-                    error = nil
-                    Task {
-                        do { try await engine.updateDownloader() } catch { self.error = error.localizedDescription }
-                        updating = false
+                HStack(spacing: Space.sm) {
+                    if updating {
+                        ProgressView()
+                            .controlSize(.small)
                     }
-                }
-                .disabled(updating || !EngineRuntime.looksInstalled)
-                if updating {
-                    ProgressView()
-                        .controlSize(.small)
+                    Text(engine.downloaderVersion.map { "yt-dlp \($0)" } ?? String(localized: "Installed at the first download"))
+                        .foregroundStyle(.secondary)
+                    Button("Update") {
+                        updating = true
+                        error = nil
+                        Task {
+                            do { try await engine.updateDownloader() } catch { self.error = error.localizedDescription }
+                            updating = false
+                        }
+                    }
+                    .disabled(updating || !EngineRuntime.looksInstalled)
+                    .help("Update Downloader")
                 }
             }
             if let error {
