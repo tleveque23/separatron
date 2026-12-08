@@ -30,7 +30,7 @@ struct SettingsView: View {
             }
         }
         .formStyle(.grouped)
-        .fitsContent()
+        .fitsContent(max: 680)
         .frame(width: 520)
     }
 }
@@ -136,12 +136,85 @@ struct EngineSettings: View {
             if engine.status == .unknown { await engine.check() }
             await refresh()
         }
+        YouTubeSettings()
     }
 
     private func refresh() async {
         let files = (try? FileManager.default.contentsOfDirectory(atPath: EngineRuntime.models.path)) ?? []
         present = Set(files)
         modelsSize = await Exporter.size(of: EngineRuntime.models)
+    }
+}
+
+/// What the downloader is and why it is updated, in the popover of its ? button.
+struct DownloaderHelp: View {
+    var body: some View {
+        VStack(alignment: .leading, spacing: Space.sm) {
+            Text("The Downloader")
+                .font(.headline)
+            Text("The downloader is yt-dlp, a free and open-source program that gets the audio of a song from YouTube. Separatron installs it in its engine the first time you import from YouTube.")
+            Text("YouTube often changes how its site works. Each time, downloads can fail until yt-dlp learns the change, usually within a few days. That is why it needs updating.")
+            Text("Separatron updates it on its own once a day before a download, and again when a download fails. Click Update if a download fails with a message that YouTube changed something.")
+        }
+        .multilineTextAlignment(.leading)
+        .fixedSize(horizontal: false, vertical: true)
+        .frame(width: 320, alignment: .leading)
+        .padding(Space.lg)
+    }
+}
+
+/// Settings > Moteur > YouTube: the account used and the downloader (yt-dlp).
+struct YouTubeSettings: View {
+    @Environment(AppModel.self) private var model
+    @AppStorage("youtube.browser") private var browser = CookieBrowser.none
+    @State private var updating = false
+    @State private var error: String?
+
+    var body: some View {
+        let engine = model.engine
+        Section {
+            Picker("YouTube account (optional)", selection: $browser) {
+                ForEach(CookieBrowser.allCases) { Text($0.displayName).tag($0) }
+            }
+            LabeledContent("Downloader") {
+                HStack(spacing: Space.sm) {
+                    if updating {
+                        ProgressView()
+                            .controlSize(.small)
+                    }
+                    Text(engine.downloaderVersion.map { "yt-dlp \($0)" } ?? String(localized: "Installed at the first download"))
+                        .foregroundStyle(.secondary)
+                    Button("Update") {
+                        updating = true
+                        error = nil
+                        Task {
+                            do { try await engine.updateDownloader() } catch { self.error = error.localizedDescription }
+                            updating = false
+                        }
+                    }
+                    .disabled(updating || !EngineRuntime.looksInstalled)
+                    .help("Update Downloader")
+                    HelpLink { model.showingDownloaderHelp = true }
+                        .controlSize(.small)
+                        .help("What the downloader is")
+                        .popover(isPresented: Bindable(model).showingDownloaderHelp, arrowEdge: .trailing) { DownloaderHelp() }
+                }
+            }
+            if let error {
+                Text(error)
+                    .font(.callout)
+                    .foregroundStyle(.secondary)
+                    .textSelection(.enabled)
+            }
+        } header: {
+            Text("YouTube")
+        } footer: {
+            Text(browser == .safari
+                 ? "Only for YouTube Premium quality and songs that need an account: choose the browser where you’re signed in to YouTube. To read Safari’s session, give Separatron Full Disk Access in System Settings > Privacy & Security. Without it, songs download without the account."
+                 : "Only for YouTube Premium quality and songs that need an account: choose the browser where you’re signed in to YouTube. Without an account, songs download in the best quality YouTube offers everyone.")
+                .foregroundStyle(.secondary)
+        }
+        .task { await engine.checkDownloader() }
     }
 }
 

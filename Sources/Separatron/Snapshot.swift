@@ -11,7 +11,7 @@ import SeparatronKit
 /// settings-<tab>-light.png and settings-<tab>-dark.png for every Settings tab, then quits.
 /// Each PNG gets a <page>-<mode>-layout.json with the grid probes (tools/check-layout.swift).
 /// APP_SNAPSHOT_PAGES=all,starred limits the pages. Add "settings" to include Settings,
-/// "export" for the export sheet, "importsheet" for the import sheet, "addsongs" for a playlist's Add Songs sheet, "editsong" for the Edit Song sheet and its artist suggestions, "volume" for the master volume popover, "trackcontrols" for the tracks popover under the lyrics, "lyricsedit" for the lyrics editor, a line with the caret (lyricstyping), a chord's popover, and the Revert to Original choice (printed), "lyricspdf" for the Export Lyrics as PDF window and page 1 of the PDF (one and two columns, two sizes), "lyricsclicks" to drive the lyrics editor with real clicks and drags and print CHECK lines, "spacekey" to press Space four times and print whether it plays, "muteprobe" to click a track's switch while playing and print how fast it answers, "playlist" for the first playlist. APP_SNAPSHOT_IMPORT=<audio file> imports it and captures the list. APP_SNAPSHOT_SEPARATE=<audio file> imports it with Fast, separates it, and captures the song.
+/// "export" for the export sheet, "youtube" for the Import from YouTube sheet (link, downloading, failed), "importsheet" for the import sheet, "addsongs" for a playlist's Add Songs sheet, "editsong" for the Edit Song sheet and its artist suggestions, "volume" for the master volume popover, "trackcontrols" for the tracks popover under the lyrics, "lyricsedit" for the lyrics editor, a line with the caret (lyricstyping), a chord's popover, and the Revert to Original choice (printed), "lyricspdf" for the Export Lyrics as PDF window and page 1 of the PDF (one and two columns, two sizes), "lyricsclicks" to drive the lyrics editor with real clicks and drags and print CHECK lines, "spacekey" to press Space four times and print whether it plays, "muteprobe" to click a track's switch while playing and print how fast it answers, "playlist" for the first playlist. APP_SNAPSHOT_IMPORT=<audio file> imports it and captures the list. APP_SNAPSHOT_SEPARATE=<audio file> imports it with Fast, separates it, and captures the song.
 /// Add APP_ACCENT=<id> to see the pages in another accent, APP_SNAPSHOT_SIZE=<width>x<height> for the window's size.
 enum Snapshot {
     static func runIfRequested(model: AppModel, openSettings: OpenSettingsAction) {
@@ -353,6 +353,29 @@ enum Snapshot {
                 model.exporting = nil
                 try? await Task.sleep(for: .seconds(0.5))
             }
+            // File > Import from YouTube: the link, a download under way, a failure.
+            if only?.contains("youtube") == true {
+                model.sidebar = .all
+                var downloading = YouTubeImport(link: "https://music.youtube.com/watch?v=dQw4w9WgXcQ", preset: .standard)
+                downloading.phase = .downloading(0.42)
+                downloading.title = "Never Gonna Give You Up"
+                downloading.artist = "Rick Astley"
+                var failed = YouTubeImport(link: "https://music.youtube.com/watch?v=dQw4w9WgXcQ", preset: .standard)
+                failed.phase = .failed(DownloadFailure.login.explanation)
+                let states = [("link", YouTubeImport(link: "https://music.youtube.com/watch?v=dQw4w9WgXcQ", preset: .standard)),
+                              ("downloading", downloading), ("failed", failed)]
+                for (name, state) in states {
+                    model.youTubeImport = state
+                    try? await Task.sleep(for: .seconds(1))
+                    for mode in ["light", "dark"] {
+                        NSApp.appearance = NSAppearance(named: mode == "light" ? .aqua : .darkAqua)
+                        try? await Task.sleep(for: .seconds(0.8))
+                        capture(to: "\(dir)/youtube-\(name)-\(mode).png", window: NSApp.windows.first(where: \.isSheet))
+                    }
+                }
+                model.youTubeImport = nil
+                try? await Task.sleep(for: .seconds(0.5))
+            }
             if only == nil || only?.contains("settings") == true {
                 let main = NSApp.windows.first { $0.canBecomeMain && !$0.isSheet }
                 openSettings()
@@ -365,6 +388,14 @@ enum Snapshot {
                         let settings = NSApp.windows.first { $0.isVisible && $0 !== main && !$0.isSheet }
                         capture(to: "\(dir)/settings-\(tab.rawValue)-\(mode).png", window: settings)
                     }
+                    // The downloader's ? button, in Settings > Engine.
+                    model.settingsTab = .engine
+                    model.showingDownloaderHelp = true
+                    try? await Task.sleep(for: .seconds(0.8))
+                    capture(to: "\(dir)/settings-downloaderhelp-\(mode).png",
+                            window: NSApp.windows.first { $0.isVisible && $0.className.contains("Popover") })
+                    model.showingDownloaderHelp = false
+                    try? await Task.sleep(for: .seconds(0.5))
                 }
             }
             print("SNAPSHOT done \(dir)")

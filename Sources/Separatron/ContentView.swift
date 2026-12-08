@@ -28,6 +28,15 @@ struct ContentView: View {
             ImportSheet(drafts: model.importDrafts)
                 .environment(model)
         }
+        .sheet(isPresented: Binding(get: { model.youTubeImport != nil }, set: { if !$0 { model.cancelYouTubeImport() } })) {
+            YouTubeImportSheet()
+                .environment(model)
+        }
+        .alert("Downloaded Without Your Account", isPresented: Binding(get: { model.youTubeNotice != nil }, set: { if !$0 { model.youTubeNotice = nil } })) {
+            Button("OK") { model.youTubeNotice = nil }
+        } message: {
+            Text(model.youTubeNotice ?? "")
+        }
         .sheet(item: $model.editingSong) { song in
             EditSongSheet(song: song)
         }
@@ -347,10 +356,11 @@ struct SongList: View {
             ContentUnavailableView {
                 Label("No Songs", systemImage: "music.note.list")
             } description: {
-                Text("Drag audio files here, or import them.")
+                Text("Drag audio files here, import them, or paste a YouTube link.")
             } actions: {
                 Button("Import…") { model.chooseFilesToImport() }
                     .buttonStyle(.borderedProminent)
+                Button("Import from YouTube…") { model.startYouTubeImport() }
             }
         } else if case .playlist = page {
             ContentUnavailableView(

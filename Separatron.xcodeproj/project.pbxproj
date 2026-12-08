@@ -21,6 +21,7 @@
 		2328EA0268F24B9CEB7C620C /* AppearanceSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = 62435B7AEDE2699B9909FEE3 /* AppearanceSettings.swift */; };
 		3016CBE734077597047A1896 /* Snapshot.swift in Sources */ = {isa = PBXBuildFile; fileRef = 88E54EC99BC32C022B49B1E3 /* Snapshot.swift */; };
 		39CE51C0D6FF1E06A01C970B /* separatron_chords.py in Resources */ = {isa = PBXBuildFile; fileRef = FD2CADFDC229CEEBDF036612 /* separatron_chords.py */; };
+		44501A297020D9A8770A8E85 /* separatron_download.py in Resources */ = {isa = PBXBuildFile; fileRef = A77A0489759C84044292F70A /* separatron_download.py */; };
 		477B2F2D0A22FAEA32143BF5 /* AppLanguage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 25FFA4CC67EBB52424B76D6F /* AppLanguage.swift */; };
 		4A377E29E2F57CD33BC75EBB /* SeparatronKit.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = DBE3A58ED33F692BE1D4AC87 /* SeparatronKit.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 		4B47E57D1B2B4601AE5F9B51 /* LyricsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5300A4566D41C0D216711EDA /* LyricsTests.swift */; };
@@ -49,6 +50,7 @@
 		9F1BBE9A35DBBD251D161217 /* AddSongsSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 93FB9A4D820FF6994890728C /* AddSongsSheet.swift */; };
 		A0CFC59E2596E46E86B5A434 /* LyricsSheetTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4C0342546C880752A17B2301 /* LyricsSheetTests.swift */; };
 		A4B585C066B342834D99B2BA /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = D80280FB2147FD60CA2CF26D /* Theme.swift */; };
+		A8AA6B9BD388CC4522B4FF05 /* Download.swift in Sources */ = {isa = PBXBuildFile; fileRef = F6B785ED514F87B2A1654DE2 /* Download.swift */; };
 		AAEA91D302F6FDD622BF624E /* EditSongSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = C9C38DD5E1E2A033D8D83F3D /* EditSongSheet.swift */; };
 		AF718DB25968A07A92848CF9 /* LyricsEditor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 55D98E644B3C1905E4D334B0 /* LyricsEditor.swift */; };
 		B0E7B96C2D69DAB913D115BE /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 0A176BBBCDD50091320C57FC /* Localizable.xcstrings */; };
@@ -70,9 +72,11 @@
 		E288C26F7420D0382F0ADE63 /* SeparationPreset.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4AE62AC9E02488106115482F /* SeparationPreset.swift */; };
 		E713699F21CE9EA8A81C636E /* AppIcon.icon in Resources */ = {isa = PBXBuildFile; fileRef = 55C043345F59E9AEEB675379 /* AppIcon.icon */; };
 		EB0C0832A8B34F72A61CF558 /* PanSlider.swift in Sources */ = {isa = PBXBuildFile; fileRef = 913702DF2180637CB6567B32 /* PanSlider.swift */; };
+		EBD26A31E8F77B1EDB1DF572 /* DownloadTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4156D7D6F5100CD95545DB08 /* DownloadTests.swift */; };
 		F5ED38AF9360BAE409E67977 /* TransportBar.swift in Sources */ = {isa = PBXBuildFile; fileRef = 26FECC6A02629D8B97A417A4 /* TransportBar.swift */; };
 		F8910C0DA1D4563838947C37 /* separatron_lyrics.py in Resources */ = {isa = PBXBuildFile; fileRef = 94A21CDEA4072E03E0D40153 /* separatron_lyrics.py */; };
 		F965EAFAC41D77F806B0D4F1 /* SeparatronKit.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = DBE3A58ED33F692BE1D4AC87 /* SeparatronKit.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
+		FA4640150F54107B73326F63 /* YouTubeImport.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0B82F4B1CE0CD418C01112B7 /* YouTubeImport.swift */; };
 		FA5AE8B4111762FEE3473DA2 /* SeedData.swift in Sources */ = {isa = PBXBuildFile; fileRef = EC4BDAF9378EF8530EF2C5B2 /* SeedData.swift */; };
 		FB521B7C00D229FD6CBE018F /* PeakStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = B8A8B31AEF3DDC006295330F /* PeakStore.swift */; };
 /* End PBXBuildFile section */
@@ -122,6 +126,7 @@
 /* Begin PBXFileReference section */
 		0199F688B3C6602EB6A03EE6 /* LyricsEditTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LyricsEditTests.swift; sourceTree = "<group>"; };
 		0A176BBBCDD50091320C57FC /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Localizable.xcstrings; sourceTree = "<group>"; };
+		0B82F4B1CE0CD418C01112B7 /* YouTubeImport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = YouTubeImport.swift; sourceTree = "<group>"; };
 		0EC104E28BA33F9AFA4429CC /* EngineRuntime.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EngineRuntime.swift; sourceTree = "<group>"; };
 		1214A815695427CB775E631C /* PlaybackSpeedTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlaybackSpeedTests.swift; sourceTree = "<group>"; };
 		179B3201AB8100DD6D002627 /* ImportSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ImportSheet.swift; sourceTree = "<group>"; };
@@ -131,6 +136,7 @@
 		25FFA4CC67EBB52424B76D6F /* AppLanguage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppLanguage.swift; sourceTree = "<group>"; };
 		26FECC6A02629D8B97A417A4 /* TransportBar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TransportBar.swift; sourceTree = "<group>"; };
 		3811F7D665A1D3457F797946 /* Separatron.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Separatron.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		4156D7D6F5100CD95545DB08 /* DownloadTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DownloadTests.swift; sourceTree = "<group>"; };
 		42262394AD694C42B98392A1 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
 		43CEF859EFA112A372B2068E /* LyricsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LyricsView.swift; sourceTree = "<group>"; };
 		4AE62AC9E02488106115482F /* SeparationPreset.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SeparationPreset.swift; sourceTree = "<group>"; };
@@ -157,6 +163,7 @@
 		978B0FE18B0A0287C4A92979 /* LibraryFiles.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LibraryFiles.swift; sourceTree = "<group>"; };
 		A65786453F4A0D55EFF018F3 /* Library.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Library.swift; sourceTree = "<group>"; };
 		A6F523F22525AEBB279DC043 /* LyricsPDF.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LyricsPDF.swift; sourceTree = "<group>"; };
+		A77A0489759C84044292F70A /* separatron_download.py */ = {isa = PBXFileReference; lastKnownFileType = text.script.python; path = separatron_download.py; sourceTree = "<group>"; };
 		AB570D7250A414FAE698B240 /* LyricsPDFSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LyricsPDFSheet.swift; sourceTree = "<group>"; };
 		AFA78C1F7B72B400817D4CF2 /* MixRulesTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MixRulesTests.swift; sourceTree = "<group>"; };
 		B027B3A379C24D0934EE7B78 /* PlaybackSpeed.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlaybackSpeed.swift; sourceTree = "<group>"; };
@@ -181,6 +188,7 @@
 		EC4BDAF9378EF8530EF2C5B2 /* SeedData.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SeedData.swift; sourceTree = "<group>"; };
 		ED9802D0B70152D8F2B0C1B9 /* WorkerProtocol.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WorkerProtocol.swift; sourceTree = "<group>"; };
 		F2F1EADBD2AFFE89A81419B9 /* MiniPlayer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MiniPlayer.swift; sourceTree = "<group>"; };
+		F6B785ED514F87B2A1654DE2 /* Download.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Download.swift; sourceTree = "<group>"; };
 		F951D50A80A918FA0F555F77 /* ExportSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExportSheet.swift; sourceTree = "<group>"; };
 		F9EF3979745D697EFD1F3A03 /* Grid.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Grid.swift; sourceTree = "<group>"; };
 		FA09BC613B45BF163879547B /* LyricsEdit.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LyricsEdit.swift; sourceTree = "<group>"; };
@@ -222,6 +230,7 @@
 			isa = PBXGroup;
 			children = (
 				221EE96D6E5CE53A0B64976F /* Chords.swift */,
+				F6B785ED514F87B2A1654DE2 /* Download.swift */,
 				8972134BEF70569D92C1DBB9 /* Export.swift */,
 				A65786453F4A0D55EFF018F3 /* Library.swift */,
 				E4329D77D8681109256310B2 /* Lyrics.swift */,
@@ -242,6 +251,7 @@
 			isa = PBXGroup;
 			children = (
 				FD2CADFDC229CEEBDF036612 /* separatron_chords.py */,
+				A77A0489759C84044292F70A /* separatron_download.py */,
 				94A21CDEA4072E03E0D40153 /* separatron_lyrics.py */,
 				90EEF36DE13B4C83A47FA5BF /* separatron_worker.py */,
 			);
@@ -325,6 +335,7 @@
 				818A931B11B03DE524BA0EBE /* SelfTest.swift */,
 				42262394AD694C42B98392A1 /* SettingsView.swift */,
 				88E54EC99BC32C022B49B1E3 /* Snapshot.swift */,
+				0B82F4B1CE0CD418C01112B7 /* YouTubeImport.swift */,
 				18CCC3E3D700AEB8A89BD0D4 /* Audio */,
 				4F3D93891EE34F7002782F47 /* Engine */,
 				B7AC3F931AB965430FCB7965 /* UI */,
@@ -364,6 +375,7 @@
 			isa = PBXGroup;
 			children = (
 				644C37E0FB68267AA0AE6BFC /* ChordTests.swift */,
+				4156D7D6F5100CD95545DB08 /* DownloadTests.swift */,
 				C3F099C14037477CBF027C81 /* ExportTests.swift */,
 				5E05DFA4F9393E9EF9B6DC9A /* LibraryTests.swift */,
 				0199F688B3C6602EB6A03EE6 /* LyricsEditTests.swift */,
@@ -488,6 +500,7 @@
 				E713699F21CE9EA8A81C636E /* AppIcon.icon in Resources */,
 				B0E7B96C2D69DAB913D115BE /* Localizable.xcstrings in Resources */,
 				39CE51C0D6FF1E06A01C970B /* separatron_chords.py in Resources */,
+				44501A297020D9A8770A8E85 /* separatron_download.py in Resources */,
 				F8910C0DA1D4563838947C37 /* separatron_lyrics.py in Resources */,
 				5BA0E88A135CD2153EAFFA47 /* separatron_worker.py in Resources */,
 			);
@@ -501,6 +514,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				8362FB150BF0D2C8F71F13C3 /* Chords.swift in Sources */,
+				A8AA6B9BD388CC4522B4FF05 /* Download.swift in Sources */,
 				C85AA47391F5530859749975 /* Export.swift in Sources */,
 				DFB0789D9CDC218D900D4B21 /* Library.swift in Sources */,
 				CD6C32C2CADB0B6517505AEC /* Lyrics.swift in Sources */,
@@ -555,6 +569,7 @@
 				F5ED38AF9360BAE409E67977 /* TransportBar.swift in Sources */,
 				DA2B92557E468399C9BD827C /* Waveform.swift in Sources */,
 				B59757D12531D73D37C3D7FD /* WindowBehavior.swift in Sources */,
+				FA4640150F54107B73326F63 /* YouTubeImport.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -563,6 +578,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				76076F3A22FD79C0C72F4753 /* ChordTests.swift in Sources */,
+				EBD26A31E8F77B1EDB1DF572 /* DownloadTests.swift in Sources */,
 				BA6AAB64E4E1B781270116FF /* ExportTests.swift in Sources */,
 				7901D90AAE412759C35A06E1 /* LibraryTests.swift in Sources */,
 				919E46BBB92BD0372627F777 /* LyricsEditTests.swift in Sources */,

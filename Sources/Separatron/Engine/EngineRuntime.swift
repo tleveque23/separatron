@@ -168,6 +168,68 @@ final class EngineRuntime {
         return (try? files.createSymbolicLink(at: ffmpeg, withDestinationURL: binary)) != nil
     }
 
+    // MARK: Downloader
+
+    /// yt-dlp downloads songs from YouTube, with its YouTube scripts (the
+    /// default extra) and Deno to run YouTube's player code. Installed in the
+    /// same environment the first time a song is downloaded, then kept up to date.
+    private static let downloaderPackages = ["yt-dlp[default]", "deno"]
+    private static let downloaderUpdatedKey = "downloader.updated"
+
+    /// The yt-dlp version installed, or nil when it isn't.
+    private(set) var downloaderVersion: String?
+
+    /// When yt-dlp was last updated.
+    static var downloaderUpdated: Date? {
+        UserDefaults.standard.object(forKey: downloaderUpdatedKey) as? Date
+    }
+
+    /// Reads the yt-dlp version. False when yt-dlp or Deno is missing.
+    @discardableResult
+    func checkDownloader() async -> Bool {
+        guard FileManager.default.isExecutableFile(atPath: python.path) else {
+            downloaderVersion = nil
+            return false
+        }
+        let python = python, environment = environment
+        let (lines, sink) = AsyncStream.makeStream(of: String.self)
+        let result = try? await Task {
+            try await ProcessRunner.run(python, ["-c", "import yt_dlp, deno; print(yt_dlp.version.__version__)"], environment: environment, lines: sink)
+        }.value
+        var version: String?
+        for await line in lines where !line.isEmpty { version = line }
+        downloaderVersion = result?.status == 0 ? version : nil
+        return downloaderVersion != nil
+    }
+
+    /// Installs yt-dlp when it is missing, else updates it once a day.
+    /// An update that fails keeps the version there.
+    func ensureDownloader() async throws {
+        if downloaderVersion == nil { await checkDownloader() }
+        if downloaderVersion == nil {
+            try await updateDownloader()
+        } else if DownloaderUpdates.isDue(lastUpdate: Self.downloaderUpdated) {
+            try? await updateDownloader()
+        }
+    }
+
+    /// Installs or updates yt-dlp to its latest release (YouTube changes often).
+    func updateDownloader() async throws {
+        guard let uv else { throw Failure.toolMissing("uv", install: "brew install uv") }
+        let arguments = ["pip", "install", "--upgrade", "--python", python.path] + Self.downloaderPackages
+        let result = try await ProcessRunner.run(uv, arguments, environment: environment)
+        guard result.status == 0 else { throw Failure.installFailed(String(result.errorTail.suffix(600))) }
+        UserDefaults.standard.set(Date.now, forKey: Self.downloaderUpdatedKey)
+        await checkDownloader()
+    }
+
+    /// Downloads one song (separatron_download.py). Cancelling the task stops it.
+    func runDownload(_ job: DownloadJob, onEvent: (DownloadEvent) -> Void) async throws -> ProcessRunner.Result {
+        try await run(script: "separatron_download", input: JSONEncoder().encode(job)) { line in
+            if let event = DownloadEvent(line: line) { onEvent(event) }
+        }
+    }
+
     /// Runs one separation job. Calls `onEvent` on the main actor for each event,
     /// in order. Cancelling the task stops the worker.
     func runWorker(_ job: WorkerJob, onEvent: (WorkerEvent) -> Void) async throws -> ProcessRunner.Result {
@@ -185,6 +247,12 @@ final class EngineRuntime {
     }
 
     private func run(script name: String, input: Data, onEvent: (WorkerEvent) -> Void) async throws -> ProcessRunner.Result {
+        try await run(script: name, input: input) { line in
+            if let event = WorkerEvent(line: line) { onEvent(event) }
+        }
+    }
+
+    private func run(script name: String, input: Data, onLine: (String) -> Void) async throws -> ProcessRunner.Result {
         guard let script = Bundle.main.url(forResource: name, withExtension: "py") else { throw Failure.workerMissing }
         let (lines, sink) = AsyncStream.makeStream(of: String.self)
         let python = python
@@ -192,7 +260,7 @@ final class EngineRuntime {
         let runner = Task { try await ProcessRunner.run(python, ["-u", script.path], input: input, environment: environment, lines: sink) }
         return try await withTaskCancellationHandler {
             for await line in lines {
-                if let event = WorkerEvent(line: line) { onEvent(event) }
+                onLine(line)
             }
             return try await runner.value
         } onCancel: {
