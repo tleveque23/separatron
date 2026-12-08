@@ -94,6 +94,11 @@ public enum DownloadFailure: String, Sendable, Equatable {
         }
     }
 
+    /// Said after a download that went on without the account.
+    public static var withoutAccount: String {
+        String(localized: "Downloaded without your YouTube account: the session of the browser chosen in Settings > Engine couldn’t be read. With Safari, give Separatron Full Disk Access in System Settings > Privacy & Security.")
+    }
+
     /// True when a newer yt-dlp may fix it: the download is tried again once after an update.
     public var mayBeFixedByUpdate: Bool { self == .outdated || self == .other }
 }
@@ -103,6 +108,9 @@ public enum DownloadEvent: Equatable, Sendable {
     case info(title: String, artist: String, duration: Double)
     /// 0...1 of the file downloaded.
     case progress(Double)
+    /// Something to tell once the song is in: `.cookies` when the browser's session couldn't be
+    /// read and the song was downloaded without the account.
+    case notice(DownloadFailure, message: String)
     /// The stream is being decoded into a FLAC file.
     case converting
     case done(path: String)
@@ -129,6 +137,8 @@ public enum DownloadEvent: Equatable, Sendable {
         case "progress":
             guard let fraction = raw.fraction else { return nil }
             self = .progress(min(max(fraction, 0), 1))
+        case "notice":
+            self = .notice(raw.code.flatMap(DownloadFailure.init(rawValue:)) ?? .other, message: raw.message ?? "")
         case "converting":
             self = .converting
         case "done":

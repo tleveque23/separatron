@@ -156,7 +156,7 @@ struct YouTubeSettings: View {
     var body: some View {
         let engine = model.engine
         Section {
-            Picker("YouTube account from", selection: $browser) {
+            Picker("YouTube account (optional)", selection: $browser) {
                 ForEach(CookieBrowser.allCases) { Text($0.displayName).tag($0) }
             }
             LabeledContent("Downloader") {
@@ -189,8 +189,8 @@ struct YouTubeSettings: View {
             Text("YouTube")
         } footer: {
             Text(browser == .safari
-                 ? "Signed in with YouTube Premium, songs download in better quality, and songs that need an account work too. To read Safari’s session, give Separatron Full Disk Access in System Settings > Privacy & Security. The downloader updates itself once a day."
-                 : "Signed in with YouTube Premium, songs download in better quality, and songs that need an account work too. Nothing is kept by Separatron. The downloader updates itself once a day.")
+                 ? "Only for YouTube Premium quality and songs that need an account: choose the browser where you’re signed in to YouTube. To read Safari’s session, give Separatron Full Disk Access in System Settings > Privacy & Security. Without it, songs download without the account."
+                 : "Only for YouTube Premium quality and songs that need an account: choose the browser where you’re signed in to YouTube. Without an account, songs download in the best quality YouTube offers everyone.")
                 .foregroundStyle(.secondary)
         }
         .task { await engine.checkDownloader() }

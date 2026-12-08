@@ -32,6 +32,11 @@ struct ContentView: View {
             YouTubeImportSheet()
                 .environment(model)
         }
+        .alert("Downloaded Without Your Account", isPresented: Binding(get: { model.youTubeNotice != nil }, set: { if !$0 { model.youTubeNotice = nil } })) {
+            Button("OK") { model.youTubeNotice = nil }
+        } message: {
+            Text(model.youTubeNotice ?? "")
+        }
         .sheet(item: $model.editingSong) { song in
             EditSongSheet(song: song)
         }

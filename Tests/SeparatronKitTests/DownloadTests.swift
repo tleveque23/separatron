@@ -35,6 +35,8 @@ import Testing
     #expect(DownloadEvent(line: #"{"event":"done","path":"/tmp/x.m4a"}"#) == .done(path: "/tmp/x.m4a"))
     #expect(DownloadEvent(line: #"{"event":"error","code":"login","message":"Sign in"}"#) == .failed(.login, message: "Sign in"))
     #expect(DownloadEvent(line: #"{"event":"error","code":"new","message":"?"}"#) == .failed(.other, message: "?"))
+    #expect(DownloadEvent(line: #"{"event":"notice","code":"cookies","message":"Operation not permitted"}"#)
+        == .notice(.cookies, message: "Operation not permitted"))
     #expect(DownloadEvent(line: "WARNING: something") == nil)
 }
 

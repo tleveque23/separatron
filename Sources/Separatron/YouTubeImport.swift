@@ -29,6 +29,8 @@ struct YouTubeImport: Identifiable, Equatable {
     /// The song's title and artist, once YouTube gave them.
     var title = ""
     var artist = ""
+    /// Downloaded without the account: the browser's session couldn't be read.
+    var withoutAccount = false
 }
 
 extension AppModel {
@@ -54,6 +56,7 @@ extension AppModel {
             return
         }
         youTubeImport?.phase = .preparing(String(localized: "Preparing…"))
+        youTubeImport?.withoutAccount = false
         youTubeTask = Task { await download(url, preset: request.preset) }
     }
 
@@ -97,6 +100,7 @@ extension AppModel {
                 }
                 try Task.checkCancellation()
                 separation.separate(song, preset: preset)
+                if youTubeImport?.withoutAccount == true { youTubeNotice = DownloadFailure.withoutAccount }
                 youTubeImport = nil
             }
         } catch is CancellationError {
@@ -122,6 +126,7 @@ extension AppModel {
                 youTubeImport?.artist = artist
             case .progress(let fraction): youTubeImport?.phase = .downloading(fraction)
             case .converting: youTubeImport?.phase = .converting
+            case .notice: youTubeImport?.withoutAccount = true
             case .done(let path): done = path
             case .failed(let failure, let message): failed = (failure, message)
             }
