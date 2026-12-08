@@ -61,6 +61,7 @@ enum SelfTest {
 
             await libraryChecks(model: model)
             await separationChecks(model: model)
+            await youTubeChecks(model: model)
             await playerChecks(model: model)
 
             print(failures == 0 ? "SELFTEST PASS \(count) checks" : "SELFTEST FAIL \(failures) of \(count) checks")
@@ -836,6 +837,62 @@ enum SelfTest {
         }
         let file = try AVAudioFile(forWriting: url, settings: settings)
         try file.write(from: buffer)
+    }
+
+    /// File > Import from YouTube. With SEPARATRON_TEST_YOUTUBE=<song link>,
+    /// also a real download (installs yt-dlp in the runtime the first time).
+    private static func youTubeChecks(model: AppModel) async {
+        check("the download script is in the app", Bundle.main.url(forResource: "separatron_download", withExtension: "py") != nil)
+        let pasteboard = NSPasteboard.general
+        let saved = pasteboard.string(forType: .string)
+        pasteboard.clearContents()
+        pasteboard.setString("https://music.youtube.com/watch?v=dQw4w9WgXcQ&list=RDAMVM", forType: .string)
+        model.startYouTubeImport()
+        check("Import from YouTube takes the song link on the clipboard",
+              model.youTubeImport?.link.hasPrefix("https://music.youtube.com/watch?v=dQw4w9WgXcQ") == true
+                  && model.youTubeImport?.preset == model.defaultPreset)
+        model.youTubeImport?.link = "https://music.youtube.com/playlist?list=OLAK5uy_test"
+        model.downloadFromYouTube()
+        let refused = if case .failed = model.youTubeImport?.phase { true } else { false }
+        check("a playlist link asks for the link of one song, without downloading", refused && model.youTubeTask == nil)
+        model.cancelYouTubeImport()
+        check("Cancel closes the YouTube sheet", model.youTubeImport == nil)
+        pasteboard.clearContents()
+        if let saved { pasteboard.setString(saved, forType: .string) }
+
+        guard let link = ProcessInfo.processInfo.environment["SEPARATRON_TEST_YOUTUBE"], let url = MediaLink.youTube(link) else {
+            print("SKIP real download: set SEPARATRON_TEST_YOUTUBE to a YouTube Music song link")
+            return
+        }
+        let folder = URL(fileURLWithPath: "/tmp/Separatron-selftest-download", isDirectory: true)
+        try? FileManager.default.removeItem(at: folder)
+        do {
+            try await model.engine.ensureReady()
+            try await model.engine.ensureDownloader()
+            check("yt-dlp is installed in the engine", model.engine.downloaderVersion != nil, model.engine.downloaderVersion ?? "")
+            var title = ""
+            var path: String?
+            var failure = ""
+            let started = Date.now
+            _ = try await model.engine.runDownload(DownloadJob(url: url, outputDir: folder, browser: .none)) { event in
+                switch event {
+                case .info(let name, _, _): title = name
+                case .done(let file): path = file
+                case .failed(let code, let message): failure = "\(code): \(message)"
+                default: break
+                }
+            }
+            check("the song is downloaded", path.map { FileManager.default.fileExists(atPath: $0) } == true,
+                  "\(path ?? failure) in \(Int(Date.now.timeIntervalSince(started))) s")
+            check("YouTube gives the song's title", !title.isEmpty, title)
+            if let path {
+                let info = try? await LibraryFiles.info(for: URL(fileURLWithPath: path))
+                check("the downloaded file can be read", (info?.duration ?? 0) > 1, "\(info?.duration ?? 0) s")
+            }
+        } catch {
+            check("the downloader runs", false, error.localizedDescription)
+        }
+        try? FileManager.default.removeItem(at: folder)
     }
 
     private static func check(_ name: String, _ ok: Bool, _ detail: String = "") {

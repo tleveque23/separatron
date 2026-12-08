@@ -233,6 +233,9 @@ final class AppModel {
     var importsInProgress = 0
     /// Names of the files the last import could not read.
     var importFailures: [String] = []
+    /// The Import from YouTube sheet, while it is open.
+    var youTubeImport: YouTubeImport?
+    @ObservationIgnored var youTubeTask: Task<Void, Never>?
     /// Settings reopens on the last tab. Test and snapshot runs leave it alone.
     var settingsTab: SettingsTab = SettingsTab(rawValue: UserDefaults.standard.string(forKey: "settings.tab") ?? "") ?? .general {
         didSet { if !Store.isOverridden { UserDefaults.standard.set(settingsTab.rawValue, forKey: "settings.tab") } }

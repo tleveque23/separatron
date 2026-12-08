@@ -136,12 +136,63 @@ struct EngineSettings: View {
             if engine.status == .unknown { await engine.check() }
             await refresh()
         }
+        YouTubeSettings()
     }
 
     private func refresh() async {
         let files = (try? FileManager.default.contentsOfDirectory(atPath: EngineRuntime.models.path)) ?? []
         present = Set(files)
         modelsSize = await Exporter.size(of: EngineRuntime.models)
+    }
+}
+
+/// Settings > Moteur > YouTube: the account used and the downloader (yt-dlp).
+struct YouTubeSettings: View {
+    @Environment(AppModel.self) private var model
+    @AppStorage("youtube.browser") private var browser = CookieBrowser.none
+    @State private var updating = false
+    @State private var error: String?
+
+    var body: some View {
+        let engine = model.engine
+        Section {
+            Picker("YouTube account from", selection: $browser) {
+                ForEach(CookieBrowser.allCases) { Text($0.displayName).tag($0) }
+            }
+            LabeledContent("Downloader") {
+                Text(engine.downloaderVersion.map { "yt-dlp \($0)" } ?? String(localized: "Installed at the first download"))
+                    .foregroundStyle(.secondary)
+            }
+            HStack {
+                Button("Update Downloader") {
+                    updating = true
+                    error = nil
+                    Task {
+                        do { try await engine.updateDownloader() } catch { self.error = error.localizedDescription }
+                        updating = false
+                    }
+                }
+                .disabled(updating || !EngineRuntime.looksInstalled)
+                if updating {
+                    ProgressView()
+                        .controlSize(.small)
+                }
+            }
+            if let error {
+                Text(error)
+                    .font(.callout)
+                    .foregroundStyle(.secondary)
+                    .textSelection(.enabled)
+            }
+        } header: {
+            Text("YouTube")
+        } footer: {
+            Text(browser == .safari
+                 ? "Signed in with YouTube Premium, songs download in better quality, and songs that need an account work too. To read Safari’s session, give Separatron Full Disk Access in System Settings > Privacy & Security. The downloader updates itself once a day."
+                 : "Signed in with YouTube Premium, songs download in better quality, and songs that need an account work too. Nothing is kept by Separatron. The downloader updates itself once a day.")
+                .foregroundStyle(.secondary)
+        }
+        .task { await engine.checkDownloader() }
     }
 }
 

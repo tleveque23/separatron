@@ -34,6 +34,9 @@ struct SeparatronApp: App {
             CommandGroup(replacing: .newItem) {
                 Button("Import…") { model.chooseFilesToImport() }
                     .keyboardShortcut("o")
+                Button("Import from YouTube…") { model.startYouTubeImport() }
+                    .keyboardShortcut("o", modifiers: [.command, .shift])
+                    .disabled(model.youTubeImport != nil)
                 Button("New Playlist") { model.newPlaylist() }
                     .keyboardShortcut("n")
                 Button("Add Songs to Playlist…") { model.addingSongsTo = model.selectedPlaylist }

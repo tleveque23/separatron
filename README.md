@@ -18,6 +18,7 @@ The app is in English and French. It follows the system language, and you can ch
 ## What it does
 
 - **Library**: import audio files (MP3, WAV, AIFF, M4A, FLAC, CAF) from the menu or by dragging them into the window. A sheet asks for the title, the artist (with the library's artists suggested as you type), and the separation preset, then the separation starts. Edit a song's title and artist (Edit Song, with the library's artists suggested as you type), edit notes in the inspector, search, and delete (with undo).
+- **Import from YouTube** (File > Import from YouTube, ⇧⌘O): paste the link of a song on YouTube Music or YouTube, and Separatron downloads the best audio YouTube offers with [yt-dlp](https://github.com/yt-dlp/yt-dlp), then imports and separates it. AAC is kept as it is; Opus becomes a FLAC file, with no quality lost. To get Premium quality and songs that need an account, choose in Settings > Engine the browser where you're signed in to YouTube. yt-dlp is installed in the engine at the first download and updates itself once a day. Downloading is for your personal use only, as YouTube's terms require.
 - **Playlists**: make your own lists in the sidebar, and add songs from a song's menu, by dragging them onto a list, or with the + button of a list, which offers the library songs not in it yet. A song can be in several lists; taking it out of a list keeps it in the library.
 - **Separation** with three presets, chosen at import, one song at a time, with progress for each step and cancel. Separate a song again with another preset from the toolbar.
 - **Multitrack player**, in sync, with the play bar above the tracks (Space plays and pauses; click or drag in the time ruler or a waveform to move the playhead): volume, pan, an on/off switch (M) and a solo button (S) for each track, all tracks on or off in one click, a master volume under the speaker button, loop, seeking, and playback speed from 50 % to 150 % with the same pitch. Double-click the pan slider to center it. The drum parts (kick, snare…) fold under one Drums row with its own switch.
@@ -134,6 +135,7 @@ The scheme turns off Metal API validation: it stops PyTorch on the GPU.
 | Action | Shortcut |
 |---|---|
 | Import | ⌘O |
+| Import from YouTube | ⇧⌘O |
 | New playlist | ⌘N |
 | Add songs to the playlist | ⇧⌘A |
 | Remove from playlist | ⌥⌘⌫ |
@@ -207,6 +209,8 @@ Tests, the self-test, and screenshots never touch the real library.
 
 Separatron builds on audio-separator, Demucs, lv-chordia, stable-ts, and OpenAI Whisper (MIT license). Lyrics from LRCLIB belong to their authors and are for personal use. Some community models, such as the RoFormer and DrumSep models from Ultimate Vocal Remover, have their own terms: check them before any use other than personal.
 
+Songs are downloaded with [yt-dlp](https://github.com/yt-dlp/yt-dlp) (Unlicense) and [Deno](https://deno.com) (MIT), installed in the engine from PyPI.
+
 The app includes [uv](https://github.com/astral-sh/uv) (MIT or Apache 2.0). The engine installs FFmpeg on your Mac from PyPI with [imageio-ffmpeg](https://github.com/imageio/imageio-ffmpeg); FFmpeg is under the LGPL or GPL, and is not part of the app. The engine also installs [diffq](https://github.com/facebookresearch/diffq) (CC BY-NC 4.0) from a wheel built for Apple silicon in `Worker/wheels`, so no compiler is needed.
 
 ---
@@ -233,6 +237,7 @@ L'app est en anglais et en français. Elle suit la langue du système, et on peu
 ## Ce que fait l'app
 
 - **Bibliothèque** : importez des fichiers audio (MP3, WAV, AIFF, M4A, FLAC, CAF) depuis le menu ou en les glissant dans la fenêtre. Une feuille demande le titre, l'artiste (les artistes de la bibliothèque sont proposés pendant la frappe) et le préréglage de séparation, puis la séparation commence. On peut modifier le titre et l'artiste d'un morceau (Modifier le morceau), écrire des notes dans l'inspecteur, chercher, et supprimer (avec annulation).
+- **Importer depuis YouTube** (Fichier > Importer depuis YouTube, ⇧⌘O) : collez le lien d'un morceau sur YouTube Music ou YouTube, et Separatron télécharge le meilleur son proposé par YouTube avec [yt-dlp](https://github.com/yt-dlp/yt-dlp), puis l'importe et le sépare. L'AAC est gardé tel quel ; l'Opus devient un fichier FLAC, sans perte de qualité. Pour la qualité Premium et les morceaux qui demandent un compte, choisissez dans Réglages > Moteur le navigateur où vous êtes connecté à YouTube. yt-dlp s'installe dans le moteur au premier téléchargement et se met à jour une fois par jour. Le téléchargement est réservé à votre usage personnel, comme l'exigent les conditions de YouTube.
 - **Listes de lecture** : créez vos propres listes dans la barre latérale, et ajoutez-y des morceaux depuis le menu d'un morceau, en les glissant sur une liste, ou avec le bouton + d'une liste, qui propose les morceaux de la bibliothèque qui n'y sont pas encore. Un morceau peut être dans plusieurs listes ; le retirer d'une liste le garde dans la bibliothèque.
 - **Séparation** avec trois préréglages, choisis à l'importation, un morceau à la fois, avec la progression de chaque étape et un bouton pour annuler. On peut séparer de nouveau un morceau avec un autre préréglage depuis la barre d'outils.
 - **Lecteur multipiste** synchronisé, avec la barre de lecture au-dessus des pistes (Espace lance et met en pause ; un clic ou un glissement dans la règle du temps ou dans une forme d'onde déplace la tête de lecture). Pour chaque piste : volume, panoramique, interrupteur (M) et bouton solo (S). Aussi : toutes les pistes activées ou désactivées d'un clic, un volume général sous le bouton du haut-parleur, la lecture en boucle, la navigation dans le morceau, et une vitesse de 50 % à 150 % sans changer la hauteur. Un double-clic sur le panoramique le recentre. Les parties de batterie (grosse caisse, caisse claire…) se replient dans une rangée Batterie qui a son propre interrupteur.
@@ -349,6 +354,7 @@ Le schéma désactive la validation de l'API Metal : elle bloque PyTorch sur le 
 | Action | Raccourci |
 |---|---|
 | Importer | ⌘O |
+| Importer depuis YouTube | ⇧⌘O |
 | Nouvelle liste de lecture | ⌘N |
 | Ajouter des morceaux à la liste | ⇧⌘A |
 | Retirer de la liste | ⌥⌘⌫ |
@@ -421,5 +427,7 @@ Les tests, l'auto-test et les captures ne touchent jamais la vraie bibliothèque
 ## Licences des modèles
 
 Separatron s'appuie sur audio-separator, Demucs, lv-chordia, stable-ts et OpenAI Whisper (licence MIT). Les paroles de LRCLIB appartiennent à leurs auteurs et sont pour un usage personnel. Certains modèles de la communauté, comme les modèles RoFormer et DrumSep d'Ultimate Vocal Remover, ont leurs propres conditions : vérifiez-les avant tout usage autre que personnel.
+
+Les morceaux sont téléchargés avec [yt-dlp](https://github.com/yt-dlp/yt-dlp) (Unlicense) et [Deno](https://deno.com) (MIT), installés dans le moteur depuis PyPI.
 
 L'app contient [uv](https://github.com/astral-sh/uv) (MIT ou Apache 2.0). Le moteur installe FFmpeg sur votre Mac depuis PyPI avec [imageio-ffmpeg](https://github.com/imageio/imageio-ffmpeg) ; FFmpeg est sous licence LGPL ou GPL et ne fait pas partie de l'app. Le moteur installe aussi [diffq](https://github.com/facebookresearch/diffq) (CC BY-NC 4.0) à partir d'un wheel compilé pour Apple Silicon dans `Worker/wheels` : aucun compilateur n'est nécessaire.
