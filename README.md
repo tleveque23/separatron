@@ -2,6 +2,8 @@
 
 [Version française plus bas](#francais)
 
+> **On Windows or Linux?** Separatron is also available for Windows and Linux (and macOS), rewritten in Rust: [Separatron (Rust)](https://github.com/tleveque23/separatronRust).
+
 A native macOS app that splits a song into tracks (vocals, backing vocals, drums, bass, guitar, piano…), then plays them back together with a waveform, volume, pan, and an on/off switch for each track.
 
 Everything runs on your Mac, with no online service: the AI models run locally on the Apple Silicon GPU.
@@ -214,6 +216,8 @@ The app includes [uv](https://github.com/astral-sh/uv) (MIT or Apache 2.0). The 
 # Separatron (français)
 
 [English version above](#separatron)
+
+> **Sous Windows ou Linux ?** Separatron existe aussi pour Windows et Linux (et macOS), réécrit en Rust : [Separatron (Rust)](https://github.com/tleveque23/separatronRust).
 
 Une app macOS native qui sépare un morceau en pistes (voix, chœurs, batterie, basse, guitare, piano…), puis les fait jouer ensemble avec, pour chaque piste, sa forme d'onde, son volume, son panoramique et un interrupteur.
 
