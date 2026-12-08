@@ -28,15 +28,7 @@ struct ContentView: View {
             ImportSheet(drafts: model.importDrafts)
                 .environment(model)
         }
-        .sheet(isPresented: Binding(get: { model.youTubeImport != nil }, set: { if !$0 { model.cancelYouTubeImport() } })) {
-            YouTubeImportSheet()
-                .environment(model)
-        }
-        .alert("Downloaded Without Your Account", isPresented: Binding(get: { model.youTubeNotice != nil }, set: { if !$0 { model.youTubeNotice = nil } })) {
-            Button("OK") { model.youTubeNotice = nil }
-        } message: {
-            Text(model.youTubeNotice ?? "")
-        }
+        .modifier(YouTubeImportPresentation())
         .sheet(item: $model.editingSong) { song in
             EditSongSheet(song: song)
         }
@@ -100,16 +92,7 @@ struct ContentView: View {
         } message: {
             Text("Your changes are lost if you don’t save them.")
         }
-        .alert(
-            "Separatron \(String((model.availableRelease?.tag ?? "").drop { $0 == "v" || $0 == "V" })) is available",
-            isPresented: Binding(get: { model.availableRelease != nil }, set: { if !$0 { model.availableRelease = nil } }),
-            presenting: model.availableRelease
-        ) { release in
-            Button("Download") { NSWorkspace.shared.open(release.page) }
-            Button("Later", role: .cancel) {}
-        } message: { _ in
-            Text("You have version \(AppModel.installedVersion). Download the new one from its page on GitHub.")
-        }
+        .modifier(UpdateAlert())
         .onChange(of: undoManager, initial: true) { _, manager in model.undoManager = manager }
         .task { await model.checkForUpdate() }
         .task {
@@ -164,6 +147,43 @@ struct ContentView: View {
             Text("The songs stay in the library.")
         }
         .navigationSplitViewColumnWidth(min: 180, ideal: 200)
+    }
+}
+
+/// The YouTube import sheet and the notice after a download without the account.
+private struct YouTubeImportPresentation: ViewModifier {
+    @Environment(AppModel.self) private var model
+
+    func body(content: Content) -> some View {
+        content
+            .sheet(isPresented: Binding(get: { model.youTubeImport != nil }, set: { if !$0 { model.cancelYouTubeImport() } })) {
+                YouTubeImportSheet()
+                    .environment(model)
+            }
+            .alert("Downloaded Without Your Account", isPresented: Binding(get: { model.youTubeNotice != nil }, set: { if !$0 { model.youTubeNotice = nil } })) {
+                Button("OK") { model.youTubeNotice = nil }
+            } message: {
+                Text(model.youTubeNotice ?? "")
+            }
+    }
+}
+
+/// Says at launch when a newer version is out on GitHub.
+private struct UpdateAlert: ViewModifier {
+    @Environment(AppModel.self) private var model
+
+    func body(content: Content) -> some View {
+        content
+            .alert(
+                "Separatron \(String((model.availableRelease?.tag ?? "").drop { $0 == "v" || $0 == "V" })) is available",
+                isPresented: Binding(get: { model.availableRelease != nil }, set: { if !$0 { model.availableRelease = nil } }),
+                presenting: model.availableRelease
+            ) { release in
+                Button("Download") { NSWorkspace.shared.open(release.page) }
+                Button("Later", role: .cancel) {}
+            } message: { _ in
+                Text("You have version \(AppModel.installedVersion). Download the new one from its page on GitHub.")
+            }
     }
 }
 
