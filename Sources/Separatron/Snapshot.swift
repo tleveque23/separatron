@@ -384,6 +384,14 @@ enum Snapshot {
                         let settings = NSApp.windows.first { $0.isVisible && $0 !== main && !$0.isSheet }
                         capture(to: "\(dir)/settings-\(tab.rawValue)-\(mode).png", window: settings)
                     }
+                    // The downloader's ? button, in Settings > Engine.
+                    model.settingsTab = .engine
+                    model.showingDownloaderHelp = true
+                    try? await Task.sleep(for: .seconds(0.8))
+                    capture(to: "\(dir)/settings-downloaderhelp-\(mode).png",
+                            window: NSApp.windows.first { $0.isVisible && $0.className.contains("Popover") })
+                    model.showingDownloaderHelp = false
+                    try? await Task.sleep(for: .seconds(0.5))
                 }
             }
             print("SNAPSHOT done \(dir)")

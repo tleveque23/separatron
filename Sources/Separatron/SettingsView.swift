@@ -156,6 +156,7 @@ struct DownloaderHelp: View {
             Text("YouTube often changes how its site works. Each time, downloads can fail until yt-dlp learns the change, usually within a few days. That is why it needs updating.")
             Text("Separatron updates it on its own once a day before a download, and again when a download fails. Click Update if a download fails with a message that YouTube changed something.")
         }
+        .multilineTextAlignment(.leading)
         .fixedSize(horizontal: false, vertical: true)
         .frame(width: 320, alignment: .leading)
         .padding(Space.lg)
@@ -168,7 +169,6 @@ struct YouTubeSettings: View {
     @AppStorage("youtube.browser") private var browser = CookieBrowser.none
     @State private var updating = false
     @State private var error: String?
-    @State private var showsHelp = false
 
     var body: some View {
         let engine = model.engine
@@ -194,9 +194,10 @@ struct YouTubeSettings: View {
                     }
                     .disabled(updating || !EngineRuntime.looksInstalled)
                     .help("Update Downloader")
-                    HelpLink { showsHelp = true }
+                    HelpLink { model.showingDownloaderHelp = true }
                         .controlSize(.small)
-                        .popover(isPresented: $showsHelp, arrowEdge: .trailing) { DownloaderHelp() }
+                        .help("What the downloader is")
+                        .popover(isPresented: Bindable(model).showingDownloaderHelp, arrowEdge: .trailing) { DownloaderHelp() }
                 }
             }
             if let error {

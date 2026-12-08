@@ -88,8 +88,10 @@ enum SelfTest {
             return
         }
 
+        model.detailMode = .lyrics
         let added = await model.importFiles([wav])
         let song = added.first
+        check("an imported song opens on its tracks, even from the Lyrics page", model.detailMode == .tracks)
         check("importing a WAV adds one song", added.count == 1)
         check("the title comes from the file name", song?.title == "Ma chanson test", song?.title ?? "nil")
         check("the duration is read", abs((song?.duration ?? 0) - 1) < 0.05, "\(song?.duration ?? 0)")
