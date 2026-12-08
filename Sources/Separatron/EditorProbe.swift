@@ -322,3 +322,79 @@ enum EditorProbe {
         try? rep.representation(using: .png, properties: [:])?.write(to: URL(fileURLWithPath: path))
     }
 }
+
+/// APP_SNAPSHOT_PAGES=muteprobe: plays the selected song on the Tracks page, clicks a track's
+/// switch with real mouse events six times, and prints for each click how long the switch and
+/// the model took to change, the longest the main thread was busy, and the frames drawn
+/// (CHECK INFO lines). Run it under Instruments to see where the time goes.
+@MainActor
+enum MuteProbe {
+    private final class FrameCounter: NSObject {
+        var count = 0
+        @objc func tick(_ link: CADisplayLink) { count += 1 }
+    }
+
+    static func run(model: AppModel) async {
+        model.sidebar = .all
+        model.detailMode = .tracks
+        guard let window = NSApp.windows.first(where: { $0.canBecomeMain && !$0.isSheet }), let content = window.contentView else {
+            return print("CHECK FAIL no window")
+        }
+        for _ in 1...20 where !window.isKeyWindow {
+            NSApp.activate()
+            window.makeKeyAndOrderFront(nil)
+            try? await Task.sleep(for: .seconds(0.5))
+        }
+        try? await Task.sleep(for: .seconds(1.5))
+        guard let song = model.selectedSong, song.state == .separated else { return print("CHECK FAIL no separated song selected") }
+        let counter = FrameCounter()
+        let link = content.displayLink(target: counter, selector: #selector(FrameCounter.tick(_:)))
+        link.add(to: .main, forMode: .common)
+        defer { link.invalidate() }
+        // Silent: the test store keeps this volume to itself.
+        model.player.masterVolume = 0
+        model.player.play()
+        try? await Task.sleep(for: .seconds(2))
+        counter.count = 0
+        try? await Task.sleep(for: .seconds(1))
+        print("CHECK INFO playing, no click: \(counter.count) frames in 1 s")
+        let switches = allSwitches(in: content)
+        print("CHECK INFO \(switches.count) switches found, playing \(model.player.isPlaying)")
+        guard let target = switches.first(where: { !$0.isHidden && $0.window != nil }) else { return print("CHECK FAIL no track switch") }
+        for round in 1...6 {
+            let point = target.convert(NSPoint(x: target.bounds.midX, y: target.bounds.midY), to: nil)
+            let stems = song.stems.map(\.isMuted)
+            let state = target.state
+            let start = ProcessInfo.processInfo.systemUptime
+            counter.count = 0
+            post(.leftMouseDown, at: point, in: window)
+            post(.leftMouseUp, at: point, in: window)
+            var switchMs: Double?, modelMs: Double?, longest = 0.0
+            var last = start
+            while ProcessInfo.processInfo.systemUptime - start < 1 {
+                try? await Task.sleep(for: .milliseconds(2))
+                let now = ProcessInfo.processInfo.systemUptime
+                longest = max(longest, now - last)
+                last = now
+                if switchMs == nil, target.state != state { switchMs = (now - start) * 1000 }
+                if modelMs == nil, song.stems.map(\.isMuted) != stems { modelMs = (now - start) * 1000 }
+            }
+            let ms = { (value: Double?) in value.map { String(format: "%.0f ms", $0) } ?? "never" }
+            print("CHECK INFO click \(round): switch drawn changed after \(ms(switchMs)), model after \(ms(modelMs)), "
+                  + "main thread busy at most \(String(format: "%.0f", longest * 1000)) ms, \(counter.count) frames in 1 s, playing \(model.player.isPlaying)")
+            try? await Task.sleep(for: .seconds(0.5))
+        }
+        model.player.pause()
+    }
+
+    private static func allSwitches(in view: NSView) -> [NSSwitch] {
+        ((view as? NSSwitch).map { [$0] } ?? []) + view.subviews.flatMap(allSwitches)
+    }
+
+    private static func post(_ type: NSEvent.EventType, at point: NSPoint, in window: NSWindow) {
+        guard let event = NSEvent.mouseEvent(with: type, location: point, modifierFlags: [], timestamp: ProcessInfo.processInfo.systemUptime,
+                                             windowNumber: window.windowNumber, context: nil, eventNumber: 0, clickCount: 1,
+                                             pressure: type == .leftMouseUp ? 0 : 1) else { return }
+        NSApp.postEvent(event, atStart: false)
+    }
+}

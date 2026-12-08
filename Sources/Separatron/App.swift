@@ -55,6 +55,8 @@ struct SeparatronApp: App {
             }
             CommandGroup(after: .pasteboard) {
                 Divider()
+                Button("Find Songs") { model.searchFocusRequest += 1 }
+                    .keyboardShortcut("f")
                 Button("Edit Song…") {
                     model.editingSong = model.selectedSong
                 }

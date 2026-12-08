@@ -33,6 +33,27 @@ struct LyricsEditor: View {
     private var draft: LyricsDraft { model.lyricsDraft ?? LyricsDraft(lyrics: LyricsFile(source: .edited, lines: []), chords: []) }
 
     var body: some View {
+        ScrollViewReader { proxy in
+            scroller
+                // Opens at the first line the lyrics showed; they come back at the first one on screen here.
+                .onScrollTargetVisibilityChange(idType: DraftLine.ID.self) { visible in
+                    let lines = draft.lines
+                    if let song = model.lyricsDraftSong,
+                       let first = visible.compactMap({ id in lines.firstIndex { $0.id == id } }).min() {
+                        model.editorTopLine = (song, first)
+                    }
+                }
+                .onAppear {
+                    model.editorTopLine = nil
+                    let lines = draft.lines
+                    if let top = model.lyricsTopLine, top.song == model.lyricsDraftSong, top.line > 0, lines.indices.contains(top.line) {
+                        proxy.scrollTo(lines[top.line].id, anchor: .top)
+                    }
+                }
+        }
+    }
+
+    private var scroller: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: Space.xl) {
                 Text("Click a chord to change it, drag it to move it, or click + to add one. Click a line to edit its words: Return cuts it in two, Delete at its start joins it to the line above.")
@@ -41,8 +62,10 @@ struct LyricsEditor: View {
                 introRow
                 ForEach(Array(draft.lines.enumerated()), id: \.element.id) { index, line in
                     lineRow(line, index: index)
+                        .id(line.id)
                 }
             }
+            .scrollTargetLayout()
             .frame(maxWidth: 900, alignment: .leading)
             .coordinateSpace(.named(Self.space))
             .overlay(alignment: .topLeading) { dragOverlay }

@@ -1,3 +1,4 @@
+import AppKit
 import SwiftData
 import SwiftUI
 import SeparatronKit
@@ -22,21 +23,12 @@ struct ContentView: View {
             SongInspector()
                 .inspectorColumnWidth(min: 240, ideal: 280, max: 360)
         }
-        .searchable(text: $model.searchText, placement: .toolbar, prompt: "Title or artist")
         .modifier(SpaceToPlay())
         .sheet(isPresented: Binding(get: { !model.importDrafts.isEmpty }, set: { if !$0 { model.cancelImport() } })) {
             ImportSheet(drafts: model.importDrafts)
                 .environment(model)
         }
-        .sheet(isPresented: Binding(get: { model.youTubeImport != nil }, set: { if !$0 { model.cancelYouTubeImport() } })) {
-            YouTubeImportSheet()
-                .environment(model)
-        }
-        .alert("Downloaded Without Your Account", isPresented: Binding(get: { model.youTubeNotice != nil }, set: { if !$0 { model.youTubeNotice = nil } })) {
-            Button("OK") { model.youTubeNotice = nil }
-        } message: {
-            Text(model.youTubeNotice ?? "")
-        }
+        .modifier(YouTubeImportPresentation())
         .sheet(item: $model.editingSong) { song in
             EditSongSheet(song: song)
         }
@@ -100,7 +92,9 @@ struct ContentView: View {
         } message: {
             Text("Your changes are lost if you don’t save them.")
         }
+        .modifier(UpdateAlert())
         .onChange(of: undoManager, initial: true) { _, manager in model.undoManager = manager }
+        .task { await model.checkForUpdate() }
         .task {
             SeedData.insertIfRequested(into: model)
             SelfTest.runIfRequested(model: model)
@@ -153,6 +147,43 @@ struct ContentView: View {
             Text("The songs stay in the library.")
         }
         .navigationSplitViewColumnWidth(min: 180, ideal: 200)
+    }
+}
+
+/// The YouTube import sheet and the notice after a download without the account.
+private struct YouTubeImportPresentation: ViewModifier {
+    @Environment(AppModel.self) private var model
+
+    func body(content: Content) -> some View {
+        content
+            .sheet(isPresented: Binding(get: { model.youTubeImport != nil }, set: { if !$0 { model.cancelYouTubeImport() } })) {
+                YouTubeImportSheet()
+                    .environment(model)
+            }
+            .alert("Downloaded Without Your Account", isPresented: Binding(get: { model.youTubeNotice != nil }, set: { if !$0 { model.youTubeNotice = nil } })) {
+                Button("OK") { model.youTubeNotice = nil }
+            } message: {
+                Text(model.youTubeNotice ?? "")
+            }
+    }
+}
+
+/// Says at launch when a newer version is out on GitHub.
+private struct UpdateAlert: ViewModifier {
+    @Environment(AppModel.self) private var model
+
+    func body(content: Content) -> some View {
+        content
+            .alert(
+                "Separatron \(String((model.availableRelease?.tag ?? "").drop { $0 == "v" || $0 == "V" })) is available",
+                isPresented: Binding(get: { model.availableRelease != nil }, set: { if !$0 { model.availableRelease = nil } }),
+                presenting: model.availableRelease
+            ) { release in
+                Button("Download") { NSWorkspace.shared.open(release.page) }
+                Button("Later", role: .cancel) {}
+            } message: { _ in
+                Text("You have version \(AppModel.installedVersion). Download the new one from its page on GitHub.")
+            }
     }
 }
 
@@ -243,7 +274,34 @@ struct SongList: View {
 
     var body: some View {
         @Bindable var model = model
-        List(visible, selection: $model.selection) { song in
+        VStack(spacing: 0) {
+            SongSearchField(text: $model.searchText, focusRequest: model.searchFocusRequest)
+                .padding(.horizontal, Space.md)
+                .padding(.vertical, Space.sm)
+            list
+        }
+        .navigationTitle(model.selectedPlaylist?.name ?? page.title)
+        .toolbar {
+            ToolbarItem {
+                if model.importsInProgress > 0 {
+                    ProgressView()
+                        .controlSize(.small)
+                        .help("Importing")
+                } else if let playlist = model.selectedPlaylist {
+                    // In a playlist, + adds songs already in the library.
+                    Button("Add Songs", systemImage: "plus") { model.addingSongsTo = playlist }
+                        .help("Add songs from the library (⇧⌘A)")
+                } else {
+                    Button("Import", systemImage: "plus") { model.chooseFilesToImport() }
+                        .help("Import songs (⌘O)")
+                }
+            }
+        }
+    }
+
+    private var list: some View {
+        @Bindable var model = model
+        return List(visible, selection: $model.selection) { song in
             SongRow(song: song)
                 .tag(song.id)
                 // The list's own drag: a row drags without being selected first.
@@ -308,23 +366,6 @@ struct SongList: View {
                 emptyState
             }
         }
-        .navigationTitle(model.selectedPlaylist?.name ?? page.title)
-        .toolbar {
-            ToolbarItem {
-                if model.importsInProgress > 0 {
-                    ProgressView()
-                        .controlSize(.small)
-                        .help("Importing")
-                } else if let playlist = model.selectedPlaylist {
-                    // In a playlist, + adds songs already in the library.
-                    Button("Add Songs", systemImage: "plus") { model.addingSongsTo = playlist }
-                        .help("Add songs from the library (⇧⌘A)")
-                } else {
-                    Button("Import", systemImage: "plus") { model.chooseFilesToImport() }
-                        .help("Import songs (⌘O)")
-                }
-            }
-        }
     }
 
     @ViewBuilder
@@ -353,6 +394,52 @@ struct SongList: View {
                 systemImage: page.symbol,
                 description: Text("Choose another filter to see the other songs.")
             )
+        }
+    }
+}
+
+/// The system search field above the song list: title or artist.
+/// Escape or its clear button empties it.
+struct SongSearchField: NSViewRepresentable {
+    @Binding var text: String
+    /// Grows when Edit > Find asks for the focus.
+    let focusRequest: Int
+
+    func makeNSView(context: Context) -> NSSearchField {
+        let field = NSSearchField()
+        field.placeholderString = String(localized: "Title or artist")
+        field.sendsSearchStringImmediately = true
+        field.delegate = context.coordinator
+        field.target = context.coordinator
+        field.action = #selector(Coordinator.changed(_:))
+        field.setAccessibilityLabel(String(localized: "Search songs"))
+        context.coordinator.focusRequest = focusRequest
+        return field
+    }
+
+    func updateNSView(_ field: NSSearchField, context: Context) {
+        context.coordinator.text = $text
+        if field.stringValue != text { field.stringValue = text }
+        if context.coordinator.focusRequest != focusRequest {
+            context.coordinator.focusRequest = focusRequest
+            field.window?.makeFirstResponder(field)
+        }
+    }
+
+    func makeCoordinator() -> Coordinator { Coordinator(text: $text) }
+
+    final class Coordinator: NSObject, NSSearchFieldDelegate {
+        var text: Binding<String>
+        var focusRequest = 0
+
+        init(text: Binding<String>) { self.text = text }
+
+        @objc func changed(_ sender: NSSearchField) {
+            if text.wrappedValue != sender.stringValue { text.wrappedValue = sender.stringValue }
+        }
+
+        func controlTextDidChange(_ notification: Notification) {
+            if let field = notification.object as? NSSearchField { changed(field) }
         }
     }
 }
@@ -726,9 +813,27 @@ struct StemList: View {
                 }
                 .onEnded { _ in lastMagnification = 1 }
         )
-        .onChange(of: model.player.position) { _, position in
-            if model.player.isPlaying { model.timeline.follow(position, duration: model.player.duration) }
-        }
+        // Only this small view reads the playhead, 30 times a second while playing: the rows
+        // are not built again each time, so their switches answer at once.
+        .background { TimelineFollower() }
+    }
+}
+
+/// Keeps the playhead in view while the song plays.
+private struct TimelineFollower: View {
+    @Environment(AppModel.self) private var model
+
+    var body: some View {
+        Color.clear
+            .onChange(of: model.player.position) { _, position in
+                guard model.player.isPlaying else { return }
+                // Written only when the window moves: any write, even of the same value, tells
+                // every view and menu that reads the timeline (the whole scene) to update.
+                var window = model.timeline
+                window.follow(position, duration: model.player.duration)
+                if window != model.timeline { model.timeline = window }
+            }
+            .accessibilityHidden(true)
     }
 }
 

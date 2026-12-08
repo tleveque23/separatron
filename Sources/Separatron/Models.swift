@@ -224,6 +224,10 @@ final class AppModel {
         didSet { leaveLyricsEdit(unless: selection == lyricsDraftSong) }
     }
     var searchText = ""
+    /// A newer release on GitHub, found at launch: the window offers to download it.
+    var availableRelease: AppRelease?
+    /// Edit > Find (⌘F) adds one: the search field above the songs takes the focus.
+    var searchFocusRequest = 0
     var showInspector = false
     /// The song open in the Edit Song sheet.
     var editingSong: Song?
@@ -297,6 +301,11 @@ final class AppModel {
     /// The lyrics and chords being edited, and their song. Nil when not editing.
     var lyricsDraft: LyricsDraft?
     private(set) var lyricsDraftSong: PersistentIdentifier?
+    /// The first line on screen in the lyrics, counted from the first sung line:
+    /// the editor opens there. Not observed: it changes as the lyrics scroll.
+    @ObservationIgnored var lyricsTopLine: (song: PersistentIdentifier, line: Int)?
+    /// The first line on screen in the editor: the lyrics come back there when it closes.
+    @ObservationIgnored var editorTopLine: (song: PersistentIdentifier, line: Int)?
     /// The chord of the draft whose popover is open.
     var openDraftChord: DraftChord.ID?
     /// The line of the draft whose words are being typed, and the words so far.
@@ -899,5 +908,25 @@ final class AppModel {
         let original = song.folder.original(extension: song.sourceExtension)
         let target = FileManager.default.fileExists(atPath: original.path) ? original : song.folder.url
         NSWorkspace.shared.activateFileViewerSelecting([target])
+    }
+}
+
+extension AppModel {
+    /// The version of this build, as people see it.
+    static var installedVersion: String {
+        Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "0"
+    }
+
+    /// At launch, the latest release on GitHub. Nothing shows offline, or in a test, snapshot,
+    /// or self-test run (APP_STORE).
+    func checkForUpdate() async {
+        guard !Store.isOverridden else { return }
+        var request = URLRequest(url: UpdateRules.latestReleaseURL, timeoutInterval: 15)
+        request.setValue("application/vnd.github+json", forHTTPHeaderField: "Accept")
+        guard let (data, response) = try? await URLSession.shared.data(for: request),
+              (response as? HTTPURLResponse)?.statusCode == 200,
+              let release = try? JSONDecoder().decode(AppRelease.self, from: data),
+              UpdateRules.newer(release, than: Self.installedVersion) else { return }
+        availableRelease = release
     }
 }

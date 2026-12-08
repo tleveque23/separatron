@@ -969,6 +969,16 @@
         }
       }
     },
+    "Download" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Télécharger"
+          }
+        }
+      }
+    },
     "Download and Separate" : {
       "localizations" : {
         "fr" : {
@@ -1055,6 +1065,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Glissez des fichiers audio ici, importez-les, ou collez un lien YouTube."
+          }
+        }
+      }
+    },
+    "Drag audio files here, or import them." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Glissez des fichiers audio ici, ou importez-les."
           }
         }
       }
@@ -1385,6 +1405,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Trouver les paroles de nouveau"
+          }
+        }
+      }
+    },
+    "Find Songs" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rechercher des morceaux"
           }
         }
       }
@@ -1745,6 +1775,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Langue"
+          }
+        }
+      }
+    },
+    "Later" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plus tard"
           }
         }
       }
@@ -2865,6 +2905,16 @@
         }
       }
     },
+    "Search songs" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rechercher des morceaux"
+          }
+        }
+      }
+    },
     "Separate" : {
       "localizations" : {
         "fr" : {
@@ -2971,6 +3021,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Separatron"
+          }
+        }
+      }
+    },
+    "Separatron %@ is available" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Separatron %@ est disponible"
           }
         }
       }
@@ -3983,6 +4043,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Jaune"
+          }
+        }
+      }
+    },
+    "You have version %@. Download the new one from its page on GitHub." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vous avez la version %@. Téléchargez la nouvelle sur sa page GitHub."
           }
         }
       }

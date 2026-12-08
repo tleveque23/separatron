@@ -77,17 +77,34 @@ struct WaveformLane: View {
         .task(id: audio) {
             peaks = await model.peaks.peaks(for: audio, cache: cache)
         }
-        .accessibilityElement()
-        .accessibilityLabel(title.isEmpty ? "Waveform" : "Waveform \(title)")
-        .accessibilityValue("Playhead at \(MixRules.timecode(model.player.position)) of \(MixRules.timecode(duration))")
-        .accessibilityHint("Click to move the playhead. Swipe up or down to move 5 seconds forward or back.")
-        .accessibilityAdjustableAction { direction in
-            switch direction {
-            case .increment: model.player.skip(by: 5)
-            case .decrement: model.player.skip(by: -5)
-            @unknown default: break
+        // The playhead time for VoiceOver is read in its own view: the lane is not built
+        // again 30 times a second while the song plays.
+        .accessibilityElement(children: .ignore)
+        .accessibilityHidden(true)
+        .overlay { LaneAccessibility(title: title) }
+    }
+}
+
+/// What VoiceOver reads and does on a lane: the playhead time, swipe to move it.
+private struct LaneAccessibility: View {
+    @Environment(AppModel.self) private var model
+    let title: String
+
+    var body: some View {
+        let player = model.player
+        Color.clear
+            .allowsHitTesting(false)
+            .accessibilityElement()
+            .accessibilityLabel(title.isEmpty ? "Waveform" : "Waveform \(title)")
+            .accessibilityValue("Playhead at \(MixRules.timecode(Double(player.wholeSeconds))) of \(MixRules.timecode(player.duration))")
+            .accessibilityHint("Click to move the playhead. Swipe up or down to move 5 seconds forward or back.")
+            .accessibilityAdjustableAction { direction in
+                switch direction {
+                case .increment: player.skip(by: 5)
+                case .decrement: player.skip(by: -5)
+                @unknown default: break
+                }
             }
-        }
     }
 }
 
