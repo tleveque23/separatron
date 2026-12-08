@@ -96,7 +96,7 @@ private struct LaneAccessibility: View {
             .allowsHitTesting(false)
             .accessibilityElement()
             .accessibilityLabel(title.isEmpty ? "Waveform" : "Waveform \(title)")
-            .accessibilityValue("Playhead at \(MixRules.timecode(player.position)) of \(MixRules.timecode(player.duration))")
+            .accessibilityValue("Playhead at \(MixRules.timecode(Double(player.wholeSeconds))) of \(MixRules.timecode(player.duration))")
             .accessibilityHint("Click to move the playhead. Swipe up or down to move 5 seconds forward or back.")
             .accessibilityAdjustableAction { direction in
                 switch direction {

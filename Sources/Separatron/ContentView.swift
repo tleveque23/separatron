@@ -785,7 +785,12 @@ private struct TimelineFollower: View {
     var body: some View {
         Color.clear
             .onChange(of: model.player.position) { _, position in
-                if model.player.isPlaying { model.timeline.follow(position, duration: model.player.duration) }
+                guard model.player.isPlaying else { return }
+                // Written only when the window moves: any write, even of the same value, tells
+                // every view and menu that reads the timeline (the whole scene) to update.
+                var window = model.timeline
+                window.follow(position, duration: model.player.duration)
+                if window != model.timeline { model.timeline = window }
             }
             .accessibilityHidden(true)
     }

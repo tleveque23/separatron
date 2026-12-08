@@ -17,7 +17,14 @@ final class MultitrackPlayer {
     private(set) var duration: Double = 0
     private(set) var isPlaying = false
     /// Seconds from the start. Updated about 30 times a second while playing.
-    private(set) var position: Double = 0
+    private(set) var position: Double = 0 {
+        didSet {
+            let second = Int(position)
+            if second != wholeSeconds { wholeSeconds = second }
+        }
+    }
+    /// The position in whole seconds: views that show only the time read this, and update once a second.
+    private(set) var wholeSeconds = 0
     /// Files that could not be opened, for the transport bar.
     private(set) var loadError: String?
     var isLooping = false

@@ -6,14 +6,11 @@ import SeparatronKit
 /// playhead slider, the time, the speed, and zoom.
 struct TransportBar: View {
     @Environment(AppModel.self) private var model
-    /// The slider position while it is being dragged.
-    @State private var scrub: Double?
     let fallbackDuration: Double
 
     var body: some View {
         let player = model.player
         let duration = player.duration > 0 ? player.duration : fallbackDuration
-        let shown = scrub ?? player.position
         VStack(alignment: .leading, spacing: Space.xs) {
             HStack(spacing: Space.md) {
                 Button("Go to Start", systemImage: "backward.end.fill") { player.returnToStart() }
@@ -31,17 +28,7 @@ struct TransportBar: View {
                     .labelStyle(.iconOnly)
                     .font(.title2)
                     .help("Loop (⌘L)")
-                Text(MixRules.timecode(shown))
-                    .monospacedDigit()
-                    .frame(minWidth: 44, alignment: .trailing)
-                Slider(value: Binding(get: { shown }, set: { scrub = $0 }), in: 0...max(duration, 0.01)) { editing in
-                    if !editing, let target = scrub {
-                        player.seek(to: target)
-                        scrub = nil
-                    }
-                }
-                .accessibilityLabel("Playback position")
-                .accessibilityValue(MixRules.timecode(shown))
+                PlaybackPosition(duration: duration)
                 Text(MixRules.timecode(duration))
                     .monospacedDigit()
                     .foregroundStyle(.secondary)
@@ -76,6 +63,31 @@ struct TransportBar: View {
         .padding(.horizontal, Space.lg)
         .padding(.vertical, Space.sm)
         .background(.bar)
+    }
+}
+
+/// The time played and the playhead slider: the only part of the bar that reads the playhead,
+/// so the rest of it is not built again 30 times a second while the song plays.
+private struct PlaybackPosition: View {
+    @Environment(AppModel.self) private var model
+    /// The slider position while it is being dragged.
+    @State private var scrub: Double?
+    let duration: Double
+
+    var body: some View {
+        let player = model.player
+        let shown = scrub ?? player.position
+        Text(MixRules.timecode(shown))
+            .monospacedDigit()
+            .frame(minWidth: 44, alignment: .trailing)
+        Slider(value: Binding(get: { shown }, set: { scrub = $0 }), in: 0...max(duration, 0.01)) { editing in
+            if !editing, let target = scrub {
+                player.seek(to: target)
+                scrub = nil
+            }
+        }
+        .accessibilityLabel("Playback position")
+        .accessibilityValue(MixRules.timecode(shown))
     }
 }
 
