@@ -103,3 +103,55 @@ public struct SongFolder: Sendable, Equatable {
     public func stem(_ kind: StemKind) -> URL { stems.appending(path: kind.fileName) }
     public func peaks(_ kind: StemKind) -> URL { peaks.appending(path: "\(kind.rawValue).bin") }
 }
+
+/// A release of the app on GitHub: its tag ("v0.5.2") and its page, where it is downloaded.
+public struct AppRelease: Decodable, Equatable, Sendable {
+    public let tag: String
+    public let page: URL
+
+    enum CodingKeys: String, CodingKey {
+        case tag = "tag_name"
+        case page = "html_url"
+    }
+
+    public init(tag: String, page: URL) {
+        self.tag = tag
+        self.page = page
+    }
+}
+
+/// Whether a newer version of the app is out.
+public enum UpdateRules {
+    /// The app's repository on GitHub.
+    public static let repository = "tleveque23/separatron"
+
+    /// GitHub's answer for the latest release.
+    public static var latestReleaseURL: URL {
+        URL(string: "https://api.github.com/repos/\(repository)/releases/latest")!
+    }
+
+    /// The numbers of a version or a tag: "v0.5.2" and "0.5.2" are [0, 5, 2]. Nil when it isn't one.
+    public static func version(_ text: String) -> [Int]? {
+        var text = text.trimmingCharacters(in: .whitespaces)
+        if text.first == "v" || text.first == "V" { text.removeFirst() }
+        // A pre-release ("0.6-beta") counts as its numbers.
+        guard let numbers = text.split(whereSeparator: { $0 == "-" || $0 == "+" }).first else { return nil }
+        let parts = numbers.split(separator: ".", omittingEmptySubsequences: false).map { Int($0) }
+        guard !parts.isEmpty, parts.allSatisfy({ $0 != nil && $0! >= 0 }) else { return nil }
+        return parts.compactMap { $0 }
+    }
+
+    /// True when the release `tag` is newer than the `installed` version. 0.5 and 0.5.0 are the same.
+    public static func isNewer(_ tag: String, than installed: String) -> Bool {
+        guard var tag = version(tag), var installed = version(installed) else { return false }
+        let length = max(tag.count, installed.count)
+        tag += Array(repeating: 0, count: length - tag.count)
+        installed += Array(repeating: 0, count: length - installed.count)
+        return installed.lexicographicallyPrecedes(tag)
+    }
+
+    /// A release worth telling about: newer than the app, and its page on GitHub.
+    public static func newer(_ release: AppRelease, than installed: String) -> Bool {
+        release.page.host() == "github.com" && isNewer(release.tag, than: installed)
+    }
+}

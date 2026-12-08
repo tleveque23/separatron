@@ -929,6 +929,16 @@
         }
       }
     },
+    "Download" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Télécharger"
+          }
+        }
+      }
+    },
     "Downloading the lyrics model (1.5 GB, once)…" : {
       "localizations" : {
         "fr" : {
@@ -1625,6 +1635,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Langue"
+          }
+        }
+      }
+    },
+    "Later" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plus tard"
           }
         }
       }
@@ -2765,6 +2785,16 @@
         }
       }
     },
+    "Separatron %@ is available" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Separatron %@ est disponible"
+          }
+        }
+      }
+    },
     "Show" : {
       "localizations" : {
         "fr" : {
@@ -3643,6 +3673,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Jaune"
+          }
+        }
+      }
+    },
+    "You have version %@. Download the new one from its page on GitHub." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vous avez la version %@. Téléchargez la nouvelle sur sa page GitHub."
           }
         }
       }

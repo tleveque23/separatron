@@ -91,7 +91,18 @@ struct ContentView: View {
         } message: {
             Text("Your changes are lost if you don’t save them.")
         }
+        .alert(
+            "Separatron \(String((model.availableRelease?.tag ?? "").drop { $0 == "v" || $0 == "V" })) is available",
+            isPresented: Binding(get: { model.availableRelease != nil }, set: { if !$0 { model.availableRelease = nil } }),
+            presenting: model.availableRelease
+        ) { release in
+            Button("Download") { NSWorkspace.shared.open(release.page) }
+            Button("Later", role: .cancel) {}
+        } message: { _ in
+            Text("You have version \(AppModel.installedVersion). Download the new one from its page on GitHub.")
+        }
         .onChange(of: undoManager, initial: true) { _, manager in model.undoManager = manager }
+        .task { await model.checkForUpdate() }
         .task {
             SeedData.insertIfRequested(into: model)
             SelfTest.runIfRequested(model: model)

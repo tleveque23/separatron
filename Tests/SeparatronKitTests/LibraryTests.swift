@@ -59,3 +59,22 @@ func search(_ query: String, expected: Bool) {
     #expect(LibraryRules.artistSuggestions(for: "queen ", among: artists).isEmpty)
     #expect(LibraryRules.artistSuggestions(for: "zzz", among: artists).isEmpty)
 }
+
+@Test("A newer release is found")
+func newerRelease() throws {
+    #expect(UpdateRules.version("v0.5.2") == [0, 5, 2])
+    #expect(UpdateRules.version("0.6-beta") == [0, 6])
+    #expect(UpdateRules.version("nightly") == nil)
+    #expect(UpdateRules.isNewer("v0.5.2", than: "0.5.1"))
+    #expect(UpdateRules.isNewer("v0.6", than: "0.5.9"))
+    #expect(UpdateRules.isNewer("v0.10", than: "0.9.1"))
+    #expect(!UpdateRules.isNewer("v0.5.1", than: "0.5.1"))
+    #expect(!UpdateRules.isNewer("v0.5", than: "0.5.0"))
+    #expect(!UpdateRules.isNewer("v0.5", than: "0.5.1"))
+    #expect(!UpdateRules.isNewer("latest", than: "0.5.1"))
+    let json = #"{"tag_name": "v0.6", "html_url": "https://github.com/tleveque23/separatron/releases/tag/v0.6", "body": "notes"}"#
+    let release = try JSONDecoder().decode(AppRelease.self, from: Data(json.utf8))
+    #expect(release.tag == "v0.6")
+    #expect(UpdateRules.newer(release, than: "0.5.1"))
+    #expect(!UpdateRules.newer(AppRelease(tag: "v0.6", page: URL(string: "https://example.com/x")!), than: "0.5.1"))
+}
