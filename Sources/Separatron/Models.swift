@@ -233,6 +233,13 @@ final class AppModel {
     var importsInProgress = 0
     /// Names of the files the last import could not read.
     var importFailures: [String] = []
+    /// The Import from YouTube sheet, while it is open.
+    var youTubeImport: YouTubeImport?
+    /// Settings > Engine: the downloader's explanation, open.
+    var showingDownloaderHelp = false
+    @ObservationIgnored var youTubeTask: Task<Void, Never>?
+    /// Shown once a song is in, when it was downloaded without the YouTube account.
+    var youTubeNotice: String?
     /// Settings reopens on the last tab. Test and snapshot runs leave it alone.
     var settingsTab: SettingsTab = SettingsTab(rawValue: UserDefaults.standard.string(forKey: "settings.tab") ?? "") ?? .general {
         didSet { if !Store.isOverridden { UserDefaults.standard.set(settingsTab.rawValue, forKey: "settings.tab") } }
@@ -676,6 +683,8 @@ final class AppModel {
         if let playlist = selectedPlaylist { add(added, to: playlist) }
         if let last = added.last {
             if let page = sidebar, !page.includes(last) { sidebar = .all }
+            // A new song opens on its tracks, whatever the last song showed.
+            detailMode = .tracks
             searchText = ""
             selection = last.id
         }

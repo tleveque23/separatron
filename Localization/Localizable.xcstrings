@@ -349,6 +349,16 @@
         }
       }
     },
+    "Adding to the library…" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajout à la bibliothèque…"
+          }
+        }
+      }
+    },
     "All" : {
       "localizations" : {
         "fr" : {
@@ -559,6 +569,26 @@
         }
       }
     },
+    "Capo" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Capo"
+          }
+        }
+      }
+    },
+    "Capo %lld" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Capo %lld"
+          }
+        }
+      }
+    },
     "Center" : {
       "localizations" : {
         "fr" : {
@@ -759,6 +789,16 @@
         }
       }
     },
+    "Converting to FLAC (no quality lost)…" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Conversion en FLAC (sans perte de qualité)…"
+          }
+        }
+      }
+    },
     "Crash" : {
       "localizations" : {
         "fr" : {
@@ -929,6 +969,46 @@
         }
       }
     },
+    "Download and Separate" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Télécharger et séparer"
+          }
+        }
+      }
+    },
+    "Downloaded Without Your Account" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Téléchargé sans votre compte"
+          }
+        }
+      }
+    },
+    "Downloaded without your YouTube account: the session of the browser chosen in Settings > Engine couldn’t be read. With Safari, give Separatron Full Disk Access in System Settings > Privacy & Security." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Téléchargé sans votre compte YouTube : la session du navigateur choisi dans Réglages > Moteur n’a pas pu être lue. Avec Safari, donnez à Separatron l’accès complet au disque dans Réglages Système > Confidentialité et sécurité."
+          }
+        }
+      }
+    },
+    "Downloader" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Téléchargeur"
+          }
+        }
+      }
+    },
     "Downloading the lyrics model (1.5 GB, once)…" : {
       "localizations" : {
         "fr" : {
@@ -949,12 +1029,32 @@
         }
       }
     },
-    "Drag audio files here, or import them." : {
+    "Downloading “%@”…" : {
       "localizations" : {
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Glissez des fichiers audio ici, ou importez-les."
+            "value" : "Téléchargement de « %@ »…"
+          }
+        }
+      }
+    },
+    "Downloading…" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Téléchargement…"
+          }
+        }
+      }
+    },
+    "Drag audio files here, import them, or paste a YouTube link." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Glissez des fichiers audio ici, importez-les, ou collez un lien YouTube."
           }
         }
       }
@@ -1499,6 +1599,26 @@
         }
       }
     },
+    "Import from YouTube" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Importer depuis YouTube"
+          }
+        }
+      }
+    },
+    "Import from YouTube…" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Importer depuis YouTube…"
+          }
+        }
+      }
+    },
     "Import songs (⌘O)" : {
       "localizations" : {
         "fr" : {
@@ -1565,6 +1685,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Installer"
+          }
+        }
+      }
+    },
+    "Installed at the first download" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Installé au premier téléchargement"
           }
         }
       }
@@ -1679,6 +1809,16 @@
         }
       }
     },
+    "Link" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lien"
+          }
+        }
+      }
+    },
     "Listening to the vocals…" : {
       "localizations" : {
         "fr" : {
@@ -1735,6 +1875,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Plus fort"
+          }
+        }
+      }
+    },
+    "Lower Capo" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Descendre le capo"
           }
         }
       }
@@ -1929,6 +2079,26 @@
         }
       }
     },
+    "No Account" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucun compte"
+          }
+        }
+      }
+    },
+    "No Capo" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sans capo"
+          }
+        }
+      }
+    },
     "No Lyrics" : {
       "localizations" : {
         "fr" : {
@@ -2119,6 +2289,26 @@
         }
       }
     },
+    "Only for YouTube Premium quality and songs that need an account: choose the browser where you’re signed in to YouTube. To read Safari’s session, give Separatron Full Disk Access in System Settings > Privacy & Security. Without it, songs download without the account." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seulement pour la qualité YouTube Premium et les morceaux qui demandent un compte : choisissez le navigateur où vous êtes connecté à YouTube. Pour lire la session de Safari, donnez à Separatron l’accès complet au disque dans Réglages Système > Confidentialité et sécurité. Sans cet accès, les morceaux se téléchargent sans le compte."
+          }
+        }
+      }
+    },
+    "Only for YouTube Premium quality and songs that need an account: choose the browser where you’re signed in to YouTube. Without an account, songs download in the best quality YouTube offers everyone." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seulement pour la qualité YouTube Premium et les morceaux qui demandent un compte : choisissez le navigateur où vous êtes connecté à YouTube. Sans compte, les morceaux se téléchargent dans la meilleure qualité que YouTube offre à tous."
+          }
+        }
+      }
+    },
     "Only readable audio files (MP3, WAV, AIFF, M4A, FLAC, CAF) can be imported.\n\n%@" : {
       "localizations" : {
         "fr" : {
@@ -2225,6 +2415,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Panoramique : double-cliquez pour centrer"
+          }
+        }
+      }
+    },
+    "Paste the link of a song on YouTube Music or YouTube. Separatron downloads the best audio YouTube offers. For your personal use only, as YouTube’s terms require." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Collez le lien d’un morceau sur YouTube Music ou YouTube. Separatron télécharge le meilleur son proposé par YouTube. Pour votre usage personnel seulement, comme l’exigent les conditions de YouTube."
           }
         }
       }
@@ -2365,6 +2565,16 @@
         }
       }
     },
+    "Preparing the downloader…" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Préparation du téléchargeur…"
+          }
+        }
+      }
+    },
     "Preparing the engine…" : {
       "localizations" : {
         "fr" : {
@@ -2435,6 +2645,16 @@
         }
       }
     },
+    "Put a capo on a fret: the chords show the shapes to play (⌥⌘↑ ⌥⌘↓)" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Placer un capo sur une case : les accords montrent les formes à jouer (⌥⌘↑ ⌥⌘↓)"
+          }
+        }
+      }
+    },
     "Put back the words as they were found, the chords where they were found, or both. The changes you revert are lost." : {
       "localizations" : {
         "fr" : {
@@ -2451,6 +2671,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Python, PyTorch et audio-separator (environ 1 Go), installés avec uv."
+          }
+        }
+      }
+    },
+    "Raise Capo" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Monter le capo"
           }
         }
       }
@@ -2741,6 +2971,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Separatron"
+          }
+        }
+      }
+    },
+    "Separatron couldn’t read the YouTube session of the browser chosen in Settings > Engine. Quit that browser and try again, or choose another one." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Separatron n’a pas pu lire la session YouTube du navigateur choisi dans Réglages > Moteur. Quittez ce navigateur et réessayez, ou choisissez-en un autre."
+          }
+        }
+      }
+    },
+    "Separatron updates it on its own once a day before a download, and again when a download fails. Click Update if a download fails with a message that YouTube changed something." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Separatron le met à jour tout seul une fois par jour avant un téléchargement, et de nouveau quand un téléchargement échoue. Cliquez sur Mettre à jour si un téléchargement échoue avec un message disant que YouTube a changé quelque chose."
           }
         }
       }
@@ -3067,6 +3317,16 @@
         }
       }
     },
+    "The Downloader" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le téléchargeur"
+          }
+        }
+      }
+    },
     "The audio files of this song can’t be found." : {
       "localizations" : {
         "fr" : {
@@ -3083,6 +3343,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "La sortie audio ne répond pas : %@"
+          }
+        }
+      }
+    },
+    "The download failed." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le téléchargement a échoué."
+          }
+        }
+      }
+    },
+    "The downloaded file couldn’t be imported." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le fichier téléchargé n’a pas pu être importé."
+          }
+        }
+      }
+    },
+    "The downloader is yt-dlp, a free and open-source program that gets the audio of a song from YouTube. Separatron installs it in its engine the first time you import from YouTube." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le téléchargeur est yt-dlp, un logiciel libre et gratuit qui récupère le son d’un morceau sur YouTube. Separatron l’installe dans son moteur la première fois que vous importez depuis YouTube."
           }
         }
       }
@@ -3217,6 +3507,26 @@
         }
       }
     },
+    "This link is a playlist or an album. Paste the link of one song (Share > Copy Link on a song)." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce lien est une playlist ou un album. Collez le lien d’un seul morceau (Partager > Copier le lien sur un morceau)."
+          }
+        }
+      }
+    },
+    "This link isn’t a YouTube song." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce lien n’est pas un morceau YouTube."
+          }
+        }
+      }
+    },
     "This song has no tracks yet. Choose how many to extract." : {
       "localizations" : {
         "fr" : {
@@ -3233,6 +3543,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ce morceau n’a pas de piste de voix."
+          }
+        }
+      }
+    },
+    "This song isn’t available: it may be private, removed, or blocked in your country." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce morceau n’est pas disponible : il est peut-être privé, supprimé ou bloqué dans votre pays."
           }
         }
       }
@@ -3467,6 +3787,36 @@
         }
       }
     },
+    "Update" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mettre à jour"
+          }
+        }
+      }
+    },
+    "Update Downloader" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mettre à jour le téléchargeur"
+          }
+        }
+      }
+    },
+    "Updating the downloader…" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mise à jour du téléchargeur…"
+          }
+        }
+      }
+    },
     "Violet" : {
       "localizations" : {
         "fr" : {
@@ -3577,6 +3927,16 @@
         }
       }
     },
+    "What the downloader is" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Qu’est-ce que le téléchargeur ?"
+          }
+        }
+      }
+    },
     "Whole Page" : {
       "localizations" : {
         "fr" : {
@@ -3623,6 +3983,66 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Jaune"
+          }
+        }
+      }
+    },
+    "YouTube" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "YouTube"
+          }
+        }
+      }
+    },
+    "YouTube account (optional)" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compte YouTube (facultatif)"
+          }
+        }
+      }
+    },
+    "YouTube asks to sign in for this song. In Settings > Engine, choose the browser where you’re signed in to YouTube." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "YouTube demande de se connecter pour ce morceau. Dans Réglages > Moteur, choisissez le navigateur où vous êtes connecté à YouTube."
+          }
+        }
+      }
+    },
+    "YouTube can’t be reached. Check your internet connection." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "YouTube est injoignable. Vérifiez votre connexion Internet."
+          }
+        }
+      }
+    },
+    "YouTube changed something the downloader doesn’t know yet. Update it in Settings > Engine, or try again later." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "YouTube a changé quelque chose que le téléchargeur ne connaît pas encore. Mettez-le à jour dans Réglages > Moteur, ou réessayez plus tard."
+          }
+        }
+      }
+    },
+    "YouTube often changes how its site works. Each time, downloads can fail until yt-dlp learns the change, usually within a few days. That is why it needs updating." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "YouTube change souvent le fonctionnement de son site. Chaque fois, les téléchargements peuvent échouer jusqu’à ce que yt-dlp s’adapte, en général en quelques jours. C’est pour ça qu’il faut le mettre à jour."
           }
         }
       }
@@ -3790,66 +4210,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "« %@ »"
-          }
-        }
-      }
-    },
-    "Capo" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Capo"
-          }
-        }
-      }
-    },
-    "Capo %lld" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Capo %lld"
-          }
-        }
-      }
-    },
-    "No Capo" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sans capo"
-          }
-        }
-      }
-    },
-    "Raise Capo" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Monter le capo"
-          }
-        }
-      }
-    },
-    "Lower Capo" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Descendre le capo"
-          }
-        }
-      }
-    },
-    "Put a capo on a fret: the chords show the shapes to play (⌥⌘↑ ⌥⌘↓)" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Placer un capo sur une case : les accords montrent les formes à jouer (⌥⌘↑ ⌥⌘↓)"
           }
         }
       }
