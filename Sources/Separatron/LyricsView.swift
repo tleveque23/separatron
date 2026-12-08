@@ -67,6 +67,10 @@ struct LyricsView: View {
             rows = LyricsLayout.rows(lines: file?.lines ?? [], chords: chords)
             model.findLyricsIfNeeded(song)
         }
+        .onDisappear {
+            model.lyricsTopLine = nil
+            model.editorTopLine = nil
+        }
     }
 
     private func content(_ lyrics: LyricsFile) -> some View {
@@ -83,11 +87,17 @@ struct LyricsView: View {
                             .id(index)
                     }
                 }
+                .scrollTargetLayout()
                 .frame(maxWidth: 900, alignment: .leading)
                 .padding(.horizontal, Space.section)
                 .padding(.vertical, Space.section)
                 .frame(maxWidth: .infinity)
             }
+            // The editor opens at the first line on screen, and the lyrics come back where it was.
+            .onScrollTargetVisibilityChange(idType: Int.self) { visible in
+                if let line = firstLine(in: visible, of: lyrics) { model.lyricsTopLine = (song.id, line) }
+            }
+            .onAppear { restoreTop(lyrics, proxy: proxy) }
             .onChange(of: currentRow) { _, row in
                 guard let row else { return }
                 if reduceMotion {
@@ -97,6 +107,32 @@ struct LyricsView: View {
                 }
             }
         }
+    }
+
+    /// Sung lines are counted from the first one, as in the editor, which leaves out the blank lines before it.
+    private func leadingBlanks(_ lyrics: LyricsFile) -> Int {
+        lyrics.lines.prefix { $0.words.isEmpty }.count
+    }
+
+    /// The first sung line among the rows on screen.
+    private func firstLine(in visible: [Int], of lyrics: LyricsFile) -> Int? {
+        guard let top = visible.min() else { return nil }
+        for index in rows.indices.dropFirst(top) {
+            if case .line(let line, _, _) = rows[index] { return max(line - leadingBlanks(lyrics), 0) }
+        }
+        return nil
+    }
+
+    /// Back from the editor: the first line it showed goes to the top.
+    private func restoreTop(_ lyrics: LyricsFile, proxy: ScrollViewProxy) {
+        guard let top = model.editorTopLine else { return }
+        model.editorTopLine = nil
+        guard top.song == song.id else { return }
+        let line = top.line + leadingBlanks(lyrics)
+        let row = rows.firstIndex { if case .line(let index, _, _) = $0 { index >= line } else { false } }
+        // The intro's chords stay in view above the first line.
+        guard let row, top.line > 0 else { return }
+        proxy.scrollTo(row, anchor: .top)
     }
 
     @ViewBuilder

@@ -1289,6 +1289,16 @@
         }
       }
     },
+    "Find Songs" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rechercher des morceaux"
+          }
+        }
+      }
+    },
     "Find the lyrics in the vocals of this song." : {
       "localizations" : {
         "fr" : {
@@ -2631,6 +2641,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Enregistrer les paroles et les accords (⌘S)"
+          }
+        }
+      }
+    },
+    "Search songs" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rechercher des morceaux"
           }
         }
       }
