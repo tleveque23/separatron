@@ -12,7 +12,8 @@
 #
 # Usage: tools/release.sh                 build, sign, notarize, staple
 #        tools/release.sh --no-notarize   build and sign only (to try the DMG)
-#        tools/release.sh --publish       then upload it to a GitHub release v<version>
+#        tools/release.sh --publish       then upload it to a GitHub release v<version>,
+#                                         with docs/release-notes/v<version>.md as its notes
 # The version is CFBundleShortVersionString in Info.plist.in, and MARKETING_VERSION in project.yml.
 set -euo pipefail
 here=${0:A:h:h}
@@ -89,6 +90,11 @@ echo "wrote $dmg ($(du -h "$dmg" | cut -f1))"
 if [[ " $* " == *" --publish "* ]]; then
   $notarize || { echo "--publish needs a notarized image."; exit 1; }
   echo "== Publish v$version on GitHub"
-  gh release create "v$version" "$dmg" --repo tleveque23/separatron --title "$name $version" \
-    --notes "Open the disk image and drag $name to Applications. Apple silicon Mac with macOS 26 or later."
+  notes="$here/docs/release-notes/v$version.md"
+  if [[ -f "$notes" ]]; then
+    gh release create "v$version" "$dmg" --repo tleveque23/separatron --title "$name $version" --notes-file "$notes"
+  else
+    gh release create "v$version" "$dmg" --repo tleveque23/separatron --title "$name $version" \
+      --notes "Open the disk image and drag $name to Applications. Apple silicon Mac with macOS 26 or later."
+  fi
 fi
