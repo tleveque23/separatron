@@ -317,18 +317,19 @@ final class SeparationQueue {
         do {
             let folder = song.folder
             let voice = try vocals(of: song)
-            var text: String?
+            var found: LRCLib.Found?
             if searchesLyricsOnline() {
                 lyricsStage = String(localized: "Looking for the lyrics online…")
-                text = await LyricsSearch.find(title: song.title, artist: song.artist, duration: song.duration)
+                found = await LyricsSearch.find(title: song.title, artist: song.artist, duration: song.duration)
             }
+            let text = found?.text
             if engine.status != .ready {
                 lyricsStage = String(localized: "Preparing the engine…")
                 try await engine.ensureReady()
             }
             lyricsStage = text == nil ? String(localized: "Listening to the vocals…") : String(localized: "Lining the lyrics up with the vocals…")
             var message: String?
-            let job = LyricsJob(vocals: folder.stem(voice), text: text.map(LRCLib.sungText), modelDir: EngineRuntime.models, output: folder.lyrics)
+            let job = LyricsJob(vocals: folder.stem(voice), text: text.map(LRCLib.sungText), lineTimes: found?.lineTimes, modelDir: EngineRuntime.models, output: folder.lyrics)
             let result = try await engine.runLyrics(job) { event in
                 switch event {
                 case .failed(let text): message = text
