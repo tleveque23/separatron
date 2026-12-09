@@ -23,6 +23,7 @@
 		39CE51C0D6FF1E06A01C970B /* separatron_chords.py in Resources */ = {isa = PBXBuildFile; fileRef = FD2CADFDC229CEEBDF036612 /* separatron_chords.py */; };
 		44501A297020D9A8770A8E85 /* separatron_download.py in Resources */ = {isa = PBXBuildFile; fileRef = A77A0489759C84044292F70A /* separatron_download.py */; };
 		477B2F2D0A22FAEA32143BF5 /* AppLanguage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 25FFA4CC67EBB52424B76D6F /* AppLanguage.swift */; };
+		489F7449CA9961A429597364 /* AnalysisProgress.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9E11C80538CE51220B4222AB /* AnalysisProgress.swift */; };
 		4A377E29E2F57CD33BC75EBB /* SeparatronKit.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = DBE3A58ED33F692BE1D4AC87 /* SeparatronKit.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 		4B47E57D1B2B4601AE5F9B51 /* LyricsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5300A4566D41C0D216711EDA /* LyricsTests.swift */; };
 		4DD211852BC65F25DCE2A192 /* MiniPlayer.swift in Sources */ = {isa = PBXBuildFile; fileRef = F2F1EADBD2AFFE89A81419B9 /* MiniPlayer.swift */; };
@@ -161,6 +162,7 @@
 		9484E93BCF21C512EC97CC12 /* EditorProbe.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EditorProbe.swift; sourceTree = "<group>"; };
 		94A21CDEA4072E03E0D40153 /* separatron_lyrics.py */ = {isa = PBXFileReference; lastKnownFileType = text.script.python; path = separatron_lyrics.py; sourceTree = "<group>"; };
 		978B0FE18B0A0287C4A92979 /* LibraryFiles.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LibraryFiles.swift; sourceTree = "<group>"; };
+		9E11C80538CE51220B4222AB /* AnalysisProgress.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AnalysisProgress.swift; sourceTree = "<group>"; };
 		A65786453F4A0D55EFF018F3 /* Library.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Library.swift; sourceTree = "<group>"; };
 		A6F523F22525AEBB279DC043 /* LyricsPDF.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LyricsPDF.swift; sourceTree = "<group>"; };
 		A77A0489759C84044292F70A /* separatron_download.py */ = {isa = PBXFileReference; lastKnownFileType = text.script.python; path = separatron_download.py; sourceTree = "<group>"; };
@@ -317,6 +319,7 @@
 			isa = PBXGroup;
 			children = (
 				93FB9A4D820FF6994890728C /* AddSongsSheet.swift */,
+				9E11C80538CE51220B4222AB /* AnalysisProgress.swift */,
 				E524A75F1E7B40C2E856DE5D /* App.swift */,
 				25FFA4CC67EBB52424B76D6F /* AppLanguage.swift */,
 				EA51F35BC13CDDCCA5D760E2 /* ContentView.swift */,
@@ -535,6 +538,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				9F1BBE9A35DBBD251D161217 /* AddSongsSheet.swift in Sources */,
+				489F7449CA9961A429597364 /* AnalysisProgress.swift in Sources */,
 				0EACE527A88456CF95C6E649 /* App.swift in Sources */,
 				477B2F2D0A22FAEA32143BF5 /* AppLanguage.swift in Sources */,
 				2328EA0268F24B9CEB7C620C /* AppearanceSettings.swift in Sources */,
@@ -621,7 +625,7 @@
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.productivity";
 				INFOPLIST_KEY_NSPrincipalClass = NSApplication;
 				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/../Frameworks";
-				MARKETING_VERSION = 0.6;
+				MARKETING_VERSION = 0.7;
 				PRODUCT_BUNDLE_IDENTIFIER = com.separatron.app;
 				PRODUCT_NAME = Separatron;
 				SDKROOT = macosx;
@@ -643,7 +647,7 @@
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.productivity";
 				INFOPLIST_KEY_NSPrincipalClass = NSApplication;
 				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/../Frameworks";
-				MARKETING_VERSION = 0.6;
+				MARKETING_VERSION = 0.7;
 				PRODUCT_BUNDLE_IDENTIFIER = com.separatron.app;
 				PRODUCT_NAME = Separatron;
 				SDKROOT = macosx;

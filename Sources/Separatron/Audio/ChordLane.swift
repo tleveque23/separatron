@@ -29,7 +29,8 @@ struct ChordLane: View {
             GeometryReader { geometry in
                 let alignedX = max(model.rulerFrame.minX - geometry.frame(in: .global).minX, 0)
                 let alignedWidth = max(min(model.rulerFrame.width, geometry.size.width - alignedX), 0)
-                if let spans, !spans.isEmpty {
+                // Found again: the old chords go away while the new ones are found.
+                if let spans, !spans.isEmpty, !queue.isFindingChords(song) {
                     let player = model.player
                     let aligned = ChordScale(spans: spans, window: model.timeline, duration: player.duration,
                                              position: player.position, width: Double(alignedWidth), labelWidths: labelWidths).followsTimeline
@@ -116,12 +117,9 @@ struct ChordLane: View {
     @ViewBuilder private var status: some View {
         let queue = model.separation
         if queue.isFindingChords(song) {
-            HStack(spacing: Space.sm) {
-                ProgressView()
-                    .controlSize(.small)
-                Text(queue.isRunning(.chords, for: song) ? "Finding the chords…" : "Waiting to find the chords…")
-                    .foregroundStyle(.secondary)
-            }
+            let running = queue.isRunning(.chords, for: song)
+            AnalysisProgress(label: running ? String(localized: "Finding the chords…") : String(localized: "Waiting to find the chords…"),
+                             fraction: running ? queue.analysisProgress : nil, barWidth: 240)
         } else if let error = queue.chordErrors[song.id] {
             HStack(spacing: Space.sm) {
                 Label(error, systemImage: "exclamationmark.triangle")

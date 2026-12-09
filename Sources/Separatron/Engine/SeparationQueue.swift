@@ -44,6 +44,8 @@ final class SeparationQueue {
     private(set) var lyricsVersion = 0
     /// What the lyrics job is doing now, for its progress.
     private(set) var lyricsStage = ""
+    /// How far the chords or lyrics job that runs is in its step, 0...1; nil until it says.
+    private(set) var analysisProgress: Double?
     /// True when chords are found after each separation (the Show Chords option).
     @ObservationIgnored var findsChordsAfterSeparating: () -> Bool = { false }
     /// True when lyrics may be looked up on LRCLIB (Settings > General).
@@ -275,12 +277,14 @@ final class SeparationQueue {
             return
         }
         analysisCurrent = job
+        analysisProgress = nil
         analysisTask = Task {
             switch job.kind {
             case .chords: await findChordsNow(song)
             case .lyrics: await findLyricsNow(song)
             }
             analysisCurrent = nil
+            analysisProgress = nil
             analysisTask = nil
             startNext()
         }
@@ -296,7 +300,11 @@ final class SeparationQueue {
             let inputs = kinds.isEmpty ? [folder.original(extension: song.sourceExtension)] : kinds.map(folder.stem)
             var message: String?
             let result = try await engine.runChords(ChordJob(inputs: inputs, output: folder.chords)) { event in
-                if case .failed(let text) = event { message = text }
+                switch event {
+                case .failed(let text): message = text
+                case .progress(let fraction): analysisProgress = fraction
+                default: break
+                }
             }
             try Task.checkCancellation()
             guard result.status == 0, message == nil, FileManager.default.fileExists(atPath: folder.chords.path) else {
@@ -334,7 +342,9 @@ final class SeparationQueue {
                 switch event {
                 case .failed(let text): message = text
                 case .downloading: lyricsStage = String(localized: "Downloading the lyrics model (1.5 GB, once)…")
+                case .progress(let fraction): analysisProgress = fraction
                 case .step(_, _, let model, _):
+                    analysisProgress = 0
                     lyricsStage = model == "align" ? String(localized: "Lining the lyrics up with the vocals…") : String(localized: "Listening to the vocals…")
                 default: break
                 }

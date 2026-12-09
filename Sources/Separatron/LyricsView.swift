@@ -33,15 +33,15 @@ struct LyricsView: View {
         Group {
             if model.isEditingLyrics {
                 LyricsEditor()
+            } else if queue.isFindingLyrics(song) {
+                // Found again: the old lyrics go away while the new ones are found.
+                let running = queue.isRunning(.lyrics, for: song)
+                AnalysisProgress(label: running && !queue.lyricsStage.isEmpty ? queue.lyricsStage : String(localized: "Waiting to find the lyrics…"),
+                                 fraction: running ? queue.analysisProgress : nil)
+                    .frame(maxWidth: 400)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else if let lyrics, !rows.isEmpty {
                 content(lyrics)
-            } else if queue.isFindingLyrics(song) {
-                VStack(spacing: Space.md) {
-                    ProgressView()
-                    Text(queue.isRunning(.lyrics, for: song) && !queue.lyricsStage.isEmpty ? queue.lyricsStage : String(localized: "Waiting to find the lyrics…"))
-                        .foregroundStyle(.secondary)
-                }
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else if let error = queue.lyricsErrors[song.id] {
                 ContentUnavailableView {
                     Label("Lyrics Not Found", systemImage: "exclamationmark.triangle")
@@ -60,9 +60,10 @@ struct LyricsView: View {
                 }
             }
         }
-        .task(id: "\(song.id.hashValue) \(queue.lyricsVersion) \(queue.chordsVersion) \(song.capo)") {
+        .task(id: "\(song.id.hashValue) \(queue.lyricsVersion) \(queue.chordsVersion) \(song.capo) \(queue.isFindingChords(song))") {
             let file = LyricsFile.load(from: song.folder.lyrics)
-            let chords = song.shownChords() ?? []
+            // While the chords are found again, the lyrics show none.
+            let chords = queue.isFindingChords(song) ? [] : song.shownChords() ?? []
             lyrics = file
             rows = LyricsLayout.rows(lines: file?.lines ?? [], chords: chords)
             model.findLyricsIfNeeded(song)
