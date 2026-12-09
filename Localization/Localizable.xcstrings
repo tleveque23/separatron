@@ -1070,6 +1070,7 @@
       }
     },
     "Drag audio files here, or import them." : {
+      "extractionState" : "stale",
       "localizations" : {
         "fr" : {
           "stringUnit" : {
@@ -4308,6 +4309,7 @@
       }
     },
     "menu.edit" : {
+      "extractionState" : "extracted_with_value",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -4324,6 +4326,7 @@
       }
     },
     "menu.file" : {
+      "extractionState" : "extracted_with_value",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -4340,6 +4343,7 @@
       }
     },
     "menu.help" : {
+      "extractionState" : "extracted_with_value",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -4356,6 +4360,7 @@
       }
     },
     "menu.view" : {
+      "extractionState" : "extracted_with_value",
       "localizations" : {
         "en" : {
           "stringUnit" : {
