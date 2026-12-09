@@ -4,8 +4,8 @@ import SwiftUI
 import UniformTypeIdentifiers
 import SeparatronKit
 
-/// File > Export Lyrics as PDF: the options beside a preview of the pages,
-/// redrawn at each change, then Export.
+/// File > Export Lyrics as PDF or Word: the format and the options beside a
+/// preview of the pages, redrawn at each change, then Export.
 struct LyricsPDFSheet: View {
     @Environment(AppModel.self) private var model
     @Environment(\.dismiss) private var dismiss
@@ -14,6 +14,7 @@ struct LyricsPDFSheet: View {
     @AppStorage("lyricsPDFBoldChords") private var boldChords = true
     @AppStorage("lyricsPDFTopMargin") private var topMargin = 54.0
     @AppStorage("lyricsPDFBottomMargin") private var bottomMargin = 54.0
+    @AppStorage("lyricsExportWord") private var word = false
     @State private var preview = PreviewZoom()
     @State private var lines: [LyricLine] = []
     @State private var chords: [ChordSpan] = []
@@ -22,7 +23,7 @@ struct LyricsPDFSheet: View {
     let song: Song
 
     private var options: LyricsPDFOptions {
-        LyricsPDFOptions(columns: columns, fontSize: fontSize, boldChords: boldChords, topMargin: topMargin, bottomMargin: bottomMargin)
+        LyricsPDFOptions(columns: columns, fontSize: fontSize, boldChords: boldChords, topMargin: topMargin, bottomMargin: bottomMargin, word: word)
     }
 
     var body: some View {
@@ -30,6 +31,11 @@ struct LyricsPDFSheet: View {
             HStack(spacing: 0) {
                 Form {
                     Section {
+                        Picker("Format", selection: $word) {
+                            Text("PDF").tag(false)
+                            Text("Word").tag(true)
+                        }
+                        .pickerStyle(.segmented)
                         Picker("Columns", selection: $columns) {
                             Text("One").tag(1)
                             Text("Two").tag(2)
@@ -110,6 +116,7 @@ struct LyricsPDFSheet: View {
 
     private var pagesText: String {
         guard let document else { return "" }
+        if word { return String(localized: "Word lays out the pages. Every letter is as wide, so the chords stay over their letters.") }
         return document.pages == 1 ? String(localized: "Fits on one page.") : String(localized: "\(document.pages) pages.")
     }
 
@@ -119,13 +126,16 @@ struct LyricsPDFSheet: View {
 
     private func export() {
         guard let document else { return }
+        let docx = UTType(filenameExtension: "docx") ?? .data
         let panel = NSSavePanel()
-        panel.allowedContentTypes = [.pdf]
-        panel.nameFieldStringValue = ExportNaming.safe(song.title) + ".pdf"
+        panel.allowedContentTypes = [word ? docx : .pdf]
+        panel.nameFieldStringValue = ExportNaming.safe(song.title) + (word ? ".docx" : ".pdf")
         panel.canCreateDirectories = true
         guard panel.runModal() == .OK, let url = panel.url else { return }
+        let data = word ? LyricsPDF.makeDocx(title: song.title, artist: song.artist, lines: lines, chords: chords, capo: song.capo, options: options)
+            : document.data
         do {
-            try document.data.write(to: url, options: .atomic)
+            try data.write(to: url, options: .atomic)
             dismiss()
         } catch {
             self.error = error.localizedDescription

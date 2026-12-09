@@ -11,6 +11,14 @@ struct LyricsPDFOptions: Hashable {
     /// The room over and under the text, in points.
     var topMargin = 54.0
     var bottomMargin = 54.0
+    /// A Word document (.docx) instead of a PDF; the preview shows its letters, all as wide.
+    var word = false
+
+    /// The Word document's options: the same, on this paper.
+    func docx(paper: CGSize) -> LyricsDocxOptions {
+        LyricsDocxOptions(columns: columns, fontSize: fontSize, boldChords: boldChords, topMargin: topMargin,
+                          bottomMargin: bottomMargin, paperWidth: paper.width, paperHeight: paper.height)
+    }
 
     static let fontSizes = 8.0...24.0
     /// From 5 mm to 2 inches.
@@ -20,6 +28,8 @@ struct LyricsPDFOptions: Hashable {
 /// A song's lyrics and chords as a PDF: the lines, the chords over their
 /// letters, and the paragraphs of the lyrics view, in one or two columns,
 /// black on white. Paper is not the interface: its two colors are fixed.
+/// With `word`, the pages show what the Word export (`LyricsDocx`) prints: its
+/// rows in Courier New, the font the document asks for.
 enum LyricsPDF {
     struct Document {
         let data: Data
@@ -48,8 +58,14 @@ enum LyricsPDF {
 
         init(_ options: LyricsPDFOptions) {
             let size = CGFloat(options.fontSize)
-            let text = NSFont.systemFont(ofSize: size)
-            let chord = NSFont.systemFont(ofSize: size, weight: options.boldChords ? .bold : .regular)
+            let text: NSFont, chord: NSFont
+            if options.word {
+                text = NSFont(name: "CourierNewPSMT", size: size) ?? .monospacedSystemFont(ofSize: size, weight: .regular)
+                chord = options.boldChords ? NSFont(name: "CourierNewPS-BoldMT", size: size) ?? .monospacedSystemFont(ofSize: size, weight: .bold) : text
+            } else {
+                text = NSFont.systemFont(ofSize: size)
+                chord = NSFont.systemFont(ofSize: size, weight: options.boldChords ? .bold : .regular)
+            }
             self.text = [.font: text, .foregroundColor: NSColor.black]
             self.chord = [.font: chord, .foregroundColor: NSColor.black]
             lineHeight = ceil(NSLayoutManager().defaultLineHeight(for: text))
@@ -68,7 +84,8 @@ enum LyricsPDF {
         let columns = max(options.columns, 1)
         let width = (paper.width - margin * 2 - columnGap * CGFloat(columns - 1)) / CGFloat(columns)
         let blocks = LyricsSheet.blocks(lines: lines, chords: ChordRules.shapes(chords, capo: capo))
-        let laid = blocks.map { layout($0, width: width, fonts: fonts) }
+        let letters = options.docx(paper: paper).lettersPerColumn
+        let laid = blocks.map { options.word ? layoutWord($0, letters: letters, fonts: fonts) : layout($0, width: width, fonts: fonts) }
 
         // The title and the artist over the first page; the page numbers under every page.
         let titleText = NSAttributedString(string: title, attributes: [.font: NSFont.systemFont(ofSize: max(size * 1.6, 16), weight: .bold),
@@ -130,6 +147,35 @@ enum LyricsPDF {
         }
         context.closePDF()
         return Document(data: data as Data, pages: pages.count)
+    }
+
+    /// A block as the Word export prints it: its rows one under the other, each from the column's left.
+    private static func layoutWord(_ block: SheetBlock, letters: Int, fonts: Fonts) -> Laid {
+        let rows = LyricsDocx.rows(block, width: letters)
+        if rows == [.blank] { return Laid(height: fonts.lineHeight, items: []) }
+        var items: [(text: NSAttributedString, at: CGPoint)] = []
+        var y: CGFloat = 0
+        for row in rows {
+            switch row {
+            case .blank:
+                y += fonts.lineHeight
+            case .chords(let text):
+                items.append((NSAttributedString(string: text, attributes: fonts.chord), CGPoint(x: 0, y: y)))
+                y += fonts.chordHeight
+            case .words(let text):
+                items.append((NSAttributedString(string: text, attributes: fonts.text), CGPoint(x: 0, y: y)))
+                y += fonts.lineHeight + fonts.after
+            }
+        }
+        return Laid(height: y, items: items)
+    }
+
+    /// The Word document of these lyrics: the same blocks as the PDF, the chords as the shapes played with the capo.
+    static func makeDocx(title: String, artist: String, lines: [LyricLine], chords: [ChordSpan], capo: Int = 0, options: LyricsPDFOptions,
+                         paper: CGSize = NSPrintInfo.shared.paperSize) -> Data {
+        let blocks = LyricsSheet.blocks(lines: lines, chords: ChordRules.shapes(chords, capo: capo))
+        return LyricsDocx.document(title: title, artist: artist, capo: capo, capoLabel: String(localized: "Capo \(capo)"), blocks: blocks,
+                                   options: options.docx(paper: paper))
     }
 
     /// A block in a column: a line too wide wraps at a word, its chords over

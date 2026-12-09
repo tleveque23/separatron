@@ -463,6 +463,16 @@ enum SelfTest {
             check("the title is under the top margin", abs(top - wide.topMargin) < 12, "\(top) pt from the top")
             let paper = PDFDocument(data: one.data)?.page(at: 0)?.bounds(for: .mediaBox).size
             check("the pages are the Mac's paper size", paper == NSPrintInfo.shared.paperSize, "\(paper.map { "\($0)" } ?? "-")")
+            // The same lyrics as a Word document: a .docx (a zip), its chords over their letters with spaces.
+            var wordOptions = LyricsPDFOptions(columns: 2, fontSize: 12, boldChords: true)
+            wordOptions.word = true
+            let docx = LyricsPDF.makeDocx(title: edited.title, artist: edited.artist, lines: lines, chords: chords, options: wordOptions)
+            let xml = String(decoding: docx, as: UTF8.self)
+            check("the Word export is a .docx", docx.starts(with: Data("PK".utf8)) && xml.contains("word/document.xml") && xml.contains("Courier New"),
+                  "\(docx.count) bytes")
+            check("the Word export has two columns and the lyrics", xml.contains("<w:cols w:num=\"2\"") && xml.contains(lines.first?.words.first?.text ?? "-"))
+            let preview = LyricsPDF.make(title: edited.title, artist: edited.artist, lines: lines, chords: chords, options: wordOptions)
+            check("the Word export has a preview", preview.pages > 0)
         } else {
             check("the sample lyrics have three lines", false)
         }

@@ -1070,6 +1070,7 @@
       }
     },
     "Drag audio files here, or import them." : {
+      "extractionState" : "stale",
       "localizations" : {
         "fr" : {
           "stringUnit" : {
@@ -1239,22 +1240,22 @@
         }
       }
     },
-    "Export Lyrics as PDF…" : {
+    "Export Lyrics as PDF or Word…" : {
       "localizations" : {
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Exporter les paroles en PDF…"
+            "value" : "Exporter les paroles en PDF ou Word…"
           }
         }
       }
     },
-    "Export the lyrics and chords as a PDF (⇧⌘E)" : {
+    "Export the lyrics and chords as a PDF or a Word document (⇧⌘E)" : {
       "localizations" : {
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Exporter les paroles et les accords en PDF (⇧⌘E)"
+            "value" : "Exporter les paroles et les accords en PDF ou en document Word (⇧⌘E)"
           }
         }
       }
@@ -1755,6 +1756,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Format invalide."
+          }
+        }
+      }
+    },
+    "Keyboard Shortcuts" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Raccourcis clavier"
           }
         }
       }
@@ -2529,6 +2540,16 @@
         }
       }
     },
+    "Play or Pause" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lecture ou pause"
+          }
+        }
+      }
+    },
     "Playback" : {
       "localizations" : {
         "fr" : {
@@ -3035,6 +3056,16 @@
         }
       }
     },
+    "Separatron Help" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aide de Separatron"
+          }
+        }
+      }
+    },
     "Separatron couldn’t read the YouTube session of the browser chosen in Settings > Engine. Quit that browser and try again, or choose another one." : {
       "localizations" : {
         "fr" : {
@@ -3051,6 +3082,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Separatron le met à jour tout seul une fois par jour avant un téléchargement, et de nouveau quand un téléchargement échoue. Cliquez sur Mettre à jour si un téléchargement échoue avec un message disant que YouTube a changé quelque chose."
+          }
+        }
+      }
+    },
+    "Settings…" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Réglages…"
           }
         }
       }
@@ -3271,6 +3312,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Morceau"
+          }
+        }
+      }
+    },
+    "Space" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Espace"
           }
         }
       }
@@ -3807,6 +3858,16 @@
         }
       }
     },
+    "Undo" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Annuler"
+          }
+        }
+      }
+    },
     "Unknown error" : {
       "localizations" : {
         "fr" : {
@@ -4003,6 +4064,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Page entière"
+          }
+        }
+      }
+    },
+    "Word" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Word"
+          }
+        }
+      }
+    },
+    "Word lays out the pages. Every letter is as wide, so the chords stay over their letters." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Word fait la mise en page. Toutes les lettres ont la même largeur, donc les accords restent au-dessus de leurs lettres."
           }
         }
       }
@@ -4223,6 +4304,74 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "voix principale et chœurs"
+          }
+        }
+      }
+    },
+    "menu.edit" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Edit"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Édition"
+          }
+        }
+      }
+    },
+    "menu.file" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "File"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fichier"
+          }
+        }
+      }
+    },
+    "menu.help" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Help"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aide"
+          }
+        }
+      }
+    },
+    "menu.view" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "View"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Présentation"
           }
         }
       }

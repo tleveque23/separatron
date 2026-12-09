@@ -29,6 +29,7 @@ struct SeparatronApp: App {
         .defaultSize(width: 1360, height: 860)
         .windowToolbarStyle(.unified)
         .commands {
+            HelpCommands()
             SidebarCommands()
             ToolbarCommands()
             CommandGroup(replacing: .newItem) {
@@ -49,7 +50,7 @@ struct SeparatronApp: App {
                 Button("Export…") { model.exporting = model.selectedSong }
                     .keyboardShortcut("e")
                     .disabled(!model.canExport(model.selectedSong))
-                Button("Export Lyrics as PDF…") { model.exportingLyricsPDF = model.selectedSong }
+                Button("Export Lyrics as PDF or Word…") { model.exportingLyricsPDF = model.selectedSong }
                     .keyboardShortcut("e", modifiers: [.command, .shift])
                     .disabled(!model.canExportLyricsPDF(model.selectedSong))
             }
@@ -275,6 +276,18 @@ struct SeparatronApp: App {
                 .themed()
         }
         .windowResizability(.contentSize)
+
+        Window("Separatron Help", id: "help") {
+            HelpView()
+                .themed()
+        }
+        .defaultSize(width: 720, height: 760)
+
+        Window("Keyboard Shortcuts", id: "shortcuts") {
+            ShortcutsView()
+                .themed()
+        }
+        .defaultSize(width: 480, height: 720)
     }
 }
 

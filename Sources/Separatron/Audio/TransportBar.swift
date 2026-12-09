@@ -2,11 +2,12 @@ import AppKit
 import SwiftUI
 import SeparatronKit
 
-/// The bar above the tracks: back to start, play or pause, loop, the
-/// playhead slider, the time, the speed, and zoom.
+/// The bar above the tracks and the lyrics: back to start, play or pause, loop,
+/// the playhead slider, the time, the speed, and zoom (not over the lyrics).
 struct TransportBar: View {
     @Environment(AppModel.self) private var model
     let fallbackDuration: Double
+    var zooms = true
 
     var body: some View {
         let player = model.player
@@ -39,18 +40,20 @@ struct TransportBar: View {
                 Divider()
                     .frame(height: Space.xxl)
                 SpeedControl()
-                Divider()
-                    .frame(height: Space.xxl)
-                Button("Zoom Out", systemImage: "minus.magnifyingglass") { model.zoom(by: 0.5) }
-                    .labelStyle(.iconOnly)
-                    .font(.title3)
-                    .disabled(model.timeline.zoom <= 1)
-                    .help("Zoom out (⌘-)")
-                Button("Zoom In", systemImage: "plus.magnifyingglass") { model.zoom(by: 2) }
-                    .labelStyle(.iconOnly)
-                    .font(.title3)
-                    .disabled(model.timeline.zoom >= TimelineWindow.maxZoom)
-                    .help("Zoom in (⌘+)")
+                if zooms {
+                    Divider()
+                        .frame(height: Space.xxl)
+                    Button("Zoom Out", systemImage: "minus.magnifyingglass") { model.zoom(by: 0.5) }
+                        .labelStyle(.iconOnly)
+                        .font(.title3)
+                        .disabled(model.timeline.zoom <= 1)
+                        .help("Zoom out (⌘-)")
+                    Button("Zoom In", systemImage: "plus.magnifyingglass") { model.zoom(by: 2) }
+                        .labelStyle(.iconOnly)
+                        .font(.title3)
+                        .disabled(model.timeline.zoom >= TimelineWindow.maxZoom)
+                        .help("Zoom in (⌘+)")
+                }
             }
             .buttonStyle(.borderless)
             .disabled(!player.hasTracks)
