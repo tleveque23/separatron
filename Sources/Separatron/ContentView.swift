@@ -6,6 +6,7 @@ import SeparatronKit
 struct ContentView: View {
     @Environment(AppModel.self) private var model
     @Environment(\.openSettings) private var openSettings
+    @Environment(\.openWindow) private var openWindow
     @Environment(\.undoManager) private var undoManager
     @Query(sort: \Playlist.name) private var playlists: [Playlist]
 
@@ -98,7 +99,7 @@ struct ContentView: View {
         .task {
             SeedData.insertIfRequested(into: model)
             SelfTest.runIfRequested(model: model)
-            Snapshot.runIfRequested(model: model, openSettings: openSettings)
+            Snapshot.runIfRequested(model: model, openSettings: openSettings, openWindow: openWindow)
         }
     }
 
@@ -311,7 +312,7 @@ struct SongList: View {
                     Button("Show in Finder") { model.revealInFinder(song) }
                     Button("Export…") { model.exporting = song }
                         .disabled(!model.canExport(song))
-                    Button("Export Lyrics as PDF…") { model.exportingLyricsPDF = song }
+                    Button("Export Lyrics as PDF or Word…") { model.exportingLyricsPDF = song }
                         .disabled(!model.canExportLyricsPDF(song))
                     Divider()
                     AddToPlaylistMenu(songs: [song])
@@ -520,10 +521,10 @@ struct SongDetail: View {
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .safeAreaInset(edge: .top, spacing: 0) {
-                // The lyrics take the whole view; their player floats at the bottom.
-                if song.state != .queued && song.state != .separating && !(song.state == .separated && model.detailMode == .lyrics) {
+                // The player stays at the top, over the tracks and over the lyrics (which have no zoom).
+                if song.state != .queued && song.state != .separating {
                     VStack(spacing: 0) {
-                        TransportBar(fallbackDuration: song.duration)
+                        TransportBar(fallbackDuration: song.duration, zooms: !(song.state == .separated && model.detailMode == .lyrics))
                         Divider()
                     }
                 }
@@ -546,7 +547,7 @@ struct SongDetail: View {
                         ToolbarItem {
                             Button("PDF", systemImage: "doc.richtext") { model.exportingLyricsPDF = song }
                                 .disabled(!model.canExportLyricsPDF(song))
-                                .help("Export the lyrics and chords as a PDF (⇧⌘E)")
+                                .help("Export the lyrics and chords as a PDF or a Word document (⇧⌘E)")
                         }
                     }
                     ToolbarItem {

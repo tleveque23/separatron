@@ -1,8 +1,8 @@
 import SwiftUI
 import SeparatronKit
 
-/// The bar under the lyrics: the player on the left, the chords beside it
-/// (when View > Show Chords is on).
+/// The bar under the lyrics: the button of the track controls, and the chords
+/// beside it (when View > Show Chords is on). The player is at the top, as over the tracks.
 struct LyricsBar: View {
     @Environment(AppModel.self) private var model
     let song: Song
@@ -11,7 +11,7 @@ struct LyricsBar: View {
         VStack(spacing: 0) {
             Divider()
             HStack(spacing: 0) {
-                MiniPlayer(song: song)
+                TrackControlsButton(song: song)
                     .padding(.horizontal, Space.lg)
                     .frame(height: ChordLane.height)
                     .padding(.vertical, Space.sm)
@@ -28,51 +28,22 @@ struct LyricsBar: View {
     }
 }
 
-/// Back to start, play or pause, the song, the master volume, and the tracks
-/// (View > Track Controls, ⌘T).
-struct MiniPlayer: View {
-    static let titleWidth: CGFloat = 200
-
+/// The tracks' switches and volumes in a popover (View > Track Controls, ⌘T).
+struct TrackControlsButton: View {
     @Environment(AppModel.self) private var model
     let song: Song
 
     var body: some View {
         @Bindable var model = model
-        let player = model.player
-        HStack(spacing: Space.md) {
-            Button("Go to Start", systemImage: "backward.end.fill") { player.returnToStart() }
-                .labelStyle(.iconOnly)
-                .font(.title3)
-                .help("Go to start (⌘←)")
-            Button(player.isPlaying ? "Pause" : "Play", systemImage: player.isPlaying ? "pause.circle.fill" : "play.circle.fill") {
-                player.togglePlayback()
-            }
+        Button("Tracks", systemImage: "slider.horizontal.3") { model.showingTrackControls.toggle() }
             .labelStyle(.iconOnly)
-            .font(.largeTitle)
-            .help(player.isPlaying ? "Pause (Space)" : "Play (Space)")
-            VStack(alignment: .leading, spacing: 0) {
-                Text(song.title)
-                    .font(.headline)
-                    .lineLimit(1)
-                if !song.artist.isEmpty {
-                    Text(song.artist)
-                        .font(.subheadline)
-                        .foregroundStyle(.secondary)
-                        .lineLimit(1)
-                }
+            .font(.title3)
+            .buttonStyle(.borderless)
+            .help("Turn the tracks on or off and set their volume (⌘T)")
+            .popover(isPresented: $model.showingTrackControls, arrowEdge: .top) {
+                TrackControls(song: song)
             }
-            .frame(width: Self.titleWidth, alignment: .leading)
-            MasterVolume()
-            Button("Tracks", systemImage: "slider.horizontal.3") { model.showingTrackControls.toggle() }
-                .labelStyle(.iconOnly)
-                .font(.title3)
-                .help("Turn the tracks on or off and set their volume (⌘T)")
-                .popover(isPresented: $model.showingTrackControls, arrowEdge: .top) {
-                    TrackControls(song: song)
-                }
-        }
-        .buttonStyle(.borderless)
-        .disabled(!player.hasTracks)
+            .disabled(!model.player.hasTracks)
     }
 }
 

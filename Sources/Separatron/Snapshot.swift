@@ -11,10 +11,10 @@ import SeparatronKit
 /// settings-<tab>-light.png and settings-<tab>-dark.png for every Settings tab, then quits.
 /// Each PNG gets a <page>-<mode>-layout.json with the grid probes (tools/check-layout.swift).
 /// APP_SNAPSHOT_PAGES=all,starred limits the pages. Add "settings" to include Settings,
-/// "export" for the export sheet, "youtube" for the Import from YouTube sheet (link, downloading, failed), "importsheet" for the import sheet, "addsongs" for a playlist's Add Songs sheet, "editsong" for the Edit Song sheet and its artist suggestions, "volume" for the master volume popover, "trackcontrols" for the tracks popover under the lyrics, "lyricsedit" for the lyrics editor, a line with the caret (lyricstyping), a chord's popover, and the Revert to Original choice (printed), "lyricspdf" for the Export Lyrics as PDF window and page 1 of the PDF (one and two columns, two sizes), "lyricsclicks" to drive the lyrics editor with real clicks and drags and print CHECK lines, "spacekey" to press Space four times and print whether it plays, "muteprobe" to click a track's switch while playing and print how fast it answers, "playlist" for the first playlist. APP_SNAPSHOT_IMPORT=<audio file> imports it and captures the list. APP_SNAPSHOT_SEPARATE=<audio file> imports it with Fast, separates it, and captures the song.
+/// "export" for the export sheet, "youtube" for the Import from YouTube sheet (link, downloading, failed), "importsheet" for the import sheet, "addsongs" for a playlist's Add Songs sheet, "editsong" for the Edit Song sheet and its artist suggestions, "volume" for the master volume popover, "trackcontrols" for the tracks popover under the lyrics, "lyricsedit" for the lyrics editor, a line with the caret (lyricstyping), a chord's popover, and the Revert to Original choice (printed), "lyricspdf" for the Export Lyrics as PDF window and page 1 of the PDF (one and two columns, two sizes), "lyricsclicks" to drive the lyrics editor with real clicks and drags and print CHECK lines, "spacekey" to press Space four times and print whether it plays, "muteprobe" to click a track's switch while playing and print how fast it answers, "playlist" for the first playlist, "help" for Help > Separatron Help and Keyboard Shortcuts (help-light.png, shortcuts-dark.png…). APP_SNAPSHOT_IMPORT=<audio file> imports it and captures the list. APP_SNAPSHOT_SEPARATE=<audio file> imports it with Fast, separates it, and captures the song.
 /// Add APP_ACCENT=<id> to see the pages in another accent, APP_SNAPSHOT_SIZE=<width>x<height> for the window's size.
 enum Snapshot {
-    static func runIfRequested(model: AppModel, openSettings: OpenSettingsAction) {
+    static func runIfRequested(model: AppModel, openSettings: OpenSettingsAction, openWindow: OpenWindowAction) {
         let env = ProcessInfo.processInfo.environment
         guard let dir = env["APP_SNAPSHOT"], !dir.isEmpty else { return }
         // Snapshots never run against the real database.
@@ -298,12 +298,19 @@ enum Snapshot {
                 }
                 let lines = LyricsFile.load(from: song.folder.lyrics)?.lines ?? []
                 let chords = song.chords() ?? []
-                for (columns, size, margin) in [(1, 10.0, 54.0), (2, 10.0, 54.0), (2, 18.0, 54.0), (2, 10.0, 144.0)] {
+                // The Word document too (lyrics-word.docx), and its preview (lyricsword-…).
+                var docxOptions = LyricsPDFOptions(columns: 2, fontSize: 10, boldChords: true)
+                docxOptions.word = true
+                try? LyricsPDF.makeDocx(title: song.title, artist: song.artist, lines: lines, chords: chords, capo: song.capo, options: docxOptions)
+                    .write(to: URL(fileURLWithPath: "\(dir)/lyrics-word.docx"))
+                for (columns, size, margin, word) in [(1, 10.0, 54.0, false), (2, 10.0, 54.0, false), (2, 18.0, 54.0, false), (2, 10.0, 144.0, false),
+                                                      (1, 12.0, 54.0, true), (2, 10.0, 54.0, true)] {
                     var options = LyricsPDFOptions(columns: columns, fontSize: size, boldChords: true)
                     options.topMargin = margin
                     options.bottomMargin = margin
+                    options.word = word
                     let pdf = LyricsPDF.make(title: song.title, artist: song.artist, lines: lines, chords: chords, capo: song.capo, options: options)
-                    let name = "\(dir)/lyricspdf-\(columns)col-\(Int(size))pt" + (margin == 54 ? "" : "-margins\(Int(margin))")
+                    let name = "\(dir)/\(word ? "lyricsword" : "lyricspdf")-\(columns)col-\(Int(size))pt" + (margin == 54 ? "" : "-margins\(Int(margin))")
                     try? pdf.data.write(to: URL(fileURLWithPath: name + ".pdf"))
                     if let page = PDFDocument(data: pdf.data)?.page(at: 0) {
                         let bounds = page.bounds(for: .mediaBox)
@@ -337,6 +344,18 @@ enum Snapshot {
                         }
                     }
                 }
+                model.exportingLyricsPDF = nil
+                try? await Task.sleep(for: .seconds(0.5))
+                // The window with Word chosen.
+                UserDefaults.standard.set(true, forKey: "lyricsExportWord")
+                model.exportingLyricsPDF = song
+                try? await Task.sleep(for: .seconds(1.5))
+                for mode in ["light", "dark"] {
+                    NSApp.appearance = NSAppearance(named: mode == "light" ? .aqua : .darkAqua)
+                    try? await Task.sleep(for: .seconds(0.8))
+                    capture(to: "\(dir)/lyricsword-\(mode).png", window: NSApp.windows.first(where: \.isSheet))
+                }
+                UserDefaults.standard.set(false, forKey: "lyricsExportWord")
                 model.exportingLyricsPDF = nil
                 try? await Task.sleep(for: .seconds(0.5))
             }
@@ -395,6 +414,23 @@ enum Snapshot {
                     capture(to: "\(dir)/settings-downloaderhelp-\(mode).png",
                             window: NSApp.windows.first { $0.isVisible && $0.className.contains("Popover") })
                     model.showingDownloaderHelp = false
+                    try? await Task.sleep(for: .seconds(0.5))
+                }
+            }
+            // Help > Separatron Help and Keyboard Shortcuts.
+            if only?.contains("help") == true {
+                let main = NSApp.windows.first { $0.canBecomeMain && !$0.isSheet }
+                for id in ["help", "shortcuts"] {
+                    openWindow(id: id)
+                    try? await Task.sleep(for: .seconds(1))
+                    let window = NSApp.windows.first { $0.isVisible && $0 !== main && !$0.isSheet && $0.identifier?.rawValue.contains(id) == true }
+                        ?? NSApp.keyWindow
+                    for mode in ["light", "dark"] {
+                        NSApp.appearance = NSAppearance(named: mode == "light" ? .aqua : .darkAqua)
+                        try? await Task.sleep(for: .seconds(0.8))
+                        capture(to: "\(dir)/\(id)-\(mode).png", window: window)
+                    }
+                    window?.close()
                     try? await Task.sleep(for: .seconds(0.5))
                 }
             }

@@ -35,6 +35,8 @@ SwiftData database and no server.
   For a panel, sheet, or popover, add a capture to `Snapshot.swift` like the Settings loop.
 - The capo: add `APP_SEED_CAPO=3` to any snapshot command (with `APP_SEED_CHORDS=on`) to see the chords as shapes and the Capo button with its fret.
 - The lyrics PDF: `APP_SEED_LYRICS=on APP_SEED_CHORDS=on APP_SNAPSHOT_PAGES=lyricspdf tools/snap.sh` writes the export window (`lyricspdf-light/dark.png`) and page 1 of the PDF in one and two columns and with 2 in margins (`lyricspdf-1col-10pt.png`…), and the preview zoomed to a whole page and out (`lyricspdf-wholepage-light/dark.png`, `lyricspdf-zoomout-light.png`); look at them.
+- The Word export: `LyricsDocx` in the Kit (rows of Courier New letters, chords over their letters with spaces, a stored zip, Word columns). The `lyricspdf` snapshot also writes `lyrics-word.docx`, the window with Word chosen (`lyricsword-light/dark.png`) and the preview of its pages (`lyricsword-1col-12pt.png`…). The Rust app writes the same document (`separatron-core/src/lyrics_docx.rs`): keep the two in step.
+- Help > Separatron Help and Keyboard Shortcuts (`HelpView.swift`, the help in English and French in the file, as in the Rust app's `help/`): `APP_SNAPSHOT_PAGES=help tools/snap.sh` writes `help-light/dark.png` and `shortcuts-light/dark.png`. A new shortcut goes in `ShortcutsView.groups` too.
 - The lyrics editor with real clicks, keys, and drags: `APP_SEED_LYRICS=on APP_SEED_CHORDS=on APP_SNAPSHOT_PAGES=lyricsclicks tools/snap.sh`, then read its `CHECK` lines (`EditorProbe.swift`).
 - Snapshots, seed data, and the self-test refuse to run without `APP_STORE` in /tmp.
 - Never test against the real database in `~/Library/Application Support/Separatron/`.

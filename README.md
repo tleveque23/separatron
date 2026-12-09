@@ -34,12 +34,13 @@ Switch between the tracks and the lyrics with the buttons in the toolbar, or Vie
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/lyrics-dark.png">
-  <img alt="Lyrics mode with a capo on fret 3 (the Capo 3 button in the toolbar): each line of the lyrics with the chord shapes above the words, the line being sung lit word by word, the chords of the instrumental parts after the line they follow, and at the bottom the player beside the chord lane" src="docs/lyrics-light.png">
+  <img alt="Lyrics mode with a capo on fret 3 (the Capo 3 button in the toolbar): each line of the lyrics with the chord shapes above the words, the line being sung lit word by word, the chords of the instrumental parts after the line they follow, the player on top, and at the bottom the Tracks button beside the chord lane" src="docs/lyrics-light.png">
 </picture>
 
 - **The lyrics take the whole view**, in large type, with each chord above the word sung when it starts. The chords of an intro sit on their own row; the chords played after a line, before the next one (a pause, a solo, the outro), follow its last word.
 - **They follow the song**: the line being sung lights up word by word and stays a third of the way down. A click on a line plays from it.
-- **At the bottom**, the player sits left of the chord lane: back to start, play or pause, the song, the master volume, and the Tracks button. Click a chord in the lane to jump to it.
+- **At the top**, the same player as over the tracks: back to start, play or pause, loop, the playhead, the volume, and the speed stay in the same place in both views.
+- **At the bottom**, the Tracks button sits left of the chord lane. Click a chord in the lane to jump to it.
 - **The Tracks button** (⌘T) opens every track with its switch, solo button, and volume, all tracks on or off, and the drum parts under their group.
 
 <picture>
@@ -60,7 +61,7 @@ Switch between the tracks and the lyrics with the buttons in the toolbar, or Vie
 
 **Paragraphs.** Lyrics found on LRCLIB keep their blank lines between verses and choruses. In the editor, Return at the end of a line adds an empty line: it stays after Save, as a space between two paragraphs in the lyrics, the editor, and the PDF.
 
-**Lyrics and chords as a PDF.** File > Export Lyrics as PDF… (⇧⌘E, or PDF in the toolbar of the lyrics) shows the pages beside their options: one or two columns, the font size (a slider and a stepper, from 8 to 24 pt), bold chords (on at first), and the top and bottom margins (in millimetres or inches, as your Mac measures). The preview changes as you go, and says whether it fits on one page. Under it, − and + zoom out and in (⌘- and ⌘+), and Whole Page (⌘0) shows a whole page at once; Page Width goes back to pages as wide as the preview. The PDF is black on white, on the Mac's paper size, with the title and artist on top; every chord is over its letter, the lines and paragraphs are those of the lyrics, a paragraph stays in one column when it fits, and a line too wide for a column goes on at a word with its chords. Export… saves it.
+**Lyrics and chords as a PDF or a Word document.** File > Export Lyrics as PDF or Word… (⇧⌘E, or PDF in the toolbar of the lyrics) shows the pages beside their options: one or two columns, the font size (a slider and a stepper, from 8 to 24 pt), bold chords (on at first), and the top and bottom margins (in millimetres or inches, as your Mac measures). The preview changes as you go, and says whether it fits on one page. Under it, − and + zoom out and in (⌘- and ⌘+), and Whole Page (⌘0) shows a whole page at once; Page Width goes back to pages as wide as the preview. The PDF is black on white, on the Mac's paper size, with the title and artist on top; every chord is over its letter, the lines and paragraphs are those of the lyrics, a paragraph stays in one column when it fits, and a line too wide for a column goes on at a word with its chords. Export… saves it. Choose Word in Format for a .docx to edit in Word, Pages, LibreOffice, or Google Docs, with the same options: its letters are all as wide (Courier New), so each chord stays exactly over its letter in any word processor, and the preview shows them so. The PDF or the document can then be imported into an app like [FretBinder](https://apps.apple.com/ca/app/fretbinder/id6800051428?l=fr-CA), a digital binder for scores, tabs, and chord charts.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/lyrics-pdf-dark.png">
@@ -132,6 +133,8 @@ The scheme turns off Metal API validation: it stops PyTorch on the GPU.
 
 ## Keyboard shortcuts
 
+Help > Keyboard Shortcuts (⌘/) shows them in the app, and Help > Separatron Help (⌘?) explains every feature, in English and in French.
+
 | Action | Shortcut |
 |---|---|
 | Import | ⌘O |
@@ -141,7 +144,7 @@ The scheme turns off Metal API validation: it stops PyTorch on the GPU.
 | Remove from playlist | ⌥⌘⌫ |
 | Edit song (title and artist) | ⌘I or Return |
 | Export | ⌘E |
-| Export the lyrics as a PDF | ⇧⌘E |
+| Export the lyrics as a PDF or a Word document | ⇧⌘E |
 | Delete song | ⌘⌫ |
 | Show in Finder | ⇧⌘R |
 | Separate / cancel separation | ⌘↩ / ⌘. |
@@ -168,6 +171,7 @@ The scheme turns off Metal API validation: it stops PyTorch on the GPU.
 | Edit the lyrics and chords / save / cancel | ⌥⌘E / ⌘S / ⌥⌘. |
 | Revert to the original lyrics and chords | ⇧⌥⌘E |
 | Show inspector | ⌥⌘I |
+| Help / keyboard shortcuts | ⌘? / ⌘/ |
 
 ## Where the data lives
 
@@ -253,12 +257,13 @@ On passe des pistes aux paroles avec les boutons de la barre d'outils, ou avec P
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/fr/lyrics-dark.png">
-  <img alt="Le mode paroles avec un capo sur la case 3 (le bouton Capo 3 dans la barre d'outils) : chaque ligne des paroles avec les formes d'accords au-dessus des mots, la ligne chantée qui s'allume mot par mot, les accords des passages instrumentaux après la ligne qu'ils suivent, et en bas le lecteur à côté de la bande d'accords" src="docs/fr/lyrics-light.png">
+  <img alt="Le mode paroles avec un capo sur la case 3 (le bouton Capo 3 dans la barre d'outils) : chaque ligne des paroles avec les formes d'accords au-dessus des mots, la ligne chantée qui s'allume mot par mot, les accords des passages instrumentaux après la ligne qu'ils suivent, le lecteur en haut, et en bas le bouton Pistes à côté de la bande d'accords" src="docs/fr/lyrics-light.png">
 </picture>
 
 - **Les paroles prennent toute la vue**, en grand, avec chaque accord au-dessus du mot chanté quand il commence. Les accords de l'intro ont leur propre rangée ; les accords joués après une ligne, avant la suivante (une pause, un solo, la fin), suivent son dernier mot.
 - **Elles suivent le morceau** : la ligne chantée s'allume mot par mot et reste au tiers du haut de la vue. Un clic sur une ligne lance la lecture à cet endroit.
-- **En bas**, le lecteur est à gauche de la bande d'accords : retour au début, lecture ou pause, le morceau, le volume général et le bouton Pistes. Un clic sur un accord de la bande y amène la lecture.
+- **En haut**, le même lecteur qu'au-dessus des pistes : retour au début, lecture ou pause, boucle, tête de lecture, volume et vitesse restent à la même place dans les deux vues.
+- **En bas**, le bouton Pistes est à gauche de la bande d'accords. Un clic sur un accord de la bande y amène la lecture.
 - **Le bouton Pistes** (⌘T) montre chaque piste avec son interrupteur, son bouton solo et son volume, les boutons Tout désactiver et Tout activer, et les parties de batterie dans leur groupe.
 
 <picture>
@@ -279,7 +284,7 @@ On passe des pistes aux paroles avec les boutons de la barre d'outils, ou avec P
 
 **Paragraphes.** Les paroles trouvées sur LRCLIB gardent leurs lignes vides entre les couplets et les refrains. Dans l'éditeur, Retour à la fin d'une ligne ajoute une ligne vide : elle reste après l'enregistrement, comme un espace entre deux paragraphes dans les paroles, l'éditeur et le PDF.
 
-**Les paroles et les accords en PDF.** Fichier > Exporter les paroles en PDF… (⇧⌘E, ou PDF dans la barre d'outils des paroles) montre les pages à côté de leurs options : une ou deux colonnes, la taille de la police (un curseur et des flèches, de 8 à 24 pt) les accords en gras (cochés au départ), et les marges du haut et du bas (en millimètres ou en pouces, selon les unités du Mac). L'aperçu change à mesure, et dit si tout tient sur une page. Sous l'aperçu, − et + font un zoom arrière et avant (⌘- et ⌘+), et Page entière (⌘0) montre une page complète ; Largeur de la page revient aux pages aussi larges que l'aperçu. Le PDF est noir sur blanc, au format de papier du Mac, avec le titre et l'artiste en haut ; chaque accord est au-dessus de sa lettre, les lignes et les paragraphes sont ceux des paroles, un paragraphe reste dans une seule colonne quand il y tient, et une ligne trop large pour une colonne continue à un mot avec ses accords. Exporter… l'enregistre.
+**Les paroles et les accords en PDF ou en document Word.** Fichier > Exporter les paroles en PDF ou Word… (⇧⌘E, ou PDF dans la barre d'outils des paroles) montre les pages à côté de leurs options : une ou deux colonnes, la taille de la police (un curseur et des flèches, de 8 à 24 pt) les accords en gras (cochés au départ), et les marges du haut et du bas (en millimètres ou en pouces, selon les unités du Mac). L'aperçu change à mesure, et dit si tout tient sur une page. Sous l'aperçu, − et + font un zoom arrière et avant (⌘- et ⌘+), et Page entière (⌘0) montre une page complète ; Largeur de la page revient aux pages aussi larges que l'aperçu. Le PDF est noir sur blanc, au format de papier du Mac, avec le titre et l'artiste en haut ; chaque accord est au-dessus de sa lettre, les lignes et les paragraphes sont ceux des paroles, un paragraphe reste dans une seule colonne quand il y tient, et une ligne trop large pour une colonne continue à un mot avec ses accords. Exporter… l'enregistre. Choisissez Word dans Format pour un .docx à modifier dans Word, Pages, LibreOffice ou Google Docs, avec les mêmes options : toutes ses lettres ont la même largeur (Courier New), donc chaque accord reste exactement au-dessus de sa lettre dans n'importe quel traitement de texte, et l'aperçu les montre ainsi. Le PDF ou le document peut ensuite être importé dans une application comme [FretBinder](https://apps.apple.com/ca/app/fretbinder/id6800051428?l=fr-CA), un cartable numérique pour partitions, tablatures et grilles d'accords.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/fr/lyrics-pdf-dark.png">
@@ -351,6 +356,8 @@ Le schéma désactive la validation de l'API Metal : elle bloque PyTorch sur le 
 
 ## Raccourcis clavier
 
+Aide > Raccourcis clavier (⌘/) les présente dans l'app, et Aide > Aide de Separatron (⌘?) explique chaque fonction, en français et en anglais.
+
 | Action | Raccourci |
 |---|---|
 | Importer | ⌘O |
@@ -360,7 +367,7 @@ Le schéma désactive la validation de l'API Metal : elle bloque PyTorch sur le 
 | Retirer de la liste | ⌥⌘⌫ |
 | Modifier le morceau (titre et artiste) | ⌘I ou Retour |
 | Exporter | ⌘E |
-| Exporter les paroles en PDF | ⇧⌘E |
+| Exporter les paroles en PDF ou en document Word | ⇧⌘E |
 | Supprimer le morceau | ⌘⌫ |
 | Afficher dans le Finder | ⇧⌘R |
 | Séparer / annuler la séparation | ⌘↩ / ⌘. |
@@ -387,6 +394,7 @@ Le schéma désactive la validation de l'API Metal : elle bloque PyTorch sur le 
 | Modifier les paroles et les accords / enregistrer / annuler | ⌥⌘E / ⌘S / ⌥⌘. |
 | Revenir aux paroles et accords d'origine | ⇧⌥⌘E |
 | Afficher l'inspecteur | ⌥⌘I |
+| Aide / raccourcis clavier | ⌘? / ⌘/ |
 
 ## Où sont les données
 
