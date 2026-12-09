@@ -221,6 +221,17 @@ public enum LyricsLayout {
     }
 }
 
+/// When a line of the lyrics is sung, in seconds (from LRCLIB's synced lyrics).
+public struct LineTime: Codable, Sendable, Equatable {
+    public var start: Double
+    public var end: Double
+
+    public init(start: Double, end: Double) {
+        self.start = start
+        self.end = end
+    }
+}
+
 /// LRCLIB (lrclib.net): free lyrics, looked up by title and artist.
 public enum LRCLib {
     public struct Result: Decodable, Sendable, Equatable {
@@ -260,22 +271,71 @@ public enum LRCLib {
         return LibraryRules.cleanText(cleaned.isEmpty ? title : cleaned)
     }
 
-    /// The lyrics of the first result about as long as the song, as plain lines.
-    public static func pick(_ results: [Result], duration: Double) -> String? {
+    /// Lyrics found on LRCLIB: the text, and when each of its sung lines is sung when LRCLIB knows.
+    public struct Found: Sendable, Equatable {
+        public var text: String
+        /// One for each sung line of `text` (its lines that aren't empty).
+        public var lineTimes: [LineTime]?
+
+        public init(text: String, lineTimes: [LineTime]? = nil) {
+            self.text = text
+            self.lineTimes = lineTimes
+        }
+    }
+
+    /// The lyrics of the first result about as long as the song, as plain lines, with when each
+    /// sung line starts and ends when the result has them (its synced lyrics).
+    public static func pick(_ results: [Result], duration: Double) -> Found? {
         let close = results.filter { result in
             guard let length = result.duration else { return duration <= 0 }
             return duration <= 0 || abs(length - duration) <= tolerance
         }
         for result in close where result.instrumental != true {
+            let timed = result.syncedLyrics.map { timedLines(fromSynced: $0, duration: duration) }
             if let plain = result.plainLyrics, !plain.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-                return tidy(plain)
+                let text = tidy(plain)
+                return Found(text: text, lineTimes: timed.flatMap { times(of: text, timed: $0) })
             }
             if let synced = result.syncedLyrics, !synced.isEmpty {
-                let plain = plainText(fromSynced: synced)
-                if !plain.isEmpty { return plain }
+                let text = plainText(fromSynced: synced)
+                if !text.isEmpty { return Found(text: text, lineTimes: timed.flatMap { times(of: text, timed: $0) }) }
             }
         }
         return nil
+    }
+
+    /// The sung lines of synced lyrics with when each starts and ends: the next time tag, even
+    /// on an empty line (the end of a line, a break); the last one ends with the song.
+    public static func timedLines(fromSynced synced: String, duration: Double) -> [(text: String, time: LineTime)] {
+        // A line sung more than once has a tag for each time.
+        var marks: [(start: Double, text: String)] = []
+        for line in synced.split(separator: "\n", omittingEmptySubsequences: false).map(String.init) {
+            guard let tags = line.prefixMatch(of: /(\[\d+:\d+(?:[.:]\d+)?\])+\s*/) else { continue }
+            let text = LibraryRules.cleanText(String(line[tags.range.upperBound...]))
+            for tag in line[tags.range].matches(of: /\[(\d+):(\d+(?:[.:]\d+)?)\]/) {
+                guard let minutes = Double(tag.1), let seconds = Double(tag.2.replacing(":", with: ".")) else { continue }
+                marks.append((minutes * 60 + seconds, text))
+            }
+        }
+        marks.sort { $0.start < $1.start }
+        return marks.indices.filter { !marks[$0].text.isEmpty }.map { index in
+            let start = marks[index].start
+            let end = index + 1 < marks.count ? marks[index + 1].start : (duration > start ? duration : start + 10)
+            return (marks[index].text, LineTime(start: start, end: max(end, start)))
+        }
+    }
+
+    /// The times of the sung lines of a text, when they are the synced lines, in the same order.
+    static func times(of text: String, timed: [(text: String, time: LineTime)]) -> [LineTime]? {
+        let sung = text.split(separator: "\n").map(String.init).filter { !$0.trimmingCharacters(in: .whitespaces).isEmpty }
+        guard sung.count == timed.count, zip(sung, timed).allSatisfy({ sameWords($0, $1.text) }) else { return nil }
+        return timed.map(\.time)
+    }
+
+    /// The same letters and digits, whatever the case, spaces and punctuation.
+    static func sameWords(_ left: String, _ right: String) -> Bool {
+        func letters(_ value: String) -> String { String(value.lowercased().filter { $0.isLetter || $0.isNumber }) }
+        return letters(left) == letters(right)
     }
 
     /// "[00:12.34] Words" lines → "Words" lines.
@@ -308,12 +368,15 @@ public struct LyricsJob: Codable, Sendable, Equatable {
     public var vocals: String
     /// Lyrics to align on the vocals, one line per line. Nil: transcribe them.
     public var text: String?
+    /// When each line of `text` is sung, when LRCLIB knows: each line is aligned in its own time.
+    public var lineTimes: [LineTime]?
     public var modelDir: String
     public var output: String
 
-    public init(vocals: URL, text: String?, modelDir: URL, output: URL) {
+    public init(vocals: URL, text: String?, lineTimes: [LineTime]? = nil, modelDir: URL, output: URL) {
         self.vocals = vocals.path
         self.text = text
+        self.lineTimes = lineTimes
         self.modelDir = modelDir.path
         self.output = output.path
     }
