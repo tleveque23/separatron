@@ -54,7 +54,7 @@ fi
 # Translations: Localization/Localizable.xcstrings -> <lang>.lproj/Localizable.strings.
 xcrun xcstringstool compile "$here/Localization/Localizable.xcstrings" --output-directory "$app/Contents/Resources" >/dev/null
 # The separation worker, run by the app with its own Python runtime.
-cp "$here/Worker/separatron_worker.py" "$here/Worker/separatron_chords.py" "$here/Worker/separatron_lyrics.py" "$here/Worker/separatron_download.py" "$app/Contents/Resources/"
+cp "$here/Worker/separatron_worker.py" "$here/Worker/separatron_chords.py" "$here/Worker/separatron_lyrics.py" "$here/Worker/separatron_download.py" "$here/Worker/separatron_beats.py" "$app/Contents/Resources/"
 # A stand-in for Xcode's install_name_tool, which uv calls: no command line tools needed.
 mkdir -p "$app/Contents/Resources/bin"
 cp "$here/Worker/install_name_tool" "$app/Contents/Resources/bin/"

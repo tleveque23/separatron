@@ -24,7 +24,7 @@ final class SeparationQueue {
     private var task: Task<Void, Never>?
     /// What is found in a separated song after the separation.
     enum Analysis: Sendable, Equatable {
-        case chords, lyrics
+        case tempo, chords, lyrics
     }
 
     private struct AnalysisJob: Equatable {
@@ -39,6 +39,9 @@ final class SeparationQueue {
     /// Why finding the chords or the lyrics failed, per song, until it is tried again.
     private(set) var chordErrors: [PersistentIdentifier: String] = [:]
     private(set) var lyricsErrors: [PersistentIdentifier: String] = [:]
+    private(set) var tempoErrors: [PersistentIdentifier: String] = [:]
+    /// Goes up each time a song's beats are written, so the views read them again.
+    private(set) var tempoVersion = 0
     /// Go up each time a chords or lyrics file is written, so the views read it again.
     private(set) var chordsVersion = 0
     private(set) var lyricsVersion = 0
@@ -64,6 +67,9 @@ final class SeparationQueue {
 
     /// True while the chords of the song are waiting or being found.
     func isFindingChords(_ song: Song) -> Bool { isAnalyzing(song, .chords) }
+
+    /// True while the tempo of the song is waiting or being found.
+    func isFindingTempo(_ song: Song) -> Bool { isAnalyzing(song, .tempo) }
 
     /// True while the lyrics of the song are waiting or being found.
     func isFindingLyrics(_ song: Song) -> Bool { isAnalyzing(song, .lyrics) }
@@ -154,6 +160,14 @@ final class SeparationQueue {
         guard song.state == .separated, !isBusy(with: song), !isFindingChords(song) else { return }
         chordErrors[song.id] = nil
         analysisWaiting.append(AnalysisJob(kind: .chords, id: song.id))
+        startNext()
+    }
+
+    /// Finds the tempo and the beats of a separated song (again), after the separations waiting.
+    func findTempo(_ song: Song) {
+        guard song.state == .separated, !isBusy(with: song), !isFindingTempo(song) else { return }
+        tempoErrors[song.id] = nil
+        analysisWaiting.append(AnalysisJob(kind: .tempo, id: song.id))
         startNext()
     }
 
@@ -257,6 +271,11 @@ final class SeparationQueue {
             lyricsErrors[song.id] = nil
             chordsVersion += 1
             lyricsVersion += 1
+            // The tempo first: it takes seconds, and the metronome needs it.
+            tempoErrors[song.id] = nil
+            if !FileManager.default.fileExists(atPath: song.folder.beats.path) {
+                analysisWaiting.append(AnalysisJob(kind: .tempo, id: song.id))
+            }
             if findsChordsAfterSeparating() { analysisWaiting.append(AnalysisJob(kind: .chords, id: song.id)) }
         } catch is CancellationError {
             guard isAlive(song) else { return }
@@ -280,6 +299,7 @@ final class SeparationQueue {
         analysisProgress = nil
         analysisTask = Task {
             switch job.kind {
+            case .tempo: await findTempoNow(song)
             case .chords: await findChordsNow(song)
             case .lyrics: await findLyricsNow(song)
             }
@@ -288,6 +308,32 @@ final class SeparationQueue {
             analysisTask = nil
             startNext()
         }
+    }
+
+    /// Finds every beat of the song in its own file (Beat This!, on the CPU).
+    private func findTempoNow(_ song: Song) async {
+        let id = song.id
+        do {
+            if engine.status != .ready { try await engine.ensureReady() }
+            let folder = song.folder
+            var message: String?
+            let job = TempoJob(input: folder.original(extension: song.sourceExtension), modelDir: EngineRuntime.models, output: folder.beats)
+            let result = try await engine.runTempo(job) { event in
+                switch event {
+                case .failed(let text): message = text
+                case .progress(let fraction): analysisProgress = fraction
+                default: break
+                }
+            }
+            try Task.checkCancellation()
+            guard result.status == 0, message == nil, FileManager.default.fileExists(atPath: folder.beats.path) else {
+                throw Failure.worker(message ?? WorkerFailure.readable(result.errorTail))
+            }
+        } catch is CancellationError {
+        } catch {
+            tempoErrors[id] = error.localizedDescription
+        }
+        tempoVersion += 1
     }
 
     /// Mixes every track but vocals and drums and finds its chords (lv-chordia, on the CPU).

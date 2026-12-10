@@ -524,7 +524,8 @@ struct SongDetail: View {
                 // The player stays at the top, over the tracks and over the lyrics (which have no zoom).
                 if song.state != .queued && song.state != .separating {
                     VStack(spacing: 0) {
-                        TransportBar(fallbackDuration: song.duration, zooms: !(song.state == .separated && model.detailMode == .lyrics))
+                        TransportBar(fallbackDuration: song.duration, zooms: !(song.state == .separated && model.detailMode == .lyrics),
+                                     song: song.state == .separated ? song : nil)
                         Divider()
                     }
                 }
@@ -571,9 +572,13 @@ struct SongDetail: View {
             // Reload the player when the song, its state, or its tracks change.
             .onChange(of: PlayerKey(song: song), initial: true) { old, new in
                 model.player.load(song)
+                model.refreshBeats()
                 if old.id != new.id || old.stems != new.stems { model.timeline.showAll() }
                 if old.id != new.id { model.selectedStem = nil }
             }
+            // The beats found, or a tempo set from the menu.
+            .onChange(of: model.separation.tempoVersion) { model.refreshBeats() }
+            .onChange(of: song.bpm) { model.refreshBeats() }
         } else {
             ContentUnavailableView("No Song Chosen", systemImage: "music.note",
                                    description: Text("Choose a song in the list to see and mix its tracks."))
@@ -799,6 +804,8 @@ struct StemList: View {
                             isSelected: stem.kind != nil && stem.kind == model.selectedStem)
                 }
             }
+            MetronomeRow(song: song)
+                .listRowSeparator(.hidden)
         }
         .listStyle(.inset)
         .modifier(HorizontalPan { delta in
@@ -976,9 +983,10 @@ struct DrumGroupRow: View {
                 ZStack {
                     ForEach(parts.filter { !$0.isMuted }) { stem in
                         if let kind = stem.kind {
-                            WaveformLane(audio: song.folder.stem(kind), cache: song.folder.peaks(kind), color: kind.color, title: stem.title)
+                            WaveformLane(audio: song.folder.stem(kind), cache: song.folder.peaks(kind), color: kind.color, title: stem.title, showsLoop: false)
                         }
                     }
+                    LoopShade()
                 }
                 .frame(minWidth: 80, maxWidth: .infinity, minHeight: 48, maxHeight: 48)
                 .accessibilityHidden(true)

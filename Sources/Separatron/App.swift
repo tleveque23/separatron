@@ -133,6 +133,23 @@ struct SeparatronApp: App {
                 Divider()
                 Toggle("Loop", isOn: Binding(get: { model.player.isLooping }, set: { model.player.isLooping = $0 }))
                     .keyboardShortcut("l")
+                Button("Set Loop Start") {
+                    // I in a text field types an I.
+                    if !TextInput.type("i") { model.setLoopEdge(start: true) }
+                }
+                .keyboardShortcut("i", modifiers: [])
+                .disabled(!model.player.hasTracks)
+                Button("Set Loop End") {
+                    if !TextInput.type("o") { model.setLoopEdge(start: false) }
+                }
+                .keyboardShortcut("o", modifiers: [])
+                .disabled(!model.player.hasTracks)
+                Button("Clear Loop") { model.clearLoop() }
+                    .keyboardShortcut("l", modifiers: [.command, .shift])
+                    .disabled(model.player.loopRegion == nil)
+                Divider()
+                Toggle("Metronome", isOn: Binding(get: { model.player.metronomeOn }, set: { model.player.metronomeOn = $0 }))
+                    .keyboardShortcut("b")
             }
             CommandMenu("Track") {
                 Button("Previous Track") { model.moveStemSelection(by: -1) }
@@ -207,6 +224,14 @@ struct SeparatronApp: App {
                 }
                 .keyboardShortcut("l", modifiers: [.command, .option])
                 .disabled(model.isEditingLyrics || !(model.selectedSong.map { $0.state == .separated && !model.separation.isFindingLyrics($0) && !model.separation.isBusy(with: $0) } ?? false))
+                Button("Find Tempo Again") {
+                    if let song = model.selectedSong { model.separation.findTempo(song) }
+                }
+                .keyboardShortcut("b", modifiers: [.command, .option])
+                .disabled(model.isEditingLyrics || !model.canFindTempo(model.selectedSong))
+                Button("Set Tempo…") { model.showingTempo = true }
+                    .keyboardShortcut("b", modifiers: [.command, .shift])
+                    .disabled(model.selectedSong?.state != .separated)
                 Divider()
                 Menu("Capo") {
                     // The menu bar has no window environment: the picker gets the model here.

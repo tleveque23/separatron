@@ -96,6 +96,8 @@ public struct SongFolder: Sendable, Equatable {
     public var chords: URL { url.appending(path: "chords.json") }
     /// The lyrics, timed word by word, as LyricsFile JSON.
     public var lyrics: URL { url.appending(path: "lyrics.json") }
+    /// The beats found in the song, as a BeatsFile.
+    public var beats: URL { url.appending(path: "beats.json") }
     /// The chords and lyrics as found, kept at the first edit for Revert to Original.
     public var chordsOriginal: URL { url.appending(path: "chords.original.json") }
     public var lyricsOriginal: URL { url.appending(path: "lyrics.original.json") }

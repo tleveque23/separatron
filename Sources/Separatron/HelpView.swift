@@ -84,6 +84,12 @@ Separatron splits a song into its instruments, finds its chords and its lyrics, 
 - Click or drag on a waveform to move the playhead. Zoom in and out to see a part of the song closely.
 - The **Playback** and **Track** menus do all of this from the keyboard.
 
+## Tempo, loop, and metronome
+
+- After a separation, Separatron finds the beats of the song and its tempo, shown in BPM in the bar at the top. Click it to set another tempo: type it, halve or double it, or click **Tap** on the beats. **Use** goes back to the tempo found. **Song > Find Tempo Again** finds it again.
+- Drag on the time ruler over the tracks to choose a part to loop: it starts and ends on the beats (hold ⌥ to leave them). Drag its edges to move them; **Loop** plays it over and over. **I** and **O** set its start and end at the playhead; **Playback > Clear Loop** loops the whole song again.
+- The **Metronome** track under the others clicks on the beats: its switch, its volume, and its sound (click, wood block, or beep), the first beat of each bar higher. With the tempo found, it follows the band; with a tempo set, it keeps that tempo from the first beat. It keeps time at any speed.
+
 ## Chords
 
 - After a separation, Separatron finds the chords in the tracks without vocals and drums. **Chords** in the toolbar shows them under the tracks; click a chord to go there.
@@ -146,6 +152,12 @@ Separatron sépare un morceau en ses instruments, trouve ses accords et ses paro
 - Chaque piste a son interrupteur (active ou non), **S** (solo : seulement cette piste), son volume et son panoramique. Les parties de la batterie sont regroupées sous Batterie et peuvent être affichées une à une.
 - Cliquez ou glissez sur une forme d’onde pour déplacer la tête de lecture. Zoomez pour voir une partie du morceau de près.
 - Les menus **Lecture** et **Piste** font tout cela au clavier.
+
+## Tempo, boucle et métronome
+
+- Après une séparation, Separatron trouve les temps du morceau et son tempo, affiché en BPM dans la barre du haut. Cliquez dessus pour choisir un autre tempo : tapez-le, divisez-le ou doublez-le, ou cliquez sur **Taper** au rythme des temps. **Utiliser** revient au tempo trouvé. **Morceau > Trouver le tempo de nouveau** relance la recherche.
+- Glissez sur la règle du temps au-dessus des pistes pour choisir une partie à faire jouer en boucle : elle commence et finit sur les temps (maintenez ⌥ pour s’en détacher). Glissez ses bords pour les déplacer ; **Boucle** la fait jouer encore et encore. **I** et **O** placent son début et sa fin à la tête de lecture ; **Lecture > Effacer la boucle** fait de nouveau boucler tout le morceau.
+- La piste **Métronome**, sous les autres, bat les temps : son interrupteur, son volume et son son (clic, bloc de bois ou bip), le premier temps de chaque mesure plus aigu. Avec le tempo trouvé, il suit les musiciens ; avec un tempo choisi, il garde ce tempo à partir du premier temps. Il reste en mesure à toutes les vitesses.
 
 ## Accords
 
@@ -224,6 +236,8 @@ struct ShortcutsView: View {
             .init(action: "Cancel Separation", keys: "⌘."),
             .init(action: "Find Chords Again", keys: "⌥⌘K"),
             .init(action: "Find Lyrics Again", keys: "⌥⌘L"),
+            .init(action: "Find Tempo Again", keys: "⌥⌘B"),
+            .init(action: "Set Tempo…", keys: "⇧⌘B"),
             .init(action: "Raise Capo", keys: "⌥⌘↑"),
             .init(action: "Lower Capo", keys: "⌥⌘↓"),
             .init(action: "Edit Lyrics and Chords", keys: "⌥⌘E"),
@@ -244,6 +258,10 @@ struct ShortcutsView: View {
             .init(action: "Faster", keys: "⌘]"),
             .init(action: "Normal Speed", keys: "⌥⌘0"),
             .init(action: "Loop", keys: "⌘L"),
+            .init(action: "Set Loop Start", keys: "I"),
+            .init(action: "Set Loop End", keys: "O"),
+            .init(action: "Clear Loop", keys: "⇧⌘L"),
+            .init(action: "Metronome", keys: "⌘B"),
         ]),
         Group(menu: String(localized: "Track"), items: [
             .init(action: "Previous Track", keys: "⌥↑"),

@@ -8,6 +8,8 @@ struct TransportBar: View {
     @Environment(AppModel.self) private var model
     let fallbackDuration: Double
     var zooms = true
+    /// The song, for its tempo; nil hides it.
+    var song: Song?
 
     var body: some View {
         let player = model.player
@@ -28,7 +30,7 @@ struct TransportBar: View {
                     .toggleStyle(.button)
                     .labelStyle(.iconOnly)
                     .font(.title2)
-                    .help("Loop (⌘L)")
+                    .help(model.player.loopRegion == nil ? "Loop the song (⌘L). Drag on the time ruler to loop a part." : "Loop \(model.player.loopRegion?.label ?? "") (⌘L)")
                 PlaybackPosition(duration: duration)
                 Text(MixRules.timecode(duration))
                     .monospacedDigit()
@@ -40,6 +42,11 @@ struct TransportBar: View {
                 Divider()
                     .frame(height: Space.xxl)
                 SpeedControl()
+                if let song {
+                    Divider()
+                        .frame(height: Space.xxl)
+                    TempoButton(song: song)
+                }
                 if zooms {
                     Divider()
                         .frame(height: Space.xxl)

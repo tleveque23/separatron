@@ -50,6 +50,9 @@ targets:
       # The lyrics finder, run the same way.
       - path: Worker/separatron_lyrics.py
         buildPhase: resources
+      # The tempo finder (Beat This!), run the same way.
+      - path: Worker/separatron_beats.py
+        buildPhase: resources
       # The YouTube downloader (yt-dlp), run the same way.
       - path: Worker/separatron_download.py
         buildPhase: resources

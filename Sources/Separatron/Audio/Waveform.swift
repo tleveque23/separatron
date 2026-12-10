@@ -52,6 +52,8 @@ struct WaveformLane: View {
     let color: Color
     /// The track name VoiceOver reads.
     var title = ""
+    /// False when lanes are drawn over each other (a folded drum group): it shows the loop once.
+    var showsLoop = true
 
     var body: some View {
         let duration = model.player.duration
@@ -67,6 +69,7 @@ struct WaveformLane: View {
                         .controlSize(.small)
                         .frame(maxWidth: .infinity)
                 }
+                if showsLoop { LoopShade() }
                 PlayheadLine()
             }
             .modifier(ScrubsPlayhead())
@@ -181,9 +184,10 @@ struct TimeRuler: View {
             }
         }
         .frame(height: 20)
+        .overlay { LoopShade() }
         .overlay { PlayheadLine() }
-        .modifier(ScrubsPlayhead())
-        .help("Click or drag to move the playhead")
+        .modifier(ChoosesLoop())
+        .help("Click to move the playhead, drag to choose a part to loop (⌥ to leave the beats)")
         .accessibilityHidden(true)
     }
 }
