@@ -41,6 +41,9 @@ targets:
       - path: Sources/Separatron
       - path: Icon/AppIcon.icon
         buildPhase: resources
+      # FretBinder's icon, for About and What's New.
+      - path: Icon/FretBinder.png
+        buildPhase: resources
       # The separation worker, run by the app with its own Python runtime.
       - path: Worker/separatron_worker.py
         buildPhase: resources

@@ -3224,6 +3224,16 @@
         }
       }
     },
+    "See FretBinder in the App Store" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Voir FretBinder dans l’App Store"
+          }
+        }
+      }
+    },
     "Separate" : {
       "localizations" : {
         "fr" : {
@@ -4142,6 +4152,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pistes"
+          }
+        }
+      }
+    },
+    "Try **FretBinder**, another app by the same developer: the ideal companion for guitarists." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Essayez **FretBinder**, une autre app du même développeur : le compagnon idéal des guitaristes."
           }
         }
       }

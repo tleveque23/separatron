@@ -20,10 +20,13 @@ struct WhatsNewView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            HStack(spacing: Space.md) {
-                Text("Enjoying Separatron? Buy the developer a coffee.")
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                CoffeeButton()
+            VStack(alignment: .leading, spacing: Space.md) {
+                HStack(spacing: Space.md) {
+                    Text("Enjoying Separatron? Buy the developer a coffee.")
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    CoffeeButton()
+                }
+                FretBinderLink()
             }
             .padding(.horizontal, Space.section)
             .padding(.vertical, Space.md)
@@ -64,9 +67,12 @@ struct AboutView: View {
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.top, Space.md)
             CoffeeButton()
+            Divider()
+                .padding(.vertical, Space.md)
+            FretBinderLink()
         }
         .padding(Space.section)
-        .frame(width: 380)
+        .frame(width: 400)
         .noInitialFocus()
         .fitsContent()
     }
@@ -97,6 +103,29 @@ struct CoffeeButton: View {
         .focusable(false)
         .help(Self.page.absoluteString)
         .pointerStyle(.link)
+    }
+}
+
+/// FretBinder, the same developer's app for guitarists: its icon, one sentence, and its App Store page.
+struct FretBinderLink: View {
+    static let page = URL(string: "https://apps.apple.com/app/fretbinder/id6800051428")!
+
+    var body: some View {
+        HStack(alignment: .top, spacing: Space.md) {
+            if let icon = Bundle.main.image(forResource: "FretBinder") {
+                Image(nsImage: icon)
+                    .resizable()
+                    .frame(width: 48, height: 48)
+                    .accessibilityHidden(true)
+            }
+            VStack(alignment: .leading, spacing: Space.xs) {
+                Text("Try **FretBinder**, another app by the same developer: the ideal companion for guitarists.")
+                    .fixedSize(horizontal: false, vertical: true)
+                Link("See FretBinder in the App Store", destination: Self.page)
+                    .focusable(false)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
     }
 }
 
