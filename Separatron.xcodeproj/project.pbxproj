@@ -30,6 +30,7 @@
 		489F7449CA9961A429597364 /* AnalysisProgress.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9E11C80538CE51220B4222AB /* AnalysisProgress.swift */; };
 		4A377E29E2F57CD33BC75EBB /* SeparatronKit.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = DBE3A58ED33F692BE1D4AC87 /* SeparatronKit.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 		4B47E57D1B2B4601AE5F9B51 /* LyricsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5300A4566D41C0D216711EDA /* LyricsTests.swift */; };
+		4C00AF98697FD40541928B4B /* FretBinder.png in Resources */ = {isa = PBXBuildFile; fileRef = 8E720F72AD01C708547C4D91 /* FretBinder.png */; };
 		4DD211852BC65F25DCE2A192 /* MiniPlayer.swift in Sources */ = {isa = PBXBuildFile; fileRef = F2F1EADBD2AFFE89A81419B9 /* MiniPlayer.swift */; };
 		5B1625BA43FA3577CE139075 /* EngineRuntime.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0EC104E28BA33F9AFA4429CC /* EngineRuntime.swift */; };
 		5BA0E88A135CD2153EAFFA47 /* separatron_worker.py in Resources */ = {isa = PBXBuildFile; fileRef = 90EEF36DE13B4C83A47FA5BF /* separatron_worker.py */; };
@@ -168,6 +169,7 @@
 		88334FFA045961CF1ADDFDD4 /* SeparationQueue.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SeparationQueue.swift; sourceTree = "<group>"; };
 		88E54EC99BC32C022B49B1E3 /* Snapshot.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Snapshot.swift; sourceTree = "<group>"; };
 		8972134BEF70569D92C1DBB9 /* Export.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Export.swift; sourceTree = "<group>"; };
+		8E720F72AD01C708547C4D91 /* FretBinder.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = FretBinder.png; sourceTree = "<group>"; };
 		90EEF36DE13B4C83A47FA5BF /* separatron_worker.py */ = {isa = PBXFileReference; lastKnownFileType = text.script.python; path = separatron_worker.py; sourceTree = "<group>"; };
 		913702DF2180637CB6567B32 /* PanSlider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PanSlider.swift; sourceTree = "<group>"; };
 		93FB9A4D820FF6994890728C /* AddSongsSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AddSongsSheet.swift; sourceTree = "<group>"; };
@@ -380,6 +382,7 @@
 			isa = PBXGroup;
 			children = (
 				55C043345F59E9AEEB675379 /* AppIcon.icon */,
+				8E720F72AD01C708547C4D91 /* FretBinder.png */,
 			);
 			path = Icon;
 			sourceTree = "<group>";
@@ -525,6 +528,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				E713699F21CE9EA8A81C636E /* AppIcon.icon in Resources */,
+				4C00AF98697FD40541928B4B /* FretBinder.png in Resources */,
 				B0E7B96C2D69DAB913D115BE /* Localizable.xcstrings in Resources */,
 				7B1594F7C494CD185DA2696E /* separatron_beats.py in Resources */,
 				39CE51C0D6FF1E06A01C970B /* separatron_chords.py in Resources */,
