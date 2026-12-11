@@ -96,6 +96,9 @@ enum Palette {
     static var accent: Color { ThemeStore.shared.theme.accent }
     static var accentText: Color { ThemeStore.shared.theme.accentText }
     static var onAccent: Color { ThemeStore.shared.theme.onAccent }
+    /// Buy Me a Coffee's own yellow and ink, the same in light and dark mode.
+    static let coffee = Color(hex: 0xFFDD00)
+    static let coffeeInk = Color(hex: 0x0D0C22)
 }
 
 extension View {

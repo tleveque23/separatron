@@ -219,6 +219,16 @@
         }
       }
     },
+    "About Separatron" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "À propos de Separatron"
+          }
+        }
+      }
+    },
     "Accent color" : {
       "localizations" : {
         "fr" : {
@@ -561,6 +571,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Marge du bas"
+          }
+        }
+      }
+    },
+    "Buy Me a Coffee" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Buy Me a Coffee"
           }
         }
       }
@@ -1313,6 +1333,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Moteur"
+          }
+        }
+      }
+    },
+    "Enjoying Separatron? Buy the developer a coffee." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vous aimez Separatron ? Offrez un café au développeur."
           }
         }
       }
@@ -3234,6 +3264,16 @@
         }
       }
     },
+    "Separates a song into its tracks, and finds its chords, lyrics, and tempo, so you can play along." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sépare un morceau en pistes et trouve ses accords, ses paroles et son tempo, pour jouer avec."
+          }
+        }
+      }
+    },
     "Separating" : {
       "localizations" : {
         "fr" : {
@@ -4312,6 +4352,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Utiliser"
+          }
+        }
+      }
+    },
+    "Version %@" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Version %@"
           }
         }
       }

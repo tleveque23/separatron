@@ -320,6 +320,12 @@ struct SeparatronApp: App {
         }
         .defaultSize(width: 560, height: 560)
         .windowResizability(.contentMinSize)
+
+        Window("About Separatron", id: "about") {
+            AboutView()
+                .themed()
+        }
+        .windowResizability(.contentSize)
     }
 }
 
