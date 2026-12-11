@@ -24,6 +24,8 @@ final class Song {
     var processingSeconds: Double?
     /// The fret the capo is on, 0 without one: the chords are shown as the shapes played with it.
     var capo: Int = 0
+    /// The tempo the person set, in beats per minute; nil: the tempo found (beats.json).
+    var bpm: Double?
     @Relationship(deleteRule: .cascade, inverse: \Stem.song) var stems: [Stem] = []
     /// The person's playlists this song is in.
     var playlists: [Playlist] = []
@@ -52,6 +54,11 @@ final class Song {
     /// The chords as they are shown: with the capo, the shapes played.
     func shownChords() -> [ChordSpan]? {
         chords().map { ChordRules.shapes($0, capo: capo) }
+    }
+
+    /// The beats found in the song, nil until they are.
+    func beatsFound() -> BeatsFile? {
+        TempoRules.load(from: folder.beats)
     }
 
     /// Tracks in mixer order.
@@ -443,6 +450,8 @@ final class AppModel {
 
     /// Where the time ruler is on screen, so the chord lane lines up with the waveforms.
     var rulerFrame: CGRect = .zero
+    /// Where the last lane (the metronome's) ends on screen: the playhead line stops there.
+    var lanesBottom: CGFloat = .infinity
 
     /// Finds the chords of a separated song shown with the option on, once.
     func findChordsIfNeeded(_ song: Song) {
@@ -474,6 +483,72 @@ final class AppModel {
     func canMoveCapo(by frets: Int) -> Bool {
         guard let song = selectedSong, canSetCapo(song) else { return false }
         return ChordRules.capoFrets.contains(song.capo + frets)
+    }
+
+    // MARK: Tempo, loop, and metronome
+
+    /// The beats found in the song shown, read again when its tempo is found.
+    private(set) var beatsFound: BeatsFile?
+    /// The song the beats are of, so another song reads its own.
+    @ObservationIgnored private var beatsSong: PersistentIdentifier?
+    /// The tempo popover in the transport bar (Song > Set Tempo…).
+    var showingTempo = false
+
+    /// The tempo found in the song shown, nil until it is found.
+    var foundTempo: Double? { beatsFound.flatMap { TempoRules.bpm(of: $0.beats) } }
+
+    /// The song's tempo: the one set, else the one found.
+    func tempo(of song: Song?) -> Double? {
+        guard let song else { return nil }
+        return song.bpm ?? (song.id == beatsSong ? foundTempo : song.beatsFound().flatMap { TempoRules.bpm(of: $0.beats) })
+    }
+
+    /// Reads the beats of the song shown, and gives the metronome its beats. Called when the
+    /// song loads, when its tempo is found, and when the tempo is set.
+    func refreshBeats() {
+        let song = selectedSong
+        beatsSong = song?.id
+        let found = song?.beatsFound()
+        if found != beatsFound { beatsFound = found }
+        let grid = song.map { TempoRules.grid(found, bpm: $0.bpm, duration: max(player.duration, $0.duration)) } ?? []
+        if grid != player.metronomeBeats { player.metronomeBeats = grid }
+    }
+
+    /// Sets the song's tempo (nil goes back to the one found).
+    func setTempo(_ bpm: Double?, of song: Song? = nil) {
+        guard let song = song ?? selectedSong else { return }
+        let value = bpm.map(TempoRules.clamp)
+        // The tempo found, set again, is not a change: the clicks keep following the band.
+        song.bpm = value == foundTempo && song.id == beatsSong ? nil : value
+        try? context.save()
+        refreshBeats()
+    }
+
+    /// Song > Find Tempo: a song with tracks, not already being looked at.
+    func canFindTempo(_ song: Song?) -> Bool {
+        guard let song else { return false }
+        return song.state == .separated && !separation.isBusy(with: song) && !separation.isFindingTempo(song)
+    }
+
+    /// Sets where the loop starts (I) or ends (O) at the playhead, keeping the other end.
+    func setLoopEdge(start: Bool) {
+        let duration = player.duration
+        guard player.hasTracks, duration > 0 else { return }
+        let here = player.position
+        let current = player.loopRegion ?? LoopRegion(from: 0, to: duration, duration: duration)
+        let other = start ? (current?.end ?? duration) : (current?.start ?? 0)
+        // An edge past the other one: the loop starts or ends here, to the end or from the start.
+        let region = start
+            ? LoopRegion(from: here, to: here < other ? other : duration, duration: duration)
+            : LoopRegion(from: here > other ? other : 0, to: here, duration: duration)
+        guard let region else { return }
+        player.loopRegion = region
+        player.isLooping = true
+    }
+
+    /// Playback > Clear Loop: the whole song loops again.
+    func clearLoop() {
+        player.loopRegion = nil
     }
 
     /// The preset chosen in Settings.
@@ -915,6 +990,20 @@ extension AppModel {
     /// The version of this build, as people see it.
     static var installedVersion: String {
         Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "0"
+    }
+
+    /// The version whose What's New was last seen.
+    private static let whatsNewKey = "whatsNew.lastSeen"
+
+    /// At launch: true at the first launch of a newer version (Help > What's New opens), and remembers
+    /// this one. Never in a test, snapshot, or self-test run (APP_STORE).
+    func takeWhatsNewAtLaunch() -> Bool {
+        guard !Store.isOverridden else { return false }
+        let installed = Self.installedVersion
+        let lastSeen = UserDefaults.standard.string(forKey: Self.whatsNewKey)
+        let hasSongs = ((try? context.fetchCount(FetchDescriptor<Song>())) ?? 0) > 0
+        UserDefaults.standard.set(installed, forKey: Self.whatsNewKey)
+        return WhatsNewRules.showsAtLaunch(lastSeen: lastSeen, installed: installed, hasSongs: hasSongs)
     }
 
     /// At launch, the latest release on GitHub. Nothing shows offline, or in a test, snapshot,

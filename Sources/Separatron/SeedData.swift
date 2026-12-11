@@ -132,6 +132,12 @@ enum SeedData {
                 }
                 writeSampleChords(seconds: sample.seconds, to: song.folder.chords)
                 writeSampleLyrics(seconds: sample.seconds, to: song.folder.lyrics)
+                // The kick plays every half second: 120 BPM, a bar every 2 s. The second song has
+                // no beats yet, to show Find Tempo.
+                if index == 0 {
+                    let beats = stride(from: 0.0, to: sample.seconds, by: 0.5).map { $0 }
+                    try? TempoRules.save(BeatsFile(beats: beats, downbeats: beats.filter { $0.truncatingRemainder(dividingBy: 2) == 0 }), to: song.folder.beats)
+                }
             }
         }
         try? context.save()
@@ -162,11 +168,20 @@ enum SeedData {
             model.selectedStem = song.orderedStems.dropFirst(2).first?.kind
             // APP_SEED_CAPO=<fret> puts a capo on that song.
             if let fret = ProcessInfo.processInfo.environment["APP_SEED_CAPO"].flatMap(Int.init) { model.setCapo(fret, of: song) }
+            // APP_SEED_METRONOME=on turns the metronome on (APP_STORE runs don't keep it).
+            if ProcessInfo.processInfo.environment["APP_SEED_METRONOME"] == "on" { model.player.metronomeOn = true }
             // APP_SEED_POSITION=<seconds> moves the playhead once the song is loaded.
-            if let seconds = ProcessInfo.processInfo.environment["APP_SEED_POSITION"].flatMap(Double.init) {
+            // APP_SEED_LOOP=<start>-<end> loops that part of it.
+            let position = ProcessInfo.processInfo.environment["APP_SEED_POSITION"].flatMap(Double.init)
+            let loop = ProcessInfo.processInfo.environment["APP_SEED_LOOP"]?.split(separator: "-").compactMap { Double($0) }
+            if position != nil || loop?.count == 2 {
                 Task {
                     try? await Task.sleep(for: .seconds(1))
-                    model.player.seek(to: seconds)
+                    if let loop, loop.count == 2 {
+                        model.player.loopRegion = LoopRegion(from: loop[0], to: loop[1], duration: model.player.duration)
+                        model.player.isLooping = true
+                    }
+                    if let position { model.player.seek(to: position) }
                 }
             }
         }

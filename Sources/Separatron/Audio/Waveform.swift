@@ -67,7 +67,6 @@ struct WaveformLane: View {
                         .controlSize(.small)
                         .frame(maxWidth: .infinity)
                 }
-                PlayheadLine()
             }
             .modifier(ScrubsPlayhead())
             .onAppear { model.laneWidth = geometry.size.width }
@@ -180,10 +179,11 @@ struct TimeRuler: View {
                 time += step
             }
         }
-        .frame(height: 20)
-        .overlay { PlayheadLine() }
-        .modifier(ScrubsPlayhead())
-        .help("Click or drag to move the playhead")
+        .frame(height: 28)
+        .background { LoopBand() }
+        .overlay { PlayheadHandle() }
+        .modifier(ChoosesLoop())
+        .help("Click to move the playhead, drag to choose a part to loop (⌥ to leave the beats)")
         .accessibilityHidden(true)
     }
 }

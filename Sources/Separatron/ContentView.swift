@@ -96,6 +96,15 @@ struct ContentView: View {
         .modifier(UpdateAlert())
         .onChange(of: undoManager, initial: true) { _, manager in model.undoManager = manager }
         .task { await model.checkForUpdate() }
+        .task { if model.takeWhatsNewAtLaunch() { openWindow(id: "whatsnew") } }
+        // ⌥⇧⌘N opens What's New too, without a menu item showing it (to try the window).
+        .background {
+            Button("What’s New") { openWindow(id: "whatsnew") }
+                .keyboardShortcut("n", modifiers: [.command, .option, .shift])
+                .opacity(0)
+                .frame(width: 0, height: 0)
+                .accessibilityHidden(true)
+        }
         .task {
             SeedData.insertIfRequested(into: model)
             SelfTest.runIfRequested(model: model)
@@ -524,7 +533,8 @@ struct SongDetail: View {
                 // The player stays at the top, over the tracks and over the lyrics (which have no zoom).
                 if song.state != .queued && song.state != .separating {
                     VStack(spacing: 0) {
-                        TransportBar(fallbackDuration: song.duration, zooms: !(song.state == .separated && model.detailMode == .lyrics))
+                        TransportBar(fallbackDuration: song.duration, zooms: !(song.state == .separated && model.detailMode == .lyrics),
+                                     song: song.state == .separated ? song : nil)
                         Divider()
                     }
                 }
@@ -571,9 +581,13 @@ struct SongDetail: View {
             // Reload the player when the song, its state, or its tracks change.
             .onChange(of: PlayerKey(song: song), initial: true) { old, new in
                 model.player.load(song)
+                model.refreshBeats()
                 if old.id != new.id || old.stems != new.stems { model.timeline.showAll() }
                 if old.id != new.id { model.selectedStem = nil }
             }
+            // The beats found, or a tempo set from the menu.
+            .onChange(of: model.separation.tempoVersion) { model.refreshBeats() }
+            .onChange(of: song.bpm) { model.refreshBeats() }
         } else {
             ContentUnavailableView("No Song Chosen", systemImage: "music.note",
                                    description: Text("Choose a song in the list to see and mix its tracks."))
@@ -799,8 +813,12 @@ struct StemList: View {
                             isSelected: stem.kind != nil && stem.kind == model.selectedStem)
                 }
             }
+            MetronomeRow(song: song)
+                .listRowSeparator(.hidden)
         }
         .listStyle(.inset)
+        // The loop and the playhead over the ruler and every lane, in one line down to the bottom.
+        .overlay { TimelineOverlay() }
         .modifier(HorizontalPan { delta in
             let duration = model.player.duration
             let seconds = -Double(delta / max(model.laneWidth, 1)) * model.timeline.length(duration: duration)

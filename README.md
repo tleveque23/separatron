@@ -23,6 +23,7 @@ The app is in English and French. It follows the system language, and you can ch
 - **Separation** with three presets, chosen at import, one song at a time, with progress for each step and cancel. Separate a song again with another preset from the toolbar.
 - **Multitrack player**, in sync, with the play bar above the tracks (Space plays and pauses; click or drag in the time ruler or a waveform to move the playhead): volume, pan, an on/off switch (M) and a solo button (S) for each track, all tracks on or off in one click, a master volume under the speaker button, loop, seeking, and playback speed from 50 % to 150 % with the same pitch. Double-click the pan slider to center it. The drum parts (kick, snare…) fold under one Drums row with its own switch.
 - **Chords** under the tracks, as the song plays (View > Show Chords, or Settings > General): a lane of chords that scrolls with the playhead, the one playing lit, and a click on a chord jumps to it. Every box shows its whole name: a short chord with a long name, like Cmaj7, gets a wider box. They are found on your Mac by [lv-chordia](https://github.com/openmirlab/lv-chordia) in the tracks without vocals and drums, after each separation (a few seconds a song).
+- **Tempo, loop, and metronome**: the song's tempo in BPM in the player bar, found on your Mac by [Beat This!](https://github.com/CPJKU/beat_this) after each separation; click it to set another one (typed, halved, doubled, or tapped). Drag on the time ruler to loop a part, on the beats; I and O set its ends. A Metronome track under the others clicks on the beats, with its volume and its sound, in time at any speed.
 - **Lyrics with chords**, in a mode of their own (see below), with a **capo** for each song: the chords then show the shapes to play.
 - **Waveforms** for each track, with zoom (pinch or ⌘+/⌘-) and scrolling.
 - **Export** the tracks one by one, or the mix as you hear it, as 24-bit WAV, FLAC, or AAC.
@@ -91,7 +92,7 @@ Nothing else to install: the app brings [uv](https://github.com/astral-sh/uv), w
 2. Open it and drag Separatron to Applications.
 3. Open Separatron. The app is signed with a Developer ID and notarized by Apple, so it opens like any other app.
 
-On the first separation, the app installs its engine (Python 3.12, PyTorch, [audio-separator](https://github.com/nomadkaraoke/python-audio-separator), lv-chordia, stable-ts, and FFmpeg, about 1 GB, with `uv`), then downloads the models the preset needs. It can take a few minutes. You can also install it ahead of time in Settings > Engine.
+On the first separation, the app installs its engine (Python 3.12, PyTorch, [audio-separator](https://github.com/nomadkaraoke/python-audio-separator), lv-chordia, Beat This!, stable-ts, and FFmpeg, about 1 GB, with `uv`), then downloads the models the preset needs. It can take a few minutes. You can also install it ahead of time in Settings > Engine.
 
 ## Build from source
 
@@ -211,7 +212,7 @@ Tests, the self-test, and screenshots never touch the real library.
 
 ## Model licenses
 
-Separatron builds on audio-separator, Demucs, lv-chordia, stable-ts, and OpenAI Whisper (MIT license). Lyrics from LRCLIB belong to their authors and are for personal use. Some community models, such as the RoFormer and DrumSep models from Ultimate Vocal Remover, have their own terms: check them before any use other than personal.
+Separatron builds on audio-separator, Demucs, lv-chordia, Beat This!, stable-ts, and OpenAI Whisper (MIT license). Lyrics from LRCLIB belong to their authors and are for personal use. Some community models, such as the RoFormer and DrumSep models from Ultimate Vocal Remover, have their own terms: check them before any use other than personal.
 
 Songs are downloaded with [yt-dlp](https://github.com/yt-dlp/yt-dlp) (Unlicense) and [Deno](https://deno.com) (MIT), installed in the engine from PyPI.
 
@@ -246,6 +247,7 @@ L'app est en anglais et en français. Elle suit la langue du système, et on peu
 - **Séparation** avec trois préréglages, choisis à l'importation, un morceau à la fois, avec la progression de chaque étape et un bouton pour annuler. On peut séparer de nouveau un morceau avec un autre préréglage depuis la barre d'outils.
 - **Lecteur multipiste** synchronisé, avec la barre de lecture au-dessus des pistes (Espace lance et met en pause ; un clic ou un glissement dans la règle du temps ou dans une forme d'onde déplace la tête de lecture). Pour chaque piste : volume, panoramique, interrupteur (M) et bouton solo (S). Aussi : toutes les pistes activées ou désactivées d'un clic, un volume général sous le bouton du haut-parleur, la lecture en boucle, la navigation dans le morceau, et une vitesse de 50 % à 150 % sans changer la hauteur. Un double-clic sur le panoramique le recentre. Les parties de batterie (grosse caisse, caisse claire…) se replient dans une rangée Batterie qui a son propre interrupteur.
 - **Accords** sous les pistes, pendant la lecture (Présentation > Afficher les accords, ou Réglages > Général) : une bande d'accords qui défile avec la tête de lecture, l'accord joué en surbrillance ; un clic sur un accord y amène la lecture. Chaque case montre le nom complet de l'accord : un accord court au nom long, comme Cmaj7, a une case plus large. Ils sont trouvés sur votre Mac par [lv-chordia](https://github.com/openmirlab/lv-chordia), dans les pistes sans voix ni batterie, après chaque séparation (quelques secondes par morceau).
+- **Tempo, boucle et métronome** : le tempo du morceau en BPM dans la barre du lecteur, trouvé sur votre Mac par [Beat This!](https://github.com/CPJKU/beat_this) après chaque séparation ; un clic permet d'en choisir un autre (tapé, divisé, doublé ou battu). Glissez sur la règle du temps pour boucler une partie, sur les temps ; I et O placent ses bords. Une piste Métronome sous les autres bat les temps, avec son volume et son son, en mesure à toutes les vitesses.
 - **Paroles avec les accords**, dans un mode à part (voir plus bas), avec un **capo** pour chaque morceau : les accords montrent alors les formes à jouer.
 - **Formes d'onde** pour chaque piste, avec zoom (pincement ou ⌘+/⌘-) et défilement.
 - **Exportation** des pistes une par une, ou du mélange tel qu'on l'entend, en WAV 24 bits, FLAC ou AAC.
@@ -314,7 +316,7 @@ Rien d'autre à installer : l'app contient [uv](https://github.com/astral-sh/uv)
 2. Ouvrez-le et glissez Separatron dans Applications.
 3. Ouvrez Separatron. L'app est signée avec un Developer ID et notarisée par Apple : elle s'ouvre comme n'importe quelle autre app.
 
-À la première séparation, l'app installe son moteur (Python 3.12, PyTorch, [audio-separator](https://github.com/nomadkaraoke/python-audio-separator), lv-chordia, stable-ts et FFmpeg, environ 1 Go, avec `uv`), puis télécharge les modèles dont le préréglage a besoin. Ça peut prendre quelques minutes. On peut aussi l'installer à l'avance dans Réglages > Moteur.
+À la première séparation, l'app installe son moteur (Python 3.12, PyTorch, [audio-separator](https://github.com/nomadkaraoke/python-audio-separator), lv-chordia, Beat This!, stable-ts et FFmpeg, environ 1 Go, avec `uv`), puis télécharge les modèles dont le préréglage a besoin. Ça peut prendre quelques minutes. On peut aussi l'installer à l'avance dans Réglages > Moteur.
 
 ## Compiler à partir des sources
 
@@ -434,7 +436,7 @@ Les tests, l'auto-test et les captures ne touchent jamais la vraie bibliothèque
 
 ## Licences des modèles
 
-Separatron s'appuie sur audio-separator, Demucs, lv-chordia, stable-ts et OpenAI Whisper (licence MIT). Les paroles de LRCLIB appartiennent à leurs auteurs et sont pour un usage personnel. Certains modèles de la communauté, comme les modèles RoFormer et DrumSep d'Ultimate Vocal Remover, ont leurs propres conditions : vérifiez-les avant tout usage autre que personnel.
+Separatron s'appuie sur audio-separator, Demucs, lv-chordia, Beat This!, stable-ts et OpenAI Whisper (licence MIT). Les paroles de LRCLIB appartiennent à leurs auteurs et sont pour un usage personnel. Certains modèles de la communauté, comme les modèles RoFormer et DrumSep d'Ultimate Vocal Remover, ont leurs propres conditions : vérifiez-les avant tout usage autre que personnel.
 
 Les morceaux sont téléchargés avec [yt-dlp](https://github.com/yt-dlp/yt-dlp) (Unlicense) et [Deno](https://deno.com) (MIT), installés dans le moteur depuis PyPI.
 

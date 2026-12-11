@@ -27,11 +27,70 @@ final class MultitrackPlayer {
     private(set) var wholeSeconds = 0
     /// Files that could not be opened, for the transport bar.
     private(set) var loadError: String?
-    var isLooping = false
+    /// Loop: plays the loop region over and over, or the whole song without one.
+    var isLooping = false {
+        didSet {
+            guard isLooping != oldValue else { return }
+            // Turning the loop off takes the part chosen away too.
+            if !isLooping, loopRegion != nil { loopRegion = nil }
+            restartIfPlaying()
+        }
+    }
+    /// The part of the song Loop plays, chosen on the time ruler; nil: the whole song.
+    var loopRegion: LoopRegion? {
+        didSet { if loopRegion != oldValue, isLooping { restartIfPlaying() } }
+    }
+    /// What Loop plays now: the loop region, the whole song, or nothing with Loop off.
+    var activeLoop: LoopRegion? {
+        guard isLooping else { return nil }
+        return loopRegion ?? LoopRegion(from: 0, to: duration, duration: duration)
+    }
     /// Playback speed, 1 is normal (PlaybackSpeed). The pitch stays the same.
     var rate: Double = PlaybackSpeed.normal {
-        didSet { timePitch.rate = Float(rate) }
+        didSet {
+            timePitch.rate = Float(rate)
+            // The metronome counts from where the tracks started at this speed: start again from here.
+            if rate != oldValue, metronomeOn { restartIfPlaying() }
+        }
     }
+
+    // MARK: Metronome
+
+    /// The beats the metronome clicks on (TempoRules.grid), set by the app for the song shown.
+    var metronomeBeats: [Beat] = [] {
+        didSet { metronome.update { [metronomeBeats] in $0.beats = metronomeBeats } }
+    }
+    /// The metronome track's switch, volume (0...1, squared like a track's), and sound. Kept between launches.
+    var metronomeOn: Bool = MultitrackPlayer.saved("metronome.on", false) {
+        didSet {
+            save("metronome.on", metronomeOn)
+            metronome.update { [metronomeOn] in $0.isOn = metronomeOn }
+        }
+    }
+    var metronomeVolume: Double = MultitrackPlayer.saved("metronome.volume", 0.8) {
+        didSet {
+            save("metronome.volume", metronomeVolume)
+            metronomeNode.volume = Float(MixRules.gain(volume: metronomeVolume, isMuted: false))
+        }
+    }
+    var metronomeSound: MetronomeSound = MetronomeSound(rawValue: MultitrackPlayer.saved("metronome.sound", "")) ?? .click {
+        didSet {
+            save("metronome.sound", metronomeSound.rawValue)
+            let sounds = MetronomeVoice.sounds(metronomeSound)
+            metronome.update { $0.sound = sounds }
+        }
+    }
+
+    private static func saved<Value>(_ key: String, _ fallback: Value) -> Value {
+        Store.isOverridden ? fallback : UserDefaults.standard.object(forKey: key) as? Value ?? fallback
+    }
+
+    private func save(_ key: String, _ value: Any) {
+        if !Store.isOverridden { UserDefaults.standard.set(value, forKey: key) }
+    }
+
+    private let metronome = MetronomeVoice()
+    private let metronomeNode: AVAudioSourceNode
 
     /// The volume of the whole mix, 0...1, squared like a track's. Kept between launches.
     var masterVolume: Double {
@@ -51,21 +110,36 @@ final class MultitrackPlayer {
     private let engine = AVAudioEngine()
     /// Between the mix and the output: changes the speed, keeps the pitch.
     private let timePitch = AVAudioUnitTimePitch()
+    /// After the speed change: the tracks and the metronome, then the master volume.
+    private let output = AVAudioMixerNode()
     private var tracks: [Track] = []
     /// Where the current run of the nodes started, in seconds.
     private var startPosition: Double = 0
     /// Bumped on every stop, so callbacks from older runs are ignored.
     private var generation = 0
     private var segmentsLeft = 0
+    /// The loop of the current run, so the position wraps as the audio does.
+    private var runningLoop: LoopRegion?
     private var clock: Task<Void, Never>?
     private var configObserver: NSObjectProtocol?
 
     init() {
-        applyMasterVolume()
+        metronomeNode = metronome.makeNode()
         engine.attach(timePitch)
+        engine.attach(output)
+        engine.attach(metronomeNode)
         engine.disconnectNodeOutput(engine.mainMixerNode)
         engine.connect(engine.mainMixerNode, to: timePitch, format: nil)
-        engine.connect(timePitch, to: engine.outputNode, format: nil)
+        engine.connect(timePitch, to: output, format: nil)
+        engine.connect(metronomeNode, to: output, format: AVAudioFormat(standardFormatWithSampleRate: MetronomeVoice.sampleRate, channels: 1))
+        engine.connect(output, to: engine.outputNode, format: nil)
+        applyMasterVolume()
+        metronomeNode.volume = Float(MixRules.gain(volume: metronomeVolume, isMuted: false))
+        let sounds = MetronomeVoice.sounds(metronomeSound)
+        metronome.update { [metronomeOn] in
+            $0.isOn = metronomeOn
+            $0.sound = sounds
+        }
         configObserver = NotificationCenter.default.addObserver(
             forName: .AVAudioEngineConfigurationChange, object: engine, queue: .main
         ) { [weak self] _ in
@@ -86,6 +160,7 @@ final class MultitrackPlayer {
     func load(_ song: Song?) {
         stopNodes()
         isPlaying = false
+        loopRegion = nil
         for track in tracks { engine.detach(track.node) }
         tracks = []
         position = 0
@@ -153,7 +228,7 @@ final class MultitrackPlayer {
 
     private func applyMasterVolume() {
         // Started from the self-test: stay silent.
-        engine.mainMixerNode.outputVolume = SelfTest.requested ? 0 : masterGain
+        output.outputVolume = SelfTest.requested ? 0 : masterGain
     }
 
     /// The speed the audio unit plays at right now, for tests.
@@ -172,7 +247,13 @@ final class MultitrackPlayer {
 
     func play() {
         guard hasTracks, !isPlaying else { return }
-        if position >= duration - 0.05 { position = 0 }
+        let loop = activeLoop
+        if let loop {
+            // Before the loop, playback goes on into it; after it, it starts at its start.
+            if position >= loop.end - 0.01 { position = loop.start }
+        } else if position >= duration - 0.05 {
+            position = 0
+        }
         do {
             if !engine.isRunning { try engine.start() }
         } catch {
@@ -182,23 +263,66 @@ final class MultitrackPlayer {
         generation += 1
         let run = generation
         startPosition = position
+        runningLoop = loop
         segmentsLeft = 0
         for track in tracks {
             let rate = track.file.processingFormat.sampleRate
             let first = AVAudioFramePosition(position * rate)
-            let count = track.file.length - first
+            let last = loop.map { min(AVAudioFramePosition($0.end * rate), track.file.length) } ?? track.file.length
+            let count = last - first
             guard count > 0 else { continue }
             segmentsLeft += 1
-            track.node.scheduleSegment(track.file, startingFrame: first, frameCount: AVAudioFrameCount(count), at: nil, completionCallbackType: .dataPlayedBack) { [weak self] _ in
-                Task { @MainActor in self?.segmentFinished(run) }
+            if let loop {
+                // The loop twice in the queue, and once more each time one is read: never a gap.
+                track.node.scheduleSegment(track.file, startingFrame: first, frameCount: AVAudioFrameCount(count), at: nil)
+                scheduleLoop(of: track, loop, run: run)
+                scheduleLoop(of: track, loop, run: run)
+            } else {
+                track.node.scheduleSegment(track.file, startingFrame: first, frameCount: AVAudioFrameCount(count), at: nil, completionCallbackType: .dataPlayedBack) { [weak self] _ in
+                    Task { @MainActor in self?.segmentFinished(run) }
+                }
             }
         }
         guard segmentsLeft > 0 else { return }
         // Every node starts on the same host time, a little ahead, so they stay in sync.
-        let start = AVAudioTime(hostTime: mach_absolute_time() + AVAudioTime.hostTime(forSeconds: 0.05))
+        let host = mach_absolute_time() + AVAudioTime.hostTime(forSeconds: 0.05)
+        let start = AVAudioTime(hostTime: host)
         for track in tracks { track.node.play(at: start) }
+        let latency = timePitch.latency
+        metronome.update { [position, rate] state in
+            state.isRunning = true
+            state.anchorHost = MetronomeVoice.seconds(ofHost: host)
+            state.anchorTime = position
+            state.rate = rate
+            state.loop = loop
+            state.latency = latency
+            state.run += 1
+        }
         isPlaying = true
         startClock()
+    }
+
+    /// Queues the loop once more on a track's node, and again when it has been read.
+    private func scheduleLoop(of track: Track, _ loop: LoopRegion, run: Int) {
+        let rate = track.file.processingFormat.sampleRate
+        let first = AVAudioFramePosition(loop.start * rate)
+        let count = min(AVAudioFramePosition(loop.end * rate), track.file.length) - first
+        guard count > 0 else { return }
+        track.node.scheduleSegment(track.file, startingFrame: first, frameCount: AVAudioFrameCount(count), at: nil, completionCallbackType: .dataConsumed) { [weak self] _ in
+            Task { @MainActor in
+                guard let self, run == self.generation else { return }
+                self.scheduleLoop(of: track, loop, run: run)
+            }
+        }
+    }
+
+    /// Starts again from where playback is, after a change to the loop or the speed.
+    private func restartIfPlaying() {
+        guard isPlaying else { return }
+        position = renderedPosition() ?? position
+        stopNodes()
+        isPlaying = false
+        play()
     }
 
     func pause() {
@@ -232,13 +356,13 @@ final class MultitrackPlayer {
         stopNodes()
         isPlaying = false
         position = 0
-        if isLooping { play() }
     }
 
     private func stopNodes() {
         generation += 1
         clock?.cancel()
         clock = nil
+        metronome.update { $0.isRunning = false }
         for track in tracks { track.node.stop() }
     }
 
@@ -246,7 +370,8 @@ final class MultitrackPlayer {
         guard let node = tracks.first?.node, let nodeTime = node.lastRenderTime,
               let time = node.playerTime(forNodeTime: nodeTime), time.sampleRate > 0 else { return nil }
         let played = max(0, Double(time.sampleTime) / time.sampleRate)
-        return MixRules.clamp(startPosition + played, duration: duration)
+        let linear = startPosition + played
+        return MixRules.clamp(runningLoop?.wrap(linear) ?? linear, duration: duration)
     }
 
     private func startClock() {

@@ -41,6 +41,9 @@ targets:
       - path: Sources/Separatron
       - path: Icon/AppIcon.icon
         buildPhase: resources
+      # FretBinder's icon, for About and What's New.
+      - path: Icon/FretBinder.png
+        buildPhase: resources
       # The separation worker, run by the app with its own Python runtime.
       - path: Worker/separatron_worker.py
         buildPhase: resources
@@ -49,6 +52,9 @@ targets:
         buildPhase: resources
       # The lyrics finder, run the same way.
       - path: Worker/separatron_lyrics.py
+        buildPhase: resources
+      # The tempo finder (Beat This!), run the same way.
+      - path: Worker/separatron_beats.py
         buildPhase: resources
       # The YouTube downloader (yt-dlp), run the same way.
       - path: Worker/separatron_download.py
@@ -62,7 +68,7 @@ targets:
       base:
         PRODUCT_NAME: Separatron
         PRODUCT_BUNDLE_IDENTIFIER: com.separatron.app
-        MARKETING_VERSION: "0.8"
+        MARKETING_VERSION: "0.9"
         CURRENT_PROJECT_VERSION: "1"
         GENERATE_INFOPLIST_FILE: YES
         SWIFT_EMIT_LOC_STRINGS: YES

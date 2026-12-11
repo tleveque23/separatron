@@ -21,6 +21,16 @@
         }
       }
     },
+    "%@ BPM" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ BPM"
+          }
+        }
+      }
+    },
     "%@ On" : {
       "localizations" : {
         "fr" : {
@@ -205,6 +215,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "AAC 256 kb/s (pour partager)"
+          }
+        }
+      }
+    },
+    "About Separatron" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "À propos de Separatron"
           }
         }
       }
@@ -429,6 +449,22 @@
         }
       }
     },
+    "At %@: %@ BPM" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "At %1$@: %2$@ BPM"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "À %1$@ : %2$@ BPM"
+          }
+        }
+      }
+    },
     "Audible tracks" : {
       "localizations" : {
         "fr" : {
@@ -489,6 +525,26 @@
         }
       }
     },
+    "Beats" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Temps"
+          }
+        }
+      }
+    },
+    "Beep" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bip"
+          }
+        }
+      }
+    },
     "Blue" : {
       "localizations" : {
         "fr" : {
@@ -515,6 +571,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Marge du bas"
+          }
+        }
+      }
+    },
+    "Buy Me a Coffee" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Buy Me a Coffee"
           }
         }
       }
@@ -719,6 +785,26 @@
         }
       }
     },
+    "Clear Loop" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Effacer la boucle"
+          }
+        }
+      }
+    },
+    "Click" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clic"
+          }
+        }
+      }
+    },
     "Click a chord to change it, drag it to move it, or click + to add one. Click a line to edit its words: Return cuts it in two, Delete at its start joins it to the line above." : {
       "localizations" : {
         "fr" : {
@@ -729,7 +815,18 @@
         }
       }
     },
+    "Click on each beat, a few times, to set the tempo" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cliquez sur chaque temps, quelques fois, pour régler le tempo"
+          }
+        }
+      }
+    },
     "Click or drag to move the playhead" : {
+      "extractionState" : "stale",
       "localizations" : {
         "fr" : {
           "stringUnit" : {
@@ -755,6 +852,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cliquez pour choisir la piste de la touche M"
+          }
+        }
+      }
+    },
+    "Click to move the playhead, drag to choose a part to loop (⌥ to leave the beats)" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cliquez pour déplacer la tête de lecture, glissez pour choisir une partie à boucler (⌥ pour se détacher des temps)"
           }
         }
       }
@@ -785,6 +892,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Colonnes"
+          }
+        }
+      }
+    },
+    "Continue" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Continuer"
           }
         }
       }
@@ -955,6 +1072,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ne pas enregistrer"
+          }
+        }
+      }
+    },
+    "Double" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Double"
+          }
+        }
+      }
+    },
+    "Double the tempo" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Doubler le tempo"
           }
         }
       }
@@ -1200,6 +1337,16 @@
         }
       }
     },
+    "Enjoying Separatron? Buy the developer a coffee." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vous aimez Separatron ? Offrez un café au développeur."
+          }
+        }
+      }
+    },
     "Error" : {
       "localizations" : {
         "fr" : {
@@ -1420,6 +1567,26 @@
         }
       }
     },
+    "Find Tempo" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trouver le tempo"
+          }
+        }
+      }
+    },
+    "Find Tempo Again" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trouver le tempo de nouveau"
+          }
+        }
+      }
+    },
     "Find the lyrics in the vocals of this song." : {
       "localizations" : {
         "fr" : {
@@ -1430,12 +1597,32 @@
         }
       }
     },
+    "Find the tempo and the beats in the song (⌥⌘B)" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trouver le tempo et les temps du morceau (⌥⌘B)"
+          }
+        }
+      }
+    },
     "Finding the chords…" : {
       "localizations" : {
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Recherche des accords…"
+          }
+        }
+      }
+    },
+    "Finding the tempo…" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recherche du tempo…"
           }
         }
       }
@@ -1490,12 +1677,32 @@
         }
       }
     },
+    "Found: %@ BPM" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trouvé : %@ BPM"
+          }
+        }
+      }
+    },
     "General" : {
       "localizations" : {
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Général"
+          }
+        }
+      }
+    },
+    "Go back to the tempo found, with the beats as the band plays them" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Revenir au tempo trouvé, avec les temps tels que les musiciens les jouent"
           }
         }
       }
@@ -1536,6 +1743,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Guitare"
+          }
+        }
+      }
+    },
+    "Half" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Moitié"
+          }
+        }
+      }
+    },
+    "Half the tempo" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diviser le tempo par deux"
           }
         }
       }
@@ -1910,12 +2137,33 @@
         }
       }
     },
+    "Loop %@ (⌘L)" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Boucler %@ (⌘L)"
+          }
+        }
+      }
+    },
     "Loop (⌘L)" : {
+      "extractionState" : "stale",
       "localizations" : {
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Lire en boucle (⌘L)"
+          }
+        }
+      }
+    },
+    "Loop the song (⌘L). Drag on the time ruler to loop a part." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Boucler le morceau (⌘L). Glissez sur la règle du temps pour boucler une partie."
           }
         }
       }
@@ -1986,6 +2234,46 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Maximum"
+          }
+        }
+      }
+    },
+    "Metronome" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Métronome"
+          }
+        }
+      }
+    },
+    "Metronome On" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Métronome activé"
+          }
+        }
+      }
+    },
+    "Metronome Sound" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Son du métronome"
+          }
+        }
+      }
+    },
+    "Metronome Volume" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Volume du métronome"
           }
         }
       }
@@ -2936,6 +3224,16 @@
         }
       }
     },
+    "See FretBinder in the App Store" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Voir FretBinder dans l’App Store"
+          }
+        }
+      }
+    },
     "Separate" : {
       "localizations" : {
         "fr" : {
@@ -2972,6 +3270,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Séparer en pistes (⌘↩)"
+          }
+        }
+      }
+    },
+    "Separates a song into its tracks, and finds its chords, lyrics, and tempo, so you can play along." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sépare un morceau en pistes et trouve ses accords, ses paroles et son tempo, pour jouer avec."
           }
         }
       }
@@ -3082,6 +3390,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Separatron le met à jour tout seul une fois par jour avant un téléchargement, et de nouveau quand un téléchargement échoue. Cliquez sur Mettre à jour si un téléchargement échoue avec un message disant que YouTube a changé quelque chose."
+          }
+        }
+      }
+    },
+    "Set Loop End" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Placer la fin de la boucle"
+          }
+        }
+      }
+    },
+    "Set Loop Start" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Placer le début de la boucle"
+          }
+        }
+      }
+    },
+    "Set Tempo…" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choisir le tempo…"
           }
         }
       }
@@ -3316,6 +3654,26 @@
         }
       }
     },
+    "Sound" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Son"
+          }
+        }
+      }
+    },
+    "Sound: %@" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Son : %@"
+          }
+        }
+      }
+    },
     "Space" : {
       "localizations" : {
         "fr" : {
@@ -3418,12 +3776,52 @@
         }
       }
     },
+    "Tap" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Taper"
+          }
+        }
+      }
+    },
     "Teal" : {
       "localizations" : {
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sarcelle"
+          }
+        }
+      }
+    },
+    "Tempo" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tempo"
+          }
+        }
+      }
+    },
+    "Tempo in BPM" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tempo en BPM"
+          }
+        }
+      }
+    },
+    "Tempo in beats per minute: click to set it (⇧⌘B)" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tempo en battements par minute : cliquez pour le choisir (⇧⌘B)"
           }
         }
       }
@@ -3758,6 +4156,16 @@
         }
       }
     },
+    "Try **FretBinder**, another app by the same developer: the ideal companion for guitarists." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Essayez **FretBinder**, une autre app du même développeur : le compagnon idéal des guitaristes."
+          }
+        }
+      }
+    },
     "Try Again" : {
       "localizations" : {
         "fr" : {
@@ -3818,6 +4226,16 @@
         }
       }
     },
+    "Turn the metronome on or off (⌘B)" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activer ou couper le métronome (⌘B)"
+          }
+        }
+      }
+    },
     "Turn the track on or off" : {
       "localizations" : {
         "fr" : {
@@ -3864,6 +4282,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Annuler"
+          }
+        }
+      }
+    },
+    "Unknown" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inconnu"
           }
         }
       }
@@ -3934,6 +4362,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mise à jour du téléchargeur…"
+          }
+        }
+      }
+    },
+    "Use" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Utiliser"
+          }
+        }
+      }
+    },
+    "Version %@" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Version %@"
           }
         }
       }
@@ -4018,6 +4466,16 @@
         }
       }
     },
+    "Waiting to find the tempo…" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En attente de la recherche du tempo…"
+          }
+        }
+      }
+    },
     "Waveform" : {
       "localizations" : {
         "fr" : {
@@ -4058,12 +4516,42 @@
         }
       }
     },
+    "What’s New" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nouveautés"
+          }
+        }
+      }
+    },
+    "What’s New in Separatron" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nouveautés de la version"
+          }
+        }
+      }
+    },
     "Whole Page" : {
       "localizations" : {
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Page entière"
+          }
+        }
+      }
+    },
+    "Wood Block" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bloc de bois"
           }
         }
       }

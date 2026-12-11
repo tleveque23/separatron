@@ -60,6 +60,17 @@ func search(_ query: String, expected: Bool) {
     #expect(LibraryRules.artistSuggestions(for: "zzz", among: artists).isEmpty)
 }
 
+@Test("What's New opens at the first launch of a newer version")
+func whatsNewAtLaunch() {
+    #expect(WhatsNewRules.showsAtLaunch(lastSeen: "0.8", installed: "0.9", hasSongs: true))
+    #expect(WhatsNewRules.showsAtLaunch(lastSeen: "0.8", installed: "0.9", hasSongs: false))
+    #expect(!WhatsNewRules.showsAtLaunch(lastSeen: "0.9", installed: "0.9", hasSongs: true))
+    #expect(!WhatsNewRules.showsAtLaunch(lastSeen: "0.10", installed: "0.9", hasSongs: true))
+    // Before the window existed: an older version was used when there are songs.
+    #expect(WhatsNewRules.showsAtLaunch(lastSeen: nil, installed: "0.9", hasSongs: true))
+    #expect(!WhatsNewRules.showsAtLaunch(lastSeen: nil, installed: "0.9", hasSongs: false))
+}
+
 @Test("A newer release is found")
 func newerRelease() throws {
     #expect(UpdateRules.version("v0.5.2") == [0, 5, 2])

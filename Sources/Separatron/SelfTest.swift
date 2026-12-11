@@ -727,6 +727,52 @@ enum SelfTest {
         player.isLooping = false
         player.pause()
 
+        // Loop a part: playback stays in it; from after it, it starts at its start.
+        player.loopRegion = LoopRegion(from: 0.5, to: 1.0, duration: player.duration)
+        player.isLooping = true
+        player.seek(to: 0.6)
+        player.play()
+        try? await Task.sleep(for: .seconds(1.2))
+        check("a loop region plays over and over", player.isPlaying && (0.5...1.0).contains(player.position), "\(player.isPlaying) \(player.position)")
+        player.pause()
+        player.seek(to: 1.5)
+        player.play()
+        try? await Task.sleep(for: .seconds(0.1))
+        check("playing after the loop starts at its start", player.isPlaying && (0.5...0.8).contains(player.position), "\(player.position)")
+        player.pause()
+        player.seek(to: 1.2)
+        model.setLoopEdge(start: true)
+        check("I sets the loop start at the playhead", player.loopRegion?.start == 1.2 && player.loopRegion?.end == player.duration, "\(String(describing: player.loopRegion))")
+        player.seek(to: 1.6)
+        model.setLoopEdge(start: false)
+        check("O sets the loop end at the playhead", player.loopRegion?.start == 1.2 && player.loopRegion?.end == 1.6)
+        player.isLooping = false
+        check("turning Loop off takes the loop region away", player.loopRegion == nil)
+        player.loopRegion = LoopRegion(from: 0.5, to: 1.0, duration: player.duration)
+        model.clearLoop()
+        check("Clear Loop takes the loop region away", player.loopRegion == nil)
+
+        // Tempo: the beats found give the tempo and the metronome's clicks; a tempo set wins.
+        try? TempoRules.save(BeatsFile(beats: [0, 0.5, 1, 1.5, 2], downbeats: [0, 2]), to: song.folder.beats)
+        model.refreshBeats()
+        check("the tempo comes from the beats found", model.tempo(of: song) == 120 && player.metronomeBeats.count == 5)
+        check("the metronome accents the first beat of each bar", player.metronomeBeats.filter(\.isDownbeat).map(\.time) == [0, 2])
+        model.setTempo(60)
+        check("a tempo set is kept on the song", song.bpm == 60 && model.tempo(of: song) == 60 && player.metronomeBeats.map(\.time) == [0, 1, 2])
+        model.setTempo(120)
+        check("setting the tempo found again follows the band", song.bpm == nil)
+        player.metronomeOn = true
+        player.seek(to: 0)
+        player.play()
+        try? await Task.sleep(for: .seconds(0.4))
+        check("the song plays with the metronome on", player.isPlaying && player.position > 0.2, "\(player.position)")
+        player.rate = 0.75
+        try? await Task.sleep(for: .seconds(0.2))
+        check("a speed change with the metronome on keeps playing", player.isPlaying)
+        player.pause()
+        player.rate = PlaybackSpeed.normal
+        player.metronomeOn = false
+
         // Playback speed: faster and slower in steps, the pitch unit follows, back to normal.
         player.rate = PlaybackSpeed.faster(than: player.rate)
         check("Faster speeds playback up a step", player.rate == 1.05 && player.appliedRate == 1.05)

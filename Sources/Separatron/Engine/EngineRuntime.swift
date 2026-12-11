@@ -59,6 +59,7 @@ final class EngineRuntime {
     /// Packages the workers need. audioread is missing from audio-separator's own list.
     /// lv-chordia finds the chords (MIT, Jiang et al., ISMIR 2019), pinned to a tested commit.
     /// stable-ts times the lyrics with Whisper (both MIT).
+    /// Beat This! finds the beats (MIT, CPJKU, ISMIR 2024).
     /// lv-chordia comes as a GitHub archive, so installing it needs no git.
     /// imageio-ffmpeg brings an FFmpeg binary, linked as venv/bin/ffmpeg.
     /// diffq (for Demucs) is only source code with C on PyPI: its wheel, built
@@ -67,7 +68,7 @@ final class EngineRuntime {
         "audio-separator[cpu]", "audioread",
         "diffq @ https://raw.githubusercontent.com/tleveque23/separatron/8aecd8bf911a9fa9840c9f80615549af6bc15ac3/Worker/wheels/diffq-0.2.4-cp312-cp312-macosx_11_0_arm64.whl",
         "lv-chordia @ https://github.com/openmirlab/lv-chordia/archive/91f77c5f829cf5839b7a28af84728153eebd7a53.zip",
-        "stable-ts==2.19.1", "imageio-ffmpeg",
+        "stable-ts==2.19.1", "imageio-ffmpeg", "beat-this==1.1.0",
     ]
 
     /// The venv first (python, ffmpeg), then the app's stand-ins for Xcode
@@ -116,14 +117,14 @@ final class EngineRuntime {
         // the check and leave the engine shown as missing.
         let python = python, environment = environment
         let result = try? await Task {
-            try await ProcessRunner.run(python, ["-c", "import audio_separator.separator, audioread, lv_chordia, stable_whisper"], environment: environment)
+            try await ProcessRunner.run(python, ["-c", "import audio_separator.separator, audioread, lv_chordia, stable_whisper, beat_this.inference"], environment: environment)
         }.value
         status = result?.status == 0 ? .ready : .missing
         return status == .ready
     }
 
     /// Creates the Python environment with uv and installs the packages (about 1 GB).
-    /// An existing environment first only gets what it lacks (lv-chordia, added later).
+    /// An existing environment first only gets what it lacks (lv-chordia, Beat This!, added later).
     func install() async throws {
         status = .installing
         do {
@@ -239,6 +240,11 @@ final class EngineRuntime {
     /// Finds the chords of a song (separatron_chords.py). Same events as a separation.
     func runChords(_ job: ChordJob, onEvent: (WorkerEvent) -> Void) async throws -> ProcessRunner.Result {
         try await run(script: "separatron_chords", input: JSONEncoder().encode(job), onEvent: onEvent)
+    }
+
+    /// Finds the beats of a song (separatron_beats.py). Same events as a separation.
+    func runTempo(_ job: TempoJob, onEvent: (WorkerEvent) -> Void) async throws -> ProcessRunner.Result {
+        try await run(script: "separatron_beats", input: JSONEncoder().encode(job), onEvent: onEvent)
     }
 
     /// Finds the lyrics of a song (separatron_lyrics.py). Same events as a separation.

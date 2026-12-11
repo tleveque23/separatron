@@ -96,6 +96,8 @@ public struct SongFolder: Sendable, Equatable {
     public var chords: URL { url.appending(path: "chords.json") }
     /// The lyrics, timed word by word, as LyricsFile JSON.
     public var lyrics: URL { url.appending(path: "lyrics.json") }
+    /// The beats found in the song, as a BeatsFile.
+    public var beats: URL { url.appending(path: "beats.json") }
     /// The chords and lyrics as found, kept at the first edit for Revert to Original.
     public var chordsOriginal: URL { url.appending(path: "chords.original.json") }
     public var lyricsOriginal: URL { url.appending(path: "lyrics.original.json") }
@@ -117,6 +119,16 @@ public struct AppRelease: Decodable, Equatable, Sendable {
     public init(tag: String, page: URL) {
         self.tag = tag
         self.page = page
+    }
+}
+
+/// When Help > What's New opens by itself: at the first launch of a version newer than the one last
+/// seen. Someone who never saw it (before this window existed) but has songs used an older version;
+/// a new install, without songs, has nothing to compare.
+public enum WhatsNewRules {
+    public static func showsAtLaunch(lastSeen: String?, installed: String, hasSongs: Bool) -> Bool {
+        guard let lastSeen else { return hasSongs }
+        return UpdateRules.isNewer(installed, than: lastSeen)
     }
 }
 
