@@ -26,6 +26,13 @@
     b.addEventListener("click", function () { setLang(b.dataset.setLang, true); });
   });
 
+  // The GitHub menu closes on a click elsewhere.
+  document.addEventListener("click", function (e) {
+    document.querySelectorAll("details.ghmenu[open]").forEach(function (d) {
+      if (!d.contains(e.target)) d.removeAttribute("open");
+    });
+  });
+
   // The visitor's system, to put its download first.
   var ua = navigator.userAgent;
   var os = /Windows/i.test(ua) ? "windows"

@@ -71,6 +71,26 @@ code { font: 0.85em ui-monospace, "SF Mono", Menlo, Consolas, monospace; backgro
 }
 .langswitch button[aria-pressed="true"] { background: var(--card); color: var(--text); box-shadow: 0 1px 2px rgba(0,0,0,0.15); }
 
+.ghmenu { position: relative; }
+.ghmenu summary {
+  list-style: none; cursor: pointer; display: flex; align-items: center; gap: 6px;
+  font-size: 14px; font-weight: 600; color: var(--text); padding: 6px 12px;
+  border: 1px solid var(--line); border-radius: 8px; background: var(--bg-alt);
+}
+.ghmenu summary::-webkit-details-marker { display: none; }
+.ghmenu summary:hover { border-color: var(--accent); }
+.ghmenu-list {
+  position: absolute; right: 0; top: calc(100% + 6px); width: 280px; padding: 6px;
+  background: var(--card); border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--shadow);
+}
+.ghmenu-list a { display: flex; flex-direction: column; padding: 10px 12px; border-radius: 8px; color: var(--text); }
+.ghmenu-list a:hover { background: var(--bg-alt); text-decoration: none; }
+.ghmenu-list small { color: var(--text-2); font-size: 13px; }
+.repos { display: flex; gap: 12px 24px; justify-content: center; flex-wrap: wrap; margin-top: 8px; font-size: 15px; }
+.repos a { display: inline-flex; align-items: center; gap: 6px; color: var(--text-2); }
+.repos a:hover { color: var(--text); }
+.gh { flex: none; }
+
 /* Hero */
 .hero { text-align: center; padding: 72px 0 40px; }
 .hero-icon { margin: 0 auto 16px; filter: drop-shadow(0 10px 24px rgba(90, 53, 222, 0.3)); }
@@ -159,7 +179,9 @@ tbody td:last-child { white-space: nowrap; }
 }
 @media (max-width: 640px) {
   .topnav { display: none; }
-  .langswitch { margin-left: auto; }
+  .ghmenu { margin-left: auto; position: static; }
+  .ghmenu-list { right: 16px; top: 52px; width: auto; left: 16px; }
+  .ghmenu summary span { display: none; }
   .grid, .downloads { grid-template-columns: 1fr; }
   h1 { font-size: 44px; }
   .tagline { font-size: 21px; }
