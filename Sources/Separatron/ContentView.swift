@@ -96,6 +96,15 @@ struct ContentView: View {
         .modifier(UpdateAlert())
         .onChange(of: undoManager, initial: true) { _, manager in model.undoManager = manager }
         .task { await model.checkForUpdate() }
+        .task { if model.takeWhatsNewAtLaunch() { openWindow(id: "whatsnew") } }
+        // ⌥⇧⌘N opens What's New too, without a menu item showing it (to try the window).
+        .background {
+            Button("What’s New") { openWindow(id: "whatsnew") }
+                .keyboardShortcut("n", modifiers: [.command, .option, .shift])
+                .opacity(0)
+                .frame(width: 0, height: 0)
+                .accessibilityHidden(true)
+        }
         .task {
             SeedData.insertIfRequested(into: model)
             SelfTest.runIfRequested(model: model)

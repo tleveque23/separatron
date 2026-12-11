@@ -435,7 +435,7 @@ enum Snapshot {
             // Help > Separatron Help and Keyboard Shortcuts.
             if only?.contains("help") == true {
                 let main = NSApp.windows.first { $0.canBecomeMain && !$0.isSheet }
-                for id in ["help", "shortcuts"] {
+                for id in ["help", "shortcuts", "whatsnew"] {
                     openWindow(id: id)
                     try? await Task.sleep(for: .seconds(1))
                     let window = NSApp.windows.first { $0.isVisible && $0 !== main && !$0.isSheet && $0.identifier?.rawValue.contains(id) == true }

@@ -122,6 +122,16 @@ public struct AppRelease: Decodable, Equatable, Sendable {
     }
 }
 
+/// When Help > What's New opens by itself: at the first launch of a version newer than the one last
+/// seen. Someone who never saw it (before this window existed) but has songs used an older version;
+/// a new install, without songs, has nothing to compare.
+public enum WhatsNewRules {
+    public static func showsAtLaunch(lastSeen: String?, installed: String, hasSongs: Bool) -> Bool {
+        guard let lastSeen else { return hasSongs }
+        return UpdateRules.isNewer(installed, than: lastSeen)
+    }
+}
+
 /// Whether a newer version of the app is out.
 public enum UpdateRules {
     /// The app's repository on GitHub.

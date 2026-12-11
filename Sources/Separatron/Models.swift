@@ -992,6 +992,20 @@ extension AppModel {
         Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "0"
     }
 
+    /// The version whose What's New was last seen.
+    private static let whatsNewKey = "whatsNew.lastSeen"
+
+    /// At launch: true at the first launch of a newer version (Help > What's New opens), and remembers
+    /// this one. Never in a test, snapshot, or self-test run (APP_STORE).
+    func takeWhatsNewAtLaunch() -> Bool {
+        guard !Store.isOverridden else { return false }
+        let installed = Self.installedVersion
+        let lastSeen = UserDefaults.standard.string(forKey: Self.whatsNewKey)
+        let hasSongs = ((try? context.fetchCount(FetchDescriptor<Song>())) ?? 0) > 0
+        UserDefaults.standard.set(installed, forKey: Self.whatsNewKey)
+        return WhatsNewRules.showsAtLaunch(lastSeen: lastSeen, installed: installed, hasSongs: hasSongs)
+    }
+
     /// At launch, the latest release on GitHub. Nothing shows offline, or in a test, snapshot,
     /// or self-test run (APP_STORE).
     func checkForUpdate() async {

@@ -876,6 +876,16 @@
         }
       }
     },
+    "Continue" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Continuer"
+          }
+        }
+      }
+    },
     "Converting to FLAC (no quality lost)…" : {
       "localizations" : {
         "fr" : {
@@ -4432,6 +4442,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Qu’est-ce que le téléchargeur ?"
+          }
+        }
+      }
+    },
+    "What’s New" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nouveautés"
+          }
+        }
+      }
+    },
+    "What’s New in Separatron" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nouveautés de la version"
           }
         }
       }

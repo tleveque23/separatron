@@ -313,6 +313,13 @@ struct SeparatronApp: App {
                 .themed()
         }
         .defaultSize(width: 480, height: 720)
+
+        Window("What’s New in Separatron", id: "whatsnew") {
+            WhatsNewView()
+                .themed()
+        }
+        .defaultSize(width: 560, height: 560)
+        .windowResizability(.contentMinSize)
     }
 }
 

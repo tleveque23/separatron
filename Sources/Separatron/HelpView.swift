@@ -5,9 +5,94 @@ import SwiftUI
 /// The Rust app has the same help (`crates/separatron-app/help/`).
 struct HelpView: View {
     var body: some View {
+        TextPage(blocks: HelpText.blocks())
+            .frame(minWidth: 560, idealWidth: 720, minHeight: 480, idealHeight: 760)
+            .noInitialFocus()
+    }
+}
+
+/// Help > What's New in Separatron: what the version brings, in the app's language. Opens by itself at
+/// the first launch of a newer version (`WhatsNewRules`), and with ⌥⇧⌘N. The Rust app has the same
+/// (`crates/separatron-app/whats_new/`); its text follows `docs/release-notes/`.
+struct WhatsNewView: View {
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        VStack(spacing: 0) {
+            TextPage(blocks: HelpText.parse(HelpText.isFrench ? WhatsNewText.fr : WhatsNewText.en))
+            Divider()
+            HStack {
+                Spacer()
+                Button("Continue") { dismiss() }
+                    .buttonStyle(.borderedProminent)
+                    .keyboardShortcut(.defaultAction)
+            }
+            .padding(Space.lg)
+        }
+        .frame(minWidth: 480, idealWidth: 560, minHeight: 400, idealHeight: 560)
+        .noInitialFocus()
+    }
+}
+
+/// What's New, in English and in French, like the help: `# ` the title, `## ` a section, `- ` an item.
+enum WhatsNewText {
+    static let en = #"""
+# What’s New in Separatron \#(AppModel.installedVersion)
+
+## Tempo
+
+- After each separation, Separatron finds the beats of the song and shows its **tempo in BPM** in the player bar.
+- Click it to set another tempo: type it, a BPM up or down, halve or double it, or click **Tap** on the beats. **Use** goes back to the tempo found. **Song > Find Tempo Again** (⌥⌘B) finds it in songs separated before.
+
+## Loop a part
+
+- Drag on the time ruler over the tracks to choose a part: it starts and ends on the beats (hold ⌥ to leave them).
+- Grab it on the ruler to move it, drag its edges to resize it. **Loop** (⌘L) plays it over and over with no gap; turning **Loop** off removes it.
+- **I** and **O** set its start and end at the playhead.
+
+## Metronome
+
+- A **Metronome** track under the others (⌘B) clicks on the beats, with its volume and its sound: click, wood block, or beep. The first beat of each bar is higher.
+- With the tempo found, it follows the band; with a tempo you set, it keeps that tempo. It stays in time at any speed.
+
+## Better
+
+- The playhead is one line from the time ruler down to the last track.
+"""#
+
+    static let fr = #"""
+# Nouveautés de Separatron \#(AppModel.installedVersion)
+
+## Tempo
+
+- Après chaque séparation, Separatron trouve les temps du morceau et affiche son **tempo en BPM** dans la barre du lecteur.
+- Cliquez dessus pour choisir un autre tempo : tapez-le, un BPM de plus ou de moins, divisez-le ou doublez-le, ou cliquez sur **Taper** au rythme des temps. **Utiliser** revient au tempo trouvé. **Morceau > Trouver le tempo de nouveau** (⌥⌘B) le trouve dans les morceaux séparés avant.
+
+## Boucler une partie
+
+- Glissez sur la règle du temps au-dessus des pistes pour choisir une partie : elle commence et finit sur les temps (maintenez ⌥ pour s’en détacher).
+- Saisissez-la sur la règle pour la déplacer, glissez ses bords pour la redimensionner. **Boucle** (⌘L) la fait jouer encore et encore, sans coupure ; couper **Boucle** l’efface.
+- **I** et **O** placent son début et sa fin à la tête de lecture.
+
+## Métronome
+
+- Une piste **Métronome** sous les autres (⌘B) bat les temps, avec son volume et son son : clic, bloc de bois ou bip. Le premier temps de chaque mesure est plus aigu.
+- Avec le tempo trouvé, il suit les musiciens ; avec un tempo choisi, il garde ce tempo. Il reste en mesure à toutes les vitesses.
+
+## Amélioré
+
+- La tête de lecture est une seule ligne, de la règle du temps jusqu’à la dernière piste.
+"""#
+}
+
+/// Text in blocks, as the help and What's New show it.
+struct TextPage: View {
+    let blocks: [HelpText.Block]
+
+    var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: Space.sm) {
-                ForEach(Array(HelpText.blocks().enumerated()), id: \.offset) { _, block in
+                ForEach(Array(blocks.enumerated()), id: \.offset) { _, block in
                     switch block {
                     case .title(let text):
                         Text(text)
@@ -32,8 +117,6 @@ struct HelpView: View {
             .padding(Space.section)
             .frame(maxWidth: .infinity)
         }
-        .frame(minWidth: 560, idealWidth: 720, minHeight: 480, idealHeight: 760)
-        .noInitialFocus()
     }
 }
 
@@ -48,7 +131,11 @@ enum HelpText {
     }
 
     static func blocks(french: Bool = isFrench) -> [Block] {
-        (french ? fr : en).split(separator: "\n").map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }.map { line in
+        parse(french ? fr : en)
+    }
+
+    static func parse(_ text: String) -> [Block] {
+        text.split(separator: "\n").map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }.map { line in
             if line.hasPrefix("## ") { return .heading(String(line.dropFirst(3))) }
             if line.hasPrefix("# ") { return .title(String(line.dropFirst(2))) }
             if line.hasPrefix("- ") { return .bullet(String(line.dropFirst(2))) }
@@ -319,6 +406,8 @@ struct HelpCommands: Commands {
                 .keyboardShortcut("?", modifiers: .command)
             Button("Keyboard Shortcuts") { openWindow(id: "shortcuts") }
                 .keyboardShortcut("/", modifiers: .command)
+            Divider()
+            Button("What’s New in Separatron") { openWindow(id: "whatsnew") }
         }
     }
 }
