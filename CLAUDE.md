@@ -12,6 +12,7 @@ SwiftData database and no server.
 - `build.sh` builds, signs, and installs `~/Applications/Separatron.app`.
 - `Icon/AppIcon.icon` the app icon, an Icon Composer file (JSON plus SVG layers). `build.sh` compiles it with `tools/make_icon.sh`; `tools/icon_review.sh` renders every look into one PNG.
 - `docs/` the brief, the screen index, and the user stories, when they exist.
+- `docs/index.html` the website, https://tleveque23.github.io/separatron/ (GitHub Pages from `master` `/docs`, `.nojekyll`): one page for both apps, EN and FR (`.en`/`.fr` pairs, `?lang=fr`, the EN/FR switch saved), screenshots from `docs/` and `docs/fr/`, its own files in `docs/site/`. `site/app.js` fills the download links from each repo's latest release (by file name), so a release needs no change here. Keep its text in step with the READMEs when features change.
 
 ## Separation engine
 

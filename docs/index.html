@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en" data-lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Separatron: split a song into tracks, on your computer</title>
+<meta name="description" content="Separatron splits a song into tracks (vocals, drums, bass, guitar, piano…) and plays them back with the chords and the lyrics. Free, on macOS, Windows and Linux. Sépare un morceau en pistes, sur votre ordinateur.">
+<meta name="color-scheme" content="light dark">
+<meta property="og:title" content="Separatron">
+<meta property="og:description" content="Split a song into tracks and play along, with the chords and the lyrics. macOS, Windows, Linux.">
+<meta property="og:image" content="https://tleveque23.github.io/separatron/screenshot-light.png">
+<link rel="icon" href="site/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="site/style.css">
+<script>
+  // Pick the language before the first paint: ?lang= or #fr/#en, then the saved choice, then the browser's.
+  (function () {
+    var q = new URLSearchParams(location.search).get("lang");
+    var h = location.hash === "#fr" || location.hash === "#en" ? location.hash.slice(1) : null;
+    var saved = null;
+    try { saved = localStorage.getItem("separatron.lang"); } catch (e) {}
+    var nav = (navigator.language || "en").toLowerCase().indexOf("fr") === 0 ? "fr" : "en";
+    var lang = q === "fr" || q === "en" ? q : h || saved || nav;
+    document.documentElement.lang = lang;
+    document.documentElement.dataset.lang = lang;
+  })();
+</script>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap topbar-inner">
+    <a class="brand" href="#top"><img src="site/icon.svg" alt="" width="28" height="28"> Separatron</a>
+    <nav class="topnav">
+      <a href="#features"><span class="en">Features</span><span class="fr">Fonctions</span></a>
+      <a href="#lyrics"><span class="en">Lyrics</span><span class="fr">Paroles</span></a>
+      <a href="#download"><span class="en">Download</span><span class="fr">Télécharger</span></a>
+      <a href="#support"><span class="en">Support</span><span class="fr">Soutenir</span></a>
+    </nav>
+    <div class="langswitch" role="group" aria-label="Language / Langue">
+      <button type="button" data-set-lang="en" aria-label="English">EN</button>
+      <button type="button" data-set-lang="fr" aria-label="Français">FR</button>
+    </div>
+  </div>
+</header>
+
+<main id="top">
+
+<section class="hero">
+  <div class="wrap">
+    <img class="hero-icon" src="site/icon.svg" alt="" width="112" height="112">
+    <h1>Separatron</h1>
+    <p class="tagline">
+      <span class="en">Split any song into its tracks, then play along with the chords and the lyrics.</span>
+      <span class="fr">Séparez n'importe quel morceau en pistes, puis jouez avec les accords et les paroles.</span>
+    </p>
+    <p class="sub">
+      <span class="en">Vocals, drums, bass, guitar, piano: each on its own, with its volume and a switch. Everything runs on your computer. Free, in English and French.</span>
+      <span class="fr">Voix, batterie, basse, guitare, piano : chacun à part, avec son volume et un interrupteur. Tout se passe sur votre ordinateur. Gratuit, en français et en anglais.</span>
+    </p>
+    <div class="cta">
+      <a class="btn primary" id="hero-download" href="#download">
+        <span class="en">Download</span><span class="fr">Télécharger</span>
+        <small id="hero-for"></small>
+      </a>
+      <a class="btn secondary" href="#download"><span class="en">All systems</span><span class="fr">Tous les systèmes</span></a>
+    </div>
+    <p class="platforms">macOS · Windows · Linux</p>
+  </div>
+</section>
+
+<section class="shot wrap">
+  <picture class="en">
+    <source media="(prefers-color-scheme: dark)" srcset="screenshot-dark.png">
+    <img src="screenshot-light.png" width="1360" height="1000" loading="eager" alt="A song split into 12 tracks: the play bar on top, then each track with its switch, solo button, volume, pan and waveform, the drum parts under an open Drums group, and the chord lane at the bottom">
+  </picture>
+  <picture class="fr">
+    <source media="(prefers-color-scheme: dark)" srcset="fr/screenshot-dark.png">
+    <img src="fr/screenshot-light.png" width="1360" height="1000" loading="lazy" alt="Un morceau séparé en 12 pistes : la barre de lecture en haut, puis chaque piste avec son interrupteur, son bouton solo, son volume, son panoramique et sa forme d'onde, les parties de batterie dans un groupe Batterie ouvert, et la bande d'accords en bas">
+  </picture>
+</section>
+
+<section id="features" class="wrap section">
+  <h2><span class="en">What it does</span><span class="fr">Ce que fait l'app</span></h2>
+  <div class="grid">
+    <article class="card">
+      <h3><span class="en">Separation</span><span class="fr">Séparation</span></h3>
+      <p class="en">Up to 12 tracks: lead and backing vocals, kick, snare, toms, hi-hat, cymbals, bass, guitar, piano and the rest. Three presets, from fast to the best quality.</p>
+      <p class="fr">Jusqu'à 12 pistes : voix, chœurs, grosse caisse, caisse claire, toms, charleston, cymbales, basse, guitare, piano et le reste. Trois préréglages, du plus rapide à la meilleure qualité.</p>
+    </article>
+    <article class="card">
+      <h3><span class="en">Multitrack player</span><span class="fr">Lecteur multipiste</span></h3>
+      <p class="en">Volume, pan, mute and solo for each track, a waveform you can click and zoom, and the speed from 50&nbsp;% to 150&nbsp;% with the same pitch.</p>
+      <p class="fr">Volume, panoramique, interrupteur et solo pour chaque piste, une forme d'onde où l'on clique et zoome, et la vitesse de 50&nbsp;% à 150&nbsp;% sans changer la hauteur.</p>
+    </article>
+    <article class="card">
+      <h3><span class="en">Chords</span><span class="fr">Accords</span></h3>
+      <p class="en">The chords are found for you and scroll with the song. Put a capo on any fret, and every chord shows the shape to play.</p>
+      <p class="fr">Les accords sont trouvés pour vous et défilent avec le morceau. Mettez un capo sur n'importe quelle case, et chaque accord montre la forme à jouer.</p>
+    </article>
+    <article class="card">
+      <h3><span class="en">Tempo, loop and metronome</span><span class="fr">Tempo, boucle et métronome</span></h3>
+      <p class="en">The tempo in BPM, a loop dragged on the beats to practice a part, and a metronome that stays in time at any speed.</p>
+      <p class="fr">Le tempo en BPM, une boucle glissée sur les temps pour travailler un passage, et un métronome qui reste en mesure à toutes les vitesses.</p>
+    </article>
+    <article class="card">
+      <h3><span class="en">Lyrics with chords</span><span class="fr">Paroles avec accords</span></h3>
+      <p class="en">The words lit as they are sung, each chord over its word. Correct them in the editor, then print them as a PDF or a Word document.</p>
+      <p class="fr">Les mots s'allument quand ils sont chantés, chaque accord au-dessus de son mot. Corrigez-les dans l'éditeur, puis imprimez-les en PDF ou en document Word.</p>
+    </article>
+    <article class="card">
+      <h3><span class="en">Import from YouTube</span><span class="fr">Importer depuis YouTube</span></h3>
+      <p class="en">Paste the link of a song on YouTube Music or YouTube: Separatron downloads the best audio, imports it and separates it. For your personal use.</p>
+      <p class="fr">Collez le lien d'un morceau sur YouTube Music ou YouTube : Separatron télécharge le meilleur son, l'importe et le sépare. Pour votre usage personnel.</p>
+    </article>
+    <article class="card">
+      <h3><span class="en">Library and playlists</span><span class="fr">Bibliothèque et listes</span></h3>
+      <p class="en">MP3, WAV, AIFF, M4A, FLAC: drop your files in, search them, and sort them into your own playlists.</p>
+      <p class="fr">MP3, WAV, AIFF, M4A, FLAC : glissez vos fichiers, cherchez-les, et rangez-les dans vos propres listes.</p>
+    </article>
+    <article class="card">
+      <h3><span class="en">Export</span><span class="fr">Exportation</span></h3>
+      <p class="en">Each track on its own, or the mix as you hear it, as 24-bit WAV, FLAC or AAC. Make your own backing track.</p>
+      <p class="fr">Chaque piste à part, ou le mélange tel que vous l'entendez, en WAV 24 bits, FLAC ou AAC. Faites votre propre accompagnement.</p>
+    </article>
+    <article class="card">
+      <h3><span class="en">Private, on your computer</span><span class="fr">Privé, sur votre ordinateur</span></h3>
+      <p class="en">The AI models run on your own computer: your songs are never sent anywhere. Only the song's title and artist go to LRCLIB, to find the lyrics.</p>
+      <p class="fr">Les modèles d'IA tournent sur votre ordinateur : vos morceaux ne sont envoyés nulle part. Seuls le titre et l'artiste vont sur LRCLIB, pour trouver les paroles.</p>
+    </article>
+  </div>
+</section>
+
+<section id="lyrics" class="section alt">
+  <div class="wrap">
+    <h2><span class="en">Lyrics and chords</span><span class="fr">Paroles et accords</span></h2>
+    <p class="lead en">Switch from the tracks to the lyrics: they take the whole window, in large type, follow the song, and light up word by word. A click on a line plays from there.</p>
+    <p class="lead fr">Passez des pistes aux paroles : elles prennent toute la fenêtre, en grand, suivent le morceau et s'allument mot par mot. Un clic sur une ligne joue à partir de là.</p>
+    <div class="shot">
+      <picture class="en">
+        <source media="(prefers-color-scheme: dark)" srcset="lyrics-dark.png">
+        <img src="lyrics-light.png" width="1360" height="1000" loading="lazy" alt="Lyrics mode with a capo on fret 3: each line with the chord shapes above the words, the line being sung lit word by word, the player on top">
+      </picture>
+      <picture class="fr">
+        <source media="(prefers-color-scheme: dark)" srcset="fr/lyrics-dark.png">
+        <img src="fr/lyrics-light.png" width="1360" height="1000" loading="lazy" alt="Le mode paroles avec un capo sur la case 3 : chaque ligne avec les formes d'accords au-dessus des mots, la ligne chantée qui s'allume mot par mot, le lecteur en haut">
+      </picture>
+    </div>
+    <div class="two">
+      <div>
+        <h3><span class="en">Correct them</span><span class="fr">Corrigez-les</span></h3>
+        <p class="en">Drag a chord over any letter, rename it, add one, and type in the words as in a text editor. Saving keeps every word in time.</p>
+        <p class="fr">Glissez un accord au-dessus de n'importe quelle lettre, renommez-le, ajoutez-en un, et tapez dans les mots comme dans un éditeur de texte. L'enregistrement garde chaque mot en mesure.</p>
+        <picture class="en">
+          <source media="(prefers-color-scheme: dark)" srcset="lyrics-edit-dark.png">
+          <img src="lyrics-edit-light.png" width="1360" height="1000" loading="lazy" alt="The lyrics being edited: each chord in a small button above its letter, + after each line, and Cancel and Save in the toolbar">
+        </picture>
+        <picture class="fr">
+          <source media="(prefers-color-scheme: dark)" srcset="fr/lyrics-edit-dark.png">
+          <img src="fr/lyrics-edit-light.png" width="1360" height="1000" loading="lazy" alt="Les paroles en cours de modification : chaque accord dans un petit bouton au-dessus de sa lettre, un + après chaque ligne, et Annuler et Enregistrer dans la barre d'outils">
+        </picture>
+      </div>
+      <div>
+        <h3><span class="en">Print them</span><span class="fr">Imprimez-les</span></h3>
+        <p class="en">One or two columns, the font size, bold chords and the margins, with a live preview. As a PDF, or a Word document where each chord stays over its letter.</p>
+        <p class="fr">Une ou deux colonnes, la taille de la police, les accords en gras et les marges, avec un aperçu en direct. En PDF, ou en document Word où chaque accord reste au-dessus de sa lettre.</p>
+        <picture class="en">
+          <source media="(prefers-color-scheme: dark)" srcset="lyrics-pdf-dark.png">
+          <img src="lyrics-pdf-light.png" width="1360" height="1000" loading="lazy" alt="The Export Lyrics as PDF window: the options on the left, a whole page of the PDF on the right">
+        </picture>
+        <picture class="fr">
+          <source media="(prefers-color-scheme: dark)" srcset="fr/lyrics-pdf-dark.png">
+          <img src="fr/lyrics-pdf-light.png" width="1360" height="1000" loading="lazy" alt="La fenêtre Exporter les paroles en PDF : les options à gauche, une page entière du PDF à droite">
+        </picture>
+      </div>
+    </div>
+    <p class="note en">Where the lyrics come from: <a href="https://lrclib.net">LRCLIB</a>, a free lyrics database, then each word is timed on the vocals. When LRCLIB doesn't have the song, Whisper hears the words, on your computer.</p>
+    <p class="note fr">D'où viennent les paroles : <a href="https://lrclib.net">LRCLIB</a>, une base de paroles gratuite, puis chaque mot est calé sur la voix. Quand LRCLIB n'a pas le morceau, Whisper reconnaît les mots, sur votre ordinateur.</p>
+  </div>
+</section>
+
+<section id="presets" class="wrap section">
+  <h2><span class="en">Three presets</span><span class="fr">Trois préréglages</span></h2>
+  <div class="table">
+    <table>
+      <thead>
+        <tr>
+          <th><span class="en">Preset</span><span class="fr">Préréglage</span></th>
+          <th><span class="en">Tracks</span><span class="fr">Pistes</span></th>
+          <th><span class="en">First download</span><span class="fr">Premier téléchargement</span></th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><span class="en">Fast</span><span class="fr">Rapide</span></td>
+          <td><span class="en">6: vocals, drums, bass, guitar, piano, other</span><span class="fr">6 : voix, batterie, basse, guitare, piano, autres</span></td>
+          <td><span class="en">55 MB</span><span class="fr">55 Mo</span></td>
+        </tr>
+        <tr>
+          <td>Standard</td>
+          <td><span class="en">6: the same, with better vocals</span><span class="fr">6 : les mêmes, avec une meilleure voix</span></td>
+          <td><span class="en">695 MB</span><span class="fr">695 Mo</span></td>
+        </tr>
+        <tr>
+          <td>Maximum</td>
+          <td><span class="en">12: lead vocals, backing vocals, kick, snare, toms, hi-hat, ride, crash, bass, guitar, piano, other</span><span class="fr">12 : voix, chœurs, grosse caisse, caisse claire, toms, charleston, ride, crash, basse, guitare, piano, autres</span></td>
+          <td><span class="en">2 GB</span><span class="fr">2 Go</span></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="note en">On a Mac with Apple silicon, a 4-minute song takes about 30 seconds with Fast. On Windows and Linux, an NVIDIA card makes it fast; without one, everything runs on the processor, which takes longer.</p>
+  <p class="note fr">Sur un Mac Apple silicon, un morceau de 4 minutes prend environ 30 secondes en Rapide. Sous Windows et Linux, une carte NVIDIA le rend rapide ; sans elle, tout tourne sur le processeur, ce qui prend plus de temps.</p>
+</section>
+
+<section id="download" class="section alt">
+  <div class="wrap">
+    <h2><span class="en">Download</span><span class="fr">Télécharger</span></h2>
+    <p class="lead en">Free. Nothing else to install: on the first separation, the app sets up its engine and downloads the models it needs (an internet connection and a few minutes).</p>
+    <p class="lead fr">Gratuit. Rien d'autre à installer : à la première séparation, l'app installe son moteur et télécharge les modèles dont elle a besoin (une connexion internet et quelques minutes).</p>
+
+    <div class="downloads">
+      <article class="card dl" id="dl-mac" data-os="mac">
+        <h3>macOS</h3>
+        <p class="version" data-version="mac"></p>
+        <p class="en">The Mac app, in Swift and SwiftUI, with the models on the Apple silicon GPU. Signed and notarized by Apple.</p>
+        <p class="fr">L'app pour Mac, en Swift et SwiftUI, avec les modèles sur le processeur graphique Apple silicon. Signée et notarisée par Apple.</p>
+        <a class="btn primary" data-asset="mac-dmg" href="https://github.com/tleveque23/separatron/releases/latest">
+          <span class="en">Download for Mac</span><span class="fr">Télécharger pour Mac</span> <small>.dmg</small>
+        </a>
+        <p class="req en">macOS 26 or later, on a Mac with Apple silicon (M1 or newer). Open the image and drag Separatron to Applications.</p>
+        <p class="req fr">macOS 26 ou plus récent, sur un Mac Apple silicon (M1 ou plus récent). Ouvrez l'image et glissez Separatron dans Applications.</p>
+      </article>
+
+      <article class="card dl" id="dl-windows" data-os="windows">
+        <h3>Windows</h3>
+        <p class="version" data-version="rust"></p>
+        <p class="en">Installs for you only, with no administrator rights, and adds Separatron to the Start menu.</p>
+        <p class="fr">S'installe pour vous seul, sans droits d'administrateur, et ajoute Separatron au menu Démarrer.</p>
+        <a class="btn primary" data-asset="win-setup" href="https://github.com/tleveque23/separatronRust/releases/latest">
+          <span class="en">Download for Windows</span><span class="fr">Télécharger pour Windows</span> <small>.exe</small>
+        </a>
+        <ul class="files">
+          <li><a data-asset="win-zip" href="https://github.com/tleveque23/separatronRust/releases/latest"><span class="en">Without installing</span><span class="fr">Sans installer</span> (.zip)</a></li>
+        </ul>
+        <p class="req en">Windows 10 or 11, 64-bit. The installer isn't signed: SmartScreen warns the first time (More info, then Run anyway).</p>
+        <p class="req fr">Windows 10 ou 11, 64 bits. L'installateur n'est pas signé : SmartScreen avertit la première fois (Informations complémentaires, puis Exécuter quand même).</p>
+      </article>
+
+      <article class="card dl" id="dl-linux" data-os="linux">
+        <h3>Linux</h3>
+        <p class="version" data-version="rust"></p>
+        <p class="en">For Intel and AMD processors (x86_64) and ARM (aarch64).</p>
+        <p class="fr">Pour les processeurs Intel et AMD (x86_64) et ARM (aarch64).</p>
+        <table class="files-table">
+          <tr><th>Ubuntu, Debian, Mint</th><td><a data-asset="deb-amd64" href="https://github.com/tleveque23/separatronRust/releases/latest">.deb x86_64</a> <a data-asset="deb-arm64" href="https://github.com/tleveque23/separatronRust/releases/latest">.deb ARM</a></td></tr>
+          <tr><th>Fedora, openSUSE</th><td><a data-asset="rpm-x86_64" href="https://github.com/tleveque23/separatronRust/releases/latest">.rpm x86_64</a> <a data-asset="rpm-aarch64" href="https://github.com/tleveque23/separatronRust/releases/latest">.rpm ARM</a></td></tr>
+          <tr><th><span class="en">Any other</span><span class="fr">Les autres</span></th><td><a data-asset="appimage-x86_64" href="https://github.com/tleveque23/separatronRust/releases/latest">AppImage x86_64</a> <a data-asset="appimage-aarch64" href="https://github.com/tleveque23/separatronRust/releases/latest">AppImage ARM</a></td></tr>
+        </table>
+        <p class="req en">glibc 2.35 or newer (Ubuntu 22.04, Fedora 36 or newer). <code>sudo apt install ./separatron_*.deb</code> or <code>sudo dnf install ./separatron-*.rpm</code>.</p>
+        <p class="req fr">glibc 2.35 ou plus récent (Ubuntu 22.04, Fedora 36 ou plus récent). <code>sudo apt install ./separatron_*.deb</code> ou <code>sudo dnf install ./separatron-*.rpm</code>.</p>
+      </article>
+    </div>
+
+    <div class="shot small">
+      <img class="en" src="site/linux-tracks.png" width="2720" height="2000" loading="lazy" alt="Separatron on Linux: a song split into 12 tracks, with the chord lane at the bottom and a capo on 3">
+      <img class="fr" src="site/fr/linux-tracks.png" width="2720" height="2000" loading="lazy" alt="Separatron sous Linux : un morceau séparé en 12 pistes, avec la bande d'accords en bas et un capo en case 3">
+      <p class="caption en">The same app on Windows and Linux, rewritten in Rust.</p>
+      <p class="caption fr">La même app sous Windows et Linux, réécrite en Rust.</p>
+    </div>
+
+    <div class="reqs">
+      <h3><span class="en">What your computer needs</span><span class="fr">Ce qu'il faut à votre ordinateur</span></h3>
+      <ul class="en">
+        <li><strong>Memory</strong>: 8 GB, 16 GB recommended.</li>
+        <li><strong>Disk</strong>: 5 GB for the engine and the models, 10 GB or more for a large library.</li>
+        <li><strong>Graphics card</strong> (Windows and Linux): none needed. An NVIDIA card with 4 GB or more (GeForce GTX 900 or newer) makes the separation much faster.</li>
+        <li><strong>Internet</strong>: for the first install, the models' first download and the lyrics.</li>
+      </ul>
+      <ul class="fr">
+        <li><strong>Mémoire</strong> : 8 Go, 16 Go conseillés.</li>
+        <li><strong>Disque</strong> : 5 Go pour le moteur et les modèles, 10 Go ou plus pour une grande bibliothèque.</li>
+        <li><strong>Carte graphique</strong> (Windows et Linux) : aucune n'est nécessaire. Une carte NVIDIA de 4 Go ou plus (GeForce GTX 900 ou plus récente) rend la séparation bien plus rapide.</li>
+        <li><strong>Internet</strong> : pour la première installation, le premier téléchargement des modèles et les paroles.</li>
+      </ul>
+      <p class="note en">Also on a Mac: the Rust version, as a <a data-asset="mac-zip" href="https://github.com/tleveque23/separatronRust/releases/latest">.zip</a> (not notarized: right-click the app, then Open). All the files and their checksums are on GitHub: <a href="https://github.com/tleveque23/separatron/releases">Mac</a>, <a href="https://github.com/tleveque23/separatronRust/releases">Windows and Linux</a>.</p>
+      <p class="note fr">Aussi sur Mac : la version Rust, en <a data-asset="mac-zip" href="https://github.com/tleveque23/separatronRust/releases/latest">.zip</a> (non notarisée : clic droit sur l'app, puis Ouvrir). Tous les fichiers et leurs sommes de contrôle sont sur GitHub : <a href="https://github.com/tleveque23/separatron/releases">Mac</a>, <a href="https://github.com/tleveque23/separatronRust/releases">Windows et Linux</a>.</p>
+    </div>
+  </div>
+</section>
+
+<section id="support" class="wrap section">
+  <h2><span class="en">Support Separatron</span><span class="fr">Soutenir Separatron</span></h2>
+  <div class="two">
+    <div class="card support">
+      <p class="en">Separatron is free, made by an independent developer. If it helps you play, a coffee helps it grow.</p>
+      <p class="fr">Separatron est gratuit, fait par un développeur indépendant. S'il vous aide à jouer, un café l'aide à grandir.</p>
+      <a class="btn coffee" href="https://buymeacoffee.com/tleveque23">
+        <img src="site/coffee.svg" alt="" width="18" height="26">
+        <span class="en">Buy me a coffee</span><span class="fr">Offrez-moi un café</span>
+      </a>
+    </div>
+    <div class="card support fretbinder">
+      <img src="site/fretbinder.png" alt="" width="72" height="72">
+      <div>
+        <h3>FretBinder</h3>
+        <p class="en">From the same developer: a digital binder for your scores, tabs and chord charts, on iPad, iPhone and Mac. Import the lyrics PDF from Separatron into it.</p>
+        <p class="fr">Du même développeur : un classeur numérique pour vos partitions, tablatures et grilles d'accords, sur iPad, iPhone et Mac. Importez-y le PDF des paroles de Separatron.</p>
+        <a href="https://apps.apple.com/app/fretbinder/id6800051428"><span class="en">On the App Store</span><span class="fr">Sur l'App Store</span></a>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer class="footer">
+  <div class="wrap">
+    <p>
+      <span class="en">Source code on GitHub:</span><span class="fr">Code source sur GitHub :</span>
+      <a href="https://github.com/tleveque23/separatron"><span class="en">Separatron for the Mac</span><span class="fr">Separatron pour Mac</span></a> ·
+      <a href="https://github.com/tleveque23/separatronRust"><span class="en">Separatron for Windows and Linux</span><span class="fr">Separatron pour Windows et Linux</span></a>
+    </p>
+    <p class="small en">Separatron builds on audio-separator, Demucs, lv-chordia, Beat This!, stable-ts, OpenAI Whisper and yt-dlp. Some community models have their own terms: check them before any use other than personal. Lyrics from LRCLIB belong to their authors.</p>
+    <p class="small fr">Separatron s'appuie sur audio-separator, Demucs, lv-chordia, Beat This!, stable-ts, OpenAI Whisper et yt-dlp. Certains modèles de la communauté ont leurs propres conditions : vérifiez-les avant tout usage autre que personnel. Les paroles de LRCLIB appartiennent à leurs auteurs.</p>
+  </div>
+</footer>
+
+<script src="site/app.js"></script>
+</body>
+</html>

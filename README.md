@@ -1,6 +1,6 @@
 # Separatron
 
-[Version française plus bas](#francais)
+[Version française plus bas](#francais) · **Website: [tleveque23.github.io/separatron](https://tleveque23.github.io/separatron/)**
 
 > **On Windows or Linux?** Separatron is also available for Windows and Linux (and macOS), rewritten in Rust: [Separatron (Rust)](https://github.com/tleveque23/separatronRust).
 
@@ -224,7 +224,7 @@ The app includes [uv](https://github.com/astral-sh/uv) (MIT or Apache 2.0). The 
 
 # Separatron (français)
 
-[English version above](#separatron)
+[English version above](#separatron) · **Site web : [tleveque23.github.io/separatron](https://tleveque23.github.io/separatron/?lang=fr)**
 
 > **Sous Windows ou Linux ?** Separatron existe aussi pour Windows et Linux (et macOS), réécrit en Rust : [Separatron (Rust)](https://github.com/tleveque23/separatronRust).
 
