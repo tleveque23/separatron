@@ -180,6 +180,7 @@ struct MetronomeRow: View {
             .frame(width: StemRow.headerWidth, alignment: .leading)
             BeatLane(song: song)
                 .frame(minWidth: 80, maxWidth: .infinity, minHeight: 32, maxHeight: 32)
+                .onGeometryChange(for: CGFloat.self) { $0.frame(in: .global).maxY } action: { model.lanesBottom = $0 }
                 .opacity(on ? 1 : 0.5)
         }
         .padding(.vertical, Space.xs)
@@ -256,7 +257,7 @@ struct BeatLane: View {
     }
 }
 
-/// Over the time ruler and every lane, down to the bottom of the track list: the loop region,
+/// Over the time ruler and every lane, down to the end of the last lane (the metronome's): the loop region,
 /// tinted, with its edges marked, and the playhead, one line without gaps between the rows. Lined up
 /// with the ruler, which the lanes line up with. Draws only: clicks go through to the rows.
 struct TimelineOverlay: View {
@@ -267,6 +268,7 @@ struct TimelineOverlay: View {
         GeometryReader { geometry in
             let frame = geometry.frame(in: .global)
             let ruler = model.rulerFrame
+            let lanesBottom = model.lanesBottom
             let player = model.player
             let window = model.timeline
             let duration = player.duration
@@ -279,8 +281,10 @@ struct TimelineOverlay: View {
                 let left = ruler.minX - frame.minX
                 let width = ruler.width
                 let top = max(ruler.minY - frame.minY, 0)
-                guard size.height > top else { return }
-                let height = size.height - top
+                // Down to the end of the last lane, the metronome's.
+                let bottom = min(size.height, lanesBottom - frame.minY)
+                guard bottom > top else { return }
+                let height = bottom - top
                 if let loop {
                     let start = window.fraction(of: loop.start, duration: duration)
                     let end = window.fraction(of: loop.end, duration: duration)

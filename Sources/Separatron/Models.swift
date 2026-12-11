@@ -450,6 +450,8 @@ final class AppModel {
 
     /// Where the time ruler is on screen, so the chord lane lines up with the waveforms.
     var rulerFrame: CGRect = .zero
+    /// Where the last lane (the metronome's) ends on screen: the playhead line stops there.
+    var lanesBottom: CGFloat = .infinity
 
     /// Finds the chords of a separated song shown with the option on, once.
     func findChordsIfNeeded(_ song: Song) {
