@@ -61,6 +61,7 @@ struct AboutView: View {
                 .fixedSize(horizontal: false, vertical: true)
             Text("Enjoying Separatron? Buy the developer a coffee.")
                 .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
                 .padding(.top, Space.md)
             CoffeeButton()
         }
@@ -92,6 +93,8 @@ struct CoffeeButton: View {
             .background(Palette.coffee, in: Capsule())
         }
         .buttonStyle(.plain)
+        // Not a stop for Tab: the window's default button keeps its accent.
+        .focusable(false)
         .help(Self.page.absoluteString)
         .pointerStyle(.link)
     }
