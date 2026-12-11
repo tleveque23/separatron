@@ -87,7 +87,7 @@ Separatron splits a song into its instruments, finds its chords and its lyrics, 
 ## Tempo, loop, and metronome
 
 - After a separation, Separatron finds the beats of the song and its tempo, shown in BPM in the bar at the top. Click it to set another tempo: type it, halve or double it, or click **Tap** on the beats. **Use** goes back to the tempo found. **Song > Find Tempo Again** finds it again.
-- Drag on the time ruler over the tracks to choose a part to loop: it starts and ends on the beats (hold ⌥ to leave them). Drag its edges to move them; **Loop** plays it over and over. **I** and **O** set its start and end at the playhead; **Playback > Clear Loop** loops the whole song again.
+- Drag on the time ruler over the tracks to choose a part to loop: it starts and ends on the beats (hold ⌥ to leave them). Drag its edges to resize it, or grab it on the ruler to move it; **Loop** plays it over and over, and turning **Loop** off removes it. **I** and **O** set its start and end at the playhead; **Playback > Clear Loop** loops the whole song again.
 - The **Metronome** track under the others clicks on the beats: its switch, its volume, and its sound (click, wood block, or beep), the first beat of each bar higher. With the tempo found, it follows the band; with a tempo set, it keeps that tempo from the first beat. It keeps time at any speed.
 
 ## Chords
@@ -156,7 +156,7 @@ Separatron sépare un morceau en ses instruments, trouve ses accords et ses paro
 ## Tempo, boucle et métronome
 
 - Après une séparation, Separatron trouve les temps du morceau et son tempo, affiché en BPM dans la barre du haut. Cliquez dessus pour choisir un autre tempo : tapez-le, divisez-le ou doublez-le, ou cliquez sur **Taper** au rythme des temps. **Utiliser** revient au tempo trouvé. **Morceau > Trouver le tempo de nouveau** relance la recherche.
-- Glissez sur la règle du temps au-dessus des pistes pour choisir une partie à faire jouer en boucle : elle commence et finit sur les temps (maintenez ⌥ pour s’en détacher). Glissez ses bords pour les déplacer ; **Boucle** la fait jouer encore et encore. **I** et **O** placent son début et sa fin à la tête de lecture ; **Lecture > Effacer la boucle** fait de nouveau boucler tout le morceau.
+- Glissez sur la règle du temps au-dessus des pistes pour choisir une partie à faire jouer en boucle : elle commence et finit sur les temps (maintenez ⌥ pour s’en détacher). Glissez ses bords pour la redimensionner, ou saisissez-la sur la règle pour la déplacer ; **Boucle** la fait jouer encore et encore, et couper **Boucle** l’efface. **I** et **O** placent son début et sa fin à la tête de lecture ; **Lecture > Effacer la boucle** fait de nouveau boucler tout le morceau.
 - La piste **Métronome**, sous les autres, bat les temps : son interrupteur, son volume et son son (clic, bloc de bois ou bip), le premier temps de chaque mesure plus aigu. Avec le tempo trouvé, il suit les musiciens ; avec un tempo choisi, il garde ce tempo à partir du premier temps. Il reste en mesure à toutes les vitesses.
 
 ## Accords

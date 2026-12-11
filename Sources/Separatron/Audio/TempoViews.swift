@@ -224,8 +224,6 @@ struct BeatLane: View {
                 }
                 .modifier(ScrubsPlayhead())
             }
-            LoopShade()
-            PlayheadLine()
         }
         .clipShape(RoundedRectangle(cornerRadius: Space.xs))
         .accessibilityElement()
@@ -258,8 +256,59 @@ struct BeatLane: View {
     }
 }
 
-/// The loop region over a lane: tinted, with its edges marked. Draws nothing without one.
-struct LoopShade: View {
+/// Over the time ruler and every lane, down to the bottom of the track list: the loop region,
+/// tinted, with its edges marked, and the playhead, one line without gaps between the rows. Lined up
+/// with the ruler, which the lanes line up with. Draws only: clicks go through to the rows.
+struct TimelineOverlay: View {
+    private static let lineWidth: CGFloat = 1.5
+    @Environment(AppModel.self) private var model
+
+    var body: some View {
+        GeometryReader { geometry in
+            let frame = geometry.frame(in: .global)
+            let ruler = model.rulerFrame
+            let player = model.player
+            let window = model.timeline
+            let duration = player.duration
+            let position = player.position
+            let loop = player.loopRegion
+            let looping = player.isLooping
+            let hasTracks = player.hasTracks
+            Canvas { context, size in
+                guard hasTracks, duration > 0, ruler.width > 0 else { return }
+                let left = ruler.minX - frame.minX
+                let width = ruler.width
+                let top = max(ruler.minY - frame.minY, 0)
+                guard size.height > top else { return }
+                let height = size.height - top
+                if let loop {
+                    let start = window.fraction(of: loop.start, duration: duration)
+                    let end = window.fraction(of: loop.end, duration: duration)
+                    if end > 0, start < 1 {
+                        let from = left + CGFloat(max(start, 0)) * width
+                        let to = left + CGFloat(min(end, 1)) * width
+                        context.fill(Path(CGRect(x: from, y: top, width: to - from, height: height)),
+                                     with: .color(Palette.accent.opacity(looping ? 0.16 : 0.07)))
+                        let edge = Palette.accent.opacity(looping ? 0.8 : 0.35)
+                        if start >= 0 { context.fill(Path(CGRect(x: from, y: top, width: 1, height: height)), with: .color(edge)) }
+                        if end <= 1 { context.fill(Path(CGRect(x: to - 1, y: top, width: 1, height: height)), with: .color(edge)) }
+                    }
+                }
+                let fraction = window.fraction(of: position, duration: duration)
+                if (0...1).contains(fraction) {
+                    let x = left + CGFloat(fraction) * width
+                    context.fill(Path(CGRect(x: x - Self.lineWidth / 2, y: top, width: Self.lineWidth, height: height)),
+                                 with: .color(.primary))
+                }
+            }
+        }
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+    }
+}
+
+/// The loop on the time ruler: a band in the accent color, stronger while it loops, grabbed to move it.
+struct LoopBand: View {
     @Environment(AppModel.self) private var model
 
     var body: some View {
@@ -272,11 +321,8 @@ struct LoopShade: View {
                 Canvas { context, size in
                     let left = CGFloat(max(start, 0)) * size.width
                     let right = CGFloat(min(end, 1)) * size.width
-                    let tint = Palette.accent.opacity(player.isLooping ? 0.16 : 0.07)
-                    context.fill(Path(CGRect(x: left, y: 0, width: right - left, height: size.height)), with: .color(tint))
-                    let edge = Palette.accent.opacity(player.isLooping ? 0.8 : 0.35)
-                    if start >= 0 { context.fill(Path(CGRect(x: left, y: 0, width: 1, height: size.height)), with: .color(edge)) }
-                    if end <= 1 { context.fill(Path(CGRect(x: right - 1, y: 0, width: 1, height: size.height)), with: .color(edge)) }
+                    context.fill(Path(roundedRect: CGRect(x: left, y: 0, width: max(right - left, 1), height: size.height), cornerRadius: Space.xs),
+                                 with: .color(Palette.accent.opacity(player.isLooping ? 0.45 : 0.2)))
                 }
                 .allowsHitTesting(false)
                 .accessibilityHidden(true)
@@ -285,32 +331,93 @@ struct LoopShade: View {
     }
 }
 
+/// Where the song plays, on the time ruler: a triangle pointing down onto the playhead line.
+struct PlayheadHandle: View {
+    private static let half: CGFloat = 6
+    @Environment(AppModel.self) private var model
+
+    var body: some View {
+        let player = model.player
+        let fraction = model.timeline.fraction(of: player.position, duration: player.duration)
+        if player.hasTracks, (0...1).contains(fraction) {
+            Canvas { context, size in
+                let x = CGFloat(fraction) * size.width
+                var path = Path()
+                path.move(to: CGPoint(x: x - Self.half, y: size.height - 2 * Self.half))
+                path.addLine(to: CGPoint(x: x + Self.half, y: size.height - 2 * Self.half))
+                path.addLine(to: CGPoint(x: x, y: size.height))
+                path.closeSubpath()
+                context.fill(path, with: .color(.primary))
+            }
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
+        }
+    }
+}
+
 /// On the time ruler: drag to choose the part to loop (on the beats; ⌥ for anywhere), drag its
-/// edges to move them, click to move the playhead.
+/// edges to resize it, grab it inside to move it, click to move the playhead.
 struct ChoosesLoop: ViewModifier {
     /// A drag shorter than this is a click.
     private static let clickDistance: CGFloat = 3
     /// How close to an edge of the loop a drag moves that edge.
     private static let edgeReach: CGFloat = 6
 
+    /// Where a point of the ruler is, against the loop.
+    private enum Spot: Equatable {
+        /// Near an edge: the other edge, which holds still.
+        case edge(Double)
+        case inside
+        case outside
+    }
+
     @Environment(AppModel.self) private var model
     @State private var width: CGFloat = 1
-    /// The time the drag holds still (the other edge), once it is a drag.
+    /// The time the drag holds still (the other edge), once it is a drag that chooses or resizes.
     @State private var anchor: Double?
+    /// Once it is a drag that moves the loop: how far after the loop's start it was grabbed, in seconds.
+    @State private var grab: Double?
 
     func body(content: Content) -> some View {
         content
             .contentShape(Rectangle())
             .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
+            .onContinuousHover { phase in
+                switch phase {
+                case .active(let point):
+                    guard anchor == nil, grab == nil else { return }
+                    switch spot(atX: point.x) {
+                    case .edge: NSCursor.resizeLeftRight.set()
+                    case .inside: NSCursor.openHand.set()
+                    case .outside: NSCursor.pointingHand.set()
+                    }
+                case .ended:
+                    NSCursor.arrow.set()
+                }
+            }
             .gesture(
                 DragGesture(minimumDistance: 0)
                     .onChanged { value in
                         let player = model.player
                         let duration = player.duration
                         guard duration > 0 else { return }
-                        if anchor == nil {
+                        if anchor == nil, grab == nil {
                             guard abs(value.translation.width) >= Self.clickDistance else { return }
-                            anchor = anchorTime(startX: value.startLocation.x)
+                            switch spot(atX: value.startLocation.x) {
+                            case .edge(let other):
+                                anchor = other
+                                NSCursor.resizeLeftRight.set()
+                            case .inside:
+                                grab = rawTime(atX: value.startLocation.x) - (player.loopRegion?.start ?? 0)
+                                NSCursor.closedHand.set()
+                            case .outside:
+                                anchor = time(atX: value.startLocation.x)
+                                NSCursor.resizeLeftRight.set()
+                            }
+                        }
+                        if let grab, let loop = player.loopRegion {
+                            move(loop, to: rawTime(atX: value.location.x) - grab)
+                            return
                         }
                         guard let anchor else { return }
                         let here = time(atX: value.location.x)
@@ -319,30 +426,46 @@ struct ChoosesLoop: ViewModifier {
                         }
                     }
                     .onEnded { value in
-                        if anchor == nil {
+                        if anchor == nil, grab == nil {
                             model.player.seek(to: model.timeline.time(atFraction: fraction(value.location.x), duration: model.player.duration))
                         } else if model.player.loopRegion != nil {
                             model.player.isLooping = true
                         }
                         anchor = nil
+                        grab = nil
                     }
             )
     }
 
-    /// Where a drag starts: on an edge of the loop, the other edge holds still; elsewhere, a new loop from there.
-    private func anchorTime(startX x: CGFloat) -> Double {
+    /// The loop, as long, starting at `wanted` (on the nearest beat unless ⌥ is held), inside the song.
+    private func move(_ loop: LoopRegion, to wanted: Double) {
         let player = model.player
-        if let loop = player.loopRegion {
-            let window = model.timeline
-            let startX = CGFloat(window.fraction(of: loop.start, duration: player.duration)) * width
-            let endX = CGFloat(window.fraction(of: loop.end, duration: player.duration)) * width
-            if abs(x - endX) <= Self.edgeReach { return loop.start }
-            if abs(x - startX) <= Self.edgeReach { return loop.end }
+        let duration = player.duration
+        let length = loop.end - loop.start
+        let snapped = NSEvent.modifierFlags.contains(.option) ? wanted : TempoRules.snap(wanted, to: player.metronomeBeats)
+        let start = min(max(snapped, 0), max(duration - length, 0))
+        if let region = LoopRegion(from: start, to: start + length, duration: duration), region != player.loopRegion {
+            player.loopRegion = region
         }
-        return time(atX: x)
+    }
+
+    private func spot(atX x: CGFloat) -> Spot {
+        let player = model.player
+        guard let loop = player.loopRegion, player.duration > 0 else { return .outside }
+        let window = model.timeline
+        let startX = CGFloat(window.fraction(of: loop.start, duration: player.duration)) * width
+        let endX = CGFloat(window.fraction(of: loop.end, duration: player.duration)) * width
+        if abs(x - endX) <= Self.edgeReach { return .edge(loop.start) }
+        if abs(x - startX) <= Self.edgeReach { return .edge(loop.end) }
+        return x > startX && x < endX ? .inside : .outside
     }
 
     private func fraction(_ x: CGFloat) -> Double { Double(min(max(x / max(width, 1), 0), 1)) }
+
+    /// The time under x, wherever it is (a grab may go past the ends of the ruler).
+    private func rawTime(atX x: CGFloat) -> Double {
+        model.timeline.time(atFraction: Double(x / max(width, 1)), duration: model.player.duration)
+    }
 
     /// The time under x, on the nearest beat unless ⌥ is held.
     private func time(atX x: CGFloat) -> Double {

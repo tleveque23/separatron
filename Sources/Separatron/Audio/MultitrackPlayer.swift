@@ -29,7 +29,12 @@ final class MultitrackPlayer {
     private(set) var loadError: String?
     /// Loop: plays the loop region over and over, or the whole song without one.
     var isLooping = false {
-        didSet { if isLooping != oldValue { restartIfPlaying() } }
+        didSet {
+            guard isLooping != oldValue else { return }
+            // Turning the loop off takes the part chosen away too.
+            if !isLooping, loopRegion != nil { loopRegion = nil }
+            restartIfPlaying()
+        }
     }
     /// The part of the song Loop plays, chosen on the time ruler; nil: the whole song.
     var loopRegion: LoopRegion? {

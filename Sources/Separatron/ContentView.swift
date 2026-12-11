@@ -808,6 +808,8 @@ struct StemList: View {
                 .listRowSeparator(.hidden)
         }
         .listStyle(.inset)
+        // The loop and the playhead over the ruler and every lane, in one line down to the bottom.
+        .overlay { TimelineOverlay() }
         .modifier(HorizontalPan { delta in
             let duration = model.player.duration
             let seconds = -Double(delta / max(model.laneWidth, 1)) * model.timeline.length(duration: duration)
@@ -983,10 +985,9 @@ struct DrumGroupRow: View {
                 ZStack {
                     ForEach(parts.filter { !$0.isMuted }) { stem in
                         if let kind = stem.kind {
-                            WaveformLane(audio: song.folder.stem(kind), cache: song.folder.peaks(kind), color: kind.color, title: stem.title, showsLoop: false)
+                            WaveformLane(audio: song.folder.stem(kind), cache: song.folder.peaks(kind), color: kind.color, title: stem.title)
                         }
                     }
-                    LoopShade()
                 }
                 .frame(minWidth: 80, maxWidth: .infinity, minHeight: 48, maxHeight: 48)
                 .accessibilityHidden(true)
