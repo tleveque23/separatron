@@ -4,7 +4,19 @@ import Testing
 
 @Test("Titles from file names", arguments: [
     ("Hotel California.mp3", "Hotel California"),
-    ("01_My  Song.flac", "01 My Song"),
+    ("01_My  Song.flac", "My Song"),
+    ("01 Hotel California.mp3", "Hotel California"),
+    ("02 - Hotel California.mp3", "Hotel California"),
+    ("3. Hotel California.mp3", "Hotel California"),
+    ("12 Long Road.mp3", "Long Road"),
+    ("1-04 Song.flac", "Song"),
+    ("05_my_song.wav", "my song"),
+    ("7 Seconds.mp3", "7 Seconds"),
+    ("1979.mp3", "1979"),
+    ("2-4-6-8 Motorway.mp3", "2-4-6-8 Motorway"),
+    ("1.5 Miles.mp3", "1.5 Miles"),
+    ("01.mp3", "01"),
+    ("99 Luftballons.mp3", "Luftballons"),
     ("  .wav", "Untitled"),
     ("No Extension", "No Extension"),
 ])
@@ -88,4 +100,23 @@ func newerRelease() throws {
     #expect(release.tag == "v0.6")
     #expect(UpdateRules.newer(release, than: "0.5.1"))
     #expect(!UpdateRules.newer(AppRelease(tag: "v0.6", page: URL(string: "https://example.com/x")!), than: "0.5.1"))
+}
+
+@Test func sortsSongs() {
+    let day: TimeInterval = 86_400
+    let songs: [SongSortKey] = [
+        .init(title: "Song 10", artist: "Zoé", duration: 200, createdAt: Date(timeIntervalSince1970: 3 * day)),
+        .init(title: "song 2", artist: "", duration: 100, createdAt: Date(timeIntervalSince1970: 1 * day)),
+        .init(title: "Été", artist: "Ariane", duration: 300, createdAt: Date(timeIntervalSince1970: 2 * day)),
+    ]
+    func titles(_ field: SongSortField, _ ascending: Bool) -> [String] {
+        SongSortRules.sorted(songs, by: field, ascending: ascending) { $0 }.map(\.title)
+    }
+    #expect(titles(.title, true) == ["Été", "song 2", "Song 10"])
+    #expect(titles(.title, false) == ["Song 10", "song 2", "Été"])
+    #expect(titles(.artist, true) == ["Été", "Song 10", "song 2"])
+    #expect(titles(.artist, false) == ["Song 10", "Été", "song 2"])
+    #expect(titles(.duration, true) == ["song 2", "Song 10", "Été"])
+    #expect(titles(.dateAdded, false) == ["Song 10", "Été", "song 2"])
+    #expect(!SongSortField.dateAdded.startsAscending && SongSortField.title.startsAscending)
 }

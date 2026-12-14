@@ -220,6 +220,9 @@ enum SidebarItem: Hashable {
         case .playlist(let id): song.playlists.contains { $0.persistentModelID == id }
         }
     }
+
+    /// Recent is always the newest first; the other lists follow View > Sort By.
+    var isSortable: Bool { self != .recent }
 }
 
 /// App-wide state that menus, toolbars, and views share.
@@ -231,6 +234,13 @@ final class AppModel {
         didSet { leaveLyricsEdit(unless: selection == lyricsDraftSong) }
     }
     var searchText = ""
+    /// What the songs are sorted by, everywhere but Recent (View > Sort By), kept in UserDefaults.
+    var songSort = SongSortField(rawValue: UserDefaults.standard.string(forKey: "songs.sort") ?? "") ?? .dateAdded {
+        didSet { UserDefaults.standard.set(songSort.rawValue, forKey: "songs.sort") }
+    }
+    var songSortAscending = UserDefaults.standard.object(forKey: "songs.sortAscending") as? Bool ?? false {
+        didSet { UserDefaults.standard.set(songSortAscending, forKey: "songs.sortAscending") }
+    }
     /// A newer release on GitHub, found at launch: the window offers to download it.
     var availableRelease: AppRelease?
     /// Edit > Find (⌘F) adds one: the search field above the songs takes the focus.
@@ -552,6 +562,21 @@ final class AppModel {
     }
 
     /// The preset chosen in Settings.
+    /// Sorts the lists by `field`, in the order it starts in; the same field keeps its order.
+    func sortSongs(by field: SongSortField) {
+        guard field != songSort else { return }
+        songSort = field
+        songSortAscending = field.startsAscending
+    }
+
+    /// The songs of a list in its order: Recent the newest first, the others as View > Sort By says.
+    func ordered(_ songs: [Song], on page: SidebarItem) -> [Song] {
+        guard page.isSortable else { return songs.sorted { $0.createdAt > $1.createdAt } }
+        return SongSortRules.sorted(songs, by: songSort, ascending: songSortAscending) {
+            SongSortKey(title: $0.title, artist: $0.artist, duration: $0.duration, createdAt: $0.createdAt)
+        }
+    }
+
     var defaultPreset: SeparationPreset {
         SeparationPreset(rawValue: UserDefaults.standard.string(forKey: "defaultPreset") ?? "") ?? .standard
     }

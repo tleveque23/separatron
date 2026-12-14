@@ -39,11 +39,9 @@ extension AppModel {
         CookieBrowser(rawValue: UserDefaults.standard.string(forKey: "youtube.browser") ?? "") ?? .none
     }
 
-    /// Opens the sheet, with the link on the clipboard when it is a YouTube song.
+    /// Opens the sheet with an empty link: the person pastes or types it.
     func startYouTubeImport() {
-        let copied = NSPasteboard.general.string(forType: .string) ?? ""
-        youTubeImport = YouTubeImport(link: MediaLink.youTube(copied) == nil ? "" : copied.trimmingCharacters(in: .whitespacesAndNewlines),
-                                      preset: defaultPreset)
+        youTubeImport = YouTubeImport(link: "", preset: defaultPreset)
     }
 
     /// The sheet's Download button: downloads, imports, and separates the song.

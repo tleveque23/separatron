@@ -9,11 +9,37 @@ public enum LibraryRules {
         audioExtensions.contains(url.pathExtension.lowercased())
     }
 
-    /// Title from a file name: no extension, underscores as spaces, single spaces.
-    /// "01_My  Song.mp3" gives "01 My Song". Empty gives "Sans titre".
+    /// Title from a file name: no extension, no CD track number in front, underscores as spaces,
+    /// single spaces. "01_My  Song.mp3" gives "My Song". Empty gives "Untitled".
     public static func title(fromFileName name: String) -> String {
-        let base = (name as NSString).deletingPathExtension.replacingOccurrences(of: "_", with: " ")
-        return cleanTitle(base)
+        let base = withoutTrackNumber((name as NSString).deletingPathExtension)
+        return cleanTitle(base.replacingOccurrences(of: "_", with: " "))
+    }
+
+    /// The name without the track number a CD rip puts in front: "01 Song", "01 - Song", "1. Song",
+    /// "03_Song", "12 Song", and the disc's number too, "1-02 Song". A number that belongs to the
+    /// title stays: one digit and a space ("7 Seconds"), four digits ("1979"), a number in a number
+    /// ("2-4-6-8 Motorway", "1.5 Miles"), and a name that is only a number.
+    public static func withoutTrackNumber(_ name: String) -> String {
+        let separators: Set<Character> = [" ", ".", "_", "-", ")"]
+        var rest = Substring(name.drop { $0.isWhitespace })
+        // The disc's number: one digit and a dash right before the track's number.
+        if rest.count > 2, rest.first!.isASCIIDigit,
+           rest.dropFirst().first == "-", rest.dropFirst(2).first!.isASCIIDigit {
+            rest = rest.dropFirst(2)
+        }
+        let digits = rest.prefix { $0.isASCIIDigit }.count
+        guard (1...3).contains(digits) else { return name }
+        let afterNumber = rest.dropFirst(digits)
+        let separator = afterNumber.prefix { separators.contains($0) }
+        let title = afterNumber.dropFirst(separator.count)
+        let marks = separator.filter { $0 != " " }
+        guard !separator.isEmpty,
+              digits > 1 || !marks.isEmpty,
+              separator.contains(" ") || !(title.first?.isASCIIDigit ?? false),
+              title.contains(where: \.isLetter)
+        else { return name }
+        return String(title)
     }
 
     /// True when every word of the query is in the title or the artist,
@@ -69,6 +95,65 @@ public enum LibraryRules {
     public static func cleanTitle(_ text: String) -> String {
         let words = text.split(whereSeparator: \.isWhitespace)
         return words.isEmpty ? String(localized: "Untitled") : words.joined(separator: " ")
+    }
+}
+
+/// What a list of songs is sorted by (View > Sort By, and the sort menu over the list).
+/// Recent is always the newest first.
+public enum SongSortField: String, CaseIterable, Sendable {
+    case dateAdded, title, artist, duration
+
+    /// The order a field starts in when it is chosen: the newest first, the others A to Z or
+    /// the shortest first.
+    public var startsAscending: Bool { self != .dateAdded }
+}
+
+/// What a song is sorted on.
+public struct SongSortKey: Sendable {
+    public var title: String
+    public var artist: String
+    public var duration: Double
+    public var createdAt: Date
+
+    public init(title: String, artist: String, duration: Double, createdAt: Date) {
+        self.title = title
+        self.artist = artist
+        self.duration = duration
+        self.createdAt = createdAt
+    }
+}
+
+public enum SongSortRules {
+    /// The songs in the order of `field`, ascending or not. Text is compared as people read it
+    /// (case and accents ignored, "Song 2" before "Song 10"); songs without an artist come last
+    /// either way; equal songs go by title, then the newest first.
+    public static func sorted<T>(_ items: [T], by field: SongSortField, ascending: Bool,
+                                 key: (T) -> SongSortKey) -> [T] {
+        let keyed = items.map { (key($0), $0) }
+        return keyed.sorted { inOrder($0.0, $1.0, by: field, ascending: ascending) }.map(\.1)
+    }
+
+    /// True when `a` comes before `b`.
+    public static func inOrder(_ a: SongSortKey, _ b: SongSortKey, by field: SongSortField, ascending: Bool) -> Bool {
+        func text(_ x: String, _ y: String) -> ComparisonResult { x.localizedStandardCompare(y) }
+        func value<V: Comparable>(_ x: V, _ y: V) -> ComparisonResult {
+            x < y ? .orderedAscending : x > y ? .orderedDescending : .orderedSame
+        }
+        var first: ComparisonResult
+        switch field {
+        case .dateAdded: first = value(a.createdAt, b.createdAt)
+        case .title: first = text(a.title, b.title)
+        case .duration: first = value(a.duration, b.duration)
+        case .artist:
+            let aEmpty = a.artist.trimmingCharacters(in: .whitespaces).isEmpty
+            let bEmpty = b.artist.trimmingCharacters(in: .whitespaces).isEmpty
+            if aEmpty != bEmpty { return bEmpty }
+            first = text(a.artist, b.artist)
+        }
+        if first != .orderedSame { return (first == .orderedAscending) == ascending }
+        let byTitle = text(a.title, b.title)
+        if byTitle != .orderedSame { return byTitle == .orderedAscending }
+        return a.createdAt > b.createdAt
     }
 }
 
@@ -166,4 +251,9 @@ public enum UpdateRules {
     public static func newer(_ release: AppRelease, than installed: String) -> Bool {
         release.page.host() == "github.com" && isNewer(release.tag, than: installed)
     }
+}
+
+private extension Character {
+    /// 0 to 9 only, not the other scripts' digits.
+    var isASCIIDigit: Bool { isASCII && isNumber }
 }
