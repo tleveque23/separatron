@@ -43,6 +43,20 @@ import Testing
     #expect(TempoRules.beatsPerBar(BeatsFile(beats: beats, downbeats: [])) == 4)
 }
 
+@Test func foundBeatsKeepOnePulse() {
+    // 120 BPM: a missed beat (2.5), a half-time stretch (4 to 6), a beat heard twice (3.12).
+    let beats = [0.5, 1, 1.5, 2, 3, 3.12, 3.5, 4, 5, 6, 6.5, 7]
+    #expect(TempoRules.steady(beats, period: 0.5) == stride(from: 0.5, through: 7, by: 0.5).map { $0 })
+    // A pulse that slows down a little stays where the band is.
+    #expect(TempoRules.steady([0, 0.5, 1.0, 2.2, 2.8], period: 0.5) == [0, 0.5, 1.0, 1.6, 2.2, 2.8])
+
+    // In the grid, every bar is accented, also where the model missed its first beat (4.5).
+    let file = BeatsFile(beats: beats, downbeats: [0.5, 2.5, 6.5])
+    let grid = TempoRules.grid(file, bpm: nil, duration: 7)
+    #expect(grid.map(\.time) == stride(from: 0.5, through: 7, by: 0.5).map { $0 })
+    #expect(grid.filter(\.isDownbeat).map(\.time) == [0.5, 2.5, 4.5, 6.5])
+}
+
 @Test func gridFollowsTheBeatsFoundOrTheTempoSet() {
     let file = BeatsFile(beats: [0.4, 0.9, 1.41, 1.9, 2.4, 2.9], downbeats: [0.9, 2.9])
     let found = TempoRules.grid(file, bpm: nil, duration: 3)

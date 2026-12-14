@@ -100,8 +100,8 @@ public enum TempoRules {
 
     // MARK: Beats
 
-    /// The beats the metronome clicks on. With the tempo found (no `bpm` set), the beats found,
-    /// so the clicks follow the band. With a tempo set, even beats at that tempo, from the first
+    /// The beats the metronome clicks on. With the tempo found (no `bpm` set), the beats found at
+    /// one steady pulse (`steady`), so the clicks follow the band without holes. With a tempo set, even beats at that tempo, from the first
     /// beat of a bar found (or the start), with a bar as long as the one found.
     public static func grid(_ file: BeatsFile?, bpm: Double?, duration: Double) -> [Beat] {
         if let bpm, bpm > 0 {
@@ -123,13 +123,47 @@ public enum TempoRules {
             return beats
         }
         guard let file else { return [] }
+        let times = Self.bpm(of: file.beats).map { steady(file.beats, period: 60 / $0) } ?? file.beats
         let downbeats = file.downbeats
         var next = 0
-        return file.beats.map { time in
+        let found = times.map { time in
             while next < downbeats.count, downbeats[next] < time - 0.05 { next += 1 }
-            let isDownbeat = next < downbeats.count && abs(downbeats[next] - time) <= 0.05
-            return Beat(time: time, isDownbeat: isDownbeat)
+            return next < downbeats.count && abs(downbeats[next] - time) <= 0.05
         }
+        guard let first = found.firstIndex(of: true) else {
+            return times.map { Beat(time: $0, isDownbeat: false) }
+        }
+        // Every bar as long as the one found, from each first beat of a bar found: a bar the model
+        // missed is still accented.
+        let meter = beatsPerBar(file)
+        var place = ((-first % meter) + meter) % meter
+        var beats: [Beat] = []
+        for (time, isFound) in zip(times, found) {
+            if isFound { place = 0 }
+            beats.append(Beat(time: time, isDownbeat: place == 0))
+            place = (place + 1) % meter
+        }
+        return beats
+    }
+
+    /// The beats found, at one steady pulse: a beat the model missed (a gap of two beats or more)
+    /// is put back between its neighbors, and a beat too close to the one before (under ¾ of a beat,
+    /// as when the model hears the song twice as fast for a while) is left out. The clicks still
+    /// follow the band, without holes.
+    public static func steady(_ beats: [Double], period: Double) -> [Double] {
+        guard period > 0, var last = beats.first else { return beats }
+        var result = [last]
+        for time in beats.dropFirst() {
+            let gap = time - last
+            if gap < period * 0.75 { continue }
+            let count = max(Int((gap / period).rounded()), 1)
+            for step in 1..<count {
+                result.append(((last + gap * Double(step) / Double(count)) * 1000).rounded() / 1000)
+            }
+            result.append(time)
+            last = time
+        }
+        return result
     }
 
     /// The index of the first beat at or after `time`, in beats sorted by time.
