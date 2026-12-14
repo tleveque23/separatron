@@ -439,6 +439,16 @@
         }
       }
     },
+    "Ascending" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Croissant"
+          }
+        }
+      }
+    },
     "Ask before deleting a song" : {
       "localizations" : {
         "fr" : {
@@ -936,6 +946,16 @@
         }
       }
     },
+    "Date Added" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Date d’ajout"
+          }
+        }
+      }
+    },
     "Default format" : {
       "localizations" : {
         "fr" : {
@@ -1052,6 +1072,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Supprimer…"
+          }
+        }
+      }
+    },
+    "Descending" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Décroissant"
           }
         }
       }
@@ -1867,6 +1897,16 @@
         }
       }
     },
+    "Import from YouTube or YouTube Music…" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Importer depuis YouTube ou YouTube Music…"
+          }
+        }
+      }
+    },
     "Import from YouTube…" : {
       "localizations" : {
         "fr" : {
@@ -1877,12 +1917,12 @@
         }
       }
     },
-    "Import songs (⌘O)" : {
+    "Import songs from files or from YouTube" : {
       "localizations" : {
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Importer des morceaux (⌘O)"
+            "value" : "Importer des morceaux depuis des fichiers ou YouTube"
           }
         }
       }
@@ -2688,6 +2728,16 @@
         }
       }
     },
+    "Open File…" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ouvrir un fichier…"
+          }
+        }
+      }
+    },
     "Optional" : {
       "localizations" : {
         "fr" : {
@@ -2704,6 +2754,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Orange"
+          }
+        }
+      }
+    },
+    "Order" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ordre"
           }
         }
       }
@@ -3650,6 +3710,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Morceau"
+          }
+        }
+      }
+    },
+    "Sort By" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trier par"
+          }
+        }
+      }
+    },
+    "Sort the songs" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trier les morceaux"
           }
         }
       }

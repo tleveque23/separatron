@@ -272,6 +272,26 @@ struct AddToPlaylistMenu: View {
     }
 }
 
+/// The sort choices, in the toolbar's sort menu and in View > Sort By.
+struct SongSortMenu: View {
+    @Bindable var model: AppModel
+
+    var body: some View {
+        Picker("Sort By", selection: Binding(get: { model.songSort }, set: { model.sortSongs(by: $0) })) {
+            Text("Date Added").tag(SongSortField.dateAdded)
+            Text("Title").tag(SongSortField.title)
+            Text("Artist").tag(SongSortField.artist)
+            Text("Duration").tag(SongSortField.duration)
+        }
+        .pickerStyle(.inline)
+        Picker("Order", selection: $model.songSortAscending) {
+            Text("Ascending").tag(true)
+            Text("Descending").tag(false)
+        }
+        .pickerStyle(.inline)
+    }
+}
+
 struct SongList: View {
     @Environment(AppModel.self) private var model
     @Query(sort: \Song.createdAt, order: .reverse) private var songs: [Song]
@@ -279,7 +299,8 @@ struct SongList: View {
     let page: SidebarItem
 
     private var visible: [Song] {
-        songs.filter { page.includes($0) && LibraryRules.matches(model.searchText, title: $0.title, artist: $0.artist) }
+        model.ordered(songs.filter { page.includes($0) && LibraryRules.matches(model.searchText, title: $0.title, artist: $0.artist) },
+                      on: page)
     }
 
     var body: some View {
@@ -292,6 +313,14 @@ struct SongList: View {
         }
         .navigationTitle(model.selectedPlaylist?.name ?? page.title)
         .toolbar {
+            if page.isSortable {
+                ToolbarItem {
+                    Menu("Sort By", systemImage: "arrow.up.arrow.down") {
+                        SongSortMenu(model: model)
+                    }
+                    .help("Sort the songs")
+                }
+            }
             ToolbarItem {
                 if model.importsInProgress > 0 {
                     ProgressView()
@@ -302,8 +331,11 @@ struct SongList: View {
                     Button("Add Songs", systemImage: "plus") { model.addingSongsTo = playlist }
                         .help("Add songs from the library (⇧⌘A)")
                 } else {
-                    Button("Import", systemImage: "plus") { model.chooseFilesToImport() }
-                        .help("Import songs (⌘O)")
+                    Menu("Import", systemImage: "plus") {
+                        Button("Open File…") { model.chooseFilesToImport() }
+                        Button("Import from YouTube or YouTube Music…") { model.startYouTubeImport() }
+                    }
+                    .help("Import songs from files or from YouTube")
                 }
             }
         }

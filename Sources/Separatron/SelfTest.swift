@@ -906,9 +906,8 @@ enum SelfTest {
         pasteboard.clearContents()
         pasteboard.setString("https://music.youtube.com/watch?v=dQw4w9WgXcQ&list=RDAMVM", forType: .string)
         model.startYouTubeImport()
-        check("Import from YouTube takes the song link on the clipboard",
-              model.youTubeImport?.link.hasPrefix("https://music.youtube.com/watch?v=dQw4w9WgXcQ") == true
-                  && model.youTubeImport?.preset == model.defaultPreset)
+        check("Import from YouTube leaves the link empty, whatever is on the clipboard",
+              model.youTubeImport?.link == "" && model.youTubeImport?.preset == model.defaultPreset)
         model.youTubeImport?.link = "https://music.youtube.com/playlist?list=OLAK5uy_test"
         model.downloadFromYouTube()
         let refused = if case .failed = model.youTubeImport?.phase { true } else { false }

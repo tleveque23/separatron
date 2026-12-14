@@ -261,8 +261,9 @@ Separatron splits a song into its instruments, finds its chords and its lyrics, 
 
 ## Add songs
 
-- **File > Import…** adds audio files (MP3, WAV, AIFF, M4A, FLAC, CAF). You can also drag files onto the window. The import sheet fills in the title and the artist from the file; change them if needed and choose a preset.
-- **File > Import from YouTube…** downloads one song from a YouTube or YouTube Music link, then separates it. In Settings > Engine, you can choose the browser whose YouTube session is used, for songs that need an account.
+- **File > Import…** adds audio files (MP3, WAV, AIFF, M4A, FLAC, CAF). You can also drag files onto the window. The import sheet fills in the title and the artist from the file (without a CD's track number in front); change them if needed and choose a preset. The **+** button over the list offers both kinds of import.
+- **File > Import from YouTube…** downloads one song from a YouTube or YouTube Music link you paste, then separates it. In Settings > Engine, you can choose the browser whose YouTube session is used, for songs that need an account.
+- **View > Sort By**, or the sort button over the list, sorts the songs by date added, title, artist or duration, ascending or descending. Recent always shows the newest songs first.
 - The search field over the list finds songs by title or artist. **Edit Song…** changes a song's title and artist; **Delete Song…** removes it, with Undo.
 
 ## Separate a song
@@ -330,8 +331,9 @@ Separatron sépare un morceau en ses instruments, trouve ses accords et ses paro
 
 ## Ajouter des morceaux
 
-- **Fichier > Importer…** ajoute des fichiers audio (MP3, WAV, AIFF, M4A, FLAC, CAF). Vous pouvez aussi glisser des fichiers sur la fenêtre. La fenêtre d’importation remplit le titre et l’artiste à partir du fichier ; modifiez-les au besoin et choisissez un préréglage.
-- **Fichier > Importer depuis YouTube…** télécharge un morceau à partir d’un lien YouTube ou YouTube Music, puis le sépare. Dans Réglages > Moteur, vous pouvez choisir le navigateur dont la session YouTube est utilisée, pour les morceaux qui demandent un compte.
+- **Fichier > Importer…** ajoute des fichiers audio (MP3, WAV, AIFF, M4A, FLAC, CAF). Vous pouvez aussi glisser des fichiers sur la fenêtre. La fenêtre d’importation remplit le titre et l’artiste à partir du fichier (sans le numéro de piste d’un CD au début) ; modifiez-les au besoin et choisissez un préréglage. Le bouton **+** au-dessus de la liste propose les deux sortes d’importation.
+- **Fichier > Importer depuis YouTube…** télécharge un morceau à partir d’un lien YouTube ou YouTube Music que vous collez, puis le sépare. Dans Réglages > Moteur, vous pouvez choisir le navigateur dont la session YouTube est utilisée, pour les morceaux qui demandent un compte.
+- **Présentation > Trier par**, ou le bouton de tri au-dessus de la liste, trie les morceaux par date d’ajout, titre, artiste ou durée, en ordre croissant ou décroissant. Récents montre toujours les derniers morceaux en premier.
 - Le champ de recherche au-dessus de la liste trouve les morceaux par titre ou par artiste. **Modifier le morceau…** change son titre et son artiste ; **Supprimer le morceau…** le retire, avec Annuler.
 
 ## Séparer un morceau

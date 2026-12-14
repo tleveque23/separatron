@@ -277,6 +277,9 @@ struct SeparatronApp: App {
                 Toggle("Show Chords", isOn: Binding(get: { model.showsChords }, set: { model.showsChords = $0 }))
                     .keyboardShortcut("k", modifiers: [.command, .shift])
                 Divider()
+                Menu("Sort By") { SongSortMenu(model: model) }
+                    .disabled(!(model.sidebar?.isSortable ?? false))
+                Divider()
                 Button("Zoom In") { model.zoom(by: 2) }
                     .keyboardShortcut("+")
                     .disabled(!model.player.hasTracks)
