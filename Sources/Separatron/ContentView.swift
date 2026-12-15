@@ -549,10 +549,15 @@ struct SongDetail: View {
                         LyricsView(song: song)
                             .safeAreaInset(edge: .bottom, spacing: 0) { LyricsBar(song: song) }
                     } else {
-                        StemList(song: song)
-                            .safeAreaInset(edge: .bottom, spacing: 0) {
-                                if model.showsChords { ChordLane(song: song) }
-                            }
+                        HStack(spacing: 0) {
+                            StemList(song: song)
+                            Divider()
+                            // Beside the tracks, not scrolled with them.
+                            LevelMeterView()
+                        }
+                        .safeAreaInset(edge: .bottom, spacing: 0) {
+                            if model.showsChords { ChordLane(song: song) }
+                        }
                     }
                 case .queued, .separating:
                     SeparationProgressView(song: song)

@@ -92,11 +92,12 @@ final class MultitrackPlayer {
     private let metronome = MetronomeVoice()
     private let metronomeNode: AVAudioSourceNode
 
-    /// The volume of the whole mix, 0...1, squared like a track's. Kept between launches.
+    /// The volume of the whole mix, 0...2 (MixRules.maxMasterVolume), squared like a track's: above 1 it
+    /// amplifies, and the limiter keeps the loudest moments under full scale. Kept between launches.
     var masterVolume: Double {
         get { storedMasterVolume }
         set {
-            storedMasterVolume = min(max(newValue, 0), 1)
+            storedMasterVolume = newValue.isFinite ? min(max(newValue, 0), MixRules.maxMasterVolume) : 1
             if !Store.isOverridden { UserDefaults.standard.set(storedMasterVolume, forKey: "master.volume") }
             applyMasterVolume()
         }
@@ -104,14 +105,24 @@ final class MultitrackPlayer {
     private var storedMasterVolume: Double = MultitrackPlayer.savedMasterVolume
 
     private static var savedMasterVolume: Double {
-        Store.isOverridden ? 1 : UserDefaults.standard.object(forKey: "master.volume") as? Double ?? 1
+        let saved = Store.isOverridden ? 1 : UserDefaults.standard.object(forKey: "master.volume") as? Double ?? 1
+        return min(max(saved, 0), MixRules.maxMasterVolume)
     }
 
     private let engine = AVAudioEngine()
     /// Between the mix and the output: changes the speed, keeps the pitch.
     private let timePitch = AVAudioUnitTimePitch()
-    /// After the speed change: the tracks and the metronome, then the master volume.
+    /// After the speed change: the tracks and the metronome, then the master volume up to 100 %.
     private let output = AVAudioMixerNode()
+    /// The master volume above 100 %, in dB (up to +12). The level meter measures what comes out of it.
+    private let boost = AVAudioUnitEQ(numberOfBands: 0)
+    /// Last before the device: Apple's peak limiter keeps the loudest moments under full scale instead of
+    /// letting them crackle.
+    private let limiter = AVAudioUnitEffect(audioComponentDescription: AudioComponentDescription(
+        componentType: kAudioUnitType_Effect, componentSubType: kAudioUnitSubType_PeakLimiter,
+        componentManufacturer: kAudioUnitManufacturer_Apple, componentFlags: 0, componentFlagsMask: 0))
+    /// The level after the master volume, before the limiter, for the level meter.
+    let levels = LevelTap()
     private var tracks: [Track] = []
     /// Where the current run of the nodes started, in seconds.
     private var startPosition: Double = 0
@@ -128,11 +139,16 @@ final class MultitrackPlayer {
         engine.attach(timePitch)
         engine.attach(output)
         engine.attach(metronomeNode)
+        engine.attach(boost)
+        engine.attach(limiter)
         engine.disconnectNodeOutput(engine.mainMixerNode)
         engine.connect(engine.mainMixerNode, to: timePitch, format: nil)
         engine.connect(timePitch, to: output, format: nil)
         engine.connect(metronomeNode, to: output, format: AVAudioFormat(standardFormatWithSampleRate: MetronomeVoice.sampleRate, channels: 1))
-        engine.connect(output, to: engine.outputNode, format: nil)
+        engine.connect(output, to: boost, format: nil)
+        engine.connect(boost, to: limiter, format: nil)
+        engine.connect(limiter, to: engine.outputNode, format: nil)
+        levels.attach(to: boost.audioUnit)
         applyMasterVolume()
         metronomeNode.volume = Float(MixRules.gain(volume: metronomeVolume, isMuted: false))
         let sounds = MetronomeVoice.sounds(metronomeSound)
@@ -223,12 +239,18 @@ final class MultitrackPlayer {
         }
     }
 
-    /// The gain of the whole mix: the master volume, squared.
-    var masterGain: Float { Float(MixRules.gain(volume: masterVolume, isMuted: false)) }
+    /// The gain of the whole mix, 0...4: the master volume, squared.
+    var masterGain: Float { Float(MixRules.masterGain(volume: masterVolume)) }
+
+    /// The gain above 100 %, in dB, for tests.
+    var appliedBoost: Float { boost.globalGain }
 
     private func applyMasterVolume() {
+        // Up to 100 % on the mixer; above, the boost (the mixer's volume stops at 1).
+        let gain = masterGain
         // Started from the self-test: stay silent.
-        output.outputVolume = SelfTest.requested ? 0 : masterGain
+        output.outputVolume = SelfTest.requested ? 0 : min(gain, 1)
+        boost.globalGain = gain > 1 ? 20 * log10(gain) : 0
     }
 
     /// The speed the audio unit plays at right now, for tests.

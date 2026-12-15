@@ -11,6 +11,16 @@ public enum MixRules {
         return clamped * clamped
     }
 
+    /// How far the master volume goes: 200 %, four times the gain (+12 dB), for a song recorded too softly.
+    public static let maxMasterVolume: Double = 2
+
+    /// Gain for the whole mix, 0...4: the master volume, 0...2, squared like a track's. Above 100 % it
+    /// amplifies; the level meter shows when that goes too far.
+    public static func masterGain(volume: Double) -> Double {
+        let clamped = volume.isFinite ? min(max(volume, 0), maxMasterVolume) : 1
+        return clamped * clamped
+    }
+
     /// A playback position kept inside the song.
     public static func clamp(_ seconds: Double, duration: Double) -> Double {
         guard duration > 0, seconds.isFinite else { return 0 }

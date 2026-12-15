@@ -154,7 +154,7 @@ struct MasterVolume: View {
             model.showingMasterVolume.toggle()
         } label: {
             Image(systemName: player.masterVolume == 0 ? "speaker.slash.fill" : "speaker.wave.3.fill",
-                  variableValue: player.masterVolume)
+                  variableValue: min(player.masterVolume, 1))
                 .frame(width: Space.xxl)
         }
         .font(.title3)
@@ -163,11 +163,13 @@ struct MasterVolume: View {
         .help("Master volume (⌘↑ louder, ⌘↓ softer)")
         .popover(isPresented: $model.showingMasterVolume, arrowEdge: .bottom) {
             VStack(spacing: Space.sm) {
-                VerticalSlider(value: Binding(get: { player.masterVolume }, set: { player.masterVolume = $0 }), resetValue: 1)
-                    .frame(width: Space.xl, height: 160)
+                // Up to 200 %, a mark at 100 %: above it amplifies, and the level meter shows when that goes too far.
+                VerticalSlider(value: Binding(get: { player.masterVolume }, set: { player.masterVolume = $0 }),
+                               resetValue: 1, maxValue: MixRules.maxMasterVolume)
+                    .frame(width: Space.xl, height: 200)
                     .accessibilityLabel("Master Volume")
                     .accessibilityValue(Text(player.masterVolume, format: .percent.precision(.fractionLength(0))))
-                    .help("Double-click for full volume")
+                    .help("Up to 200%: above 100% it amplifies, keep the level meter out of the red. Double-click for 100%.")
                 Text(player.masterVolume, format: .percent.precision(.fractionLength(0)))
                     .font(.callout)
                     .monospacedDigit()
@@ -179,15 +181,21 @@ struct MasterVolume: View {
     }
 }
 
-/// A vertical NSSlider, 0...1. A double-click puts it back at `resetValue`.
+/// A vertical NSSlider, 0...`maxValue` (1 unless given). A double-click puts it back at `resetValue`.
+/// Above 1, tick marks show where 1 (100 %) is.
 struct VerticalSlider: NSViewRepresentable {
     @Binding var value: Double
     var resetValue: Double
+    var maxValue: Double = 1
 
     func makeNSView(context: Context) -> ResettingSlider {
-        let slider = ResettingSlider(value: value, minValue: 0, maxValue: 1,
+        let slider = ResettingSlider(value: value, minValue: 0, maxValue: maxValue,
                                      target: context.coordinator, action: #selector(Coordinator.moved(_:)))
         slider.isVertical = true
+        if maxValue > 1, maxValue == maxValue.rounded() {
+            slider.numberOfTickMarks = Int(maxValue) + 1
+            slider.allowsTickMarkValuesOnly = false
+        }
         slider.isContinuous = true
         slider.resetValue = resetValue
         slider.onReset = { [coordinator = context.coordinator] in coordinator.value.wrappedValue = resetValue }

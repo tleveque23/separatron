@@ -43,3 +43,14 @@ func panInWords() {
     #expect(StemKind.allCases.filter(\.isDrumPart) == [.kick, .snare, .toms, .hihat, .ride, .crash])
     #expect(!StemKind.drums.isDrumPart)
 }
+
+@Test("Master gain goes to four times", arguments: [
+    (0.0, 0.0), (0.5, 0.25), (1.0, 1.0), (1.5, 2.25), (2.0, 4.0), (3.0, 4.0), (-1.0, 0.0),
+])
+func masterGain(_ volume: Double, _ expected: Double) {
+    #expect(MixRules.masterGain(volume: volume) == expected)
+}
+
+@Test func masterGainOfNaNIsFull() {
+    #expect(MixRules.masterGain(volume: .nan) == 1)
+}

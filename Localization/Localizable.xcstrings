@@ -1126,16 +1126,6 @@
         }
       }
     },
-    "Double-click for full volume" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Double-clic pour le volume maximum"
-          }
-        }
-      }
-    },
     "Download" : {
       "localizations" : {
         "fr" : {
@@ -1657,6 +1647,16 @@
         }
       }
     },
+    "Fine" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Correct"
+          }
+        }
+      }
+    },
     "Fits on one page." : {
       "localizations" : {
         "fr" : {
@@ -2047,6 +2047,17 @@
         }
       }
     },
+    "L" : {
+      "comment" : "One letter under the level meter's left bar",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "G"
+          }
+        }
+      }
+    },
     "Language" : {
       "localizations" : {
         "fr" : {
@@ -2093,6 +2104,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Gauche %lld %%"
+          }
+        }
+      }
+    },
+    "Level Meter" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vumètre"
+          }
+        }
+      }
+    },
+    "Level of what you hear. Red is too loud: the sound is squeezed, lower the volume. Click the red light to turn it off." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Niveau de ce que vous entendez. Le rouge est trop fort : le son est écrasé, baissez le volume. Cliquez sur le voyant rouge pour l’éteindre."
           }
         }
       }
@@ -3080,6 +3111,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Python, PyTorch et audio-separator (environ 1 Go), installés avec uv."
+          }
+        }
+      }
+    },
+    "R" : {
+      "comment" : "One letter under the level meter's right bar",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "D"
           }
         }
       }
@@ -4176,6 +4218,16 @@
         }
       }
     },
+    "Too loud" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trop fort"
+          }
+        }
+      }
+    },
     "Top Margin" : {
       "localizations" : {
         "fr" : {
@@ -4412,6 +4464,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Liste sans titre"
+          }
+        }
+      }
+    },
+    "Up to 200%: above 100% it amplifies, keep the level meter out of the red. Double-click for 100%." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jusqu’à 200 % : au-dessus de 100 %, il amplifie, gardez le vumètre hors du rouge. Double-clic pour 100 %."
           }
         }
       }
