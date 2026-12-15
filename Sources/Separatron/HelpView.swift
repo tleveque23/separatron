@@ -265,6 +265,7 @@ Separatron splits a song into its instruments, finds its chords and its lyrics, 
 ## Play and mix the tracks
 
 - The bar at the top plays the song: back to start, play or pause, loop, the playhead, the volume, and the speed (slower or faster without changing the pitch). It stays at the top over the tracks and over the lyrics.
+- The volume goes up to 200%: above 100% it amplifies a song recorded too softly. The **level meter** at the right of the tracks shows what you hear: green, yellow near the top, red when it is too loud. In the red, a limiter squeezes the loudest moments so they don't crackle, but the sound loses its punch: lower the volume. The light on top stays red two seconds after; click it to turn it off.
 - Each track has its switch (on or off), **S** (solo: only this track), its volume and its pan. The drum parts are grouped under Drums, and can be shown one by one.
 - Click or drag on a waveform to move the playhead. Zoom in and out to see a part of the song closely.
 - The **Playback** and **Track** menus do all of this from the keyboard.
@@ -335,6 +336,7 @@ Separatron sépare un morceau en ses instruments, trouve ses accords et ses paro
 ## Écouter et mixer les pistes
 
 - La barre du haut fait jouer le morceau : retour au début, lecture ou pause, boucle, la tête de lecture, le volume et la vitesse (plus lent ou plus rapide sans changer la hauteur). Elle reste en haut, au-dessus des pistes comme des paroles.
+- Le volume va jusqu’à 200 % : au-dessus de 100 %, il amplifie un morceau enregistré trop bas. Le **vumètre**, à droite des pistes, montre ce que vous entendez : vert, jaune près du haut, rouge quand c’est trop fort. Dans le rouge, un limiteur écrase les moments les plus forts pour qu’ils ne grésillent pas, mais le son perd de sa vigueur : baissez le volume. Le voyant du haut reste rouge deux secondes ; cliquez dessus pour l’éteindre.
 - Chaque piste a son interrupteur (active ou non), **S** (solo : seulement cette piste), son volume et son panoramique. Les parties de la batterie sont regroupées sous Batterie et peuvent être affichées une à une.
 - Cliquez ou glissez sur une forme d’onde pour déplacer la tête de lecture. Zoomez pour voir une partie du morceau de près.
 - Les menus **Lecture** et **Piste** font tout cela au clavier.

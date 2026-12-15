@@ -116,7 +116,7 @@ struct SeparatronApp: App {
                 Divider()
                 Button("Louder") { model.player.masterVolume += 0.1 }
                     .keyboardShortcut(.upArrow)
-                    .disabled(model.player.masterVolume >= 1)
+                    .disabled(model.player.masterVolume >= MixRules.maxMasterVolume)
                 Button("Softer") { model.player.masterVolume -= 0.1 }
                     .keyboardShortcut(.downArrow)
                     .disabled(model.player.masterVolume <= 0)

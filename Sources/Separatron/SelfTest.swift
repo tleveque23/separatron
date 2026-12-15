@@ -668,8 +668,13 @@ enum SelfTest {
         // Master volume: the whole mix, squared, from 0 to 1.
         player.masterVolume = 0.5
         check("master volume is applied (squared)", player.masterGain == 0.25, "\(player.masterGain)")
+        player.masterVolume = 1.5
+        check("master volume above 100% amplifies (squared, in dB above 1)", player.masterGain == 2.25
+              && abs(player.appliedBoost - Float(20 * log10(2.25))) < 0.001, "\(player.masterGain) \(player.appliedBoost)")
         player.masterVolume += 0.8
-        check("master volume stops at full", player.masterVolume == 1)
+        check("master volume stops at 200%", player.masterVolume == MixRules.maxMasterVolume && player.masterGain == 4)
+        player.masterVolume = 0.5
+        check("no boost at 100% or less", player.appliedBoost == 0, "\(player.appliedBoost)")
         player.masterVolume = 1
 
         // The pan slider goes back to the center on a double-click.
