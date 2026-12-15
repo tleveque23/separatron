@@ -12,7 +12,7 @@ The app is in English and French. It follows the system language, and you can ch
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/screenshot-dark.png">
-  <img alt="A song split into 12 tracks: the play bar on top, then each track with its switch, solo button, volume, pan, and waveform, the drum parts under an open Drums group, and the chord lane at the bottom" src="docs/screenshot-light.png">
+  <img alt="Fast Car by Tracy Chapman split into 6 tracks: the play bar on top with the tempo (104 BPM), then each track with its switch, solo button, volume, pan, and waveform, the Metronome track under them, the level meter at the right, and the chord lane at the bottom" src="docs/screenshot-light.png">
 </picture>
 
 ## What it does
@@ -36,7 +36,7 @@ Switch between the tracks and the lyrics with the buttons in the toolbar, or Vie
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/lyrics-dark.png">
-  <img alt="Lyrics mode with a capo on fret 3 (the Capo 3 button in the toolbar): each line of the lyrics with the chord shapes above the words, the line being sung lit word by word, the chords of the instrumental parts after the line they follow, the player on top, and at the bottom the Tracks button beside the chord lane" src="docs/lyrics-light.png">
+  <img alt="Lyrics mode on Fast Car: each line of the lyrics with its chords above the words, the line being sung lit word by word, the chords of the instrumental parts after the line they follow, the player on top, and at the bottom the Tracks button beside the chord lane" src="docs/lyrics-light.png">
 </picture>
 
 - **The lyrics take the whole view**, in large type, with each chord above the word sung when it starts. The chords of an intro sit on their own row; the chords played after a line, before the next one (a pause, a solo, the outro), follow its last word.
@@ -56,7 +56,7 @@ Switch between the tracks and the lyrics with the buttons in the toolbar, or Vie
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/lyrics-edit-dark.png">
-  <img alt="The lyrics being edited: a hint on clicking, dragging, Return, and Delete, each chord in a small button above its letter, a chord with a name that can't be read in red, + after each line, and Cancel and Save in the toolbar" src="docs/lyrics-edit-light.png">
+  <img alt="The lyrics of Fast Car being edited: a hint on clicking, dragging, Return, and Delete, each chord in a small button above its letter, + after each line, and Cancel and Save in the toolbar" src="docs/lyrics-edit-light.png">
 </picture>
 
 **Capo.** Play with a capo: the Capo button in the toolbar (or Song > Capo) puts one on fret 1 to 11, and Song > Raise Capo and Lower Capo (⌥⌘↑ and ⌥⌘↓) move it a fret at a time. Every chord you see, over the lyrics, in the chord lane, in the editor, and in the PDF, is then the shape you play: with a capo on 3, an E♭ shows as C. The shapes are spelled in the key they make, the PDF prints "Capo 3" under the title, and each song keeps its own capo. The chords found in the song don't change, so taking the capo off brings them back as they sound. In the editor, a chord you type is read as a shape too.
@@ -241,7 +241,7 @@ L'app est en anglais et en français. Elle suit la langue du système, et on peu
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/fr/screenshot-dark.png">
-  <img alt="Un morceau séparé en 12 pistes : la barre de lecture en haut, puis chaque piste avec son interrupteur, son bouton solo, son volume, son panoramique et sa forme d'onde, les parties de batterie dans un groupe Batterie ouvert, et la bande d'accords en bas" src="docs/fr/screenshot-light.png">
+  <img alt="Fast Car de Tracy Chapman séparé en 6 pistes : la barre de lecture en haut avec le tempo (104 BPM), puis chaque piste avec son interrupteur, son bouton solo, son volume, son panoramique et sa forme d'onde, la piste Métronome dessous, le vumètre à droite, et la bande d'accords en bas" src="docs/fr/screenshot-light.png">
 </picture>
 
 ## Ce que fait l'app
@@ -265,7 +265,7 @@ On passe des pistes aux paroles avec les boutons de la barre d'outils, ou avec P
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/fr/lyrics-dark.png">
-  <img alt="Le mode paroles avec un capo sur la case 3 (le bouton Capo 3 dans la barre d'outils) : chaque ligne des paroles avec les formes d'accords au-dessus des mots, la ligne chantée qui s'allume mot par mot, les accords des passages instrumentaux après la ligne qu'ils suivent, le lecteur en haut, et en bas le bouton Pistes à côté de la bande d'accords" src="docs/fr/lyrics-light.png">
+  <img alt="Le mode paroles sur Fast Car : chaque ligne des paroles avec ses accords au-dessus des mots, la ligne chantée qui s'allume mot par mot, les accords des passages instrumentaux après la ligne qu'ils suivent, le lecteur en haut, et en bas le bouton Pistes à côté de la bande d'accords" src="docs/fr/lyrics-light.png">
 </picture>
 
 - **Les paroles prennent toute la vue**, en grand, avec chaque accord au-dessus du mot chanté quand il commence. Les accords de l'intro ont leur propre rangée ; les accords joués après une ligne, avant la suivante (une pause, un solo, la fin), suivent son dernier mot.
@@ -285,7 +285,7 @@ On passe des pistes aux paroles avec les boutons de la barre d'outils, ou avec P
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/fr/lyrics-edit-dark.png">
-  <img alt="Les paroles en cours de modification : une aide sur les clics, le glisser, Retour et Supprimer, chaque accord dans un petit bouton au-dessus de sa lettre, un accord au nom illisible en rouge, un + après chaque ligne, et Annuler et Enregistrer dans la barre d'outils" src="docs/fr/lyrics-edit-light.png">
+  <img alt="Les paroles de Fast Car en cours de modification : une aide sur les clics, le glisser, Retour et Supprimer, chaque accord dans un petit bouton au-dessus de sa lettre, un + après chaque ligne, et Annuler et Enregistrer dans la barre d'outils" src="docs/fr/lyrics-edit-light.png">
 </picture>
 
 **Capo.** Pour jouer avec un capo : le bouton Capo de la barre d'outils (ou Morceau > Capo) en met un sur la case 1 à 11, et Morceau > Monter le capo et Descendre le capo (⌥⌘↑ et ⌥⌘↓) le déplacent d'une case à la fois. Chaque accord affiché, au-dessus des paroles, dans la bande d'accords, dans l'éditeur et dans le PDF, est alors la forme à jouer : avec un capo sur la case 3, un E♭ s'affiche C. Les formes sont écrites dans la tonalité qu'elles donnent, le PDF indique « Capo 3 » sous le titre, et chaque morceau garde son propre capo. Les accords trouvés dans le morceau ne changent pas : sans capo, ils reviennent tels qu'ils sonnent. Dans l'éditeur, un accord tapé est lu comme une forme lui aussi.
