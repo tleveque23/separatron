@@ -160,6 +160,10 @@ enum WhatsNewText {
 
 - Lyrics are timed on the Mac’s graphics processor: about 5 times faster.
 
+## Fixed
+
+- The separation’s progress goes once from 0 to 100% (with Fast, it started again from zero halfway).
+
 """#
 
     static let fr = #"""
@@ -178,6 +182,10 @@ enum WhatsNewText {
 ## Plus rapide
 
 - Les paroles sont synchronisées par le processeur graphique du Mac : environ 5 fois plus vite.
+
+## Corrigé
+
+- La progression de la séparation va une seule fois de 0 à 100 % (avec Rapide, elle repartait de zéro à mi-chemin).
 
 """#
 }
