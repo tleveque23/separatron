@@ -146,38 +146,38 @@ enum WhatsNewText {
     static let en = #"""
 # What’s New in Separatron \#(AppModel.installedVersion)
 
-## Import
+## Level meter
 
-- The **+** button over the list now offers **Open File…** or **Import from YouTube or YouTube Music…**.
-- Import from YouTube opens with an empty link field: paste the song’s link yourself.
-- Imported songs get a cleaner title: a CD’s track number in front (“01 ”, “02 - ”) is left out, and underscores become spaces.
+- A **level meter** at the right of the tracks shows how loud the song plays: green, yellow near the top, red when it is too loud.
+- A mark holds the highest level a moment, and the light on top stays red two seconds after the sound went over. Click it to turn it off.
 
-## Sort the lists
+## Louder songs
 
-- The sort button over the list, or **View > Sort By**, sorts the songs by date added, title, artist or duration, ascending or descending. Recent always shows the newest songs first.
+- The master volume now goes up to **200%**, for a song recorded too softly. A mark shows 100%, and a double-click on the slider goes back to it.
+- A limiter keeps the loudest moments from crackling. Keep the meter out of the red: in the red, the sound loses its punch.
 
-## Better
+## Faster
 
-- The **Metronome** keeps one steady pulse with the tempo found: beats the model missed are put back, and every bar is accented.
+- Lyrics are timed on the Mac’s graphics processor: about 5 times faster.
 
 """#
 
     static let fr = #"""
 # Nouveautés de Separatron \#(AppModel.installedVersion)
 
-## Importer
+## Vumètre
 
-- Le bouton **+** au-dessus de la liste propose maintenant **Ouvrir un fichier…** ou **Importer depuis YouTube ou YouTube Music…**.
-- Importer depuis YouTube s’ouvre avec le champ du lien vide : collez vous-même le lien du morceau.
-- Les morceaux importés ont un titre plus propre : le numéro de piste d’un CD au début (« 01 », « 02 - ») est retiré, et les underscores deviennent des espaces.
+- Un **vumètre** à droite des pistes montre à quel niveau le morceau joue : vert, jaune près du haut, rouge quand c’est trop fort.
+- Un repère garde le niveau le plus haut un moment, et le voyant du haut reste rouge deux secondes après que le son a dépassé. Cliquez dessus pour l’éteindre.
 
-## Trier les listes
+## Plus fort
 
-- Le bouton de tri au-dessus de la liste, ou **Présentation > Trier par**, trie les morceaux par date d’ajout, titre, artiste ou durée, en ordre croissant ou décroissant. Récents montre toujours les derniers morceaux en premier.
+- Le volume général va maintenant jusqu’à **200 %**, pour un morceau enregistré trop bas. Un repère marque 100 %, et un double-clic sur le curseur y revient.
+- Un limiteur empêche les moments les plus forts de grésiller. Gardez le vumètre hors du rouge : dans le rouge, le son perd de sa vigueur.
 
-## Amélioré
+## Plus rapide
 
-- Le **Métronome** garde une pulsation régulière avec le tempo trouvé : les temps que le modèle a manqués sont remis, et chaque mesure est accentuée.
+- Les paroles sont synchronisées par le processeur graphique du Mac : environ 5 fois plus vite.
 
 """#
 }
