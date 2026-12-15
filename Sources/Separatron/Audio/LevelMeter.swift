@@ -6,8 +6,9 @@ import SwiftUI
 
 /// The highest sample of each channel since the screen last looked. Written on the audio thread after each
 /// render of the unit it is attached to (one atomic max per channel), taken by the meter about 30 times a
-/// second: no lock, no allocation, nothing observed.
-final class LevelTap: Sendable {
+/// second: no lock, no allocation, nothing observed. Nonisolated: the audio thread is not the main actor, and
+/// an isolated callback would stop the app there.
+nonisolated final class LevelTap: Sendable {
     /// Amplitudes as Float bits: for numbers from 0 up, the bits order as the numbers do.
     private let left = Atomic<UInt32>(0)
     private let right = Atomic<UInt32>(0)
@@ -24,22 +25,26 @@ final class LevelTap: Sendable {
 
     /// Measures what `unit` renders from now on. The tap must live as long as the unit (the player keeps both).
     func attach(to unit: AudioUnit) {
-        AudioUnitAddRenderNotify(unit, levelTapNotify, Unmanaged.passUnretained(self).toOpaque())
+        AudioUnitAddRenderNotify(unit, levelTapCallback, Unmanaged.passUnretained(self).toOpaque())
     }
 }
 
+/// The render notify, formed outside any actor (a closure written in the main actor's methods would check it
+/// runs there).
+nonisolated private let levelTapCallback: AURenderCallback = { refCon, flags, _, _, _, ioData in
+    levelTapNotify(refCon: refCon, flags: flags, ioData: ioData)
+}
+
 /// Called on the audio thread before and after each render of the unit: after, reads the peaks of its output.
-private func levelTapNotify(
+nonisolated private func levelTapNotify(
     refCon: UnsafeMutableRawPointer,
     flags: UnsafeMutablePointer<AudioUnitRenderActionFlags>,
-    timeStamp: UnsafePointer<AudioTimeStamp>,
-    bus: UInt32,
-    frames: UInt32,
     ioData: UnsafeMutablePointer<AudioBufferList>?
 ) -> OSStatus {
     guard flags.pointee.contains(.unitRenderAction_PostRender), let ioData else { return noErr }
     let buffers = UnsafeMutableAudioBufferListPointer(ioData)
-    var peaks: [Float] = [0, 0]
+    // A tuple, not an array: nothing allocated on the audio thread.
+    var peaks: (Float, Float) = (0, 0)
     var channel = 0
     for buffer in buffers {
         guard let data = buffer.mData?.assumingMemoryBound(to: Float.self) else { continue }
@@ -48,12 +53,12 @@ private func levelTapNotify(
         for offset in 0..<channels where channel < 2 {
             var peak: Float = 0
             vDSP_maxmgv(data + offset, vDSP_Stride(channels), &peak, vDSP_Length(samples / channels))
-            peaks[channel] = peak
+            if channel == 0 { peaks.0 = peak } else { peaks.1 = peak }
             channel += 1
         }
     }
-    if channel == 1 { peaks[1] = peaks[0] }
-    Unmanaged<LevelTap>.fromOpaque(refCon).takeUnretainedValue().record(left: peaks[0], right: peaks[1])
+    if channel == 1 { peaks.1 = peaks.0 }
+    Unmanaged<LevelTap>.fromOpaque(refCon).takeUnretainedValue().record(left: peaks.0, right: peaks.1)
     return noErr
 }
 
