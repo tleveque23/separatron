@@ -65,6 +65,60 @@ def lines_of(result):
     return lines
 
 
+def device():
+    """The Mac's GPU (MPS) when PyTorch sees it, else the CPU."""
+    try:
+        import torch
+
+        if torch.backends.mps.is_available():
+            return "mps"
+    except Exception:  # noqa: BLE001
+        pass
+    return "cpu"
+
+
+def load_model_on(stable_whisper, folder, chosen):
+    """Whisper on a device. On MPS, two things of openai-whisper don't run there: the alignment
+    heads are a sparse tensor (MPS has no sparse tensors), kept on the CPU, and the DTW turns the
+    attention into float64 (MPS has none), given a CPU copy first."""
+    if chosen != "mps":
+        return stable_whisper.load_model(MODEL, download_root=folder, device=chosen)
+    import stable_whisper.timing as timing
+
+    model = stable_whisper.load_model(MODEL, download_root=folder, device="cpu")
+    heads = model._buffers.pop("alignment_heads", None)
+    model = model.to("mps")
+    if heads is not None:
+        model.alignment_heads = heads
+    if not getattr(timing.dtw, "separatron_cpu", False):
+        on_gpu = timing.dtw
+
+        def dtw(x):
+            return on_gpu(x.float().cpu())
+
+        dtw.separatron_cpu = True
+        timing.dtw = dtw
+    return model
+
+
+def load_model(stable_whisper, folder):
+    chosen = device()
+    if chosen != "cpu":
+        try:
+            return load_model_on(stable_whisper, folder, chosen)
+        except Exception as error:  # noqa: BLE001 - the GPU can't: the CPU
+            print(f"whisper on {chosen} failed, using the CPU: {error}", file=sys.stderr)
+    return stable_whisper.load_model(MODEL, download_root=folder, device="cpu")
+
+
+def falls_back(model, error):
+    """True when a failure came from the Mac's GPU, so the CPU can do it: an operation MPS
+    lacks, a type it has not (float64)."""
+    if not str(getattr(model, "device", "cpu")).startswith("mps"):
+        return False
+    return isinstance(error, (RuntimeError, NotImplementedError, TypeError))
+
+
 def main():
     started = time.monotonic()
     try:
@@ -77,9 +131,17 @@ def main():
         os.makedirs(folder, exist_ok=True)
         if not os.path.exists(os.path.join(folder, MODEL_FILE)):
             emit(event="downloading", model=MODEL)
-        model = stable_whisper.load_model(MODEL, download_root=folder, device="cpu")
-
-        lyrics = find_lyrics(model, job)
+        model = load_model(stable_whisper, folder)
+        try:
+            lyrics = find_lyrics(model, job)
+        except Exception as error:  # noqa: BLE001
+            if not falls_back(model, error):
+                raise
+            # The GPU failed on the way (an operation MPS lacks): the CPU, from the start.
+            print(f"whisper on the GPU failed, using the CPU: {error}", file=sys.stderr)
+            del model
+            model = stable_whisper.load_model(MODEL, download_root=folder, device="cpu")
+            lyrics = find_lyrics(model, job)
         output = job["output"]
         partial = output + ".part"
         with open(partial, "w") as file:
@@ -151,6 +213,8 @@ def align_text(model, audio, text, language):
             audio, text, language=language, original_split=True, verbose=None, progress_callback=Progress()
         )
     except Exception as error:  # noqa: BLE001 - a text that does not fit the vocals: hear the words instead
+        if falls_back(model, error):
+            raise
         print(f"alignment failed, transcribing: {error}", file=sys.stderr)
         return []
     if result is None:
@@ -191,6 +255,8 @@ def align_lines(model, audio, sung, times, language):
                     if word.word.strip()
                 ]
             except Exception as error:  # noqa: BLE001 - the line keeps LRCLIB's time
+                if falls_back(model, error):
+                    raise
                 print(f"alignment of a line failed: {error}", file=sys.stderr)
         if not words or sum(1 for word in words if is_instant(word)) * 2 > len(words):
             words = spread(line, start, min(end, start + 0.4 * len(line.split()) + 0.6))
@@ -202,6 +268,8 @@ def align_lines(model, audio, sung, times, language):
 def spread(line, start, end):
     """The words of a line evenly over a time."""
     texts = line.split()
+    if not texts:
+        return [{"text": line.strip(), "start": round(start, 3), "end": round(end, 3)}]
     step = (end - start) / len(texts)
     return [
         {"text": text, "start": round(start + index * step, 3), "end": round(start + (index + 1) * step, 3)}

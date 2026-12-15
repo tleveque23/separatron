@@ -365,7 +365,7 @@ final class SeparationQueue {
     }
 
     /// Looks the lyrics up on LRCLIB and times each word on the vocals; without
-    /// them, hears the words in the vocals (stable-ts and Whisper, on the CPU).
+    /// them, hears the words in the vocals (stable-ts and Whisper, on the Mac's GPU).
     private func findLyricsNow(_ song: Song) async {
         let id = song.id
         do {
