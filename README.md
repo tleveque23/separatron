@@ -12,21 +12,22 @@ The app is in English and French. It follows the system language, and you can ch
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/screenshot-dark.png">
-  <img alt="A song split into 12 tracks: the play bar on top, then each track with its switch, solo button, volume, pan, and waveform, the drum parts under an open Drums group, and the chord lane at the bottom" src="docs/screenshot-light.png">
+  <img alt="Fast Car by Tracy Chapman split into 6 tracks: the play bar on top with the tempo (104 BPM), then each track with its switch, solo button, volume, pan, and waveform, the Metronome track under them, the level meter at the right, and the chord lane at the bottom" src="docs/screenshot-light.png">
 </picture>
 
 ## What it does
 
-- **Library**: import audio files (MP3, WAV, AIFF, M4A, FLAC, CAF) from the menu or by dragging them into the window. A sheet asks for the title, the artist (with the library's artists suggested as you type), and the separation preset, then the separation starts. Edit a song's title and artist (Edit Song, with the library's artists suggested as you type), edit notes in the inspector, search, and delete (with undo).
+- **Library**: import audio files (MP3, WAV, AIFF, M4A, FLAC, CAF) from the menu or by dragging them into the window. A sheet asks for the title, the artist (with the library's artists suggested as you type), and the separation preset, then the separation starts. Edit a song's title and artist (Edit Song, with the library's artists suggested as you type), edit notes in the inspector, search, sort, and delete (with undo). The + button over the list offers a file or a YouTube link; the sort button (or View > Sort By) sorts the songs by date added, title, artist, or duration, and Recent always shows the newest first. On import, a CD track number in front of the file name ("01 Song") is left out.
 - **Import from YouTube** (File > Import from YouTube, ⇧⌘O): paste the link of a song on YouTube Music or YouTube, and Separatron downloads the best audio YouTube offers with [yt-dlp](https://github.com/yt-dlp/yt-dlp), then imports and separates it. AAC is kept as it is; Opus becomes a FLAC file, with no quality lost. To get Premium quality and songs that need an account, choose in Settings > Engine the browser where you're signed in to YouTube. yt-dlp is installed in the engine at the first download and updates itself once a day. Downloading is for your personal use only, as YouTube's terms require.
 - **Playlists**: make your own lists in the sidebar, and add songs from a song's menu, by dragging them onto a list, or with the + button of a list, which offers the library songs not in it yet. A song can be in several lists; taking it out of a list keeps it in the library.
 - **Separation** with three presets, chosen at import, one song at a time, with progress for each step and cancel. Separate a song again with another preset from the toolbar.
-- **Multitrack player**, in sync, with the play bar above the tracks (Space plays and pauses; click or drag in the time ruler or a waveform to move the playhead): volume, pan, an on/off switch (M) and a solo button (S) for each track, all tracks on or off in one click, a master volume under the speaker button, loop, seeking, and playback speed from 50 % to 150 % with the same pitch. Double-click the pan slider to center it. The drum parts (kick, snare…) fold under one Drums row with its own switch.
+- **Multitrack player**, in sync, with the play bar above the tracks (Space plays and pauses; click or drag in the time ruler or a waveform to move the playhead): volume, pan, an on/off switch (M) and a solo button (S) for each track, all tracks on or off in one click, a master volume under the speaker button that goes up to 200 % for a song recorded too softly (a limiter keeps it from crackling, and a double-click puts it back at 100 %), a level meter at the right of the tracks (green, yellow near the top, red when it is too loud, with a light that stays red two seconds), loop, seeking, and playback speed from 50 % to 150 % with the same pitch. Double-click the pan slider to center it. The drum parts (kick, snare…) fold under one Drums row with its own switch.
 - **Chords** under the tracks, as the song plays (View > Show Chords, or Settings > General): a lane of chords that scrolls with the playhead, the one playing lit, and a click on a chord jumps to it. Every box shows its whole name: a short chord with a long name, like Cmaj7, gets a wider box. They are found on your Mac by [lv-chordia](https://github.com/openmirlab/lv-chordia) in the tracks without vocals and drums, after each separation (a few seconds a song).
 - **Tempo, loop, and metronome**: the song's tempo in BPM in the player bar, found on your Mac by [Beat This!](https://github.com/CPJKU/beat_this) after each separation; click it to set another one (typed, halved, doubled, or tapped). Drag on the time ruler to loop a part, on the beats; I and O set its ends. A Metronome track under the others clicks on the beats, with its volume and its sound, in time at any speed.
-- **Lyrics with chords**, in a mode of their own (see below), with a **capo** for each song: the chords then show the shapes to play.
+- **Lyrics with chords**, timed on the Mac's GPU, in a mode of their own (see below), with a **capo** for each song: the chords then show the shapes to play.
 - **Waveforms** for each track, with zoom (pinch or ⌘+/⌘-) and scrolling.
 - **Export** the tracks one by one, or the mix as you hear it, as 24-bit WAV, FLAC, or AAC.
+- **What’s New** opens by itself the first time a newer version starts (Help > What’s New in Separatron), and the app tells you at launch when a new version is out.
 - **Settings**: language, show the chords, look for the lyrics online, default preset, export format, engine status, downloaded models and the space they use, accent color.
 
 ## Lyrics and chords
@@ -35,7 +36,7 @@ Switch between the tracks and the lyrics with the buttons in the toolbar, or Vie
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/lyrics-dark.png">
-  <img alt="Lyrics mode with a capo on fret 3 (the Capo 3 button in the toolbar): each line of the lyrics with the chord shapes above the words, the line being sung lit word by word, the chords of the instrumental parts after the line they follow, the player on top, and at the bottom the Tracks button beside the chord lane" src="docs/lyrics-light.png">
+  <img alt="Lyrics mode on Fast Car: each line of the lyrics with its chords above the words, the line being sung lit word by word, the chords of the instrumental parts after the line they follow, the player on top, and at the bottom the Tracks button beside the chord lane" src="docs/lyrics-light.png">
 </picture>
 
 - **The lyrics take the whole view**, in large type, with each chord above the word sung when it starts. The chords of an intro sit on their own row; the chords played after a line, before the next one (a pause, a solo, the outro), follow its last word.
@@ -49,13 +50,13 @@ Switch between the tracks and the lyrics with the buttons in the toolbar, or Vie
   <img alt="The Tracks popover above the player in lyrics mode: each track with its switch, solo button, and volume, and the All Off and All On buttons" src="docs/lyrics-tracks-light.png">
 </picture>
 
-**Where the lyrics come from.** The first time you open the lyrics of a song, the app looks for the text on [LRCLIB](https://lrclib.net), a free lyrics database, with the song's title and artist (nothing else is sent; turn it off in Settings > General). It then times each word on the vocals with [stable-ts](https://github.com/jianfch/stable-ts). When LRCLIB doesn't have the song, Whisper hears the words in the vocals, on your Mac; some words may then be wrong. The first time downloads the Whisper turbo model (1.6 GB); then it takes about 30 s for a 4-minute song. Song > Find Lyrics Again (⌥⌘L) starts over, for example after you correct the title or the artist.
+**Where the lyrics come from.** The first time you open the lyrics of a song, the app looks for the text on [LRCLIB](https://lrclib.net), a free lyrics database, with the song's title and artist (nothing else is sent; turn it off in Settings > General). It then times each word on the vocals with [stable-ts](https://github.com/jianfch/stable-ts). When LRCLIB doesn't have the song, Whisper hears the words in the vocals, on your Mac; some words may then be wrong. The first time downloads the Whisper turbo model (1.6 GB); then, on the Mac's GPU, it takes about 6 s for a 4-minute song. Song > Find Lyrics Again (⌥⌘L) starts over, for example after you correct the title or the artist.
 
 **Correct the lyrics and chords.** Click Edit in the toolbar (Song > Edit Lyrics and Chords, ⌥⌘E). Click a chord to rename or delete it, or drag it over any letter of a word, or past the end of a line, to move it (over a letter halfway through a word, it starts halfway through that word's singing) (its popover also has Move Left and Move Right, ⌥⌘← and ⌥⌘→); + above a word, after a line, or before the first line adds one (C, Am7, G/B, F♯m7♭5…). Click a line to change its words (a click elsewhere ends it). As in a text editor, Return cuts a line in two at the caret, Delete at the start of a line joins it to the line above, and Forward Delete at its end joins the line below; the chords go with their words. The line's context menu inserts or deletes lines. Save (⌘S) keeps the changes at once, Cancel (⌥⌘.) drops them. Saving never listens to the vocals again: the words you kept keep their times, a corrected word takes the time of the word it replaces, and every chord stays exactly where you see it. Revert to Original (⇧⌥⌘E, also in the … menu while editing) asks what to put back as it was found: the words, the chord positions, or both.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/lyrics-edit-dark.png">
-  <img alt="The lyrics being edited: a hint on clicking, dragging, Return, and Delete, each chord in a small button above its letter, a chord with a name that can't be read in red, + after each line, and Cancel and Save in the toolbar" src="docs/lyrics-edit-light.png">
+  <img alt="The lyrics of Fast Car being edited: a hint on clicking, dragging, Return, and Delete, each chord in a small button above its letter, + after each line, and Cancel and Save in the toolbar" src="docs/lyrics-edit-light.png">
 </picture>
 
 **Capo.** Play with a capo: the Capo button in the toolbar (or Song > Capo) puts one on fret 1 to 11, and Song > Raise Capo and Lower Capo (⌥⌘↑ and ⌥⌘↓) move it a fret at a time. Every chord you see, over the lyrics, in the chord lane, in the editor, and in the PDF, is then the shape you play: with a capo on 3, an E♭ shows as C. The shapes are spelled in the key they make, the PDF prints "Capo 3" under the title, and each song keeps its own capo. The chords found in the song don't change, so taking the capo off brings them back as they sound. In the editor, a chord you type is read as a shape too.
@@ -143,6 +144,7 @@ Help > Keyboard Shortcuts (⌘/) shows them in the app, and Help > Separatron He
 | New playlist | ⌘N |
 | Add songs to the playlist | ⇧⌘A |
 | Remove from playlist | ⌥⌘⌫ |
+| Find songs | ⌘F |
 | Edit song (title and artist) | ⌘I or Return |
 | Export | ⌘E |
 | Export the lyrics as a PDF or a Word document | ⇧⌘E |
@@ -153,6 +155,9 @@ Help > Keyboard Shortcuts (⌘/) shows them in the app, and Help > Separatron He
 | Go to start | ⌘← |
 | Back / forward 5 seconds | ⌥⌘← / ⌥⌘→ |
 | Loop | ⌘L |
+| Loop start / end / clear | I / O / ⇧⌘L |
+| Metronome | ⌘B |
+| Set tempo / find the tempo again | ⇧⌘B / ⌥⌘B |
 | Slower / faster / normal speed | ⌘[ / ⌘] / ⌥⌘0 |
 | Previous / next track | ⌥↑ / ⌥↓ |
 | Turn the chosen track on or off | M |
@@ -236,21 +241,22 @@ L'app est en anglais et en français. Elle suit la langue du système, et on peu
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/fr/screenshot-dark.png">
-  <img alt="Un morceau séparé en 12 pistes : la barre de lecture en haut, puis chaque piste avec son interrupteur, son bouton solo, son volume, son panoramique et sa forme d'onde, les parties de batterie dans un groupe Batterie ouvert, et la bande d'accords en bas" src="docs/fr/screenshot-light.png">
+  <img alt="Fast Car de Tracy Chapman séparé en 6 pistes : la barre de lecture en haut avec le tempo (104 BPM), puis chaque piste avec son interrupteur, son bouton solo, son volume, son panoramique et sa forme d'onde, la piste Métronome dessous, le vumètre à droite, et la bande d'accords en bas" src="docs/fr/screenshot-light.png">
 </picture>
 
 ## Ce que fait l'app
 
-- **Bibliothèque** : importez des fichiers audio (MP3, WAV, AIFF, M4A, FLAC, CAF) depuis le menu ou en les glissant dans la fenêtre. Une feuille demande le titre, l'artiste (les artistes de la bibliothèque sont proposés pendant la frappe) et le préréglage de séparation, puis la séparation commence. On peut modifier le titre et l'artiste d'un morceau (Modifier le morceau), écrire des notes dans l'inspecteur, chercher, et supprimer (avec annulation).
+- **Bibliothèque** : importez des fichiers audio (MP3, WAV, AIFF, M4A, FLAC, CAF) depuis le menu ou en les glissant dans la fenêtre. Une feuille demande le titre, l'artiste (les artistes de la bibliothèque sont proposés pendant la frappe) et le préréglage de séparation, puis la séparation commence. On peut modifier le titre et l'artiste d'un morceau (Modifier le morceau), écrire des notes dans l'inspecteur, chercher, trier, et supprimer (avec annulation). Le bouton + au-dessus de la liste propose un fichier ou un lien YouTube ; le bouton de tri (ou Présentation > Trier par) trie les morceaux par date d'ajout, titre, artiste ou durée, et Récents montre toujours les derniers en premier. À l'importation, le numéro de piste d'un CD au début du nom du fichier (« 01 Titre ») est retiré.
 - **Importer depuis YouTube** (Fichier > Importer depuis YouTube, ⇧⌘O) : collez le lien d'un morceau sur YouTube Music ou YouTube, et Separatron télécharge le meilleur son proposé par YouTube avec [yt-dlp](https://github.com/yt-dlp/yt-dlp), puis l'importe et le sépare. L'AAC est gardé tel quel ; l'Opus devient un fichier FLAC, sans perte de qualité. Pour la qualité Premium et les morceaux qui demandent un compte, choisissez dans Réglages > Moteur le navigateur où vous êtes connecté à YouTube. yt-dlp s'installe dans le moteur au premier téléchargement et se met à jour une fois par jour. Le téléchargement est réservé à votre usage personnel, comme l'exigent les conditions de YouTube.
 - **Listes de lecture** : créez vos propres listes dans la barre latérale, et ajoutez-y des morceaux depuis le menu d'un morceau, en les glissant sur une liste, ou avec le bouton + d'une liste, qui propose les morceaux de la bibliothèque qui n'y sont pas encore. Un morceau peut être dans plusieurs listes ; le retirer d'une liste le garde dans la bibliothèque.
 - **Séparation** avec trois préréglages, choisis à l'importation, un morceau à la fois, avec la progression de chaque étape et un bouton pour annuler. On peut séparer de nouveau un morceau avec un autre préréglage depuis la barre d'outils.
-- **Lecteur multipiste** synchronisé, avec la barre de lecture au-dessus des pistes (Espace lance et met en pause ; un clic ou un glissement dans la règle du temps ou dans une forme d'onde déplace la tête de lecture). Pour chaque piste : volume, panoramique, interrupteur (M) et bouton solo (S). Aussi : toutes les pistes activées ou désactivées d'un clic, un volume général sous le bouton du haut-parleur, la lecture en boucle, la navigation dans le morceau, et une vitesse de 50 % à 150 % sans changer la hauteur. Un double-clic sur le panoramique le recentre. Les parties de batterie (grosse caisse, caisse claire…) se replient dans une rangée Batterie qui a son propre interrupteur.
+- **Lecteur multipiste** synchronisé, avec la barre de lecture au-dessus des pistes (Espace lance et met en pause ; un clic ou un glissement dans la règle du temps ou dans une forme d'onde déplace la tête de lecture). Pour chaque piste : volume, panoramique, interrupteur (M) et bouton solo (S). Aussi : toutes les pistes activées ou désactivées d'un clic, un volume général sous le bouton du haut-parleur qui va jusqu'à 200 % pour un morceau enregistré trop bas (un limiteur l'empêche de grésiller, et un double-clic le remet à 100 %), un vumètre à droite des pistes (vert, jaune près du haut, rouge quand c'est trop fort, avec un voyant qui reste rouge deux secondes), la lecture en boucle, la navigation dans le morceau, et une vitesse de 50 % à 150 % sans changer la hauteur. Un double-clic sur le panoramique le recentre. Les parties de batterie (grosse caisse, caisse claire…) se replient dans une rangée Batterie qui a son propre interrupteur.
 - **Accords** sous les pistes, pendant la lecture (Présentation > Afficher les accords, ou Réglages > Général) : une bande d'accords qui défile avec la tête de lecture, l'accord joué en surbrillance ; un clic sur un accord y amène la lecture. Chaque case montre le nom complet de l'accord : un accord court au nom long, comme Cmaj7, a une case plus large. Ils sont trouvés sur votre Mac par [lv-chordia](https://github.com/openmirlab/lv-chordia), dans les pistes sans voix ni batterie, après chaque séparation (quelques secondes par morceau).
 - **Tempo, boucle et métronome** : le tempo du morceau en BPM dans la barre du lecteur, trouvé sur votre Mac par [Beat This!](https://github.com/CPJKU/beat_this) après chaque séparation ; un clic permet d'en choisir un autre (tapé, divisé, doublé ou battu). Glissez sur la règle du temps pour boucler une partie, sur les temps ; I et O placent ses bords. Une piste Métronome sous les autres bat les temps, avec son volume et son son, en mesure à toutes les vitesses.
-- **Paroles avec les accords**, dans un mode à part (voir plus bas), avec un **capo** pour chaque morceau : les accords montrent alors les formes à jouer.
+- **Paroles avec les accords**, synchronisées par le processeur graphique du Mac, dans un mode à part (voir plus bas), avec un **capo** pour chaque morceau : les accords montrent alors les formes à jouer.
 - **Formes d'onde** pour chaque piste, avec zoom (pincement ou ⌘+/⌘-) et défilement.
 - **Exportation** des pistes une par une, ou du mélange tel qu'on l'entend, en WAV 24 bits, FLAC ou AAC.
+- **Nouveautés** s'ouvre de lui-même au premier lancement d'une version plus récente (Aide > Nouveautés de la version), et l'app vous prévient au lancement quand une nouvelle version est sortie.
 - **Réglages** : langue, affichage des accords, recherche des paroles en ligne, préréglage par défaut, format d'exportation, état du moteur, modèles téléchargés et leur taille, couleur d'accent.
 
 ## Paroles et accords
@@ -259,7 +265,7 @@ On passe des pistes aux paroles avec les boutons de la barre d'outils, ou avec P
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/fr/lyrics-dark.png">
-  <img alt="Le mode paroles avec un capo sur la case 3 (le bouton Capo 3 dans la barre d'outils) : chaque ligne des paroles avec les formes d'accords au-dessus des mots, la ligne chantée qui s'allume mot par mot, les accords des passages instrumentaux après la ligne qu'ils suivent, le lecteur en haut, et en bas le bouton Pistes à côté de la bande d'accords" src="docs/fr/lyrics-light.png">
+  <img alt="Le mode paroles sur Fast Car : chaque ligne des paroles avec ses accords au-dessus des mots, la ligne chantée qui s'allume mot par mot, les accords des passages instrumentaux après la ligne qu'ils suivent, le lecteur en haut, et en bas le bouton Pistes à côté de la bande d'accords" src="docs/fr/lyrics-light.png">
 </picture>
 
 - **Les paroles prennent toute la vue**, en grand, avec chaque accord au-dessus du mot chanté quand il commence. Les accords de l'intro ont leur propre rangée ; les accords joués après une ligne, avant la suivante (une pause, un solo, la fin), suivent son dernier mot.
@@ -273,13 +279,13 @@ On passe des pistes aux paroles avec les boutons de la barre d'outils, ou avec P
   <img alt="Le panneau Pistes au-dessus du lecteur, en mode paroles : chaque piste avec son interrupteur, son bouton solo et son volume, et les boutons Tout désactiver et Tout activer" src="docs/fr/lyrics-tracks-light.png">
 </picture>
 
-**D'où viennent les paroles.** La première fois qu'on ouvre les paroles d'un morceau, l'app cherche le texte sur [LRCLIB](https://lrclib.net), une base de paroles gratuite, avec le titre et l'artiste du morceau (rien d'autre n'est envoyé ; on peut couper cette recherche dans Réglages > Général). Elle cale ensuite chaque mot sur la piste de voix avec [stable-ts](https://github.com/jianfch/stable-ts). Quand LRCLIB n'a pas le morceau, Whisper reconnaît les mots dans la voix, sur votre Mac ; certains mots peuvent alors être faux. La première fois, l'app télécharge le modèle Whisper turbo (1,6 Go) ; ensuite, il faut environ 30 s pour un morceau de 4 minutes. Morceau > Trouver les paroles de nouveau (⌥⌘L) recommence, par exemple après avoir corrigé le titre ou l'artiste.
+**D'où viennent les paroles.** La première fois qu'on ouvre les paroles d'un morceau, l'app cherche le texte sur [LRCLIB](https://lrclib.net), une base de paroles gratuite, avec le titre et l'artiste du morceau (rien d'autre n'est envoyé ; on peut couper cette recherche dans Réglages > Général). Elle cale ensuite chaque mot sur la piste de voix avec [stable-ts](https://github.com/jianfch/stable-ts). Quand LRCLIB n'a pas le morceau, Whisper reconnaît les mots dans la voix, sur votre Mac ; certains mots peuvent alors être faux. La première fois, l'app télécharge le modèle Whisper turbo (1,6 Go) ; ensuite, sur le processeur graphique du Mac, il faut environ 6 s pour un morceau de 4 minutes. Morceau > Trouver les paroles de nouveau (⌥⌘L) recommence, par exemple après avoir corrigé le titre ou l'artiste.
 
 **Corriger les paroles et les accords.** Cliquez sur Modifier dans la barre d'outils (Morceau > Modifier les paroles et les accords, ⌥⌘E). Cliquez sur un accord pour le renommer ou le supprimer, ou faites-le glisser au-dessus de n'importe quelle lettre d'un mot, ou après la fin d'une ligne, pour le déplacer (au-dessus d'une lettre au milieu d'un mot, il commence au milieu du chant de ce mot) (sa fenêtre offre aussi Vers la gauche et Vers la droite, ⌥⌘← et ⌥⌘→) ; le + au-dessus d'un mot, après une ligne ou avant la première ligne en ajoute un (C, Am7, G/B, F♯m7♭5…). Cliquez sur une ligne pour changer ses mots (un clic ailleurs termine). Comme dans un éditeur de texte, Retour coupe une ligne en deux au curseur, Supprimer au début d'une ligne la joint à la ligne du dessus, et Supprimer vers l'avant à sa fin y joint la ligne du dessous ; les accords suivent leurs mots. Le menu contextuel de la ligne insère ou supprime des lignes. Enregistrer (⌘S) garde les modifications tout de suite, Annuler (⌥⌘.) les abandonne. L'enregistrement n'écoute jamais la voix de nouveau : les mots gardés gardent leur temps, un mot corrigé prend le temps du mot qu'il remplace, et chaque accord reste exactement là où vous le voyez. Revenir à l'original (⇧⌥⌘E, aussi dans le menu … pendant la modification) demande quoi remettre tel que trouvé : les paroles, la position des accords, ou les deux.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/fr/lyrics-edit-dark.png">
-  <img alt="Les paroles en cours de modification : une aide sur les clics, le glisser, Retour et Supprimer, chaque accord dans un petit bouton au-dessus de sa lettre, un accord au nom illisible en rouge, un + après chaque ligne, et Annuler et Enregistrer dans la barre d'outils" src="docs/fr/lyrics-edit-light.png">
+  <img alt="Les paroles de Fast Car en cours de modification : une aide sur les clics, le glisser, Retour et Supprimer, chaque accord dans un petit bouton au-dessus de sa lettre, un + après chaque ligne, et Annuler et Enregistrer dans la barre d'outils" src="docs/fr/lyrics-edit-light.png">
 </picture>
 
 **Capo.** Pour jouer avec un capo : le bouton Capo de la barre d'outils (ou Morceau > Capo) en met un sur la case 1 à 11, et Morceau > Monter le capo et Descendre le capo (⌥⌘↑ et ⌥⌘↓) le déplacent d'une case à la fois. Chaque accord affiché, au-dessus des paroles, dans la bande d'accords, dans l'éditeur et dans le PDF, est alors la forme à jouer : avec un capo sur la case 3, un E♭ s'affiche C. Les formes sont écrites dans la tonalité qu'elles donnent, le PDF indique « Capo 3 » sous le titre, et chaque morceau garde son propre capo. Les accords trouvés dans le morceau ne changent pas : sans capo, ils reviennent tels qu'ils sonnent. Dans l'éditeur, un accord tapé est lu comme une forme lui aussi.
@@ -367,6 +373,7 @@ Aide > Raccourcis clavier (⌘/) les présente dans l'app, et Aide > Aide de Sep
 | Nouvelle liste de lecture | ⌘N |
 | Ajouter des morceaux à la liste | ⇧⌘A |
 | Retirer de la liste | ⌥⌘⌫ |
+| Rechercher des morceaux | ⌘F |
 | Modifier le morceau (titre et artiste) | ⌘I ou Retour |
 | Exporter | ⌘E |
 | Exporter les paroles en PDF ou en document Word | ⇧⌘E |
@@ -377,6 +384,9 @@ Aide > Raccourcis clavier (⌘/) les présente dans l'app, et Aide > Aide de Sep
 | Retour au début | ⌘← |
 | Reculer / avancer de 5 secondes | ⌥⌘← / ⌥⌘→ |
 | Lire en boucle | ⌘L |
+| Début / fin / effacer la boucle | I / O / ⇧⌘L |
+| Métronome | ⌘B |
+| Choisir le tempo / trouver le tempo de nouveau | ⇧⌘B / ⌥⌘B |
 | Plus lent / plus rapide / vitesse normale | ⌘[ / ⌘] / ⌥⌘0 |
 | Piste précédente / suivante | ⌥↑ / ⌥↓ |
 | Activer ou désactiver la piste choisie | M |
