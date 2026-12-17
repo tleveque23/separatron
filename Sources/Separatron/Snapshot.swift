@@ -44,8 +44,18 @@ enum Snapshot {
             }
             // APP_SNAPSHOT_SIDEBAR=hidden folds the sidebar, as in the README's screenshots.
             if env["APP_SNAPSHOT_SIDEBAR"] == "hidden" {
-                NSApp.windows.first(where: { $0.canBecomeMain && !$0.isSheet })?.makeKeyAndOrderFront(nil)
-                NSApp.sendAction(#selector(NSSplitViewController.toggleSidebar(_:)), to: nil, from: nil)
+                // Folded, whatever the window remembers (a toggle would open it again).
+                let window = NSApp.windows.first(where: { $0.canBecomeMain && !$0.isSheet })
+                for split in splitViews(in: window?.contentView) {
+                    (split.delegate as? NSSplitViewController)?.splitViewItems
+                        .first { $0.behavior == .sidebar }?.isCollapsed = true
+                }
+                // The song list has the focus, as after a click on a song: its selection in the accent color.
+                try? await Task.sleep(for: .seconds(0.5))
+                if let window = NSApp.windows.first(where: { $0.canBecomeMain && !$0.isSheet }),
+                   let list = tables(in: window.contentView).first(where: { $0.visibleRect.width > 0 }) {
+                    window.makeFirstResponder(list)
+                }
             }
             try? await Task.sleep(for: .seconds(1.5))
             for mode in ["light", "dark"] {
@@ -479,6 +489,16 @@ enum Snapshot {
     }
 
     /// The text fields of a view, in order.
+    private static func splitViews(in view: NSView?) -> [NSSplitView] {
+        guard let view else { return [] }
+        return ((view as? NSSplitView).map { [$0] } ?? []) + view.subviews.flatMap { splitViews(in: $0) }
+    }
+
+    private static func tables(in view: NSView?) -> [NSTableView] {
+        guard let view else { return [] }
+        return ((view as? NSTableView).map { [$0] } ?? []) + view.subviews.flatMap { tables(in: $0) }
+    }
+
     private static func textFields(in view: NSView?) -> [NSTextField] {
         guard let view else { return [] }
         let own = (view as? NSTextField).map { $0.isEditable ? [$0] : [] } ?? []
