@@ -170,6 +170,7 @@ Help > Keyboard Shortcuts (⌘/) shows them in the app, and Help > Separatron He
 | Turn the drum tracks on or off | ⌥⇧⌘D |
 | Zoom in / out / whole song | ⌘+ / ⌘- / ⌘0 |
 | Show / hide the chords | ⇧⌘K |
+| Show / hide the chord diagrams | ⇧⌘G |
 | Find the chords again | ⌥⌘K |
 | Tracks / lyrics | ⌘1 / ⌘2 |
 | Track controls (lyrics) | ⌘T |
@@ -400,6 +401,7 @@ Aide > Raccourcis clavier (⌘/) les présente dans l'app, et Aide > Aide de Sep
 | Activer ou désactiver les pistes de batterie | ⌥⇧⌘D |
 | Zoom avant / arrière / morceau entier | ⌘+ / ⌘- / ⌘0 |
 | Afficher / masquer les accords | ⇧⌘K |
+| Afficher / masquer les diagrammes d’accords | ⇧⌘G |
 | Trouver les accords de nouveau | ⌥⌘K |
 | Pistes / paroles | ⌘1 / ⌘2 |
 | Contrôle des pistes (paroles) | ⌘T |
