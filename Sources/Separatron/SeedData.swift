@@ -5,6 +5,8 @@ import SeparatronKit
 /// Sample data for snapshots: APP_SEED=1 with APP_STORE in /tmp fills an empty
 /// store with songs in every state (short and long titles, separated and not).
 /// The songs have no audio files: they only show how the library looks.
+/// On a copy of a real library (not empty), only the APP_SEED_* options apply:
+/// `APP_SEED_SELECT="Fast Car"` and the others, for the README's screenshots.
 @MainActor
 enum SeedData {
     /// A made-up track that looks like its instrument in a waveform:
@@ -95,7 +97,11 @@ enum SeedData {
             return
         }
         let context = model.container.mainContext
-        guard ((try? context.fetchCount(FetchDescriptor<Song>())) ?? 0) == 0 else { return }
+        // A copy of a real library (screenshots): its own songs, with the options below.
+        guard ((try? context.fetchCount(FetchDescriptor<Song>())) ?? 0) == 0 else {
+            applyOptions(to: model, context: context, seeded: false)
+            return
+        }
         let samples: [(title: String, artist: String, seconds: Double, preset: SeparationPreset?, state: SeparationState, daysAgo: Double)] = [
             ("Bohemian Rhapsody", "Queen", 355, .maximum, .separated, 0),
             ("Hotel California", "Eagles", 391, .standard, .separated, 1),
@@ -147,6 +153,11 @@ enum SeedData {
         context.insert(practice)
         practice.songs = fetched.filter { ["Bohemian Rhapsody", "Take Five"].contains($0.title) }
         try? context.save()
+        applyOptions(to: model, context: context, seeded: true)
+    }
+
+    /// The APP_SEED_* options: what the window shows.
+    private static func applyOptions(to model: AppModel, context: ModelContext, seeded: Bool) {
         // APP_SEED_LYRICS=on shows the lyrics instead of the tracks.
         if ProcessInfo.processInfo.environment["APP_SEED_LYRICS"] == "on" { model.detailMode = .lyrics }
         // APP_SEED_CHORDS=on shows the chord lane.
@@ -166,8 +177,8 @@ enum SeedData {
         let songs = (try? context.fetch(FetchDescriptor<Song>(sortBy: [SortDescriptor(\.createdAt, order: .reverse)]))) ?? []
         if let song = songs.first(where: { $0.title == wanted }) ?? songs.first {
             model.selection = song.id
-            // A chosen track, to show its highlight.
-            model.selectedStem = song.orderedStems.dropFirst(2).first?.kind
+            // A chosen track in the sample songs, to show its highlight.
+            if seeded { model.selectedStem = song.orderedStems.dropFirst(2).first?.kind }
             // APP_SEED_CAPO=<fret> puts a capo on that song.
             if let fret = ProcessInfo.processInfo.environment["APP_SEED_CAPO"].flatMap(Int.init) { model.setCapo(fret, of: song) }
             // APP_SEED_METRONOME=on turns the metronome on (APP_STORE runs don't keep it).
