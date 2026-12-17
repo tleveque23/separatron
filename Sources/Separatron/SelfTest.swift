@@ -257,7 +257,6 @@ enum SelfTest {
         model.setCapo(3)
         check("chord diagrams are hidden by default", !model.showsChordDiagrams)
         model.showsChordDiagrams = true
-        check("the diagrams don't find the chords again", !model.separation.isFindingChords(charted))
         let played = ChordDiagramStrip.chords(charted.shownChords() ?? [])
         check("with the capo on 3, the first diagram is A, open", played.first.flatMap { GuitarChords.chord(for: $0.chord) }?.frets == [-1, 0, 2, 2, 2, 0])
         check("the row is on the chord playing", ChordDiagramStrip.focus(at: 3, in: played) == Double(ChordRules.index(at: 3, in: read) ?? -1))

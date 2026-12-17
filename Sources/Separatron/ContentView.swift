@@ -552,7 +552,8 @@ struct SongDetail: View {
                         HStack(spacing: 0) {
                             VStack(spacing: 0) {
                                 StemList(song: song)
-                                ChordDiagramPanel(song: song)
+                                // Only with the chords shown.
+                                if model.showsChords { ChordDiagramPanel(song: song) }
                             }
                             Divider()
                             // Beside the tracks, not scrolled with them.

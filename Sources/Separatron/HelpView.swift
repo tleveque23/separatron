@@ -287,7 +287,7 @@ Separatron splits a song into its instruments, finds its chords and its lyrics, 
 ## Chords
 
 - After a separation, Separatron finds the chords in the tracks without vocals and drums. **Chords** in the toolbar shows them under the tracks; click a chord to go there.
-- **Chord Diagrams**, the box under the tracks (or **View > Show Chord Diagrams**), shows how to play each chord on the guitar as the song plays: the chord playing in the middle, the ones before and after fading on each side. Drag its top edge to make it taller or shorter; click a diagram to go to that chord.
+- With the chords shown, **Chord Diagrams**, the box under the tracks (or **View > Show Chord Diagrams**), shows how to play each chord on the guitar as the song plays: the chord playing in the middle, the ones before and after fading on each side. Drag its top edge to make it taller or shorter; click a diagram to go to that chord.
 - **Capo** puts a capo on the song: the chords are shown as the shapes you play with the capo on that fret, while the song keeps its pitch.
 - **Song > Find Chords Again** finds them again.
 
@@ -359,7 +359,7 @@ Separatron sépare un morceau en ses instruments, trouve ses accords et ses paro
 ## Accords
 
 - Après une séparation, Separatron trouve les accords dans les pistes sans voix ni batterie. **Accords** dans la barre d’outils les affiche sous les pistes ; cliquez sur un accord pour y aller.
-- **Diagrammes d’accords**, la case sous les pistes (ou **Présentation > Afficher les diagrammes d’accords**), montre comment jouer chaque accord à la guitare pendant la lecture : l’accord joué au milieu, les précédents et les suivants qui s’estompent de chaque côté. Tirez son bord du haut pour l’agrandir ou la réduire ; cliquez sur un diagramme pour aller à cet accord.
+- Avec les accords affichés, **Diagrammes d’accords**, la case sous les pistes (ou **Présentation > Afficher les diagrammes d’accords**), montre comment jouer chaque accord à la guitare pendant la lecture : l’accord joué au milieu, les précédents et les suivants qui s’estompent de chaque côté. Tirez son bord du haut pour l’agrandir ou la réduire ; cliquez sur un diagramme pour aller à cet accord.
 - **Capo** met un capodastre sur le morceau : les accords sont affichés comme les formes à jouer avec le capo sur cette case, et le morceau garde sa hauteur.
 - **Morceau > Trouver les accords de nouveau** relance la recherche.
 

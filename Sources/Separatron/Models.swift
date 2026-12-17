@@ -292,7 +292,7 @@ final class AppModel {
         engine = EngineRuntime()
         separation = SeparationQueue(container: container, engine: engine)
         separation.resetInterrupted()
-        separation.findsChordsAfterSeparating = { [weak self] in self.map { $0.showsChords || $0.showsChordDiagrams } ?? false }
+        separation.findsChordsAfterSeparating = { [weak self] in self?.showsChords ?? false }
         separation.searchesLyricsOnline = { UserDefaults.standard.object(forKey: "lyrics.online") as? Bool ?? true }
     }
 
@@ -458,11 +458,10 @@ final class AppModel {
         }
     }
 
-    /// The guitar chord diagrams under the tracks. Kept between launches; off by default.
+    /// The guitar chord diagrams under the tracks, offered only while the chords show. Kept between launches; off by default.
     var showsChordDiagrams: Bool = Store.isOverridden ? false : UserDefaults.standard.bool(forKey: "chordDiagrams.shown") {
         didSet {
             if !Store.isOverridden { UserDefaults.standard.set(showsChordDiagrams, forKey: "chordDiagrams.shown") }
-            if showsChordDiagrams, let song = selectedSong { findChordsForDiagramsIfNeeded(song) }
         }
     }
 
@@ -472,13 +471,6 @@ final class AppModel {
         return saved > 0 ? saved : ChordDiagramPanel.defaultHeight
     }() {
         didSet { if !Store.isOverridden { UserDefaults.standard.set(chordDiagramsHeight, forKey: "chordDiagrams.height") } }
-    }
-
-    /// The diagrams need the chords: found once, as with the chord lane.
-    func findChordsForDiagramsIfNeeded(_ song: Song) {
-        guard song.state == .separated, separation.chordErrors[song.id] == nil,
-              !FileManager.default.fileExists(atPath: song.folder.chords.path) else { return }
-        separation.findChords(song)
     }
 
     /// Where the time ruler is on screen, so the chord lane lines up with the waveforms.

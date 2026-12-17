@@ -278,6 +278,8 @@ struct SeparatronApp: App {
                     .keyboardShortcut("k", modifiers: [.command, .shift])
                 Toggle("Show Chord Diagrams", isOn: Binding(get: { model.showsChordDiagrams }, set: { model.showsChordDiagrams = $0 }))
                     .keyboardShortcut("g", modifiers: [.command, .shift])
+                    // Only with the chords shown, under which they go.
+                    .disabled(!model.showsChords)
                 Divider()
                 Menu("Sort By") { SongSortMenu(model: model) }
                     .disabled(!(model.sidebar?.isSortable ?? false))

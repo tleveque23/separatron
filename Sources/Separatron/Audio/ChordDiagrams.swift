@@ -1,7 +1,7 @@
 import SwiftUI
 import SeparatronKit
 
-/// The guitar chord diagrams under the tracks (View > Show Chord Diagrams, ⇧⌘G):
+/// The guitar chord diagrams under the tracks, with the chords shown (View > Show Chord Diagrams, ⇧⌘G):
 /// the chord playing in the middle, the ones before and after fading away on
 /// each side, sliding along as the song plays (ChordDiagramStrip). Its own
 /// checkbox turns it on and off; its top edge sets its height.
@@ -37,9 +37,8 @@ struct ChordDiagramPanel: View {
                     .padding(.bottom, Space.sm)
             }
         }
-        .task(id: "\(song.id.hashValue) \(model.separation.chordsVersion) \(song.capo) \(model.showsChordDiagrams)") {
+        .task(id: "\(song.id.hashValue) \(model.separation.chordsVersion) \(song.capo)") {
             chords = song.shownChords().map(ChordDiagramStrip.chords)
-            if model.showsChordDiagrams { model.findChordsForDiagramsIfNeeded(song) }
         }
     }
 
