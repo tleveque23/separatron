@@ -31,6 +31,12 @@ The app is in English and French. It follows the system language, and you can ch
 - **What’s New** opens by itself the first time a newer version starts (Help > What’s New in Separatron), and the app tells you at launch when a new version is out.
 - **Settings**: language, show the chords, look for the lyrics online, default preset, export format, engine status, downloaded models and the space they use, accent color.
 
+## Chord diagrams
+
+Show the chords (⇧⌘K), then tick **Chord Diagrams** under the tracks (or View > Show Chord Diagrams, ⇧⌘G): each chord's guitar diagram, live. The chord playing is in the middle; the ones before and after fade on each side, and the row slides to the next chord as it starts. Drag the top edge to make the diagrams bigger, and click one to go to that chord. With a capo, they show the shapes you play.
+
+<img alt="Chord diagrams on Fast Car, in dark mode: under the tracks, the Chord Diagrams checkbox, then the guitar diagrams of the chords, the one playing in the middle and the others fading on each side, above the chord lane" src="docs/chord-diagrams-dark.png">
+
 ## Lyrics and chords
 
 Switch between the tracks and the lyrics with the buttons in the toolbar, or View > Tracks (⌘1) and View > Lyrics (⌘2).
@@ -261,6 +267,12 @@ L'app est en anglais et en français. Elle suit la langue du système, et on peu
 - **Exportation** des pistes une par une, ou du mélange tel qu'on l'entend, en WAV 24 bits, FLAC ou AAC.
 - **Nouveautés** s'ouvre de lui-même au premier lancement d'une version plus récente (Aide > Nouveautés de la version), et l'app vous prévient au lancement quand une nouvelle version est sortie.
 - **Réglages** : langue, affichage des accords, recherche des paroles en ligne, préréglage par défaut, format d'exportation, état du moteur, modèles téléchargés et leur taille, couleur d'accent.
+
+## Diagrammes d'accords
+
+Affichez les accords (⇧⌘K), puis cochez **Diagrammes d'accords** sous les pistes (ou Présentation > Afficher les diagrammes d'accords, ⇧⌘G) : le diagramme de guitare de chaque accord, en direct. L'accord joué est au milieu ; les précédents et les suivants s'estompent de chaque côté, et la rangée glisse vers l'accord suivant quand il commence. Tirez le bord du haut pour agrandir les diagrammes, et cliquez sur l'un d'eux pour aller à cet accord. Avec un capo, ils montrent les formes à jouer.
+
+<img alt="Les diagrammes d'accords sur Fast Car, en mode sombre : sous les pistes, la case Diagrammes d'accords, puis les diagrammes de guitare des accords, celui qui joue au milieu et les autres qui s'estompent de chaque côté, au-dessus de la bande d'accords" src="docs/fr/chord-diagrams-dark.png">
 
 ## Paroles et accords
 
