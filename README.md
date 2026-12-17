@@ -23,12 +23,19 @@ The app is in English and French. It follows the system language, and you can ch
 - **Separation** with three presets, chosen at import, one song at a time, with progress for each step and cancel. Separate a song again with another preset from the toolbar.
 - **Multitrack player**, in sync, with the play bar above the tracks (Space plays and pauses; click or drag in the time ruler or a waveform to move the playhead): volume, pan, an on/off switch (M) and a solo button (S) for each track, all tracks on or off in one click, a master volume under the speaker button that goes up to 200 % for a song recorded too softly (a limiter keeps it from crackling, and a double-click puts it back at 100 %), a level meter at the right of the tracks (green, yellow near the top, red when it is too loud, with a light that stays red two seconds), loop, seeking, and playback speed from 50 % to 150 % with the same pitch. Double-click the pan slider to center it. The drum parts (kick, snare…) fold under one Drums row with its own switch.
 - **Chords** under the tracks, as the song plays (View > Show Chords, or Settings > General): a lane of chords that scrolls with the playhead, the one playing lit, and a click on a chord jumps to it. Every box shows its whole name: a short chord with a long name, like Cmaj7, gets a wider box. They are found on your Mac by [lv-chordia](https://github.com/openmirlab/lv-chordia) in the tracks without vocals and drums, after each separation (a few seconds a song).
+- **Chord diagrams** under the tracks, with the chords shown (View > Show Chord Diagrams, or their checkbox): how to play each chord on the guitar, live, the chord playing in the middle and the ones before and after fading on each side. Drag the top edge to make them bigger; with a capo, the shapes you play. The shapes come from [chords-db](https://github.com/tombatossals/chords-db) (MIT).
 - **Tempo, loop, and metronome**: the song's tempo in BPM in the player bar, found on your Mac by [Beat This!](https://github.com/CPJKU/beat_this) after each separation; click it to set another one (typed, halved, doubled, or tapped). Drag on the time ruler to loop a part, on the beats; I and O set its ends. A Metronome track under the others clicks on the beats, with its volume and its sound, in time at any speed.
 - **Lyrics with chords**, timed on the Mac's GPU, in a mode of their own (see below), with a **capo** for each song: the chords then show the shapes to play.
 - **Waveforms** for each track, with zoom (pinch or ⌘+/⌘-) and scrolling.
 - **Export** the tracks one by one, or the mix as you hear it, as 24-bit WAV, FLAC, or AAC.
 - **What’s New** opens by itself the first time a newer version starts (Help > What’s New in Separatron), and the app tells you at launch when a new version is out.
 - **Settings**: language, show the chords, look for the lyrics online, default preset, export format, engine status, downloaded models and the space they use, accent color.
+
+## Chord diagrams
+
+Show the chords (⇧⌘K), then tick **Chord Diagrams** under the tracks (or View > Show Chord Diagrams, ⇧⌘G): each chord's guitar diagram, live. The chord playing is in the middle; the ones before and after fade on each side, and the row slides to the next chord as it starts. Drag the top edge to make the diagrams bigger, and click one to go to that chord. With a capo, they show the shapes you play.
+
+<img alt="Chord diagrams on Fast Car, in dark mode: under the tracks, the Chord Diagrams checkbox, then the guitar diagrams of the chords, the one playing in the middle and the others fading on each side, above the chord lane" src="docs/chord-diagrams-dark.png">
 
 ## Lyrics and chords
 
@@ -169,6 +176,7 @@ Help > Keyboard Shortcuts (⌘/) shows them in the app, and Help > Separatron He
 | Turn the drum tracks on or off | ⌥⇧⌘D |
 | Zoom in / out / whole song | ⌘+ / ⌘- / ⌘0 |
 | Show / hide the chords | ⇧⌘K |
+| Show / hide the chord diagrams | ⇧⌘G |
 | Find the chords again | ⌥⌘K |
 | Tracks / lyrics | ⌘1 / ⌘2 |
 | Track controls (lyrics) | ⌘T |
@@ -252,12 +260,19 @@ L'app est en anglais et en français. Elle suit la langue du système, et on peu
 - **Séparation** avec trois préréglages, choisis à l'importation, un morceau à la fois, avec la progression de chaque étape et un bouton pour annuler. On peut séparer de nouveau un morceau avec un autre préréglage depuis la barre d'outils.
 - **Lecteur multipiste** synchronisé, avec la barre de lecture au-dessus des pistes (Espace lance et met en pause ; un clic ou un glissement dans la règle du temps ou dans une forme d'onde déplace la tête de lecture). Pour chaque piste : volume, panoramique, interrupteur (M) et bouton solo (S). Aussi : toutes les pistes activées ou désactivées d'un clic, un volume général sous le bouton du haut-parleur qui va jusqu'à 200 % pour un morceau enregistré trop bas (un limiteur l'empêche de grésiller, et un double-clic le remet à 100 %), un vumètre à droite des pistes (vert, jaune près du haut, rouge quand c'est trop fort, avec un voyant qui reste rouge deux secondes), la lecture en boucle, la navigation dans le morceau, et une vitesse de 50 % à 150 % sans changer la hauteur. Un double-clic sur le panoramique le recentre. Les parties de batterie (grosse caisse, caisse claire…) se replient dans une rangée Batterie qui a son propre interrupteur.
 - **Accords** sous les pistes, pendant la lecture (Présentation > Afficher les accords, ou Réglages > Général) : une bande d'accords qui défile avec la tête de lecture, l'accord joué en surbrillance ; un clic sur un accord y amène la lecture. Chaque case montre le nom complet de l'accord : un accord court au nom long, comme Cmaj7, a une case plus large. Ils sont trouvés sur votre Mac par [lv-chordia](https://github.com/openmirlab/lv-chordia), dans les pistes sans voix ni batterie, après chaque séparation (quelques secondes par morceau).
+- **Diagrammes d'accords** sous les pistes, avec les accords affichés (Présentation > Afficher les diagrammes d'accords, ou leur case à cocher) : comment jouer chaque accord à la guitare, en direct, l'accord joué au milieu, les précédents et les suivants qui s'estompent de chaque côté. Tirez le bord du haut pour les agrandir ; avec un capo, les formes à jouer. Les formes viennent de [chords-db](https://github.com/tombatossals/chords-db) (MIT).
 - **Tempo, boucle et métronome** : le tempo du morceau en BPM dans la barre du lecteur, trouvé sur votre Mac par [Beat This!](https://github.com/CPJKU/beat_this) après chaque séparation ; un clic permet d'en choisir un autre (tapé, divisé, doublé ou battu). Glissez sur la règle du temps pour boucler une partie, sur les temps ; I et O placent ses bords. Une piste Métronome sous les autres bat les temps, avec son volume et son son, en mesure à toutes les vitesses.
 - **Paroles avec les accords**, synchronisées par le processeur graphique du Mac, dans un mode à part (voir plus bas), avec un **capo** pour chaque morceau : les accords montrent alors les formes à jouer.
 - **Formes d'onde** pour chaque piste, avec zoom (pincement ou ⌘+/⌘-) et défilement.
 - **Exportation** des pistes une par une, ou du mélange tel qu'on l'entend, en WAV 24 bits, FLAC ou AAC.
 - **Nouveautés** s'ouvre de lui-même au premier lancement d'une version plus récente (Aide > Nouveautés de la version), et l'app vous prévient au lancement quand une nouvelle version est sortie.
 - **Réglages** : langue, affichage des accords, recherche des paroles en ligne, préréglage par défaut, format d'exportation, état du moteur, modèles téléchargés et leur taille, couleur d'accent.
+
+## Diagrammes d'accords
+
+Affichez les accords (⇧⌘K), puis cochez **Diagrammes d'accords** sous les pistes (ou Présentation > Afficher les diagrammes d'accords, ⇧⌘G) : le diagramme de guitare de chaque accord, en direct. L'accord joué est au milieu ; les précédents et les suivants s'estompent de chaque côté, et la rangée glisse vers l'accord suivant quand il commence. Tirez le bord du haut pour agrandir les diagrammes, et cliquez sur l'un d'eux pour aller à cet accord. Avec un capo, ils montrent les formes à jouer.
+
+<img alt="Les diagrammes d'accords sur Fast Car, en mode sombre : sous les pistes, la case Diagrammes d'accords, puis les diagrammes de guitare des accords, celui qui joue au milieu et les autres qui s'estompent de chaque côté, au-dessus de la bande d'accords" src="docs/fr/chord-diagrams-dark.png">
 
 ## Paroles et accords
 
@@ -398,6 +413,7 @@ Aide > Raccourcis clavier (⌘/) les présente dans l'app, et Aide > Aide de Sep
 | Activer ou désactiver les pistes de batterie | ⌥⇧⌘D |
 | Zoom avant / arrière / morceau entier | ⌘+ / ⌘- / ⌘0 |
 | Afficher / masquer les accords | ⇧⌘K |
+| Afficher / masquer les diagrammes d’accords | ⇧⌘G |
 | Trouver les accords de nouveau | ⌥⌘K |
 | Pistes / paroles | ⌘1 / ⌘2 |
 | Contrôle des pistes (paroles) | ⌘T |

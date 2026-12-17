@@ -12,7 +12,8 @@ import SeparatronKit
 /// Each PNG gets a <page>-<mode>-layout.json with the grid probes (tools/check-layout.swift).
 /// APP_SNAPSHOT_PAGES=all,starred limits the pages. Add "settings" to include Settings,
 /// "export" for the export sheet, "youtube" for the Import from YouTube sheet (link, downloading, failed), "importsheet" for the import sheet, "addsongs" for a playlist's Add Songs sheet, "editsong" for the Edit Song sheet and its artist suggestions, "volume" for the master volume popover, "tempo" for the tempo popover, "trackcontrols" for the tracks popover under the lyrics, "lyricsedit" for the lyrics editor, a line with the caret (lyricstyping), a chord's popover, and the Revert to Original choice (printed), "lyricspdf" for the Export Lyrics as PDF window and page 1 of the PDF (one and two columns, two sizes), "lyricsclicks" to drive the lyrics editor with real clicks and drags and print CHECK lines, "spacekey" to press Space four times and print whether it plays, "muteprobe" to click a track's switch while playing and print how fast it answers, "playlist" for the first playlist, "help" for Help > Separatron Help and Keyboard Shortcuts (help-light.png, shortcuts-dark.png…). APP_SNAPSHOT_IMPORT=<audio file> imports it and captures the list. APP_SNAPSHOT_SEPARATE=<audio file> imports it with Fast, separates it, and captures the song.
-/// Add APP_ACCENT=<id> to see the pages in another accent, APP_SNAPSHOT_SIZE=<width>x<height> for the window's size.
+/// Add APP_ACCENT=<id> to see the pages in another accent, APP_SNAPSHOT_SIZE=<width>x<height> for the window's size,
+/// APP_SNAPSHOT_SIDEBAR=hidden to fold the sidebar. Opened with `open --env …`, the window is active, as people see it.
 enum Snapshot {
     static func runIfRequested(model: AppModel, openSettings: OpenSettingsAction, openWindow: OpenWindowAction) {
         let env = ProcessInfo.processInfo.environment
@@ -40,6 +41,21 @@ enum Snapshot {
                let window = NSApp.windows.first(where: { $0.canBecomeMain && !$0.isSheet }) {
                 window.setContentSize(NSSize(width: size[0], height: size[1]))
                 window.center()
+            }
+            // APP_SNAPSHOT_SIDEBAR=hidden folds the sidebar, as in the README's screenshots.
+            if env["APP_SNAPSHOT_SIDEBAR"] == "hidden" {
+                // Folded, whatever the window remembers (a toggle would open it again).
+                let window = NSApp.windows.first(where: { $0.canBecomeMain && !$0.isSheet })
+                for split in splitViews(in: window?.contentView) {
+                    (split.delegate as? NSSplitViewController)?.splitViewItems
+                        .first { $0.behavior == .sidebar }?.isCollapsed = true
+                }
+                // The song list has the focus, as after a click on a song: its selection in the accent color.
+                try? await Task.sleep(for: .seconds(0.5))
+                if let window = NSApp.windows.first(where: { $0.canBecomeMain && !$0.isSheet }),
+                   let list = tables(in: window.contentView).first(where: { $0.visibleRect.width > 0 }) {
+                    window.makeFirstResponder(list)
+                }
             }
             try? await Task.sleep(for: .seconds(1.5))
             for mode in ["light", "dark"] {
@@ -473,6 +489,16 @@ enum Snapshot {
     }
 
     /// The text fields of a view, in order.
+    private static func splitViews(in view: NSView?) -> [NSSplitView] {
+        guard let view else { return [] }
+        return ((view as? NSSplitView).map { [$0] } ?? []) + view.subviews.flatMap { splitViews(in: $0) }
+    }
+
+    private static func tables(in view: NSView?) -> [NSTableView] {
+        guard let view else { return [] }
+        return ((view as? NSTableView).map { [$0] } ?? []) + view.subviews.flatMap { tables(in: $0) }
+    }
+
     private static func textFields(in view: NSView?) -> [NSTextField] {
         guard let view else { return [] }
         let own = (view as? NSTextField).map { $0.isEditable ? [$0] : [] } ?? []

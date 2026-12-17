@@ -146,46 +146,22 @@ enum WhatsNewText {
     static let en = #"""
 # What’s New in Separatron \#(AppModel.installedVersion)
 
-## Level meter
+## Chord diagrams
 
-- A **level meter** at the right of the tracks shows how loud the song plays: green, yellow near the top, red when it is too loud.
-- A mark holds the highest level a moment, and the light on top stays red two seconds after the sound went over. Click it to turn it off.
-
-## Louder songs
-
-- The master volume now goes up to **200%**, for a song recorded too softly. A mark shows 100%, and a double-click on the slider goes back to it.
-- A limiter keeps the loudest moments from crackling. Keep the meter out of the red: in the red, the sound loses its punch.
-
-## Faster
-
-- Lyrics are timed on the Mac’s graphics processor: about 5 times faster.
-
-## Fixed
-
-- The separation’s progress goes once from 0 to 100% (with Fast, it started again from zero halfway).
+- With the chords shown, **Chord Diagrams** under the tracks shows how to play each chord on the guitar, live: the chord playing in the middle, the ones before and after fading on each side.
+- Turn them on with their checkbox or **View > Show Chord Diagrams** (⇧⌘G). Drag the top edge to make them bigger, and click a diagram to go to that chord.
+- With a capo, they show the shapes you play.
 
 """#
 
     static let fr = #"""
 # Nouveautés de Separatron \#(AppModel.installedVersion)
 
-## Vumètre
+## Diagrammes d’accords
 
-- Un **vumètre** à droite des pistes montre à quel niveau le morceau joue : vert, jaune près du haut, rouge quand c’est trop fort.
-- Un repère garde le niveau le plus haut un moment, et le voyant du haut reste rouge deux secondes après que le son a dépassé. Cliquez dessus pour l’éteindre.
-
-## Plus fort
-
-- Le volume général va maintenant jusqu’à **200 %**, pour un morceau enregistré trop bas. Un repère marque 100 %, et un double-clic sur le curseur y revient.
-- Un limiteur empêche les moments les plus forts de grésiller. Gardez le vumètre hors du rouge : dans le rouge, le son perd de sa vigueur.
-
-## Plus rapide
-
-- Les paroles sont synchronisées par le processeur graphique du Mac : environ 5 fois plus vite.
-
-## Corrigé
-
-- La progression de la séparation va une seule fois de 0 à 100 % (avec Rapide, elle repartait de zéro à mi-chemin).
+- Avec les accords affichés, **Diagrammes d’accords** sous les pistes montre comment jouer chaque accord à la guitare, en direct : l’accord joué au milieu, les précédents et les suivants qui s’estompent de chaque côté.
+- Activez-les avec leur case à cocher ou **Présentation > Afficher les diagrammes d’accords** (⇧⌘G). Tirez le bord du haut pour les agrandir, et cliquez sur un diagramme pour aller à cet accord.
+- Avec un capo, ils montrent les formes à jouer.
 
 """#
 }
@@ -287,6 +263,7 @@ Separatron splits a song into its instruments, finds its chords and its lyrics, 
 ## Chords
 
 - After a separation, Separatron finds the chords in the tracks without vocals and drums. **Chords** in the toolbar shows them under the tracks; click a chord to go there.
+- With the chords shown, **Chord Diagrams**, the box under the tracks (or **View > Show Chord Diagrams**), shows how to play each chord on the guitar as the song plays: the chord playing in the middle, the ones before and after fading on each side. Drag its top edge to make it taller or shorter; click a diagram to go to that chord.
 - **Capo** puts a capo on the song: the chords are shown as the shapes you play with the capo on that fret, while the song keeps its pitch.
 - **Song > Find Chords Again** finds them again.
 
@@ -358,6 +335,7 @@ Separatron sépare un morceau en ses instruments, trouve ses accords et ses paro
 ## Accords
 
 - Après une séparation, Separatron trouve les accords dans les pistes sans voix ni batterie. **Accords** dans la barre d’outils les affiche sous les pistes ; cliquez sur un accord pour y aller.
+- Avec les accords affichés, **Diagrammes d’accords**, la case sous les pistes (ou **Présentation > Afficher les diagrammes d’accords**), montre comment jouer chaque accord à la guitare pendant la lecture : l’accord joué au milieu, les précédents et les suivants qui s’estompent de chaque côté. Tirez son bord du haut pour l’agrandir ou la réduire ; cliquez sur un diagramme pour aller à cet accord.
 - **Capo** met un capodastre sur le morceau : les accords sont affichés comme les formes à jouer avec le capo sur cette case, et le morceau garde sa hauteur.
 - **Morceau > Trouver les accords de nouveau** relance la recherche.
 
@@ -474,6 +452,7 @@ struct ShortcutsView: View {
             .init(action: "Lyrics", keys: "⌘2"),
             .init(action: "Track Controls", keys: "⌘T"),
             .init(action: "Show Chords", keys: "⇧⌘K"),
+            .init(action: "Show Chord Diagrams", keys: "⇧⌘G"),
             .init(action: "Zoom In", keys: "⌘+"),
             .init(action: "Zoom Out", keys: "⌘-"),
             .init(action: "Show Whole Song", keys: "⌘0"),

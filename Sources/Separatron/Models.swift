@@ -458,6 +458,21 @@ final class AppModel {
         }
     }
 
+    /// The guitar chord diagrams under the tracks, offered only while the chords show. Kept between launches; off by default.
+    var showsChordDiagrams: Bool = Store.isOverridden ? false : UserDefaults.standard.bool(forKey: "chordDiagrams.shown") {
+        didSet {
+            if !Store.isOverridden { UserDefaults.standard.set(showsChordDiagrams, forKey: "chordDiagrams.shown") }
+        }
+    }
+
+    /// The height of the chord diagrams, set with the mouse. Kept between launches.
+    var chordDiagramsHeight: Double = {
+        let saved = Store.isOverridden ? 0 : UserDefaults.standard.double(forKey: "chordDiagrams.height")
+        return saved > 0 ? saved : ChordDiagramPanel.defaultHeight
+    }() {
+        didSet { if !Store.isOverridden { UserDefaults.standard.set(chordDiagramsHeight, forKey: "chordDiagrams.height") } }
+    }
+
     /// Where the time ruler is on screen, so the chord lane lines up with the waveforms.
     var rulerFrame: CGRect = .zero
     /// Where the last lane (the metronome's) ends on screen: the playhead line stops there.

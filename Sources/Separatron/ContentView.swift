@@ -550,7 +550,11 @@ struct SongDetail: View {
                             .safeAreaInset(edge: .bottom, spacing: 0) { LyricsBar(song: song) }
                     } else {
                         HStack(spacing: 0) {
-                            StemList(song: song)
+                            VStack(spacing: 0) {
+                                StemList(song: song)
+                                // Only with the chords shown.
+                                if model.showsChords { ChordDiagramPanel(song: song) }
+                            }
                             Divider()
                             // Beside the tracks, not scrolled with them.
                             LevelMeterView()
