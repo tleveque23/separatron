@@ -140,13 +140,13 @@ private struct DiagramLayout {
         markHeight = height * 0.12
         fretGap = max((height - nameHeight - markHeight - Space.xs) / CGFloat(GuitarChord.fretsShown), 1)
         stringGap = fretGap * 0.78
-        margin = stringGap * 1.4
+        margin = stringGap
     }
 
     /// The width of one diagram, its margins on both sides.
     var width: CGFloat { stringGap * 5 + margin * 2 }
     /// From one diagram to the next.
-    var pitch: CGFloat { width + stringGap }
+    var pitch: CGFloat { width + stringGap * 0.5 }
 
     private var gridTop: CGFloat { nameHeight + markHeight }
     private func x(_ string: Int) -> CGFloat { margin + CGFloat(string) * stringGap }
