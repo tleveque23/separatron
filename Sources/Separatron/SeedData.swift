@@ -151,6 +151,8 @@ enum SeedData {
         if ProcessInfo.processInfo.environment["APP_SEED_LYRICS"] == "on" { model.detailMode = .lyrics }
         // APP_SEED_CHORDS=on shows the chord lane.
         if ProcessInfo.processInfo.environment["APP_SEED_CHORDS"] == "on" { model.showsChords = true }
+        // APP_SEED_DIAGRAMS=on shows the chord diagrams under the tracks.
+        if ProcessInfo.processInfo.environment["APP_SEED_DIAGRAMS"] == "on" { model.showsChordDiagrams = true }
         // APP_SEED_DRUMS=open or folded shows the drum parts or folds them, whatever the Mac remembers.
         switch ProcessInfo.processInfo.environment["APP_SEED_DRUMS"] {
         case "open": model.drumsExpanded = true

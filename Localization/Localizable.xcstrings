@@ -755,6 +755,16 @@
         }
       }
     },
+    "Chord Diagrams" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diagrammes d’accords"
+          }
+        }
+      }
+    },
     "Chord Positions Only" : {
       "localizations" : {
         "fr" : {
@@ -3546,6 +3556,16 @@
         }
       }
     },
+    "Show Chord Diagrams" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Afficher les diagrammes d’accords"
+          }
+        }
+      }
+    },
     "Show Chords" : {
       "localizations" : {
         "fr" : {
@@ -3592,6 +3612,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Afficher une page entière dans l’aperçu (⌘0)"
+          }
+        }
+      }
+    },
+    "Show how to play the chords on the guitar as the song plays (⇧⌘G)" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Montrer comment jouer les accords à la guitare pendant la lecture (⇧⌘G)"
           }
         }
       }

@@ -107,6 +107,18 @@ public enum ChordRules {
         return harte
     }
 
+    /// The root (0...11), the Harte quality, and the bass in semitones above the root (0 without one):
+    /// "G:maj/3" → (7, "maj", 4). Nil for "N", "X", and what can't be read.
+    public static func parts(of harte: String) -> (root: Int, quality: String, bass: Int)? {
+        let text = harte.trimmingCharacters(in: .whitespaces)
+        guard !text.isEmpty, text != "N", text != "X" else { return nil }
+        let (main, bassText) = split(text, at: "/")
+        let (rootText, quality) = split(main, at: ":")
+        guard let root = pitch(of: rootText) else { return nil }
+        let bass = bassText.flatMap { semitones(of: $0) } ?? 0
+        return (root, quality ?? "maj", bass)
+    }
+
     private static func split(_ text: String, at separator: Character) -> (String, String?) {
         guard let index = text.firstIndex(of: separator) else { return (text, nil) }
         return (String(text[..<index]), String(text[text.index(after: index)...]))

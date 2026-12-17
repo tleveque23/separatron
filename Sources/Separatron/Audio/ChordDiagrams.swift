@@ -1,0 +1,227 @@
+import SwiftUI
+import SeparatronKit
+
+/// The guitar chord diagrams under the tracks (View > Show Chord Diagrams, ⇧⌘G):
+/// the chord playing in the middle, the ones before and after fading away on
+/// each side, sliding along as the song plays (ChordDiagramStrip). Its own
+/// checkbox turns it on and off; its top edge sets its height.
+/// With a capo, the shapes played, as in the chord lane.
+struct ChordDiagramPanel: View {
+    static let defaultHeight: Double = 168
+    static let heights: ClosedRange<Double> = 96...420
+
+    @Environment(AppModel.self) private var model
+    let song: Song
+    /// The chords with a name, from the song's chords.json. Nil when there is no file.
+    @State private var chords: [ChordSpan]?
+    /// The height when the drag on the top edge started.
+    @State private var dragStart: Double?
+
+    var body: some View {
+        @Bindable var model = model
+        VStack(spacing: 0) {
+            Divider()
+                .overlay(alignment: .top) { if model.showsChordDiagrams { resizeHandle } }
+            HStack {
+                Toggle("Chord Diagrams", isOn: $model.showsChordDiagrams)
+                    .toggleStyle(.checkbox)
+                    .help("Show how to play the chords on the guitar as the song plays (⇧⌘G)")
+                Spacer(minLength: 0)
+            }
+            .padding(.horizontal, Space.lg)
+            .padding(.vertical, Space.xs)
+            if model.showsChordDiagrams {
+                content
+                    .frame(height: model.chordDiagramsHeight)
+                    .padding(.bottom, Space.sm)
+            }
+        }
+        .task(id: "\(song.id.hashValue) \(model.separation.chordsVersion) \(song.capo) \(model.showsChordDiagrams)") {
+            chords = song.shownChords().map(ChordDiagramStrip.chords)
+            if model.showsChordDiagrams { model.findChordsForDiagramsIfNeeded(song) }
+        }
+    }
+
+    /// Drag the top edge to make the diagrams taller or shorter.
+    private var resizeHandle: some View {
+        Color.clear
+            .frame(height: Space.sm)
+            .contentShape(Rectangle())
+            .pointerStyle(.rowResize)
+            .gesture(
+                DragGesture(minimumDistance: 1, coordinateSpace: .global)
+                    .onChanged { value in
+                        let start = dragStart ?? model.chordDiagramsHeight
+                        dragStart = start
+                        let height = start - Double(value.translation.height)
+                        model.chordDiagramsHeight = min(max(height, Self.heights.lowerBound), Self.heights.upperBound)
+                    }
+                    .onEnded { _ in dragStart = nil }
+            )
+            .offset(y: -Space.xs)
+            .accessibilityHidden(true)
+    }
+
+    @ViewBuilder private var content: some View {
+        let queue = model.separation
+        if let chords, !chords.isEmpty, !queue.isFindingChords(song) {
+            ChordDiagramStripView(chords: chords)
+        } else {
+            Group {
+                if queue.isFindingChords(song) {
+                    let running = queue.isRunning(.chords, for: song)
+                    AnalysisProgress(label: running ? String(localized: "Finding the chords…") : String(localized: "Waiting to find the chords…"),
+                                     fraction: running ? queue.analysisProgress : nil, barWidth: 240)
+                } else if let error = queue.chordErrors[song.id] {
+                    Label(error, systemImage: "exclamationmark.triangle")
+                        .lineLimit(1)
+                        .help(error)
+                } else {
+                    Text("No chords found in this song.")
+                }
+            }
+            .foregroundStyle(.secondary)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+        }
+    }
+}
+
+/// The row of diagrams. Only this view reads the playhead, 30 times a second while playing.
+private struct ChordDiagramStripView: View {
+    @Environment(AppModel.self) private var model
+    let chords: [ChordSpan]
+
+    var body: some View {
+        let player = model.player
+        let focus = ChordDiagramStrip.focus(at: player.position, in: chords)
+        let middle = Int(focus.rounded())
+        GeometryReader { geometry in
+            let size = geometry.size
+            let layout = DiagramLayout(height: size.height)
+            Canvas { context, size in
+                let room = Double((size.width / 2 - layout.width / 2) / layout.pitch).rounded(.up)
+                for item in ChordDiagramStrip.visible(focus: focus, count: chords.count, room: room) {
+                    var diagram = context
+                    diagram.opacity = ChordDiagramStrip.opacity(distance: item.offset)
+                    diagram.translateBy(x: size.width / 2 + CGFloat(item.offset) * layout.pitch - layout.width / 2, y: 0)
+                    layout.draw(chords[item.index], isPlaying: abs(item.offset) < 0.5, in: &diagram)
+                }
+            }
+            .contentShape(Rectangle())
+            .onTapGesture { location in
+                // The diagram clicked: its chord starts playing.
+                let index = Int((focus + Double((location.x - size.width / 2) / layout.pitch)).rounded())
+                if chords.indices.contains(index) { player.seek(to: chords[index].start) }
+            }
+        }
+        .accessibilityElement()
+        .accessibilityLabel("Chord Diagrams")
+        .accessibilityValue(chords.indices.contains(middle) ? chords[middle].name ?? "" : "")
+    }
+}
+
+/// Where everything of one diagram goes, from the height it has: its name on
+/// top, the open and muted strings, then four frets of six strings.
+private struct DiagramLayout {
+    /// Room between two strings and between two frets.
+    let stringGap: CGFloat
+    let fretGap: CGFloat
+    let nameHeight: CGFloat
+    let markHeight: CGFloat
+    /// Room at the left for the first fret's number.
+    let margin: CGFloat
+
+    init(height: CGFloat) {
+        nameHeight = height * 0.2
+        markHeight = height * 0.12
+        fretGap = max((height - nameHeight - markHeight - Space.xs) / CGFloat(GuitarChord.fretsShown), 1)
+        stringGap = fretGap * 0.78
+        margin = stringGap * 1.4
+    }
+
+    /// The width of one diagram, its margins on both sides.
+    var width: CGFloat { stringGap * 5 + margin * 2 }
+    /// From one diagram to the next.
+    var pitch: CGFloat { width + stringGap }
+
+    private var gridTop: CGFloat { nameHeight + markHeight }
+    private func x(_ string: Int) -> CGFloat { margin + CGFloat(string) * stringGap }
+    private func y(_ row: Int) -> CGFloat { gridTop + CGFloat(row) * fretGap }
+
+    func draw(_ span: ChordSpan, isPlaying: Bool, in context: inout GraphicsContext) {
+        let nameSize = max(nameHeight * 0.72, 9)
+        let name = Text(verbatim: span.name ?? "").font(.system(size: nameSize, weight: isPlaying ? .bold : .semibold))
+        context.draw(context.resolve(name.foregroundStyle(.primary)), at: CGPoint(x: width / 2, y: nameHeight / 2), anchor: .center)
+
+        let line = max(fretGap / 40, 1)
+        var grid = Path()
+        for string in 0..<6 {
+            grid.move(to: CGPoint(x: x(string), y: y(0)))
+            grid.addLine(to: CGPoint(x: x(string), y: y(GuitarChord.fretsShown)))
+        }
+        for row in 0...GuitarChord.fretsShown {
+            grid.move(to: CGPoint(x: x(0), y: y(row)))
+            grid.addLine(to: CGPoint(x: x(5), y: y(row)))
+        }
+        context.stroke(grid, with: .style(.secondary), lineWidth: line)
+
+        guard let chord = GuitarChords.chord(for: span.chord) else {
+            // No shape for this chord: its name only.
+            let unknown = Text(verbatim: "?").font(.system(size: fretGap * 1.4, weight: .semibold)).foregroundStyle(.secondary)
+            context.draw(context.resolve(unknown), at: CGPoint(x: width / 2, y: y(2)), anchor: .center)
+            return
+        }
+        if chord.firstFret == 1 {
+            // The nut.
+            let nut = CGRect(x: x(0) - line / 2, y: y(0) - line * 4, width: x(5) - x(0) + line, height: line * 4)
+            context.fill(Path(nut), with: .style(.primary))
+        } else {
+            let fret = Text(verbatim: "\(chord.firstFret)fr").font(.system(size: max(fretGap * 0.42, 8))).foregroundStyle(.secondary)
+            context.draw(context.resolve(fret), at: CGPoint(x: x(0) - stringGap * 0.35, y: (y(0) + y(1)) / 2), anchor: .trailing)
+        }
+
+        let radius = min(stringGap, fretGap) * 0.4
+        let fingerSize = max(radius * 1.15, 7)
+        // Open and muted strings over the nut.
+        let markRadius = min(markHeight * 0.32, radius * 0.8)
+        for (string, fret) in chord.frets.enumerated() where fret <= 0 {
+            let center = CGPoint(x: x(string), y: gridTop - markHeight / 2 - line * 2)
+            if fret == 0 {
+                context.stroke(Path(ellipseIn: CGRect(x: center.x - markRadius, y: center.y - markRadius,
+                                                      width: markRadius * 2, height: markRadius * 2)),
+                               with: .style(.primary), lineWidth: line * 1.5)
+            } else {
+                var cross = Path()
+                cross.move(to: CGPoint(x: center.x - markRadius, y: center.y - markRadius))
+                cross.addLine(to: CGPoint(x: center.x + markRadius, y: center.y + markRadius))
+                cross.move(to: CGPoint(x: center.x + markRadius, y: center.y - markRadius))
+                cross.addLine(to: CGPoint(x: center.x - markRadius, y: center.y + markRadius))
+                context.stroke(cross, with: .style(.secondary), lineWidth: line * 1.5)
+            }
+        }
+
+        // Barres, then the other fingers.
+        var barred = Set<Int>()
+        for barre in chord.barres {
+            guard let strings = chord.barreStrings(barre) else { continue }
+            let rowY = (y(barre - 1) + y(barre)) / 2
+            let rect = CGRect(x: x(strings.lowerBound) - radius, y: rowY - radius,
+                              width: x(strings.upperBound) - x(strings.lowerBound) + radius * 2, height: radius * 2)
+            context.fill(Path(roundedRect: rect, cornerRadius: radius), with: .color(Palette.accent))
+            for string in strings where chord.frets[string] == barre { barred.insert(string) }
+            finger(chord.fingers[strings.lowerBound], at: CGPoint(x: x(strings.lowerBound), y: rowY), size: fingerSize, in: &context)
+        }
+        for (string, fret) in chord.frets.enumerated() where fret > 0 && !barred.contains(string) {
+            let center = CGPoint(x: x(string), y: (y(fret - 1) + y(fret)) / 2)
+            context.fill(Path(ellipseIn: CGRect(x: center.x - radius, y: center.y - radius, width: radius * 2, height: radius * 2)),
+                         with: .color(Palette.accent))
+            finger(chord.fingers[string], at: center, size: fingerSize, in: &context)
+        }
+    }
+
+    private func finger(_ finger: Int, at point: CGPoint, size: CGFloat, in context: inout GraphicsContext) {
+        guard finger > 0 else { return }
+        let label = Text(verbatim: "\(finger)").font(.system(size: size, weight: .semibold)).foregroundStyle(Palette.onAccent)
+        context.draw(context.resolve(label), at: point, anchor: .center)
+    }
+}

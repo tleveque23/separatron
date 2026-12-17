@@ -49,7 +49,7 @@ final class SeparationQueue {
     private(set) var lyricsStage = ""
     /// How far the chords or lyrics job that runs is in its step, 0...1; nil until it says.
     private(set) var analysisProgress: Double?
-    /// True when chords are found after each separation (the Show Chords option).
+    /// True when chords are found after each separation (Show Chords or Show Chord Diagrams).
     @ObservationIgnored var findsChordsAfterSeparating: () -> Bool = { false }
     /// True when lyrics may be looked up on LRCLIB (Settings > General).
     @ObservationIgnored var searchesLyricsOnline: () -> Bool = { true }
