@@ -21,7 +21,8 @@ struct ChordDiagramPanel: View {
         @Bindable var model = model
         VStack(spacing: 0) {
             Divider()
-                .overlay(alignment: .top) { if model.showsChordDiagrams { resizeHandle } }
+                // Centered on the divider, half above it and half below.
+                .overlay { if model.showsChordDiagrams { resizeHandle } }
             HStack {
                 Toggle("Chord Diagrams", isOn: $model.showsChordDiagrams)
                     .toggleStyle(.checkbox)
@@ -58,7 +59,6 @@ struct ChordDiagramPanel: View {
                     }
                     .onEnded { _ in dragStart = nil }
             )
-            .offset(y: -Space.xs)
             .accessibilityHidden(true)
     }
 
@@ -99,12 +99,16 @@ private struct ChordDiagramStripView: View {
             let size = geometry.size
             let layout = DiagramLayout(height: size.height)
             Canvas { context, size in
-                let room = Double((size.width / 2 - layout.width / 2) / layout.pitch).rounded(.up)
+                // Whole diagrams only: none cut by the edge.
+                let room = Double((size.width / 2 - layout.width / 2) / layout.pitch).rounded(.down)
                 for item in ChordDiagramStrip.visible(focus: focus, count: chords.count, room: room) {
                     var diagram = context
                     diagram.opacity = ChordDiagramStrip.opacity(distance: item.offset)
                     diagram.translateBy(x: size.width / 2 + CGFloat(item.offset) * layout.pitch - layout.width / 2, y: 0)
-                    layout.draw(chords[item.index], isPlaying: abs(item.offset) < 0.5, in: &diagram)
+                    // In a layer, so a faded diagram fades as a whole: no string seen through its dots.
+                    diagram.drawLayer { layer in
+                        layout.draw(chords[item.index], isPlaying: abs(item.offset) < 0.5, in: &layer)
+                    }
                 }
             }
             .contentShape(Rectangle())

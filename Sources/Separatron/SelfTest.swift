@@ -254,6 +254,7 @@ enum SelfTest {
         model.setCapo(40)
         check("the capo stays on the neck", charted.capo == ChordRules.capoFrets.upperBound && !model.canMoveCapo(by: 1))
         // View > Show Chord Diagrams: the shapes played, with the capo too.
+        model.setCapo(3)
         check("chord diagrams are hidden by default", !model.showsChordDiagrams)
         model.showsChordDiagrams = true
         check("the diagrams don't find the chords again", !model.separation.isFindingChords(charted))
