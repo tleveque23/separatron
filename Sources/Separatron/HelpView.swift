@@ -146,22 +146,32 @@ enum WhatsNewText {
     static let en = #"""
 # What’s New in Separatron \#(AppModel.installedVersion)
 
-## Chord diagrams
+## Change a chord
 
-- With the chords shown, **Chord Diagrams** under the tracks shows how to play each chord on the guitar, live: the chord playing in the middle, the ones before and after fading on each side.
-- Turn them on with their checkbox or **View > Show Chord Diagrams** (⇧⌘G). Drag the top edge to make them bigger, and click a diagram to go to that chord.
-- With a capo, they show the shapes you play.
+- **Double-click a chord** in the lane at the bottom (or **Song > Change Chord…**, ⌥⌘G) to change it: search for it, or choose its root, its kind and its bass.
+- Go through its **positions on the neck** with ← and →. Save changes the chord there, or every one like it in the song, and keeps the position.
+- **New Position** and **Edit Position** draw your own on the diagram, with a **Barre** checkbox. They are kept for every song.
+- **Find Chords Again** asks before it replaces the chords you changed.
+
+## Better
+
+- A click on a chord in the lane brings its diagram to the middle at once, even when the song is paused.
 
 """#
 
     static let fr = #"""
 # Nouveautés de Separatron \#(AppModel.installedVersion)
 
-## Diagrammes d’accords
+## Changer un accord
 
-- Avec les accords affichés, **Diagrammes d’accords** sous les pistes montre comment jouer chaque accord à la guitare, en direct : l’accord joué au milieu, les précédents et les suivants qui s’estompent de chaque côté.
-- Activez-les avec leur case à cocher ou **Présentation > Afficher les diagrammes d’accords** (⇧⌘G). Tirez le bord du haut pour les agrandir, et cliquez sur un diagramme pour aller à cet accord.
-- Avec un capo, ils montrent les formes à jouer.
+- **Double-cliquez sur un accord** dans la bande du bas (ou **Morceau > Changer l’accord…**, ⌥⌘G) pour le changer : cherchez-le, ou choisissez sa note, sa sorte et sa basse.
+- Parcourez ses **positions sur le manche** avec ← et →. Enregistrer change l’accord à cet endroit, ou tous les mêmes accords du morceau, et garde la position.
+- **Nouvelle position** et **Modifier la position** permettent de dessiner les vôtres sur le diagramme, avec une case **Barré**. Elles sont gardées pour tous les morceaux.
+- **Trouver les accords de nouveau** demande avant de remplacer les accords que vous avez changés.
+
+## Mieux
+
+- Un clic sur un accord dans la bande amène tout de suite son diagramme au milieu, même en pause.
 
 """#
 }
