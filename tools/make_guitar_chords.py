@@ -3,7 +3,8 @@
 
 chords-db (MIT, David Rubert, https://github.com/tombatossals/chords-db) has
 about four positions for 529 guitar chords. For every chord the apps can show
-(12 roots, the Harte qualities of ChordRules, any bass), this keeps the first
+(12 roots, the Harte qualities of ChordRules, any bass), this keeps every
+position that fits, up to MAX_POSITIONS, the one shown first being the first
 position (for a slash chord, the one nearest the nut on the most strings) whose notes are the chord's and whose lowest note
 is its bass (the root without one), its lowest strings muted when they must be. A slash chord chords-db lacks is the chord's position with
 the bass added on a lower string; a chord with no such position takes a
@@ -15,7 +16,8 @@ movable one of another root; a power chord (5, 1) is made here.
         --swift Sources/SeparatronKit/GuitarChordTable.swift \
         --text ../separatronRust/crates/separatron-core/src/guitar_chords.txt
 
-Each line: root (0 = C), Harte quality, bass (semitones above the root),
+Each line is one position, the positions of a chord in a row, the first one
+shown first, then the others up the neck: root (0 = C), Harte quality, bass (semitones above the root),
 first fret, frets from the low E (x muted, 0 open, 1 = the first fret),
 fingers (0 none), barres (frets, as the frets) or "-".
 """
@@ -49,6 +51,8 @@ QUALITIES = {
     "5": (None, {0, 7}, {0, 7}),
     "1": (None, {0, 7}, {0}),
 }
+# The most positions kept for one chord.
+MAX_POSITIONS = 8
 KEYS = ["C", "Csharp", "D", "Eb", "E", "F", "Fsharp", "G", "Ab", "A", "Bb", "B"]
 NOTE_NAMES = {"C": 0, "C#": 1, "Db": 1, "D": 2, "D#": 3, "Eb": 3, "E": 4, "F": 5, "F#": 6, "Gb": 6,
               "G": 7, "G#": 8, "Ab": 8, "A": 9, "A#": 10, "Bb": 10, "B": 11}
@@ -132,6 +136,21 @@ def relative(frets, fingers, barres):
     return f"{base} {text} {finger_text} {barre_text}"
 
 
+def positions(fitting):
+    """Every position kept for a chord: the one chosen first, then the others up the neck.
+    The same position twice, or one that only mutes strings of another, is left out."""
+    kept = []
+    for frets, fingers, barres in fitting:
+        if any(frets == other[0] for other in kept):
+            continue
+        kept.append((frets, fingers, barres))
+    kept = [c for c in kept
+            if not any(o is not c and all(f == -1 or f == g for f, g in zip(c[0], o[0])) for o in kept)]
+    first, rest = kept[0], kept[1:]
+    rest.sort(key=lambda c: (min((f for f in c[0] if f > 0), default=0), max(c[0])))
+    return [first] + rest[:MAX_POSITIONS - 1]
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("guitar_json")
@@ -174,9 +193,9 @@ def main():
                                         fitting.append((frets, position[1], [b + move for b in position[2]]))
                     fitting = [c for c in fitting if valid(c[0], root, quality, 0)]
                     fitting.sort(key=lambda c: max(c[0]))
-                found = fitting[0] if fitting else None
-                if found:
-                    lines.append(f"{root} {quality} {bass} {relative(*found)}")
+                if fitting:
+                    for position in positions(fitting):
+                        lines.append(f"{root} {quality} {bass} {relative(*position)}")
                 elif bass == 0:
                     missing.append(f"{key}:{quality}")
     if missing:

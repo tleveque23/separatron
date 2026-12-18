@@ -1,3 +1,4 @@
+import AppKit
 import SwiftUI
 import SeparatronKit
 
@@ -14,6 +15,8 @@ struct ChordDiagramPanel: View {
     let song: Song
     /// The chords with a name, from the song's chords.json. Nil when there is no file.
     @State private var chords: [ChordSpan]?
+    /// The position each chord's diagram shows: the one chosen in the song, else the first one.
+    @State private var shapes: [GuitarChord?] = []
     /// The height when the drag on the top edge started.
     @State private var dragStart: Double?
 
@@ -37,8 +40,10 @@ struct ChordDiagramPanel: View {
                     .padding(.bottom, Space.sm)
             }
         }
-        .task(id: "\(song.id.hashValue) \(model.separation.chordsVersion) \(song.capo)") {
+        .task(id: "\(song.id.hashValue) \(model.separation.chordsVersion) \(song.capo) \(model.guitarLibraryVersion)") {
             chords = song.shownChords().map(ChordDiagramStrip.chords)
+            let guitar = SongGuitarChords.load(from: song.folder.guitar)
+            shapes = (chords ?? []).map { model.guitarLibrary.shape(for: $0.chord, in: guitar) }
         }
     }
 
@@ -64,7 +69,7 @@ struct ChordDiagramPanel: View {
     @ViewBuilder private var content: some View {
         let queue = model.separation
         if let chords, !chords.isEmpty, !queue.isFindingChords(song) {
-            ChordDiagramStripView(chords: chords)
+            ChordDiagramStripView(chords: chords, shapes: shapes)
         } else {
             Group {
                 if queue.isFindingChords(song) {
@@ -86,9 +91,11 @@ struct ChordDiagramPanel: View {
 }
 
 /// The row of diagrams. Only this view reads the playhead, 30 times a second while playing.
+/// A click goes to a chord, as a click on it in the chord lane.
 private struct ChordDiagramStripView: View {
     @Environment(AppModel.self) private var model
     let chords: [ChordSpan]
+    let shapes: [GuitarChord?]
 
     var body: some View {
         let player = model.player
@@ -106,7 +113,8 @@ private struct ChordDiagramStripView: View {
                     diagram.translateBy(x: size.width / 2 + CGFloat(item.offset) * layout.pitch - layout.width / 2, y: 0)
                     // In a layer, so a faded diagram fades as a whole: no string seen through its dots.
                     diagram.drawLayer { layer in
-                        layout.draw(chords[item.index], isPlaying: abs(item.offset) < 0.5, in: &layer)
+                        layout.draw(name: chords[item.index].name ?? "", shape: shapes.indices.contains(item.index) ? shapes[item.index] : nil,
+                                    isPlaying: abs(item.offset) < 0.5, in: &layer)
                     }
                 }
             }
@@ -114,7 +122,8 @@ private struct ChordDiagramStripView: View {
             .onTapGesture { location in
                 // The diagram clicked: its chord starts playing.
                 let index = Int((focus + Double((location.x - size.width / 2) / layout.pitch)).rounded())
-                if chords.indices.contains(index) { player.seek(to: chords[index].start) }
+                guard chords.indices.contains(index) else { return }
+                player.seek(to: chords[index].start)
             }
         }
         .accessibilityElement()
@@ -125,7 +134,7 @@ private struct ChordDiagramStripView: View {
 
 /// Where everything of one diagram goes, from the height it has: its name on
 /// top, the open and muted strings, then four frets of six strings.
-private struct DiagramLayout {
+struct DiagramLayout {
     /// Room between two strings and between two frets.
     let stringGap: CGFloat
     let fretGap: CGFloat
@@ -151,9 +160,19 @@ private struct DiagramLayout {
     private func x(_ string: Int) -> CGFloat { margin + CGFloat(string) * stringGap }
     private func y(_ row: Int) -> CGFloat { gridTop + CGFloat(row) * fretGap }
 
-    func draw(_ span: ChordSpan, isPlaying: Bool, in context: inout GraphicsContext) {
+    /// Where a click goes in the diagram: a string and a row (0 over the nut, 1 to
+    /// `GuitarChord.fretsShown` on the frets). Nil away from the strings.
+    func hit(_ point: CGPoint) -> (string: Int, row: Int)? {
+        let string = Int(((point.x - x(0)) / stringGap).rounded())
+        guard (0..<6).contains(string), point.y >= nameHeight else { return nil }
+        if point.y < gridTop { return (string, 0) }
+        let row = Int(((point.y - gridTop) / fretGap).rounded(.up))
+        return (1...GuitarChord.fretsShown).contains(row) ? (string, row) : nil
+    }
+
+    func draw(name chordName: String, shape: GuitarChord?, isPlaying: Bool, in context: inout GraphicsContext) {
         let nameSize = max(nameHeight * 0.72, 9)
-        let name = Text(verbatim: span.name ?? "").font(.system(size: nameSize, weight: isPlaying ? .bold : .semibold))
+        let name = Text(verbatim: chordName).font(.system(size: nameSize, weight: isPlaying ? .bold : .semibold))
         context.draw(context.resolve(name.foregroundStyle(.primary)), at: CGPoint(x: width / 2, y: nameHeight / 2), anchor: .center)
 
         let line = max(fretGap / 40, 1)
@@ -168,7 +187,7 @@ private struct DiagramLayout {
         }
         context.stroke(grid, with: .style(.secondary), lineWidth: line)
 
-        guard let chord = GuitarChords.chord(for: span.chord) else {
+        guard let chord = shape else {
             // No shape for this chord: its name only.
             let unknown = Text(verbatim: "?").font(.system(size: fretGap * 1.4, weight: .semibold)).foregroundStyle(.secondary)
             context.draw(context.resolve(unknown), at: CGPoint(x: width / 2, y: y(2)), anchor: .center)

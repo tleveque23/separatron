@@ -215,7 +215,7 @@ struct SeparatronApp: App {
                 .disabled(!(model.selectedSong.map { model.separation.isBusy(with: $0) } ?? false))
                 Divider()
                 Button("Find Chords Again") {
-                    if let song = model.selectedSong { model.separation.findChords(song) }
+                    if let song = model.selectedSong { model.findChordsAgain(song) }
                 }
                 .keyboardShortcut("k", modifiers: [.command, .option])
                 .disabled(model.isEditingLyrics || !(model.selectedSong.map { $0.state == .separated && !model.separation.isFindingChords($0) && !model.separation.isBusy(with: $0) } ?? false))
@@ -232,6 +232,9 @@ struct SeparatronApp: App {
                 Button("Set Tempo…") { model.showingTempo = true }
                     .keyboardShortcut("b", modifiers: [.command, .shift])
                     .disabled(model.selectedSong?.state != .separated)
+                Button("Change Chord…") { model.changeChord() }
+                    .keyboardShortcut("g", modifiers: [.command, .option])
+                    .disabled(!model.canChangeChord(model.selectedSong))
                 Divider()
                 Menu("Capo") {
                     // The menu bar has no window environment: the picker gets the model here.

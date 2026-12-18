@@ -132,6 +132,7 @@ h3 { font-size: 19px; margin: 0 0 8px; }
 
 .two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px; margin-top: 40px; }
 .two p { color: var(--text-2); margin: 0 0 16px; }
+.sheet { border-radius: 12px; border: 1px solid var(--line); box-shadow: var(--shadow); }
 
 /* Presets */
 .table { overflow-x: auto; }

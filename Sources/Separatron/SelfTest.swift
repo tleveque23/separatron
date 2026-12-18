@@ -260,9 +260,44 @@ enum SelfTest {
         let played = ChordDiagramStrip.chords(charted.shownChords() ?? [])
         check("with the capo on 3, the first diagram is A, open", played.first.flatMap { GuitarChords.chord(for: $0.chord) }?.frets == [-1, 0, 2, 2, 2, 0])
         check("the row is on the chord playing", ChordDiagramStrip.focus(at: 3, in: played) == Double(ChordRules.index(at: 3, in: read) ?? -1))
+        check("a chord clicked in the lane has its diagram in the middle at once",
+              played.indices.allSatisfy { ChordDiagramStrip.focus(at: played[$0].start, in: played) == Double($0) })
         model.showsChordDiagrams = false
         model.setCapo(0)
         check("without the capo, the chords are as they sound", charted.shownChords()?.first?.name == "C")
+
+        // Change Chord: a double click in the chord lane changes the chord there or everywhere, and keeps a position.
+        model.showsChordDiagrams = true
+        check("Change Chord can open with the chords shown", model.canChangeChord(charted))
+        model.changeChord(at: 0)
+        if let change = model.changingChord {
+            check("Change Chord opens on the chord clicked", change.chord == read.first?.chord && change.same >= 1, "\(change.chord) \(change.same)")
+            let barre = GuitarChords.positions(for: "D:min")[1]
+            model.saveChordChange(change, chord: "D:min", shape: barre, everywhere: false)
+            let changed = charted.chords() ?? []
+            check("the chord is changed in the song, the others stay", changed.first?.name == "Dm" && changed.dropFirst().first?.name == "G/B")
+            check("the chords as found are kept", model.separation.hasOriginal(charted, .chords))
+            check("the position chosen is kept with the song", SongGuitarChords.load(from: charted.folder.guitar).chosen("D:min") == barre)
+            model.findChordsAgain(charted)
+            check("Find Chords Again asks first when chords were changed", model.pendingFindChords?.id == charted.id && !model.separation.isFindingChords(charted))
+            model.pendingFindChords = nil
+            model.revertLyrics(charted, [.chords])
+            check("Revert to Original puts back the chords and forgets the positions",
+                  charted.chords()?.first?.name == "C" && !FileManager.default.fileExists(atPath: charted.folder.guitar.path)
+                  && !model.separation.hasOriginal(charted))
+            model.changingChord = nil
+        } else {
+            check("Change Chord opens on the chord clicked", false)
+        }
+        // Your own positions, beside the songs in the test library.
+        let before = model.guitarLibrary
+        model.guitarLibrary.save(GuitarChord(firstFret: 9, frets: [-1, -1, 3, 1, 1, -1], fingers: [0, 0, 3, 1, 1, 0], barres: [1]), for: "A:maj", editing: nil)
+        model.saveGuitarLibrary()
+        let file = Store.libraryRoot.appending(path: GuitarChordLibrary.fileName)
+        check("your positions are saved beside the songs", GuitarChordLibrary.load(from: file).positions(for: "A:maj").last?.origin == .mine)
+        model.guitarLibrary = before
+        model.saveGuitarLibrary()
+        model.showsChordDiagrams = false
         model.showsChords = false
         model.selection = nil
         model.delete(charted)

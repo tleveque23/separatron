@@ -5,7 +5,8 @@ import SeparatronKit
 /// chord, the one playing filled with the accent. Lined up with the waveforms
 /// when the view is zoomed in enough to read every chord (ChordScale); else
 /// across the whole width, scrolling past its own playhead.
-/// A click on a box moves the playhead to that chord.
+/// A click on a box moves the playhead to that chord, and its diagram to the
+/// middle of the row; a double click opens Change Chord on it.
 struct ChordLane: View {
     static let height: CGFloat = 44
     private static let playheadWidth: CGFloat = 1.5
@@ -21,6 +22,8 @@ struct ChordLane: View {
     @State private var spans: [ChordSpan]?
     /// The points each chord needs to show its whole name.
     @State private var labelWidths: [Double] = []
+    /// The last click: when, where, and on which chord. The boxes may scroll under the mouse after it.
+    @State private var lastClick: (time: Date, location: CGPoint, index: Int)?
 
     var body: some View {
         let queue = model.separation
@@ -103,8 +106,21 @@ struct ChordLane: View {
             .overlay { if scale.followsTimeline { PlayheadLine() } }
             .contentShape(Rectangle())
             .onTapGesture { location in
+                // A double click changes the chord first clicked, even if the boxes scrolled since.
+                let now = Date()
+                if let last = lastClick, now.timeIntervalSince(last.time) < NSEvent.doubleClickInterval,
+                   hypot(location.x - last.location.x, location.y - last.location.y) < Space.sm {
+                    lastClick = nil
+                    // Its index in the diagrams: only the chords with a name.
+                    if spans.indices.contains(last.index), spans[last.index].name != nil {
+                        model.changeChord(at: ChordDiagramStrip.chords(Array(spans[..<last.index])).count)
+                    }
+                    return
+                }
                 let time = scale.time(atX: Double(location.x))
-                if let index = ChordRules.index(at: time, in: spans) { player.seek(to: spans[index].start) }
+                guard let index = ChordRules.index(at: time, in: spans) else { return }
+                lastClick = (now, location, index)
+                player.seek(to: spans[index].start)
             }
         }
         .accessibilityElement()

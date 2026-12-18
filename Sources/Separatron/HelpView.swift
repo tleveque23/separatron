@@ -146,22 +146,32 @@ enum WhatsNewText {
     static let en = #"""
 # What’s New in Separatron \#(AppModel.installedVersion)
 
-## Chord diagrams
+## Change a chord
 
-- With the chords shown, **Chord Diagrams** under the tracks shows how to play each chord on the guitar, live: the chord playing in the middle, the ones before and after fading on each side.
-- Turn them on with their checkbox or **View > Show Chord Diagrams** (⇧⌘G). Drag the top edge to make them bigger, and click a diagram to go to that chord.
-- With a capo, they show the shapes you play.
+- **Double-click a chord** in the lane at the bottom (or **Song > Change Chord…**, ⌥⌘G) to change it: search for it, or choose its root, its kind and its bass.
+- Go through its **positions on the neck** with ← and →. Save changes the chord there, or every one like it in the song, and keeps the position.
+- **New Position** and **Edit Position** draw your own on the diagram, with a **Barre** checkbox. They are kept for every song.
+- **Find Chords Again** asks before it replaces the chords you changed.
+
+## Better
+
+- A click on a chord in the lane brings its diagram to the middle at once, even when the song is paused.
 
 """#
 
     static let fr = #"""
 # Nouveautés de Separatron \#(AppModel.installedVersion)
 
-## Diagrammes d’accords
+## Changer un accord
 
-- Avec les accords affichés, **Diagrammes d’accords** sous les pistes montre comment jouer chaque accord à la guitare, en direct : l’accord joué au milieu, les précédents et les suivants qui s’estompent de chaque côté.
-- Activez-les avec leur case à cocher ou **Présentation > Afficher les diagrammes d’accords** (⇧⌘G). Tirez le bord du haut pour les agrandir, et cliquez sur un diagramme pour aller à cet accord.
-- Avec un capo, ils montrent les formes à jouer.
+- **Double-cliquez sur un accord** dans la bande du bas (ou **Morceau > Changer l’accord…**, ⌥⌘G) pour le changer : cherchez-le, ou choisissez sa note, sa sorte et sa basse.
+- Parcourez ses **positions sur le manche** avec ← et →. Enregistrer change l’accord à cet endroit, ou tous les mêmes accords du morceau, et garde la position.
+- **Nouvelle position** et **Modifier la position** permettent de dessiner les vôtres sur le diagramme, avec une case **Barré**. Elles sont gardées pour tous les morceaux.
+- **Trouver les accords de nouveau** demande avant de remplacer les accords que vous avez changés.
+
+## Mieux
+
+- Un clic sur un accord dans la bande amène tout de suite son diagramme au milieu, même en pause.
 
 """#
 }
@@ -264,6 +274,8 @@ Separatron splits a song into its instruments, finds its chords and its lyrics, 
 
 - After a separation, Separatron finds the chords in the tracks without vocals and drums. **Chords** in the toolbar shows them under the tracks; click a chord to go there.
 - With the chords shown, **Chord Diagrams**, the box under the tracks (or **View > Show Chord Diagrams**), shows how to play each chord on the guitar as the song plays: the chord playing in the middle, the ones before and after fading on each side. Drag its top edge to make it taller or shorter; click a diagram to go to that chord.
+- Click a chord in the row at the bottom to go to it and bring its diagram to the middle. Double-click it there (or **Song > Change Chord…**) to change the chord: search for it (Am7, F#m, D/F#) or choose its root, its kind and its bass, then go from one position on the neck to the next with ← and →. **Save** changes the chord there (or every one like it in the song) and keeps the position for that chord in the song. **Song > Revert to Original Lyrics and Chords…** puts back the chords as found.
+- **New Position** and **Edit Position** draw your own position on the diagram: click a string at a fret to put a finger there, again to number it, and click over the nut to leave a string open or mute it. Check **Barre** to hold the strings of a fret with one finger: two dots are enough, the strings between them are held too. Your positions are kept for every song; a position of the app's that you correct shows yours in its place, and **Restore Original** gives it back.
 - **Capo** puts a capo on the song: the chords are shown as the shapes you play with the capo on that fret, while the song keeps its pitch.
 - **Song > Find Chords Again** finds them again.
 
@@ -336,6 +348,8 @@ Separatron sépare un morceau en ses instruments, trouve ses accords et ses paro
 
 - Après une séparation, Separatron trouve les accords dans les pistes sans voix ni batterie. **Accords** dans la barre d’outils les affiche sous les pistes ; cliquez sur un accord pour y aller.
 - Avec les accords affichés, **Diagrammes d’accords**, la case sous les pistes (ou **Présentation > Afficher les diagrammes d’accords**), montre comment jouer chaque accord à la guitare pendant la lecture : l’accord joué au milieu, les précédents et les suivants qui s’estompent de chaque côté. Tirez son bord du haut pour l’agrandir ou la réduire ; cliquez sur un diagramme pour aller à cet accord.
+- Cliquez sur un accord dans la rangée du bas pour y aller et amener son diagramme au milieu. Double-cliquez dessus à cet endroit (ou **Morceau > Changer l’accord…**) pour changer l’accord : cherchez-le (Am7, F#m, D/F#) ou choisissez sa note, sa sorte et sa basse, puis passez d’une position du manche à la suivante avec ← et →. **Enregistrer** change l’accord à cet endroit (ou tous les mêmes accords du morceau) et garde la position de cet accord dans le morceau. **Morceau > Revenir aux paroles et accords d’origine…** remet les accords trouvés.
+- **Nouvelle position** et **Modifier la position** dessinent votre propre position sur le diagramme : cliquez sur une corde à une case pour y poser un doigt, encore pour le numéroter, et au-dessus du sillet pour laisser une corde à vide ou la rendre muette. Cochez **Barré** pour tenir les cordes d’une case avec un seul doigt : deux points suffisent, les cordes entre eux sont tenues aussi. Vos positions servent à tous les morceaux ; une position de l’app que vous corrigez affiche la vôtre à sa place, et **Rétablir l’originale** la remet.
 - **Capo** met un capodastre sur le morceau : les accords sont affichés comme les formes à jouer avec le capo sur cette case, et le morceau garde sa hauteur.
 - **Morceau > Trouver les accords de nouveau** relance la recherche.
 
@@ -412,6 +426,7 @@ struct ShortcutsView: View {
             .init(action: "Find Lyrics Again", keys: "⌥⌘L"),
             .init(action: "Find Tempo Again", keys: "⌥⌘B"),
             .init(action: "Set Tempo…", keys: "⇧⌘B"),
+            .init(action: "Change Chord…", keys: "⌥⌘G"),
             .init(action: "Raise Capo", keys: "⌥⌘↑"),
             .init(action: "Lower Capo", keys: "⌥⌘↓"),
             .init(action: "Edit Lyrics and Chords", keys: "⌥⌘E"),

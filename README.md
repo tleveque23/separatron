@@ -24,6 +24,7 @@ The app is in English and French. It follows the system language, and you can ch
 - **Multitrack player**, in sync, with the play bar above the tracks (Space plays and pauses; click or drag in the time ruler or a waveform to move the playhead): volume, pan, an on/off switch (M) and a solo button (S) for each track, all tracks on or off in one click, a master volume under the speaker button that goes up to 200 % for a song recorded too softly (a limiter keeps it from crackling, and a double-click puts it back at 100 %), a level meter at the right of the tracks (green, yellow near the top, red when it is too loud, with a light that stays red two seconds), loop, seeking, and playback speed from 50 % to 150 % with the same pitch. Double-click the pan slider to center it. The drum parts (kick, snare…) fold under one Drums row with its own switch.
 - **Chords** under the tracks, as the song plays (View > Show Chords, or Settings > General): a lane of chords that scrolls with the playhead, the one playing lit, and a click on a chord jumps to it. Every box shows its whole name: a short chord with a long name, like Cmaj7, gets a wider box. They are found on your Mac by [lv-chordia](https://github.com/openmirlab/lv-chordia) in the tracks without vocals and drums, after each separation (a few seconds a song).
 - **Chord diagrams** under the tracks, with the chords shown (View > Show Chord Diagrams, or their checkbox): how to play each chord on the guitar, live, the chord playing in the middle and the ones before and after fading on each side. Drag the top edge to make them bigger; with a capo, the shapes you play. The shapes come from [chords-db](https://github.com/tombatossals/chords-db) (MIT).
+- **Change a chord**: double-click it to pick the right one, go through its positions on the neck, or draw your own, barre included (see below).
 - **Tempo, loop, and metronome**: the song's tempo in BPM in the player bar, found on your Mac by [Beat This!](https://github.com/CPJKU/beat_this) after each separation; click it to set another one (typed, halved, doubled, or tapped). Drag on the time ruler to loop a part, on the beats; I and O set its ends. A Metronome track under the others clicks on the beats, with its volume and its sound, in time at any speed.
 - **Lyrics with chords**, timed on the Mac's GPU, in a mode of their own (see below), with a **capo** for each song: the chords then show the shapes to play.
 - **Waveforms** for each track, with zoom (pinch or ⌘+/⌘-) and scrolling.
@@ -36,6 +37,16 @@ The app is in English and French. It follows the system language, and you can ch
 Show the chords (⇧⌘K), then tick **Chord Diagrams** under the tracks (or View > Show Chord Diagrams, ⇧⌘G): each chord's guitar diagram, live. The chord playing is in the middle; the ones before and after fade on each side, and the row slides to the next chord as it starts. Drag the top edge to make the diagrams bigger, and click one to go to that chord. With a capo, they show the shapes you play.
 
 <img alt="Chord diagrams on Fast Car, in dark mode: under the tracks, the Chord Diagrams checkbox, then the guitar diagrams of the chords, the one playing in the middle and the others fading on each side, above the chord lane" src="docs/chord-diagrams-dark.png">
+
+### Change a chord
+
+Not the right chord, or another way to play it? **Double-click a chord** in the lane at the bottom (or Song > Change Chord…, ⌥⌘G). Search for it (Am7, F#m, D/F#) or choose its root, its kind and its bass, then go through its positions on the neck with ← and →. Save changes the chord there, or every one like it in the song, and keeps the position you chose.
+
+<img alt="Change Chord open on F♯m in Fast Car: the search, the root notes, the kinds of chord, the bass, and the chord's guitar diagram with a barre, position 1 of 3, between two arrows" src="docs/change-chord-dark.png" width="600">
+
+**New Position** and **Edit Position** draw your own: click a string at a fret to put a finger there, click again to number it, click over the nut to open or mute a string, and tick **Barre** to hold the strings of a fret with one finger. Your positions are kept for every song. Song > Revert to Original Lyrics and Chords… puts back the chords as they were found, and Find Chords Again (⌥⌘K) asks before it replaces the ones you changed.
+
+<img alt="A new position for F♯m being drawn: a barre on fret 2 with the Barre checkbox ticked, fingers 3 and 4 on fret 4, the first fret and the notes of the six strings" src="docs/new-position-dark.png" width="600">
 
 ## Lyrics and chords
 
@@ -177,6 +188,7 @@ Help > Keyboard Shortcuts (⌘/) shows them in the app, and Help > Separatron He
 | Zoom in / out / whole song | ⌘+ / ⌘- / ⌘0 |
 | Show / hide the chords | ⇧⌘K |
 | Show / hide the chord diagrams | ⇧⌘G |
+| Change the chord | ⌥⌘G |
 | Find the chords again | ⌥⌘K |
 | Tracks / lyrics | ⌘1 / ⌘2 |
 | Track controls (lyrics) | ⌘T |
@@ -261,6 +273,7 @@ L'app est en anglais et en français. Elle suit la langue du système, et on peu
 - **Lecteur multipiste** synchronisé, avec la barre de lecture au-dessus des pistes (Espace lance et met en pause ; un clic ou un glissement dans la règle du temps ou dans une forme d'onde déplace la tête de lecture). Pour chaque piste : volume, panoramique, interrupteur (M) et bouton solo (S). Aussi : toutes les pistes activées ou désactivées d'un clic, un volume général sous le bouton du haut-parleur qui va jusqu'à 200 % pour un morceau enregistré trop bas (un limiteur l'empêche de grésiller, et un double-clic le remet à 100 %), un vumètre à droite des pistes (vert, jaune près du haut, rouge quand c'est trop fort, avec un voyant qui reste rouge deux secondes), la lecture en boucle, la navigation dans le morceau, et une vitesse de 50 % à 150 % sans changer la hauteur. Un double-clic sur le panoramique le recentre. Les parties de batterie (grosse caisse, caisse claire…) se replient dans une rangée Batterie qui a son propre interrupteur.
 - **Accords** sous les pistes, pendant la lecture (Présentation > Afficher les accords, ou Réglages > Général) : une bande d'accords qui défile avec la tête de lecture, l'accord joué en surbrillance ; un clic sur un accord y amène la lecture. Chaque case montre le nom complet de l'accord : un accord court au nom long, comme Cmaj7, a une case plus large. Ils sont trouvés sur votre Mac par [lv-chordia](https://github.com/openmirlab/lv-chordia), dans les pistes sans voix ni batterie, après chaque séparation (quelques secondes par morceau).
 - **Diagrammes d'accords** sous les pistes, avec les accords affichés (Présentation > Afficher les diagrammes d'accords, ou leur case à cocher) : comment jouer chaque accord à la guitare, en direct, l'accord joué au milieu, les précédents et les suivants qui s'estompent de chaque côté. Tirez le bord du haut pour les agrandir ; avec un capo, les formes à jouer. Les formes viennent de [chords-db](https://github.com/tombatossals/chords-db) (MIT).
+- **Changer un accord** : double-cliquez dessus pour choisir le bon, parcourir ses positions sur le manche, ou dessiner les vôtres, barré compris (voir plus bas).
 - **Tempo, boucle et métronome** : le tempo du morceau en BPM dans la barre du lecteur, trouvé sur votre Mac par [Beat This!](https://github.com/CPJKU/beat_this) après chaque séparation ; un clic permet d'en choisir un autre (tapé, divisé, doublé ou battu). Glissez sur la règle du temps pour boucler une partie, sur les temps ; I et O placent ses bords. Une piste Métronome sous les autres bat les temps, avec son volume et son son, en mesure à toutes les vitesses.
 - **Paroles avec les accords**, synchronisées par le processeur graphique du Mac, dans un mode à part (voir plus bas), avec un **capo** pour chaque morceau : les accords montrent alors les formes à jouer.
 - **Formes d'onde** pour chaque piste, avec zoom (pincement ou ⌘+/⌘-) et défilement.
@@ -273,6 +286,16 @@ L'app est en anglais et en français. Elle suit la langue du système, et on peu
 Affichez les accords (⇧⌘K), puis cochez **Diagrammes d'accords** sous les pistes (ou Présentation > Afficher les diagrammes d'accords, ⇧⌘G) : le diagramme de guitare de chaque accord, en direct. L'accord joué est au milieu ; les précédents et les suivants s'estompent de chaque côté, et la rangée glisse vers l'accord suivant quand il commence. Tirez le bord du haut pour agrandir les diagrammes, et cliquez sur l'un d'eux pour aller à cet accord. Avec un capo, ils montrent les formes à jouer.
 
 <img alt="Les diagrammes d'accords sur Fast Car, en mode sombre : sous les pistes, la case Diagrammes d'accords, puis les diagrammes de guitare des accords, celui qui joue au milieu et les autres qui s'estompent de chaque côté, au-dessus de la bande d'accords" src="docs/fr/chord-diagrams-dark.png">
+
+### Changer un accord
+
+Ce n'est pas le bon accord, ou vous le jouez autrement ? **Double-cliquez sur un accord** dans la bande du bas (ou Morceau > Changer l'accord…, ⌥⌘G). Cherchez-le (Am7, F#m, D/F#) ou choisissez sa note, sa sorte et sa basse, puis parcourez ses positions sur le manche avec ← et →. Enregistrer change l'accord à cet endroit, ou tous les mêmes accords du morceau, et garde la position choisie.
+
+<img alt="Changer l'accord ouvert sur le F♯m de Fast Car : la recherche, les notes, les sortes d'accords, la basse, et le diagramme de guitare de l'accord avec un barré, position 1 sur 3, entre deux flèches" src="docs/fr/change-chord-dark.png" width="600">
+
+**Nouvelle position** et **Modifier la position** permettent de dessiner les vôtres : cliquez sur une corde à une case pour y poser un doigt, cliquez encore pour le numéroter, cliquez au-dessus du sillet pour laisser une corde à vide ou la rendre muette, et cochez **Barré** pour tenir les cordes d'une case avec un seul doigt. Vos positions sont gardées pour tous les morceaux. Morceau > Revenir aux paroles et accords d'origine… remet les accords trouvés, et Trouver les accords de nouveau (⌥⌘K) demande avant de remplacer ceux que vous avez changés.
+
+<img alt="Une nouvelle position de F♯m en cours de dessin : un barré à la case 2 avec la case Barré cochée, les doigts 3 et 4 à la case 4, la première case et les notes des six cordes" src="docs/fr/new-position-dark.png" width="600">
 
 ## Paroles et accords
 
@@ -414,6 +437,7 @@ Aide > Raccourcis clavier (⌘/) les présente dans l'app, et Aide > Aide de Sep
 | Zoom avant / arrière / morceau entier | ⌘+ / ⌘- / ⌘0 |
 | Afficher / masquer les accords | ⇧⌘K |
 | Afficher / masquer les diagrammes d’accords | ⇧⌘G |
+| Changer l’accord | ⌥⌘G |
 | Trouver les accords de nouveau | ⌥⌘K |
 | Pistes / paroles | ⌘1 / ⌘2 |
 | Contrôle des pistes (paroles) | ⌘T |

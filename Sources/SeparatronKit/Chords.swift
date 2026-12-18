@@ -36,11 +36,11 @@ public enum ChordRules {
 
     // MARK: Names
 
-    private static let sharps = ["C", "C♯", "D", "D♯", "E", "F", "F♯", "G", "G♯", "A", "A♯", "B"]
-    private static let flats = ["C", "D♭", "D", "E♭", "E", "F", "G♭", "G", "A♭", "A", "B♭", "B"]
+    static let sharps = ["C", "C♯", "D", "D♯", "E", "F", "F♯", "G", "G♯", "A", "A♯", "B"]
+    static let flats = ["C", "D♭", "D", "E♭", "E", "F", "G♭", "G", "A♭", "A", "B♭", "B"]
     private static let naturals: [Character: Int] = ["C": 0, "D": 2, "E": 4, "F": 5, "G": 7, "A": 9, "B": 11]
     private static let degrees: [Int: Int] = [1: 0, 2: 2, 3: 4, 4: 5, 5: 7, 6: 9, 7: 11, 9: 2, 11: 5, 13: 9]
-    private static let qualities: [String: String] = [
+    static let qualities: [String: String] = [
         "maj": "", "min": "m", "7": "7", "maj7": "maj7", "min7": "m7", "dim": "dim", "aug": "aug",
         "dim7": "dim7", "hdim7": "m7♭5", "minmaj7": "m(maj7)", "maj6": "6", "min6": "m6",
         "9": "9", "maj9": "maj9", "min9": "m9", "11": "11", "13": "13",
@@ -81,7 +81,7 @@ public enum ChordRules {
     }()
 
     /// Degrees for the bass, by semitones above the root.
-    private static let bassDegrees = ["1", "b2", "2", "b3", "3", "4", "b5", "5", "b6", "6", "b7", "7"]
+    static let bassDegrees = ["1", "b2", "2", "b3", "3", "4", "b5", "5", "b6", "6", "b7", "7"]
 
     /// A chord as people write it, in Harte notation: "Am7" → "A:min7",
     /// "G/B" → "G:maj/3", "B♭" → "Bb:maj". Nil when it can't be read.
@@ -125,7 +125,7 @@ public enum ChordRules {
     }
 
     /// 0...11 for "C", "F#", "Bb".
-    private static func pitch(of root: String) -> Int? {
+    static func pitch(of root: String) -> Int? {
         guard let letter = root.first, let base = naturals[letter] else { return nil }
         let shift = root.dropFirst().reduce(0) { $0 + ($1 == "#" ? 1 : $1 == "b" ? -1 : 0) }
         return ((base + shift) % 12 + 12) % 12

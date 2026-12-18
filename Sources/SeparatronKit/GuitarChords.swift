@@ -1,8 +1,8 @@
 import Foundation
 
 /// A chord as a guitar in standard tuning plays it, for its diagram.
-/// Strings go from the low E to the high E.
-public struct GuitarChord: Equatable, Sendable {
+/// Strings go from the low E to the high E. In JSON as the Rust app writes it.
+public struct GuitarChord: Codable, Hashable, Sendable {
     /// The strings, low E first: E2 A2 D3 G3 B3 E4, as MIDI notes.
     public static let tuning = [40, 45, 50, 55, 59, 64]
     /// The frets a diagram shows.
@@ -39,6 +39,16 @@ public struct GuitarChord: Equatable, Sendable {
         guard let first = held.first, let last = held.last, last > first else { return nil }
         return first...last
     }
+
+    /// The fret each string is held at from the nut: -1 muted, 0 open.
+    public var absoluteFrets: [Int] {
+        frets.map { $0 <= 0 ? $0 : $0 + firstFret - 1 }
+    }
+
+    /// The same position: the same strings held at the same frets from the nut, whatever the fingers.
+    public func isSamePosition(as other: GuitarChord) -> Bool {
+        absoluteFrets == other.absoluteFrets
+    }
 }
 
 /// The guitar chord for each chord the app shows, from chords-db (MIT), made by
@@ -47,28 +57,35 @@ public enum GuitarChords {
     /// The chord for a Harte chord ("G:maj/3"), nil for "N" or a chord with no shape.
     /// A slash chord with no shape of its own gets the chord's shape, without its bass.
     public static func chord(for harte: String) -> GuitarChord? {
-        guard let parts = ChordRules.parts(of: harte) else { return nil }
-        return table["\(parts.root) \(parts.quality) \(parts.bass)"] ?? table["\(parts.root) \(parts.quality) 0"]
+        positions(for: harte).first
     }
 
-    /// Every chord in the table, by "root quality bass".
-    static let table: [String: GuitarChord] = {
-        var table: [String: GuitarChord] = [:]
+    /// Every position of a chord in the table, the one shown first, then the others up the neck.
+    /// A slash chord with no position of its own gets the chord's, without its bass.
+    public static func positions(for harte: String) -> [GuitarChord] {
+        guard let parts = ChordRules.parts(of: harte) else { return [] }
+        return table["\(parts.root) \(parts.quality) \(parts.bass)"] ?? table["\(parts.root) \(parts.quality) 0"] ?? []
+    }
+
+    /// Every position of every chord, by "root quality bass", the first one shown first.
+    static let table: [String: [GuitarChord]] = {
+        var table: [String: [GuitarChord]] = [:]
         for line in GuitarChordTable.text.split(separator: "\n") where !line.hasPrefix("#") {
             let fields = line.split(separator: " ")
             guard fields.count == 7, let firstFret = Int(fields[3]) else { continue }
             let frets = fields[4].map { $0 == "x" ? -1 : Int(String($0)) ?? 0 }
             let fingers = fields[5].map { Int(String($0)) ?? 0 }
             let barres = fields[6] == "-" ? [] : fields[6].split(separator: ",").compactMap { Int($0) }
-            table["\(fields[0]) \(fields[1]) \(fields[2])"] = GuitarChord(firstFret: firstFret, frets: frets, fingers: fingers, barres: barres)
+            table["\(fields[0]) \(fields[1]) \(fields[2])", default: []]
+                .append(GuitarChord(firstFret: firstFret, frets: frets, fingers: fingers, barres: barres))
         }
         return table
     }()
 }
 
 /// The chord diagrams in a row, the chord playing in the middle and the
-/// others fading away on each side. The row slides to the next chord as it
-/// starts.
+/// others fading away on each side. The row slides to the next chord just
+/// before it starts, and is on it when it does.
 public enum ChordDiagramStrip {
     /// How long the row takes to slide to the next chord, in seconds.
     public static let slide = 0.25
@@ -80,13 +97,25 @@ public enum ChordDiagramStrip {
         spans.filter { $0.name != nil }
     }
 
-    /// Which chord is in the middle at `time`: the one playing, or the last one
-    /// before a gap; between two while the row slides to the one that starts.
+    /// Which chord is in the middle at `time`: the one playing, from its very start (where a
+    /// click on it goes), or the last one before a gap; between two while the row slides to the next.
     public static func focus(at time: Double, in chords: [ChordSpan]) -> Double {
-        guard let index = chords.lastIndex(where: { $0.start <= time }), index > 0 else { return 0 }
-        let progress = min(max((time - chords[index].start) / slide, 0), 1)
+        guard let index = chords.lastIndex(where: { $0.start <= time }), chords.indices.contains(index + 1) else {
+            return Double(playing(at: time, in: chords))
+        }
+        let next = chords[index + 1].start
+        // A chord shorter than the slide is still in the middle when it starts.
+        let slide = min(slide, next - chords[index].start)
+        guard slide > 0 else { return Double(index) }
+        let progress = min(max((time - (next - slide)) / slide, 0), 1)
         // Eases in and out.
-        return Double(index - 1) + progress * progress * (3 - 2 * progress)
+        return Double(index) + progress * progress * (3 - 2 * progress)
+    }
+
+    /// The chord playing at `time`, the one the chord lane lights: from its very start, not
+    /// while the row slides to it. The first one before any starts.
+    public static func playing(at time: Double, in chords: [ChordSpan]) -> Int {
+        chords.lastIndex { $0.start <= time } ?? 0
     }
 
     /// The opacity of a diagram `distance` chords from the middle: 0 past the last one shown.
