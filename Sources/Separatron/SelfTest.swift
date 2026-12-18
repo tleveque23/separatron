@@ -260,11 +260,13 @@ enum SelfTest {
         let played = ChordDiagramStrip.chords(charted.shownChords() ?? [])
         check("with the capo on 3, the first diagram is A, open", played.first.flatMap { GuitarChords.chord(for: $0.chord) }?.frets == [-1, 0, 2, 2, 2, 0])
         check("the row is on the chord playing", ChordDiagramStrip.focus(at: 3, in: played) == Double(ChordRules.index(at: 3, in: read) ?? -1))
+        check("a chord clicked in the lane has its diagram in the middle at once",
+              played.indices.allSatisfy { ChordDiagramStrip.focus(at: played[$0].start, in: played) == Double($0) })
         model.showsChordDiagrams = false
         model.setCapo(0)
         check("without the capo, the chords are as they sound", charted.shownChords()?.first?.name == "C")
 
-        // Change Chord: a double click on a diagram changes the chord there or everywhere, and keeps a position.
+        // Change Chord: a double click in the chord lane changes the chord there or everywhere, and keeps a position.
         model.showsChordDiagrams = true
         check("Change Chord can open with the chords shown", model.canChangeChord(charted))
         model.changeChord(at: 0)

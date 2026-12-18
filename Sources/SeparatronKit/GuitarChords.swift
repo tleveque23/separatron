@@ -84,8 +84,8 @@ public enum GuitarChords {
 }
 
 /// The chord diagrams in a row, the chord playing in the middle and the
-/// others fading away on each side. The row slides to the next chord as it
-/// starts.
+/// others fading away on each side. The row slides to the next chord just
+/// before it starts, and is on it when it does.
 public enum ChordDiagramStrip {
     /// How long the row takes to slide to the next chord, in seconds.
     public static let slide = 0.25
@@ -97,17 +97,23 @@ public enum ChordDiagramStrip {
         spans.filter { $0.name != nil }
     }
 
-    /// Which chord is in the middle at `time`: the one playing, or the last one
-    /// before a gap; between two while the row slides to the one that starts.
+    /// Which chord is in the middle at `time`: the one playing, from its very start (where a
+    /// click on it goes), or the last one before a gap; between two while the row slides to the next.
     public static func focus(at time: Double, in chords: [ChordSpan]) -> Double {
-        guard let index = chords.lastIndex(where: { $0.start <= time }), index > 0 else { return 0 }
-        let progress = min(max((time - chords[index].start) / slide, 0), 1)
+        guard let index = chords.lastIndex(where: { $0.start <= time }), chords.indices.contains(index + 1) else {
+            return Double(playing(at: time, in: chords))
+        }
+        let next = chords[index + 1].start
+        // A chord shorter than the slide is still in the middle when it starts.
+        let slide = min(slide, next - chords[index].start)
+        guard slide > 0 else { return Double(index) }
+        let progress = min(max((time - (next - slide)) / slide, 0), 1)
         // Eases in and out.
-        return Double(index - 1) + progress * progress * (3 - 2 * progress)
+        return Double(index) + progress * progress * (3 - 2 * progress)
     }
 
-    /// The chord playing at `time`, the one the chord lane lights: at its very start too,
-    /// while the row still shows the one before. The first one before any starts.
+    /// The chord playing at `time`, the one the chord lane lights: from its very start, not
+    /// while the row slides to it. The first one before any starts.
     public static func playing(at time: Double, in chords: [ChordSpan]) -> Int {
         chords.lastIndex { $0.start <= time } ?? 0
     }

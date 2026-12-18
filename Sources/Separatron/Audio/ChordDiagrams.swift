@@ -91,13 +91,11 @@ struct ChordDiagramPanel: View {
 }
 
 /// The row of diagrams. Only this view reads the playhead, 30 times a second while playing.
-/// A click starts a chord playing; a double click opens Change Chord on it.
+/// A click goes to a chord, as a click on it in the chord lane.
 private struct ChordDiagramStripView: View {
     @Environment(AppModel.self) private var model
     let chords: [ChordSpan]
     let shapes: [GuitarChord?]
-    /// The last click: when, where, and on which chord. The row may slide under the mouse after it.
-    @State private var lastClick: (time: Date, location: CGPoint, index: Int)?
 
     var body: some View {
         let player = model.player
@@ -122,18 +120,9 @@ private struct ChordDiagramStripView: View {
             }
             .contentShape(Rectangle())
             .onTapGesture { location in
-                // A double click opens the chord first clicked, even if the row slid since.
-                let now = Date()
-                if let last = lastClick, now.timeIntervalSince(last.time) < NSEvent.doubleClickInterval,
-                   hypot(location.x - last.location.x, location.y - last.location.y) < Space.sm {
-                    lastClick = nil
-                    model.changeChord(at: last.index)
-                    return
-                }
                 // The diagram clicked: its chord starts playing.
                 let index = Int((focus + Double((location.x - size.width / 2) / layout.pitch)).rounded())
                 guard chords.indices.contains(index) else { return }
-                lastClick = (now, location, index)
                 player.seek(to: chords[index].start)
             }
         }

@@ -161,16 +161,76 @@ func editorClicks() {
     #expect(!GuitarChordEditor.isPlayable(high))
 }
 
-@Test("One finger on two strings of a row is a barre")
-func editorBarres() {
-    var shape = GuitarChordEditor.blank
-    for string in 0..<6 {
-        shape = GuitarChordEditor.tap(shape, string: string, row: 1)
-        shape = GuitarChordEditor.tap(shape, string: string, row: 1)
+@Test("With Barre checked, the dots of a row are a barre")
+func editorBarre() {
+    // F: two clicks for the barre, the strings between them held too, then the other fingers.
+    var f = GuitarChordEditor.blank
+    f = GuitarChordEditor.tap(f, string: 0, row: 1, barre: true)
+    #expect(f.barres == [])
+    f = GuitarChordEditor.tap(f, string: 5, row: 1, barre: true)
+    #expect(f.frets == [1, 1, 1, 1, 1, 1] && f.fingers == [1, 1, 1, 1, 1, 1])
+    #expect(f.barres == [1] && f.barreStrings(1) == 0...5)
+    #expect(GuitarChordEditor.noteNames(f, flats: false) == ["F", "A♯", "D♯", "G♯", "C", "F"])
+    for (string, row) in [(3, 2), (1, 3), (2, 3)] { f = GuitarChordEditor.tap(f, string: string, row: row, barre: true) }
+    #expect(f.frets == [1, 3, 3, 2, 1, 1] && f.fingers == [1, 0, 0, 0, 1, 1] && f.barres == [1])
+    // The other fingers skip the barre's.
+    #expect(GuitarChordEditor.tap(f, string: 3, row: 2, barre: true).fingers[3] == 2)
+    // Another finger on two strings is a second barre.
+    for string in [1, 2] { for _ in 0..<2 { f = GuitarChordEditor.tap(f, string: string, row: 3, barre: true) } }
+    #expect(f.fingers == [1, 3, 3, 0, 1, 1] && f.barres == [1, 3])
+
+    // Dots first, then the checkbox, and back.
+    let dots = shape(1, [1, 3, 3, 2, 1, 1])
+    let barred = GuitarChordEditor.setBarre(dots, true)
+    #expect(barred.barres == [1] && barred.frets == dots.frets && barred.fingers == [1, 0, 0, 0, 1, 1])
+    #expect(GuitarChordEditor.setBarre(barred, false) == dots)
+    // Without the checkbox, no barre, whatever the fingers.
+    var same = GuitarChordEditor.blank
+    for string in [1, 2] { for _ in 0..<2 { same = GuitarChordEditor.tap(same, string: string, row: 2) } }
+    #expect(same.fingers[1] == 1 && same.fingers[2] == 1 && same.barres == [])
+    // Dots each with their own finger: still a barre when nothing else can be one.
+    let own = GuitarChord(firstFret: 1, frets: [-1, -1, 0, 2, 3, 2], fingers: [0, 0, 0, 1, 3, 2], barres: [])
+    #expect(GuitarChordEditor.setBarre(own, true).barres == [2])
+
+    // A click on the barre numbers all of it, round again inside it.
+    var barre = GuitarChordEditor.setBarre(shape(1, [1, 1, 1, 1, 1, 1]), true)
+    for finger in [2, 3, 4, 1] {
+        barre = GuitarChordEditor.tap(barre, string: 2, row: 1, barre: true)
+        #expect(barre.fingers == Array(repeating: finger, count: 6))
     }
-    #expect(shape.barres == [1])
-    #expect(shape.barreStrings(1) == 0...5)
-    #expect(GuitarChordEditor.noteNames(shape, flats: false) == ["F", "A♯", "D♯", "G♯", "C", "F"])
+    // Over the nut: muted inside it and back, open at its end.
+    let muted = GuitarChordEditor.tapNut(barre, string: 2, barre: true)
+    #expect(muted.frets == [1, 1, -1, 1, 1, 1] && muted.barres == [1])
+    #expect(GuitarChordEditor.tapNut(muted, string: 2, barre: true) == barre)
+    #expect(GuitarChordEditor.tapNut(barre, string: 0, barre: true).frets == [0, 1, 1, 1, 1, 1])
+}
+
+@Test("A barre goes where the database's positions have it")
+func barreLikeDatabase() {
+    for quality in ChordPicker.qualities {
+        for root in 0..<12 {
+            for shape in GuitarChords.positions(for: ChordPicker.harte(root: root, quality: quality, bass: 0, like: "C:maj")) where !shape.barres.isEmpty {
+                let barred = GuitarChordEditor.setBarre(shape, true)
+                #expect(Set(shape.barres).isSubset(of: barred.barres), "\(shape) \(barred)")
+            }
+        }
+    }
+}
+
+@Test("A position's barre added later shows in the songs that chose it")
+func barreAdded() {
+    var library = GuitarChordLibrary()
+    let plain = shape(9, [-1, -1, 3, 1, 1, -1])
+    library.save(plain, for: "A:maj", editing: nil)
+    var song = SongGuitarChords()
+    song.choose("A:maj", plain)
+    let barred = GuitarChordEditor.setBarre(plain, true)
+    #expect(barred.barres == [1])
+    library.save(barred, for: "A:maj", editing: library.positions(for: "A:maj").last)
+    #expect(library.shape(for: "A:maj", in: song) == barred)
+    // Drawn again as a new one, without its barre: the same position, changed.
+    library.save(plain, for: "A:maj", editing: nil)
+    #expect(library.shape(for: "A:maj", in: song) == plain && library.chords.count == 1)
 }
 
 @Test("A chord changed here, or everywhere in the song")

@@ -516,7 +516,7 @@ final class AppModel {
         return !diagramChords(of: song).isEmpty
     }
 
-    /// Song > Change Chord…, or a double click on a diagram: the chord at `index` of the diagrams,
+    /// Song > Change Chord…, or a double click in the chord lane: the chord at `index` of the diagrams,
     /// or the one playing.
     func changeChord(at index: Int? = nil) {
         guard let song = selectedSong, canChangeChord(song) else { return }

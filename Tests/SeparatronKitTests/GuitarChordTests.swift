@@ -113,15 +113,22 @@ func stripFocus() {
     #expect(ChordDiagramStrip.focus(at: 1, in: chords) == 0)
     // In the gap, the last chord stays in the middle.
     #expect(ChordDiagramStrip.focus(at: 2.5, in: chords) == 0)
-    // The chord playing: from its very start, before the row slides.
+    // The chord playing: from its very start, not while the row slides to it.
     #expect(ChordDiagramStrip.playing(at: -1, in: chords) == 0)
     #expect(ChordDiagramStrip.playing(at: 2.5, in: chords) == 0)
     #expect(ChordDiagramStrip.playing(at: 3, in: chords) == 1)
     #expect(ChordDiagramStrip.playing(at: 20, in: chords) == 2)
-    // Half way through the slide to G.
-    #expect(abs(ChordDiagramStrip.focus(at: 3 + ChordDiagramStrip.slide / 2, in: chords) - 0.5) < 0.0001)
+    // Half way through the slide to G, which is in the middle when it starts (a click on it goes there).
+    #expect(abs(ChordDiagramStrip.focus(at: 3 - ChordDiagramStrip.slide / 2, in: chords) - 0.5) < 0.0001)
+    #expect(ChordDiagramStrip.focus(at: 3, in: chords) == 1)
+    #expect(ChordDiagramStrip.focus(at: 5, in: chords) == 2)
     #expect(ChordDiagramStrip.focus(at: 4, in: chords) == 1)
     #expect(ChordDiagramStrip.focus(at: 20, in: chords) == 2)
+    // A chord shorter than the slide too.
+    let short = [ChordSpan(start: 0, end: 1, chord: "C:maj"), ChordSpan(start: 1, end: 1.1, chord: "G:maj"), ChordSpan(start: 1.1, end: 2, chord: "A:min")]
+    #expect(ChordDiagramStrip.focus(at: 1, in: short) == 1)
+    #expect(ChordDiagramStrip.focus(at: 1.1, in: short) == 2)
+    #expect(ChordDiagramStrip.focus(at: 1, in: []) == 0)
 }
 
 @Test("Diagrams fade away from the middle")

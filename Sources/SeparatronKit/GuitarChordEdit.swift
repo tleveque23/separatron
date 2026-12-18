@@ -136,19 +136,27 @@ public struct GuitarChordLibrary: Codable, Equatable, Sendable {
         return positions
     }
 
-    /// The position a diagram shows for a chord: the one chosen in the song, else the first one.
+    /// The position a diagram shows for a chord: the one chosen in the song, with the barre
+    /// and the fingers it has now, else the first one.
     public func shape(for harte: String, in song: SongGuitarChords) -> GuitarChord? {
-        song.chosen(harte) ?? positions(for: harte).first?.shape
+        let positions = positions(for: harte)
+        guard let chosen = song.chosen(harte) else { return positions.first?.shape }
+        return positions.first { $0.shape.isSamePosition(as: chosen) }?.shape ?? chosen
     }
 
     /// Saves a position made in the editor: a new one, or `edited` changed. A database
     /// position changed becomes a correction, shown in its place in every song.
-    /// A position the chord already has, or one left as it was, changes nothing.
+    /// A position the chord already has, or one left as it was, changes nothing; a new one
+    /// that only adds or takes away its barre changes the one it has.
     public mutating func save(_ shape: GuitarChord, for harte: String, editing edited: GuitarPosition?) {
-        let known = positions(for: harte).contains { position in
+        let known = positions(for: harte).first { position in
             position.shape.isSamePosition(as: shape) && !(edited?.shape.isSamePosition(as: position.shape) ?? false)
         }
-        if known || edited?.shape == shape { return }
+        if let known {
+            if edited == nil, known.shape.barres != shape.barres { save(shape, for: harte, editing: known) }
+            return
+        }
+        if edited?.shape == shape { return }
         switch edited {
         case let edited? where edited.origin == .database:
             chords.append(CustomGuitarChord(chord: harte, shape: shape, replaces: edited.shape))
@@ -250,32 +258,95 @@ public enum GuitarChordEditor {
     }
 
     /// A click on a string at a row of the diagram (1 to `GuitarChord.fretsShown`): a dot
-    /// there, then each click a finger, 1 to 4, then the string open again.
-    public static func tap(_ shape: GuitarChord, string: Int, row: Int) -> GuitarChord {
+    /// there, then each click a finger, 1 to 4, then the string open again. With `barre`
+    /// (the editor's checkbox), the dots of one row are held by one finger (`withBarre`),
+    /// numbered together.
+    public static func tap(_ shape: GuitarChord, string: Int, row: Int, barre: Bool = false) -> GuitarChord {
         var shape = shape
         guard (0..<6).contains(string), (1...GuitarChord.fretsShown).contains(row) else { return shape }
-        if shape.frets[string] == row {
-            if shape.fingers[string] < 4 {
-                shape.fingers[string] += 1
+        let held = barre ? barreRow(of: shape).flatMap { shape.barreStrings($0) } : nil
+        let barreRow = held.map { shape.frets[$0.lowerBound] }
+        if shape.frets[string] != row {
+            shape.frets[string] = row
+            shape.fingers[string] = 0
+        } else if let held, row == barreRow {
+            let isInside = string > held.lowerBound && string < held.upperBound
+            if shape.fingers[string] < 4 || isInside {
+                let finger = shape.fingers[string] % 4 + 1
+                for other in held where shape.frets[other] == row { shape.fingers[other] = finger }
             } else {
                 shape.frets[string] = 0
                 shape.fingers[string] = 0
             }
         } else {
-            shape.frets[string] = row
-            shape.fingers[string] = 0
+            var finger = shape.fingers[string] + 1
+            // Not the barre's finger: it holds the barre.
+            if let held, finger == shape.fingers[held.lowerBound] { finger += 1 }
+            if finger <= 4 {
+                shape.fingers[string] = finger
+            } else {
+                shape.frets[string] = 0
+                shape.fingers[string] = 0
+            }
         }
-        shape.barres = barres(of: shape)
+        return setBarre(shape, barre)
+    }
+
+    /// A click over the nut: an open string is muted, any other one is open. Under a
+    /// barre no string is open: it is held by the barre, or muted.
+    public static func tapNut(_ shape: GuitarChord, string: Int, barre: Bool = false) -> GuitarChord {
+        var shape = shape
+        guard (0..<6).contains(string) else { return shape }
+        var isInside = false
+        if barre, let row = barreRow(of: shape), shape.frets[string] == row, let held = shape.barreStrings(row) {
+            isInside = string > held.lowerBound && string < held.upperBound
+        }
+        shape.frets[string] = shape.frets[string] == 0 || isInside ? -1 : 0
+        shape.fingers[string] = 0
+        return setBarre(shape, barre)
+    }
+
+    /// The Barre checkbox: on, the dots of one row become a barre (`withBarre`); off, they
+    /// are dots again, without the finger they shared.
+    public static func setBarre(_ shape: GuitarChord, _ on: Bool) -> GuitarChord {
+        if on { return withBarre(shape) }
+        var shape = shape
+        for string in 0..<6 where shape.barres.contains(shape.frets[string]) { shape.fingers[string] = 0 }
+        shape.barres = []
         return shape
     }
 
-    /// A click over the nut: an open string is muted, any other one is open.
-    public static func tapNut(_ shape: GuitarChord, string: Int) -> GuitarChord {
+    /// The row a barre goes on: the lowest one with two dots or more, but rather not one
+    /// whose dots were each given their own finger. Nil without two dots on a row.
+    static func barreRow(of shape: GuitarChord) -> Int? {
+        let rows = (1...GuitarChord.fretsShown).filter { shape.barreStrings($0) != nil }
+        return rows.first { row in
+            let fingers = (0..<6).filter { shape.frets[$0] == row }.map { shape.fingers[$0] }
+            return fingers.contains(0) || Set(fingers).count < fingers.count
+        } ?? rows.first
+    }
+
+    /// The shape with the dots of its barre's row held by one finger, the index unless they
+    /// have another, the open strings between them too. Another row where one other finger
+    /// holds two strings or more is a barre too. Without two dots on a row, no barre yet.
+    private static func withBarre(_ shape: GuitarChord) -> GuitarChord {
         var shape = shape
-        guard (0..<6).contains(string) else { return shape }
-        shape.frets[string] = shape.frets[string] == 0 ? -1 : 0
-        shape.fingers[string] = 0
-        shape.barres = barres(of: shape)
+        shape.barres = []
+        guard let row = barreRow(of: shape), let held = shape.barreStrings(row) else { return shape }
+        let finger = held.first { shape.frets[$0] == row && shape.fingers[$0] > 0 }.map { shape.fingers[$0] } ?? 1
+        for string in 0..<6 {
+            if held.contains(string), shape.frets[string] == 0 { shape.frets[string] = row }
+            if shape.frets[string] == row {
+                shape.fingers[string] = finger
+            } else if shape.fingers[string] == finger {
+                shape.fingers[string] = 0
+            }
+        }
+        shape.barres = (1...GuitarChord.fretsShown).filter { row in
+            (1...4).contains { finger in
+                (0..<6).filter { shape.frets[$0] == row && shape.fingers[$0] == finger }.count >= 2
+            }
+        }
         return shape
     }
 
@@ -284,15 +355,6 @@ public enum GuitarChordEditor {
         var shape = shape
         shape.firstFret = min(max(shape.firstFret + frets, 1), highestFirstFret)
         return shape
-    }
-
-    /// The rows where one finger holds two strings or more: a barre.
-    public static func barres(of shape: GuitarChord) -> [Int] {
-        (1...GuitarChord.fretsShown).filter { row in
-            (1...4).contains { finger in
-                (0..<6).filter { shape.frets[$0] == row && shape.fingers[$0] == finger }.count >= 2
-            }
-        }
     }
 
     /// The notes it sounds, low to high: "C E G C E".

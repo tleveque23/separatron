@@ -525,6 +525,16 @@
         }
       }
     },
+    "Barre" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Barré"
+          }
+        }
+      }
+    },
     "Bass" : {
       "localizations" : {
         "fr" : {
@@ -865,12 +875,12 @@
         }
       }
     },
-    "Click a string at a fret to put a finger there, again to number it. Click over the nut to open or mute a string." : {
+    "Click a string at a fret to put a finger there, again to number it. Click over the nut to open or mute a string. Check Barre to hold the strings of a fret with one finger." : {
       "localizations" : {
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cliquez sur une corde à une case pour y poser un doigt, encore pour le numéroter. Cliquez au-dessus du sillet pour laisser une corde à vide ou la rendre muette."
+            "value" : "Cliquez sur une corde à une case pour y poser un doigt, encore pour le numéroter. Cliquez au-dessus du sillet pour laisser une corde à vide ou la rendre muette. Cochez Barré pour tenir les cordes d’une case avec un seul doigt."
           }
         }
       }

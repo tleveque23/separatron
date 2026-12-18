@@ -1,12 +1,12 @@
 import SwiftUI
 import SeparatronKit
 
-/// Change Chord (a double click on a chord diagram, or Song > Change Chord…, ⌥⌘G): a search,
+/// Change Chord (a double click on a chord in the lane under the tracks, or Song > Change Chord…, ⌥⌘G): a search,
 /// the root, quality and bass of the chord, and its guitar positions, ← → from one to the
 /// next. Save changes the chord in the song (here, or every one like it) and keeps the
 /// position chosen with the song. New Position and Edit Position draw a position on the
 /// diagram itself: a click on a string at a fret puts a dot, then a finger; a click over
-/// the nut opens or mutes the string. The person's positions are kept for every song
+/// the nut opens or mutes the string; its Barre checkbox makes the dots of a fret a barre. The person's positions are kept for every song
 /// (`GuitarChordLibrary`). The Rust app's `chord_picker.rs` is the same.
 struct ChordPickerSheet: View {
     static let diagramHeight: CGFloat = 220
@@ -25,6 +25,8 @@ struct ChordPickerSheet: View {
     @FocusState private var searching: Bool
     /// The position being made or changed, and the one it changes (nil for a new one).
     @State private var editing: (shape: GuitarChord, edited: GuitarPosition?)?
+    /// The editor's Barre checkbox: it stays on before two dots are on a fret.
+    @State private var hasBarre = false
 
     init(change: ChordChange) {
         self.change = change
@@ -62,12 +64,11 @@ struct ChordPickerSheet: View {
             loadPositions()
             if model.chordPickerSample {
                 var shape = GuitarChordEditor.blank
-                for (string, row, taps) in [(1, 2, 3), (2, 2, 4), (4, 1, 2), (0, 0, 1)] {
-                    for _ in 0..<taps {
-                        shape = row == 0 ? GuitarChordEditor.tapNut(shape, string: string) : GuitarChordEditor.tap(shape, string: string, row: row)
-                    }
+                // F, with its barre.
+                for (string, row, taps) in [(0, 1, 1), (5, 1, 1), (3, 2, 2), (1, 3, 3), (2, 3, 4)] {
+                    for _ in 0..<taps { shape = GuitarChordEditor.tap(shape, string: string, row: row, barre: true) }
                 }
-                editing = (shape, nil)
+                edit(shape, nil)
             }
         }
     }
@@ -164,8 +165,8 @@ struct ChordPickerSheet: View {
                 .font(.callout)
                 .foregroundStyle(.secondary)
             HStack(spacing: Space.sm) {
-                Button("New Position") { editing = (GuitarChordEditor.blank, nil) }
-                Button("Edit Position") { if let position { editing = (position.shape, position) } }
+                Button("New Position") { edit(GuitarChordEditor.blank, nil) }
+                Button("Edit Position") { if let position { edit(position.shape, position) } }
                     .disabled(position == nil)
                 switch position?.origin {
                 case .mine?:
@@ -196,18 +197,24 @@ struct ChordPickerSheet: View {
         VStack(alignment: .leading, spacing: Space.sm) {
             Text(isNew ? "New Position" : "Edit Position")
                 .font(.callout.weight(.semibold))
-            Text("Click a string at a fret to put a finger there, again to number it. Click over the nut to open or mute a string.")
+            Text("Click a string at a fret to put a finger there, again to number it. Click over the nut to open or mute a string. Check Barre to hold the strings of a fret with one finger.")
                 .font(.callout)
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
             DiagramView(name: ChordRules.display(chord) ?? "", shape: shape) { string, row in
-                let next = row == 0 ? GuitarChordEditor.tapNut(shape, string: string) : GuitarChordEditor.tap(shape, string: string, row: row)
+                let next = row == 0 ? GuitarChordEditor.tapNut(shape, string: string, barre: hasBarre)
+                    : GuitarChordEditor.tap(shape, string: string, row: row, barre: hasBarre)
                 editing = (next, editing?.edited)
             }
             .frame(maxWidth: .infinity)
             .frame(height: Self.diagramHeight)
-            HStack {
+            HStack(spacing: Space.xl) {
                 Spacer()
+                Toggle("Barre", isOn: Binding(get: { hasBarre }, set: { on in
+                    hasBarre = on
+                    editing = (GuitarChordEditor.setBarre(shape, on), editing?.edited)
+                }))
+                .toggleStyle(.checkbox)
                 Stepper("First Fret: \(shape.firstFret)", value: Binding(get: { shape.firstFret }, set: { fret in
                     editing = (GuitarChordEditor.moveFirstFret(shape, by: fret - shape.firstFret), editing?.edited)
                 }), in: 1...GuitarChordEditor.highestFirstFret)
@@ -265,6 +272,11 @@ struct ChordPickerSheet: View {
         positions = model.guitarLibrary.positions(for: chord)
         let shown = model.guitarLibrary.shape(for: chord, in: SongGuitarChords.load(from: change.guitar))
         index = shown.flatMap { shown in positions.firstIndex { $0.shape.isSamePosition(as: shown) } } ?? 0
+    }
+
+    private func edit(_ shape: GuitarChord, _ edited: GuitarPosition?) {
+        hasBarre = !shape.barres.isEmpty
+        editing = (shape, edited)
     }
 
     private func step(_ by: Int) {
