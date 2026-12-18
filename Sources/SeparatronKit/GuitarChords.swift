@@ -1,8 +1,8 @@
 import Foundation
 
 /// A chord as a guitar in standard tuning plays it, for its diagram.
-/// Strings go from the low E to the high E.
-public struct GuitarChord: Equatable, Sendable {
+/// Strings go from the low E to the high E. In JSON as the Rust app writes it.
+public struct GuitarChord: Codable, Hashable, Sendable {
     /// The strings, low E first: E2 A2 D3 G3 B3 E4, as MIDI notes.
     public static let tuning = [40, 45, 50, 55, 59, 64]
     /// The frets a diagram shows.
@@ -39,6 +39,16 @@ public struct GuitarChord: Equatable, Sendable {
         guard let first = held.first, let last = held.last, last > first else { return nil }
         return first...last
     }
+
+    /// The fret each string is held at from the nut: -1 muted, 0 open.
+    public var absoluteFrets: [Int] {
+        frets.map { $0 <= 0 ? $0 : $0 + firstFret - 1 }
+    }
+
+    /// The same position: the same strings held at the same frets from the nut, whatever the fingers.
+    public func isSamePosition(as other: GuitarChord) -> Bool {
+        absoluteFrets == other.absoluteFrets
+    }
 }
 
 /// The guitar chord for each chord the app shows, from chords-db (MIT), made by
@@ -47,20 +57,27 @@ public enum GuitarChords {
     /// The chord for a Harte chord ("G:maj/3"), nil for "N" or a chord with no shape.
     /// A slash chord with no shape of its own gets the chord's shape, without its bass.
     public static func chord(for harte: String) -> GuitarChord? {
-        guard let parts = ChordRules.parts(of: harte) else { return nil }
-        return table["\(parts.root) \(parts.quality) \(parts.bass)"] ?? table["\(parts.root) \(parts.quality) 0"]
+        positions(for: harte).first
     }
 
-    /// Every chord in the table, by "root quality bass".
-    static let table: [String: GuitarChord] = {
-        var table: [String: GuitarChord] = [:]
+    /// Every position of a chord in the table, the one shown first, then the others up the neck.
+    /// A slash chord with no position of its own gets the chord's, without its bass.
+    public static func positions(for harte: String) -> [GuitarChord] {
+        guard let parts = ChordRules.parts(of: harte) else { return [] }
+        return table["\(parts.root) \(parts.quality) \(parts.bass)"] ?? table["\(parts.root) \(parts.quality) 0"] ?? []
+    }
+
+    /// Every position of every chord, by "root quality bass", the first one shown first.
+    static let table: [String: [GuitarChord]] = {
+        var table: [String: [GuitarChord]] = [:]
         for line in GuitarChordTable.text.split(separator: "\n") where !line.hasPrefix("#") {
             let fields = line.split(separator: " ")
             guard fields.count == 7, let firstFret = Int(fields[3]) else { continue }
             let frets = fields[4].map { $0 == "x" ? -1 : Int(String($0)) ?? 0 }
             let fingers = fields[5].map { Int(String($0)) ?? 0 }
             let barres = fields[6] == "-" ? [] : fields[6].split(separator: ",").compactMap { Int($0) }
-            table["\(fields[0]) \(fields[1]) \(fields[2])"] = GuitarChord(firstFret: firstFret, frets: frets, fingers: fingers, barres: barres)
+            table["\(fields[0]) \(fields[1]) \(fields[2])", default: []]
+                .append(GuitarChord(firstFret: firstFret, frets: frets, fingers: fingers, barres: barres))
         }
         return table
     }()

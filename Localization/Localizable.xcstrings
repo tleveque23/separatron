@@ -675,6 +675,36 @@
         }
       }
     },
+    "Change Chord" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Changer l’accord"
+          }
+        }
+      }
+    },
+    "Change Chord…" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Changer l’accord…"
+          }
+        }
+      }
+    },
+    "Change all %lld %@ chords of the song" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Changer les %1$lld accords %2$@ du morceau"
+          }
+        }
+      }
+    },
     "Checking…" : {
       "localizations" : {
         "fr" : {
@@ -835,6 +865,16 @@
         }
       }
     },
+    "Click a string at a fret to put a finger there, again to number it. Click over the nut to open or mute a string." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cliquez sur une corde à une case pour y poser un doigt, encore pour le numéroter. Cliquez au-dessus du sillet pour laisser une corde à vide ou la rendre muette."
+          }
+        }
+      }
+    },
     "Click on each beat, a few times, to set the tempo" : {
       "localizations" : {
         "fr" : {
@@ -936,6 +976,16 @@
         }
       }
     },
+    "Corrected" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Corrigée"
+          }
+        }
+      }
+    },
     "Crash" : {
       "localizations" : {
         "fr" : {
@@ -1022,6 +1072,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Supprimer la liste de lecture…"
+          }
+        }
+      }
+    },
+    "Delete Position" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Supprimer la position"
           }
         }
       }
@@ -1327,6 +1387,16 @@
         }
       }
     },
+    "Edit Position" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modifier la position"
+          }
+        }
+      }
+    },
     "Edit Song" : {
       "localizations" : {
         "fr" : {
@@ -1547,6 +1617,16 @@
         }
       }
     },
+    "Find Again" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trouver de nouveau"
+          }
+        }
+      }
+    },
     "Find Chords" : {
       "localizations" : {
         "fr" : {
@@ -1617,6 +1697,16 @@
         }
       }
     },
+    "Find the chords of “%@” again?" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trouver de nouveau les accords de « %@ » ?"
+          }
+        }
+      }
+    },
     "Find the lyrics in the vocals of this song." : {
       "localizations" : {
         "fr" : {
@@ -1663,6 +1753,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Correct"
+          }
+        }
+      }
+    },
+    "First Fret: %lld" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Première case : %lld"
           }
         }
       }
@@ -2479,12 +2579,32 @@
         }
       }
     },
+    "New Position" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nouvelle position"
+          }
+        }
+      }
+    },
     "New playlist (⌘N)" : {
       "localizations" : {
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nouvelle liste de lecture (⌘N)"
+          }
+        }
+      }
+    },
+    "Next Position (→)" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Position suivante (→)"
           }
         }
       }
@@ -2505,6 +2625,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aucun compte"
+          }
+        }
+      }
+    },
+    "No Bass" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sans basse"
           }
         }
       }
@@ -2579,12 +2709,32 @@
         }
       }
     },
+    "No chord by that name." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucun accord de ce nom."
+          }
+        }
+      }
+    },
     "No chords found in this song." : {
       "localizations" : {
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aucun accord trouvé dans ce morceau."
+          }
+        }
+      }
+    },
+    "No position yet for this chord." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pas encore de position pour cet accord."
           }
         }
       }
@@ -3005,6 +3155,16 @@
         }
       }
     },
+    "Position %lld of %lld" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Position %1$lld sur %2$lld"
+          }
+        }
+      }
+    },
     "Practice" : {
       "localizations" : {
         "fr" : {
@@ -3071,6 +3231,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aperçu du PDF"
+          }
+        }
+      }
+    },
+    "Previous Position (←)" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Position précédente (←)"
           }
         }
       }
@@ -3236,6 +3406,16 @@
         }
       }
     },
+    "Restore Original" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rétablir l’originale"
+          }
+        }
+      }
+    },
     "Revert to Original Lyrics and Chords…" : {
       "localizations" : {
         "fr" : {
@@ -3286,6 +3466,16 @@
         }
       }
     },
+    "Root" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Note"
+          }
+        }
+      }
+    },
     "Save" : {
       "localizations" : {
         "fr" : {
@@ -3302,6 +3492,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Enregistrer les paroles et les accords"
+          }
+        }
+      }
+    },
+    "Save Position" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enregistrer la position"
           }
         }
       }
@@ -3326,12 +3526,32 @@
         }
       }
     },
+    "Search" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rechercher"
+          }
+        }
+      }
+    },
     "Search songs" : {
       "localizations" : {
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Rechercher des morceaux"
+          }
+        }
+      }
+    },
+    "Search: Am7, F#m, D/F#…" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rechercher : Am7, F#m, D/F#…"
           }
         }
       }
@@ -4004,6 +4224,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "La sortie audio ne répond pas : %@"
+          }
+        }
+      }
+    },
+    "The chords you changed in this song will be lost. The guitar positions you chose stay." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les accords que vous avez changés dans ce morceau seront perdus. Les positions de guitare choisies restent."
           }
         }
       }
@@ -4864,6 +5094,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Vos modifications sont perdues si vous ne les enregistrez pas."
+          }
+        }
+      }
+    },
+    "Yours" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La vôtre"
           }
         }
       }

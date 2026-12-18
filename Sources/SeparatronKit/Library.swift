@@ -183,6 +183,8 @@ public struct SongFolder: Sendable, Equatable {
     public var lyrics: URL { url.appending(path: "lyrics.json") }
     /// The beats found in the song, as a BeatsFile.
     public var beats: URL { url.appending(path: "beats.json") }
+    /// The guitar positions chosen for the song's chords, as SongGuitarChords.
+    public var guitar: URL { url.appending(path: "guitar.json") }
     /// The chords and lyrics as found, kept at the first edit for Revert to Original.
     public var chordsOriginal: URL { url.appending(path: "chords.original.json") }
     public var lyricsOriginal: URL { url.appending(path: "lyrics.original.json") }

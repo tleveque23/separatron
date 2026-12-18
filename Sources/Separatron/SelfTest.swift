@@ -263,6 +263,39 @@ enum SelfTest {
         model.showsChordDiagrams = false
         model.setCapo(0)
         check("without the capo, the chords are as they sound", charted.shownChords()?.first?.name == "C")
+
+        // Change Chord: a double click on a diagram changes the chord there or everywhere, and keeps a position.
+        model.showsChordDiagrams = true
+        check("Change Chord can open with the chords shown", model.canChangeChord(charted))
+        model.changeChord(at: 0)
+        if let change = model.changingChord {
+            check("Change Chord opens on the chord clicked", change.chord == read.first?.chord && change.same >= 1, "\(change.chord) \(change.same)")
+            let barre = GuitarChords.positions(for: "D:min")[1]
+            model.saveChordChange(change, chord: "D:min", shape: barre, everywhere: false)
+            let changed = charted.chords() ?? []
+            check("the chord is changed in the song, the others stay", changed.first?.name == "Dm" && changed.dropFirst().first?.name == "G/B")
+            check("the chords as found are kept", model.separation.hasOriginal(charted, .chords))
+            check("the position chosen is kept with the song", SongGuitarChords.load(from: charted.folder.guitar).chosen("D:min") == barre)
+            model.findChordsAgain(charted)
+            check("Find Chords Again asks first when chords were changed", model.pendingFindChords?.id == charted.id && !model.separation.isFindingChords(charted))
+            model.pendingFindChords = nil
+            model.revertLyrics(charted, [.chords])
+            check("Revert to Original puts back the chords and forgets the positions",
+                  charted.chords()?.first?.name == "C" && !FileManager.default.fileExists(atPath: charted.folder.guitar.path)
+                  && !model.separation.hasOriginal(charted))
+            model.changingChord = nil
+        } else {
+            check("Change Chord opens on the chord clicked", false)
+        }
+        // Your own positions, beside the songs in the test library.
+        let before = model.guitarLibrary
+        model.guitarLibrary.save(GuitarChord(firstFret: 9, frets: [-1, -1, 3, 1, 1, -1], fingers: [0, 0, 3, 1, 1, 0], barres: [1]), for: "A:maj", editing: nil)
+        model.saveGuitarLibrary()
+        let file = Store.libraryRoot.appending(path: GuitarChordLibrary.fileName)
+        check("your positions are saved beside the songs", GuitarChordLibrary.load(from: file).positions(for: "A:maj").last?.origin == .mine)
+        model.guitarLibrary = before
+        model.saveGuitarLibrary()
+        model.showsChordDiagrams = false
         model.showsChords = false
         model.selection = nil
         model.delete(charted)

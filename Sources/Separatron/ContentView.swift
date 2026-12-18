@@ -45,6 +45,20 @@ struct ContentView: View {
             ExportSheet(song: song)
                 .environment(model)
         }
+        .sheet(item: $model.changingChord) { change in
+            ChordPickerSheet(change: change)
+                .environment(model)
+        }
+        .confirmationDialog(
+            "Find the chords of “\(model.pendingFindChords?.title ?? "")” again?",
+            isPresented: Binding(get: { model.pendingFindChords != nil }, set: { if !$0 { model.pendingFindChords = nil } }),
+            presenting: model.pendingFindChords
+        ) { song in
+            Button("Find Again", role: .destructive) { model.separation.findChords(song) }
+            Button("Cancel", role: .cancel) {}
+        } message: { _ in
+            Text("The chords you changed in this song will be lost. The guitar positions you chose stay.")
+        }
         .confirmationDialog(
             "Delete “\(model.pendingDeletion?.title ?? "")”?",
             isPresented: Binding(get: { model.pendingDeletion != nil }, set: { if !$0 { model.pendingDeletion = nil } }),

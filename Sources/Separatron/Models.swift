@@ -485,6 +485,77 @@ final class AppModel {
         separation.findChords(song)
     }
 
+    // MARK: Change Chord
+
+    /// The person's own guitar positions (`guitar-chords.json` beside the songs), for every song.
+    var guitarLibrary = GuitarChordLibrary.load(from: Store.libraryRoot.appending(path: GuitarChordLibrary.fileName)) {
+        didSet { guitarLibraryVersion += 1 }
+    }
+    /// Changes at each change of `guitarLibrary`, so the diagrams are drawn again.
+    private(set) var guitarLibraryVersion = 0
+    /// Change Chord, open on a chord of the diagrams.
+    var changingChord: ChordChange?
+    /// The song whose changed chords Find Chords Again would lose, while asking.
+    var pendingFindChords: Song?
+    /// Snapshots only: Change Chord opens on New Position, a few fingers down.
+    var chordPickerSample = false
+
+    func saveGuitarLibrary() {
+        try? guitarLibrary.save(to: Store.libraryRoot.appending(path: GuitarChordLibrary.fileName))
+    }
+
+    /// The chords of the diagrams: with a name, with the capo the shapes played.
+    func diagramChords(of song: Song) -> [ChordSpan] {
+        song.shownChords().map(ChordDiagramStrip.chords) ?? []
+    }
+
+    /// Change Chord can open: the chords and their diagrams shown, not being found or edited.
+    func canChangeChord(_ song: Song?) -> Bool {
+        guard let song, song.state == .separated, showsChords, lyricsDraft == nil,
+              !separation.isFindingChords(song) else { return false }
+        return !diagramChords(of: song).isEmpty
+    }
+
+    /// Song > Change Chord…, or a double click on a diagram: the chord at `index` of the diagrams,
+    /// or the one playing.
+    func changeChord(at index: Int? = nil) {
+        guard let song = selectedSong, canChangeChord(song) else { return }
+        let chords = diagramChords(of: song)
+        let index = index ?? Int(ChordDiagramStrip.focus(at: player.position, in: chords).rounded())
+        guard chords.indices.contains(index) else { return }
+        let span = chords[index]
+        changingChord = ChordChange(song: song.id, guitar: song.folder.guitar, start: span.start, chord: span.chord,
+                                    same: ChordEdit.countSame(song.shownChords() ?? [], at: span.start))
+    }
+
+    /// Saves a chord chosen in Change Chord: the chord in the song (as it sounds, with a capo),
+    /// here or everywhere, and its position when it isn't the one its diagrams would show anyway.
+    func saveChordChange(_ change: ChordChange, chord: String, shape: GuitarChord?, everywhere: Bool) {
+        guard let song = context.registeredModel(for: change.song) as Song?, !song.isDeleted else { return }
+        var spans: [ChordSpan]?
+        if !ChordRules.isSameChord(chord, change.chord), let found = song.chords() {
+            let sounding = ChordRules.transpose(chord, by: song.capo, flats: ChordRules.usesFlats(found))
+            spans = ChordEdit.replace(found, at: change.start, with: sounding, everywhere: everywhere)
+        }
+        let shown = guitarLibrary.shape(for: chord, in: SongGuitarChords.load(from: change.guitar))
+        var position: ChordPosition?
+        if let shape, shown.map({ !$0.isSamePosition(as: shape) }) ?? true {
+            position = ChordPosition(chord: chord, shape: shape)
+        }
+        if spans != nil || position != nil {
+            separation.saveChordChange(spans, position: position, of: song)
+        }
+    }
+
+    /// Song > Find Chords Again: asks first when the chords were changed.
+    func findChordsAgain(_ song: Song) {
+        if FileManager.default.fileExists(atPath: song.folder.chordsOriginal.path) {
+            pendingFindChords = song
+        } else {
+            separation.findChords(song)
+        }
+    }
+
     // MARK: Capo
 
     /// The capo can move on a song, but not while its lyrics are edited.
@@ -1058,4 +1129,18 @@ extension AppModel {
               UpdateRules.newer(release, than: Self.installedVersion) else { return }
         availableRelease = release
     }
+}
+
+/// Change Chord, open on one chord of a song.
+struct ChordChange: Identifiable, Equatable {
+    let id = UUID()
+    let song: PersistentIdentifier
+    /// The positions chosen in the song, `SongFolder.guitar`.
+    let guitar: URL
+    /// Where the chord starts in the song.
+    let start: Double
+    /// The chord as the diagram showed it: with a capo, the shape played.
+    let chord: String
+    /// How many chords of the song are the same, it included.
+    let same: Int
 }

@@ -84,7 +84,8 @@ final class SeparationQueue {
     func hasOriginal(_ song: Song, _ part: LyricsPart? = nil) -> Bool {
         let files = FileManager.default
         let words = files.fileExists(atPath: song.folder.lyricsOriginal.path)
-        let chords = files.fileExists(atPath: song.folder.chordsOriginal.path)
+        // Positions chosen for the guitar diagrams count as an edit of the chords.
+        let chords = files.fileExists(atPath: song.folder.chordsOriginal.path) || files.fileExists(atPath: song.folder.guitar.path)
         switch part {
         case .words: return words
         case .chords: return chords
@@ -107,17 +108,41 @@ final class SeparationQueue {
         }
         let chords = LyricsEdit.chords(draft)
         if chords != draft.original {
-            if !files.fileExists(atPath: folder.chordsOriginal.path) {
-                // No chords before: an empty copy, so Revert takes the chords out.
-                if files.fileExists(atPath: folder.chords.path) {
-                    try? files.copyItem(at: folder.chords, to: folder.chordsOriginal)
-                } else {
-                    try? ChordRules.save([], to: folder.chordsOriginal)
-                }
-            }
-            try? ChordRules.save(chords, to: folder.chords)
+            saveEditedChords(chords, in: folder)
             chordsVersion += 1
         }
+    }
+
+    /// Saves the chords edited, after a copy of the file as found, once.
+    private func saveEditedChords(_ chords: [ChordSpan], in folder: SongFolder) {
+        let files = FileManager.default
+        if !files.fileExists(atPath: folder.chordsOriginal.path) {
+            // No chords before: an empty copy, so Revert takes the chords out.
+            if files.fileExists(atPath: folder.chords.path) {
+                try? files.copyItem(at: folder.chords, to: folder.chordsOriginal)
+            } else {
+                try? ChordRules.save([], to: folder.chordsOriginal)
+            }
+        }
+        try? ChordRules.save(chords, to: folder.chords)
+    }
+
+    /// Saves a chord changed from its diagram: the song's chords, when they changed, and the
+    /// position chosen for it (`SongFolder.guitar`).
+    func saveChordChange(_ spans: [ChordSpan]?, position: ChordPosition?, of song: Song) {
+        let folder = song.folder
+        var changed = false
+        if let spans, ChordRules.load(from: folder.chords) != spans {
+            saveEditedChords(spans, in: folder)
+            changed = true
+        }
+        if let position {
+            var guitar = SongGuitarChords.load(from: folder.guitar)
+            guitar.choose(position.chord, position.shape)
+            try? guitar.save(to: folder.guitar)
+            changed = true
+        }
+        if changed { chordsVersion += 1 }
     }
 
     /// Puts back the words, the chords, or both, as they were found before any edit.
@@ -128,6 +153,10 @@ final class SeparationQueue {
             try? files.removeItem(at: folder.lyrics)
             try? files.moveItem(at: folder.lyricsOriginal, to: folder.lyrics)
             lyricsVersion += 1
+        }
+        if parts.contains(.chords), files.fileExists(atPath: folder.guitar.path) {
+            try? files.removeItem(at: folder.guitar)
+            chordsVersion += 1
         }
         if parts.contains(.chords), files.fileExists(atPath: folder.chordsOriginal.path) {
             try? files.removeItem(at: folder.chords)
