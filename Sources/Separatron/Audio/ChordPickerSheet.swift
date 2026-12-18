@@ -21,6 +21,8 @@ struct ChordPickerSheet: View {
     @State private var positions: [GuitarPosition] = []
     @State private var index = 0
     @State private var everywhere = false
+    /// While the search is typed in, ← and → move in it, not from one position to the next.
+    @FocusState private var searching: Bool
     /// The position being made or changed, and the one it changes (nil for a new one).
     @State private var editing: (shape: GuitarChord, edited: GuitarPosition?)?
 
@@ -76,6 +78,7 @@ struct ChordPickerSheet: View {
         VStack(alignment: .leading, spacing: Space.sm) {
             TextField("Search", text: $query, prompt: Text("Search: Am7, F#m, D/F#…"))
                 .textFieldStyle(.roundedBorder)
+                .focused($searching)
             if !query.trimmingCharacters(in: .whitespaces).isEmpty {
                 let results = Array(ChordPicker.search(query).prefix(20))
                 if results.isEmpty {
@@ -144,13 +147,13 @@ struct ChordPickerSheet: View {
         VStack(spacing: Space.sm) {
             HStack(spacing: Space.md) {
                 Button { step(-1) } label: { Image(systemName: "chevron.left") }
-                    .keyboardShortcut(.leftArrow, modifiers: [])
+                    .keyboardShortcut(searching ? nil : KeyboardShortcut(.leftArrow, modifiers: []))
                     .disabled(positions.count < 2)
                     .help("Previous Position (←)")
                 DiagramView(name: ChordRules.display(chord) ?? "", shape: position?.shape)
                     .frame(width: Self.diagramWidth, height: Self.diagramHeight)
                 Button { step(1) } label: { Image(systemName: "chevron.right") }
-                    .keyboardShortcut(.rightArrow, modifiers: [])
+                    .keyboardShortcut(searching ? nil : KeyboardShortcut(.rightArrow, modifiers: []))
                     .disabled(positions.count < 2)
                     .help("Next Position (→)")
             }
