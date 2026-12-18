@@ -106,6 +106,12 @@ public enum ChordDiagramStrip {
         return Double(index - 1) + progress * progress * (3 - 2 * progress)
     }
 
+    /// The chord playing at `time`, the one the chord lane lights: at its very start too,
+    /// while the row still shows the one before. The first one before any starts.
+    public static func playing(at time: Double, in chords: [ChordSpan]) -> Int {
+        chords.lastIndex { $0.start <= time } ?? 0
+    }
+
     /// The opacity of a diagram `distance` chords from the middle: 0 past the last one shown.
     public static func opacity(distance: Double) -> Double {
         let distance = abs(distance)

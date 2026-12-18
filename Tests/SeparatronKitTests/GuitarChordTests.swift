@@ -113,6 +113,11 @@ func stripFocus() {
     #expect(ChordDiagramStrip.focus(at: 1, in: chords) == 0)
     // In the gap, the last chord stays in the middle.
     #expect(ChordDiagramStrip.focus(at: 2.5, in: chords) == 0)
+    // The chord playing: from its very start, before the row slides.
+    #expect(ChordDiagramStrip.playing(at: -1, in: chords) == 0)
+    #expect(ChordDiagramStrip.playing(at: 2.5, in: chords) == 0)
+    #expect(ChordDiagramStrip.playing(at: 3, in: chords) == 1)
+    #expect(ChordDiagramStrip.playing(at: 20, in: chords) == 2)
     // Half way through the slide to G.
     #expect(abs(ChordDiagramStrip.focus(at: 3 + ChordDiagramStrip.slide / 2, in: chords) - 0.5) < 0.0001)
     #expect(ChordDiagramStrip.focus(at: 4, in: chords) == 1)

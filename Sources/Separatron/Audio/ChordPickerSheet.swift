@@ -253,6 +253,8 @@ struct ChordPickerSheet: View {
     // MARK: Actions
 
     private func setChord(_ harte: String) {
+        // Out of the search: ← and → go through the positions of the chord chosen.
+        searching = false
         chord = harte
         editing = nil
         loadPositions()

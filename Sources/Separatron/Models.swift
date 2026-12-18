@@ -521,7 +521,7 @@ final class AppModel {
     func changeChord(at index: Int? = nil) {
         guard let song = selectedSong, canChangeChord(song) else { return }
         let chords = diagramChords(of: song)
-        let index = index ?? Int(ChordDiagramStrip.focus(at: player.position, in: chords).rounded())
+        let index = index ?? ChordDiagramStrip.playing(at: player.position, in: chords)
         guard chords.indices.contains(index) else { return }
         let span = chords[index]
         changingChord = ChordChange(song: song.id, guitar: song.folder.guitar, start: span.start, chord: span.chord,
