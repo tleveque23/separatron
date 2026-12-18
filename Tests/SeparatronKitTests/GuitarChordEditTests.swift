@@ -96,9 +96,11 @@ func correctedPositions() {
     #expect(library.positions(for: "G:maj")[0].shape == again)
 
     let corrected = library.positions(for: "G:maj")[0]
-    #expect(library.remove(corrected, for: "G:maj"))
+    let restored = library.remove(corrected, for: "G:maj")
+    #expect(restored)
     #expect(library.positions(for: "G:maj")[0] == first)
-    #expect(!library.remove(first, for: "G:maj"), "the database's positions stay")
+    let removedFirst = library.remove(first, for: "G:maj")
+    #expect(!removedFirst, "the database's positions stay")
 }
 
 @Test("New positions come after the database's, and the file reads back")

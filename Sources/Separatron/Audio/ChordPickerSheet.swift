@@ -10,6 +10,8 @@ import SeparatronKit
 /// (`GuitarChordLibrary`). The Rust app's `chord_picker.rs` is the same.
 struct ChordPickerSheet: View {
     static let diagramHeight: CGFloat = 220
+    /// Between the arrows: room for the longest chord name.
+    static let diagramWidth: CGFloat = 280
 
     @Environment(AppModel.self) private var model
     @Environment(\.dismiss) private var dismiss
@@ -98,6 +100,7 @@ struct ChordPickerSheet: View {
                 }
             }
             .pickerStyle(.segmented)
+            .buttonSizing(.flexible)
             .labelsHidden()
             chips(ChordPicker.qualities.map { ($0, ChordRules.display("\(rootName):\($0)") ?? $0) }, chosen: { $0 == parts.quality }) { quality in
                 setChord(ChordPicker.harte(root: parts.root, quality: quality, bass: parts.bass, like: change.chord))
@@ -145,8 +148,7 @@ struct ChordPickerSheet: View {
                     .disabled(positions.count < 2)
                     .help("Previous Position (←)")
                 DiagramView(name: ChordRules.display(chord) ?? "", shape: position?.shape)
-                    .frame(maxWidth: .infinity)
-                    .frame(height: Self.diagramHeight)
+                    .frame(width: Self.diagramWidth, height: Self.diagramHeight)
                 Button { step(1) } label: { Image(systemName: "chevron.right") }
                     .keyboardShortcut(.rightArrow, modifiers: [])
                     .disabled(positions.count < 2)
