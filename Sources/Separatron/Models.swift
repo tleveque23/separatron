@@ -573,7 +573,9 @@ final class AppModel {
     /// The chord grid of the song shown: its beats (the metronome's), bars, and sections, the ones the
     /// person set or else the ones guessed from the lyrics.
     func chordGrid(of song: Song) -> ChordGridData {
-        let beats = song.id == beatsSong ? player.metronomeBeats : []
+        // Read whatever the song: a grid drawn before its beats are read observes them, and is drawn again with them.
+        let found = player.metronomeBeats
+        let beats = song.id == beatsSong ? found : []
         let key = "\(song.id.hashValue) \(separation.chordsVersion) \(separation.lyricsVersion) \(song.capo) \(sectionsVersion) "
             + "\(beats.count) \(beats.first?.time ?? 0) \(beats.last?.time ?? 0) \(separation.isFindingChords(song))"
         if let gridCache, gridCache.key == key { return gridCache.grid }
