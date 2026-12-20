@@ -185,6 +185,8 @@ public struct SongFolder: Sendable, Equatable {
     public var beats: URL { url.appending(path: "beats.json") }
     /// The guitar positions chosen for the song's chords, as SongGuitarChords.
     public var guitar: URL { url.appending(path: "guitar.json") }
+    /// The sections the person set or changed in the chord grid, as a SectionsFile.
+    public var sections: URL { url.appending(path: "sections.json") }
     /// The chords and lyrics as found, kept at the first edit for Revert to Original.
     public var chordsOriginal: URL { url.appending(path: "chords.original.json") }
     public var lyricsOriginal: URL { url.appending(path: "lyrics.original.json") }
