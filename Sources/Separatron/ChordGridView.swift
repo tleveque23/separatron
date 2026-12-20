@@ -12,6 +12,9 @@ struct ChordGridView: View {
     /// Wider than this, the grid stays this wide, in the middle.
     static let maxWidth: CGFloat = 1200
     private static let barLineWidth = Space.xs
+    /// How small a text gets to fit, before it takes more room or is cut.
+    private static let smallestText = 0.7
+    private static let unlimited = CGSize(width: CGFloat.infinity, height: CGFloat.infinity)
 
     @Environment(AppModel.self) private var model
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -111,6 +114,13 @@ struct ChordGridView: View {
         }
     }
 
+    /// The size of a chord's name: smaller to fit its cell, down to `smallestText`, then over the empty
+    /// cells after it (`room`), and smaller again only when the next chord is too near.
+    private static func nameScale(width: Double, cell: Double, room: Double) -> Double {
+        let scale = max(min(cell / width, 1), smallestText)
+        return width * scale <= room ? scale : room / width
+    }
+
     private func canvas(_ grid: ChordGridData, geometry: ChordGridGeometry, playing: Int?) -> some View {
         let loop = model.player.loopRegion
         let shown = model.player.isLooping ? loop : nil
@@ -132,10 +142,23 @@ struct ChordGridView: View {
                     } else {
                         context.fill(shape, with: .style(.quaternary))
                     }
-                    guard let label = cell.label else { continue }
+                }
+            }
+            // The names over every cell: a long one can go on over the empty cells after its own.
+            for bar in grid.bars {
+                for (place, cell) in bar.cells.enumerated() {
+                    guard let label = cell.label, let frame = geometry.cells[cell.beat] else { continue }
                     let text = context.resolve(Text(label).font(.title2.weight(.medium))
-                        .foregroundStyle(isPlaying ? AnyShapeStyle(Palette.onAccent) : AnyShapeStyle(.primary)))
-                    context.draw(text, at: CGPoint(x: rect.minX + Space.sm, y: rect.midY), anchor: .leading)
+                        .foregroundStyle(cell.beat == playing ? AnyShapeStyle(Palette.onAccent) : AnyShapeStyle(.primary)))
+                    let left = frame.x + Space.sm
+                    let last = bar.cells[place...].dropFirst().prefix { $0.label == nil }.last ?? cell
+                    let room = (geometry.cells[last.beat] ?? frame).maxX - Space.xs - left
+                    let width = text.measure(in: Self.unlimited).width
+                    let scale = Self.nameScale(width: width, cell: frame.maxX - Space.xs - left, room: room)
+                    var scaled = context
+                    scaled.translateBy(x: left, y: frame.midY)
+                    scaled.scaleBy(x: scale, y: scale)
+                    scaled.draw(text, at: .zero, anchor: .leading)
                 }
             }
             for label in geometry.labels {
@@ -148,8 +171,13 @@ struct ChordGridView: View {
                 var turned = context
                 turned.translateBy(x: rect.midX, y: rect.midY)
                 turned.rotate(by: .degrees(90))
-                turned.clip(to: Path(CGRect(x: -rect.height / 2 + Space.xs, y: -rect.width / 2, width: rect.height - Space.sm, height: rect.width)))
-                turned.draw(title, at: .zero, anchor: .center)
+                // A long title in a short section is smaller, then cut with an ellipsis.
+                let size = title.measure(in: Self.unlimited)
+                let room = rect.height - Space.xs
+                let scale = max(min(room / size.width, 1), Self.smallestText)
+                let width = min(size.width, room / scale)
+                turned.scaleBy(x: scale, y: scale)
+                turned.draw(title, in: CGRect(x: -width / 2, y: -size.height / 2, width: width, height: size.height))
             }
         }
         .contentShape(Rectangle())
