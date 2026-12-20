@@ -687,12 +687,12 @@ final class AppModel {
     var showingTempo = false
 
     /// The tempo found in the song shown, nil until it is found.
-    var foundTempo: Double? { beatsFound.flatMap { TempoRules.bpm(of: $0.beats) } }
+    var foundTempo: Double? { beatsFound.flatMap(TempoRules.foundBPM) }
 
     /// The song's tempo: the one set, else the one found.
     func tempo(of song: Song?) -> Double? {
         guard let song else { return nil }
-        return song.bpm ?? (song.id == beatsSong ? foundTempo : song.beatsFound().flatMap { TempoRules.bpm(of: $0.beats) })
+        return song.bpm ?? (song.id == beatsSong ? foundTempo : song.beatsFound().flatMap(TempoRules.foundBPM))
     }
 
     /// Reads the beats of the song shown, and gives the metronome its beats. Called when the
