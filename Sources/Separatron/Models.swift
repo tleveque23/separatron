@@ -1227,7 +1227,6 @@ extension AppModel {
     }
 }
 
-/// Change Chord, open on one chord of a song.
 /// The chord grid of a song (`AppModel.chordGrid`).
 struct ChordGridData: Equatable {
     var beats: [Beat]
@@ -1249,6 +1248,7 @@ struct SectionRename: Identifiable, Equatable {
     let title: String
 }
 
+/// Change Chord, open on one chord of a song.
 struct ChordChange: Identifiable, Equatable {
     let id = UUID()
     let song: PersistentIdentifier
