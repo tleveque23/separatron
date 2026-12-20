@@ -47,6 +47,25 @@ private let blank = LyricLine(start: 0, end: 0, words: [])
     #expect(bars[1].start == 1)
 }
 
+@Test func chordGridBarsAlwaysHaveTheMeter() {
+    // First beats found every 4 beats from beat 1, but one heard 2 beats early (at 7) and one missed (at 13):
+    // the bars still have 4 beats each, from beat 1.
+    var grid = beats(20, firstDownbeat: 1)
+    grid[7].isDownbeat = true
+    grid[13].isDownbeat = false
+    #expect(ChordGridRules.phase(of: grid, meter: 4) == 1)
+    let bars = ChordGridRules.bars(beats: grid, chords: [], meter: 4)
+    #expect(bars.map(\.lead) == [3, 0, 0, 0, 0, 0])
+    #expect(bars.map(\.cells.count) == [1, 4, 4, 4, 4, 3])
+    #expect(bars[2].cells[0].beat == 5)
+    // A tie goes to the first one found; none starts at 0.
+    var tie = beats(8, firstDownbeat: 99)
+    tie[2].isDownbeat = true
+    tie[5].isDownbeat = true
+    #expect(ChordGridRules.phase(of: tie, meter: 4) == 2)
+    #expect(ChordGridRules.phase(of: beats(8, firstDownbeat: 99), meter: 4) == 0)
+}
+
 @Test func chordGridFindsBeatsAndBars() {
     let grid = beats(10, firstDownbeat: 2)
     let bars = ChordGridRules.bars(beats: grid, chords: [], meter: 4)

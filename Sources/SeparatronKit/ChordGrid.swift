@@ -81,18 +81,21 @@ public enum ChordGridRules {
             if let found = written[beat], found.length >= length { continue }
             written[beat] = (label, length)
         }
+        // Every bar has `meter` beats, as a meter keeps them: the bars start where most first beats found are, and
+        // a first beat found elsewhere (the model heard one late, or missed one) changes nothing.
+        let start = phase(of: beats, meter: meter)
         var bars: [ChordGridBar] = []
         var cells: [ChordGridCell] = []
         var playing: String?
         func close() {
             guard !cells.isEmpty else { return }
             // Only the first bar can start late: the song starts in the middle of it.
-            let lead = bars.isEmpty && !beats[cells[0].beat].isDownbeat ? max(meter - cells.count, 0) : 0
+            let lead = bars.isEmpty ? max(meter - cells.count, 0) : 0
             bars.append(ChordGridBar(lead: lead, cells: cells))
             cells = []
         }
         for (index, beat) in beats.enumerated() {
-            if beat.isDownbeat || cells.count >= meter { close() }
+            if index % meter == start { close() }
             var label: String?
             if let found = written[index]?.label, found != playing {
                 label = found
@@ -102,6 +105,21 @@ public enum ChordGridRules {
         }
         close()
         return bars
+    }
+
+    /// Where the bars start, as a place in `meter`: the one most first beats found are on; on a tie, the first one
+    /// found; 0 without any.
+    public static func phase(of beats: [Beat], meter: Int) -> Int {
+        guard meter > 0 else { return 0 }
+        var counts = [Int](repeating: 0, count: meter)
+        var first: Int?
+        for (index, beat) in beats.enumerated() where beat.isDownbeat {
+            counts[index % meter] += 1
+            if first == nil { first = index % meter }
+        }
+        guard let first else { return 0 }
+        let most = counts.max() ?? 0
+        return counts[first] == most ? first : (counts.firstIndex(of: most) ?? 0)
     }
 
     /// What a cell shows for a chord: its name, `noChord` for "N", nil for what can't be read.
