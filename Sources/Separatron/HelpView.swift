@@ -146,6 +146,10 @@ enum WhatsNewText {
     static let en = #"""
 # What’s New in Separatron \#(AppModel.installedVersion)
 
+## Fixed in 1.3.1
+
+- **Show Chords** works again on a new install: the chord finder couldn’t read its models with the latest PyTorch (“Cannot use weights_only=True…”).
+
 ## Change a chord
 
 - **Double-click a chord** in the lane at the bottom (or **Song > Change Chord…**, ⌥⌘G) to change it: search for it, or choose its root, its kind and its bass.
@@ -161,6 +165,10 @@ enum WhatsNewText {
 
     static let fr = #"""
 # Nouveautés de Separatron \#(AppModel.installedVersion)
+
+## Corrigé dans la 1.3.1
+
+- **Afficher les accords** fonctionne de nouveau sur une nouvelle installation : la recherche d’accords ne pouvait pas lire ses modèles avec la dernière version de PyTorch (« Cannot use weights_only=True… »).
 
 ## Changer un accord
 
