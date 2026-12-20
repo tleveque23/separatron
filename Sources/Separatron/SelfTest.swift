@@ -809,6 +809,39 @@ enum SelfTest {
         check("a tempo set is kept on the song", song.bpm == 60 && model.tempo(of: song) == 60 && player.metronomeBeats.map(\.time) == [0, 1, 2])
         model.setTempo(120)
         check("setting the tempo found again follows the band", song.bpm == nil)
+
+        // View > Chord Grid: a cell per beat of the metronome, the chords where they start, sections guessed
+        // from the lyrics and changed with the Song menu.
+        let gridBeats = stride(from: 0.0, to: 10, by: 0.5).map { $0 }
+        try? TempoRules.save(BeatsFile(beats: gridBeats, downbeats: gridBeats.filter { $0.truncatingRemainder(dividingBy: 2) == 0 }), to: song.folder.beats)
+        SeedData.writeSampleChords(seconds: 10, to: song.folder.chords)
+        let chorusLine = [LyricWord(text: "la", start: 4, end: 4.5), LyricWord(text: "la", start: 4.5, end: 5),
+                          LyricWord(text: "love", start: 5, end: 5.5)]
+        try? LyricsFile(source: .lrclib, language: "en", lines: [
+            LyricLine(start: 4, end: 5.5, words: chorusLine), LyricLine(start: 5.5, end: 5.5, words: []),
+            LyricLine(start: 8, end: 9.5, words: chorusLine.map { LyricWord(text: $0.text, start: $0.start + 4, end: $0.end + 4) }),
+        ]).save(to: song.folder.lyrics)
+        model.refreshBeats()
+        model.detailMode = .grid
+        let grid = model.chordGrid(of: song)
+        check("the chord grid has a bar every four beats", grid.meter == 4 && grid.bars.count == 5 && grid.bars.allSatisfy { $0.cells.count == 4 },
+              "\(grid.meter) \(grid.bars.map(\.cells.count))")
+        check("a chord is written where it starts", grid.bars[0].cells.map(\.label) == ["C", nil, nil, nil] && grid.bars[1].cells[0].label == "G/B")
+        check("the sections are guessed from the lyrics", grid.sections.map(\.kind) == [.intro, .chorus] && !grid.sectionsSaved,
+              "\(grid.sections)")
+        check("the sections can change in the chord grid", model.canChangeSections(song))
+        model.startSection(.verse, atBar: 1)
+        let changed = model.chordGrid(of: song)
+        check("a section started on a bar is saved with the song", changed.sectionsSaved && changed.titles == ["Intro", "Verse", "Chorus"]
+              && SectionRules.load(from: song.folder.sections)?.count == 3, "\(changed.titles)")
+        model.guessSectionsAgain()
+        check("Guess Sections Again forgets the sections set", !model.chordGrid(of: song).sectionsSaved
+              && !FileManager.default.fileExists(atPath: song.folder.sections.path))
+        model.detailMode = .tracks
+        try? FileManager.default.removeItem(at: song.folder.lyrics)
+        try? FileManager.default.removeItem(at: song.folder.chords)
+        try? TempoRules.save(BeatsFile(beats: [0, 0.5, 1, 1.5, 2], downbeats: [0, 2]), to: song.folder.beats)
+        model.refreshBeats()
         player.metronomeOn = true
         player.seek(to: 0)
         player.play()

@@ -238,6 +238,37 @@ enum Snapshot {
                 model.showingTempo = false
                 try? await Task.sleep(for: .seconds(0.5))
             }
+            // The chord grid, a few bars in, with a loop; then Rename Section.
+            if only?.contains("grid") == true {
+                model.sidebar = .all
+                model.detailMode = .grid
+                model.showsChordDiagrams = false
+                try? await Task.sleep(for: .seconds(1))
+                model.player.seek(to: 21)
+                model.player.loopRegion = LoopRegion(from: 24, to: 32, duration: model.player.duration)
+                model.player.isLooping = true
+                try? await Task.sleep(for: .seconds(1))
+                if let song = model.selectedSong {
+                    let grid = model.chordGrid(of: song)
+                    print("SNAPSHOT grid: \(grid.bars.count) bars of \(grid.meter), sections \(grid.titles)")
+                }
+                for mode in ["light", "dark"] {
+                    NSApp.appearance = NSAppearance(named: mode == "light" ? .aqua : .darkAqua)
+                    try? await Task.sleep(for: .seconds(0.8))
+                    capture(to: "\(dir)/grid-\(mode).png")
+                }
+                model.renameSection(1)
+                try? await Task.sleep(for: .seconds(1))
+                for mode in ["light", "dark"] {
+                    NSApp.appearance = NSAppearance(named: mode == "light" ? .aqua : .darkAqua)
+                    try? await Task.sleep(for: .seconds(0.8))
+                    capture(to: "\(dir)/renamesection-\(mode).png", window: NSApp.windows.first(where: \.isSheet))
+                }
+                model.renamingSection = nil
+                model.player.loopRegion = nil
+                model.detailMode = .tracks
+                try? await Task.sleep(for: .seconds(0.5))
+            }
             // The tracks popover of the player under the lyrics.
             if only?.contains("trackcontrols") == true {
                 model.sidebar = .all

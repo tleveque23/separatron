@@ -49,6 +49,10 @@ struct ContentView: View {
             ChordPickerSheet(change: change)
                 .environment(model)
         }
+        .sheet(item: $model.renamingSection) { rename in
+            RenameSectionSheet(rename: rename)
+                .environment(model)
+        }
         .confirmationDialog(
             "Find the chords of “\(model.pendingFindChords?.title ?? "")” again?",
             isPresented: Binding(get: { model.pendingFindChords != nil }, set: { if !$0 { model.pendingFindChords = nil } }),
@@ -562,6 +566,12 @@ struct SongDetail: View {
                     if model.detailMode == .lyrics {
                         LyricsView(song: song)
                             .safeAreaInset(edge: .bottom, spacing: 0) { LyricsBar(song: song) }
+                    } else if model.detailMode == .grid {
+                        VStack(spacing: 0) {
+                            ChordGridView(song: song)
+                            ChordDiagramPanel(song: song)
+                        }
+                        .safeAreaInset(edge: .bottom, spacing: 0) { LyricsBar(song: song) }
                     } else {
                         HStack(spacing: 0) {
                             VStack(spacing: 0) {
@@ -588,7 +598,7 @@ struct SongDetail: View {
                 // The player stays at the top, over the tracks and over the lyrics (which have no zoom).
                 if song.state != .queued && song.state != .separating {
                     VStack(spacing: 0) {
-                        TransportBar(fallbackDuration: song.duration, zooms: !(song.state == .separated && model.detailMode == .lyrics),
+                        TransportBar(fallbackDuration: song.duration, zooms: !(song.state == .separated && model.detailMode != .tracks),
                                      song: song.state == .separated ? song : nil)
                         Divider()
                     }

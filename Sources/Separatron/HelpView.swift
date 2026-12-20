@@ -287,6 +287,12 @@ Separatron splits a song into its instruments, finds its chords and its lyrics, 
 - **Capo** puts a capo on the song: the chords are shown as the shapes you play with the capo on that fret, while the song keeps its pitch.
 - **Song > Find Chords Again** finds them again.
 
+## Chord grid
+
+- **Chord Grid** in the toolbar (**View > Chord Grid**, ⌘3) shows the chords in a grid: a box per beat, a line between bars, four bars in a row. A chord is written where it starts; **N.C.** means no chord. The beats are the metronome's, so a tempo you set moves the grid too, and with a capo it shows the shapes you play.
+- The beat playing is lit and the grid follows the song. Click a beat to play from there, drag over beats to loop them, and double-click a chord to change it.
+- The parts of the song (Intro, Verse, Chorus…) are guessed from the lyrics: the words sung again and again make the chorus. Right-click a bar (or use **Song > Sections**) to start a section there, change its kind, rename it, or remove it. **Guess Sections Again** forgets your changes.
+
 ## Lyrics
 
 - **Lyrics** in the toolbar shows the lyrics with the chords over the words. The line being sung is lit and the view follows the song; click a line to play from there.
@@ -360,6 +366,12 @@ Separatron sépare un morceau en ses instruments, trouve ses accords et ses paro
 - **Nouvelle position** et **Modifier la position** dessinent votre propre position sur le diagramme : cliquez sur une corde à une case pour y poser un doigt, encore pour le numéroter, et au-dessus du sillet pour laisser une corde à vide ou la rendre muette. Cochez **Barré** pour tenir les cordes d’une case avec un seul doigt : deux points suffisent, les cordes entre eux sont tenues aussi. Vos positions servent à tous les morceaux ; une position de l’app que vous corrigez affiche la vôtre à sa place, et **Rétablir l’originale** la remet.
 - **Capo** met un capodastre sur le morceau : les accords sont affichés comme les formes à jouer avec le capo sur cette case, et le morceau garde sa hauteur.
 - **Morceau > Trouver les accords de nouveau** relance la recherche.
+
+## Grille d’accords
+
+- **Grille d’accords** dans la barre d’outils (**Présentation > Grille d’accords**, ⌘3) affiche les accords en grille : une case par temps, une barre entre les mesures, quatre mesures par ligne. Un accord est écrit là où il commence ; **N.C.** veut dire pas d’accord. Les temps sont ceux du métronome : un tempo que vous fixez déplace aussi la grille, et avec un capo elle montre les formes à jouer.
+- Le temps joué est éclairé et la grille suit le morceau. Cliquez sur un temps pour jouer à partir de là, glissez sur des temps pour les jouer en boucle, et double-cliquez sur un accord pour le changer.
+- Les parties du morceau (Intro, Couplet, Refrain…) sont devinées à partir des paroles : les mots chantés plusieurs fois font le refrain. Cliquez avec le bouton droit sur une mesure (ou passez par **Morceau > Sections**) pour y commencer une section, changer sa sorte, la renommer ou la supprimer. **Deviner les sections à nouveau** oublie vos changements.
 
 ## Paroles
 
@@ -473,6 +485,7 @@ struct ShortcutsView: View {
         Group(menu: String(localized: "menu.view", defaultValue: "View"), items: [
             .init(action: "Tracks", keys: "⌘1"),
             .init(action: "Lyrics", keys: "⌘2"),
+            .init(action: "Chord Grid", keys: "⌘3"),
             .init(action: "Track Controls", keys: "⌘T"),
             .init(action: "Show Chords", keys: "⇧⌘K"),
             .init(action: "Show Chord Diagrams", keys: "⇧⌘G"),

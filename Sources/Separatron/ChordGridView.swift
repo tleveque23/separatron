@@ -1,0 +1,302 @@
+import SwiftUI
+import SeparatronKit
+
+/// The chords of a song in a grid, as on Chordify (View > Chord Grid, ⌘3): a cell per beat, a bar
+/// line between bars, four bars in a row, each section from a new row under its colored label. A chord
+/// is written where it starts. The beat playing is filled with the accent and its row stays in view.
+/// A click goes to a beat, a drag over beats loops them, a double click opens Change Chord, and a
+/// right click on a bar starts, changes, renames, or removes a section.
+struct ChordGridView: View {
+    static let metrics = ChordGridMetrics(labelWidth: Space.xxl, labelGap: Space.xs, cellGap: Space.xs, barGap: Space.md,
+                                          rowHeight: 48, rowGap: Space.xs, blockGap: Space.lg, minCell: 40)
+    /// Wider than this, the grid stays this wide, in the middle.
+    static let maxWidth: CGFloat = 1200
+    private static let barLineWidth = Space.xs
+
+    @Environment(AppModel.self) private var model
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    let song: Song
+
+    @State private var scroll = ScrollPosition()
+    /// The part of the grid on screen, in the scroll view's content.
+    @State private var visible: CGRect = .zero
+    /// The bar under the mouse, for the menu of a right click.
+    @State private var hoveredBar: Int?
+    /// The beat a drag started on: the loop goes from it to the beat under the mouse.
+    @State private var dragStart: Int?
+    @State private var lastClick: (time: Date, beat: Int)?
+
+    var body: some View {
+        let queue = model.separation
+        let grid = model.chordGrid(of: song)
+        Group {
+            if queue.isFindingChords(song) {
+                let running = queue.isRunning(.chords, for: song)
+                AnalysisProgress(label: running ? String(localized: "Finding the chords…") : String(localized: "Waiting to find the chords…"),
+                                 fraction: running ? queue.analysisProgress : nil)
+                    .frame(maxWidth: 400)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+            } else if queue.isFindingTempo(song) {
+                AnalysisProgress(label: String(localized: "Finding the tempo…"),
+                                 fraction: queue.isRunning(.tempo, for: song) ? queue.analysisProgress : nil)
+                    .frame(maxWidth: 400)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+            } else if let error = queue.chordErrors[song.id] {
+                ContentUnavailableView {
+                    Label("Chords Not Found", systemImage: "exclamationmark.triangle")
+                } description: {
+                    Text(error)
+                } actions: {
+                    Button("Try Again") { queue.findChords(song) }
+                }
+            } else if grid.beats.isEmpty {
+                ContentUnavailableView {
+                    Label("No Beats", systemImage: "metronome")
+                } description: {
+                    Text(queue.tempoErrors[song.id] ?? String(localized: "Find the beats of this song to see its chords in a grid."))
+                } actions: {
+                    Button("Find Tempo") { queue.findTempo(song) }
+                        .disabled(!model.canFindTempo(song))
+                }
+            } else if !grid.hasChords {
+                ContentUnavailableView {
+                    Label("No Chords", systemImage: "music.quarternote.3")
+                } description: {
+                    Text("Find the chords of this song to see them in a grid.")
+                } actions: {
+                    Button("Find Chords") { queue.findChords(song) }
+                }
+            } else {
+                content(grid)
+            }
+        }
+        .task(id: song.id) { model.findLyricsIfNeeded(song) }
+    }
+
+    // MARK: The grid
+
+    private func content(_ grid: ChordGridData) -> some View {
+        GeometryReader { proxy in
+            let width = min(Double(proxy.size.width) - 2 * Space.section, Self.maxWidth)
+            let perRow = ChordGridRules.barsPerRow(width: width, meter: grid.meter, metrics: Self.metrics)
+            let blocks = ChordGridRules.blocks(bars: grid.bars, sections: grid.sections, perRow: perRow)
+            let geometry = ChordGridGeometry(bars: grid.bars, blocks: blocks, meter: grid.meter, perRow: perRow,
+                                             width: width, metrics: Self.metrics)
+            let playing = ChordGridRules.beat(at: model.player.position, in: grid.beats)
+            let row = playing.flatMap { geometry.cells[$0] }.map(\.y)
+            ScrollView {
+                canvas(grid, geometry: geometry, playing: playing)
+                    .frame(width: width, height: geometry.height)
+                    .padding(.horizontal, Space.section)
+                    .padding(.vertical, Space.xl)
+                    .frame(maxWidth: .infinity)
+            }
+            .scrollPosition($scroll)
+            .onScrollGeometryChange(for: CGRect.self) { $0.visibleRect } action: { _, rect in visible = rect }
+            .onChange(of: row) { _, row in follow(row) }
+        }
+    }
+
+    /// The row playing stays in view: when it leaves, it goes a third of the way down.
+    private func follow(_ row: Double?) {
+        guard let row, visible.height > 0 else { return }
+        let top = row + Space.xl
+        let bottom = top + Self.metrics.rowHeight
+        guard top < visible.minY || bottom > visible.maxY - Self.metrics.rowHeight else { return }
+        let target = max(top - visible.height * 0.3, 0)
+        if reduceMotion {
+            scroll.scrollTo(y: target)
+        } else {
+            withAnimation(.easeInOut) { scroll.scrollTo(y: target) }
+        }
+    }
+
+    private func canvas(_ grid: ChordGridData, geometry: ChordGridGeometry, playing: Int?) -> some View {
+        let loop = model.player.loopRegion
+        let shown = model.player.isLooping ? loop : nil
+        return Canvas { context, _ in
+            for line in geometry.barLines {
+                let rect = CGRect(x: line.x + (line.width - Self.barLineWidth) / 2, y: line.y, width: Self.barLineWidth, height: line.height)
+                context.fill(Path(roundedRect: rect, cornerRadius: Self.barLineWidth / 2), with: .style(.secondary))
+            }
+            for bar in grid.bars {
+                for cell in bar.cells {
+                    guard let frame = geometry.cells[cell.beat] else { continue }
+                    let rect = CGRect(x: frame.x, y: frame.y, width: frame.width, height: frame.height)
+                    let shape = Path(roundedRect: rect, cornerRadius: Space.xs, style: .continuous)
+                    let isPlaying = cell.beat == playing
+                    if isPlaying {
+                        context.fill(shape, with: .color(Palette.accent))
+                    } else if let shown, shown.contains(cell.time + 0.001) {
+                        context.fill(shape, with: .color(Palette.accent.opacity(0.25)))
+                    } else {
+                        context.fill(shape, with: .style(.quaternary))
+                    }
+                    guard let label = cell.label else { continue }
+                    let text = context.resolve(Text(label).font(.title2.weight(.medium))
+                        .foregroundStyle(isPlaying ? AnyShapeStyle(Palette.onAccent) : AnyShapeStyle(.primary)))
+                    context.draw(text, at: CGPoint(x: rect.minX + Space.sm, y: rect.midY), anchor: .leading)
+                }
+            }
+            for label in geometry.labels {
+                let rect = CGRect(x: label.rect.x, y: label.rect.y, width: label.rect.width, height: label.rect.height)
+                let kind = grid.sections[label.section].kind
+                context.fill(Path(roundedRect: rect, cornerRadius: Space.xs, style: .continuous),
+                             with: .color(kind.color.opacity(0.35)))
+                let title = context.resolve(Text(grid.titles[label.section]).font(.callout.weight(.medium)).foregroundStyle(.primary))
+                // Read from the top, as on Chordify.
+                var turned = context
+                turned.translateBy(x: rect.midX, y: rect.midY)
+                turned.rotate(by: .degrees(90))
+                turned.clip(to: Path(CGRect(x: -rect.height / 2 + Space.xs, y: -rect.width / 2, width: rect.height - Space.sm, height: rect.width)))
+                turned.draw(title, at: .zero, anchor: .center)
+            }
+        }
+        .contentShape(Rectangle())
+        .onContinuousHover { phase in
+            switch phase {
+            case .active(let point):
+                let bar = geometry.bar(atX: point.x, y: point.y, in: grid.bars)
+                if bar != hoveredBar { hoveredBar = bar }
+            case .ended:
+                break
+            }
+        }
+        .onTapGesture { point in click(at: point, grid: grid, geometry: geometry) }
+        .gesture(
+            DragGesture(minimumDistance: Space.sm)
+                .onChanged { drag in
+                    let start = dragStart ?? geometry.nearestBeat(toX: drag.startLocation.x, y: drag.startLocation.y)
+                    dragStart = start
+                    guard let start, let end = geometry.nearestBeat(toX: drag.location.x, y: drag.location.y),
+                          let region = ChordGridRules.loop(from: start, to: end, in: grid.beats, duration: model.player.duration) else { return }
+                    model.player.loopRegion = region
+                    model.player.isLooping = true
+                }
+                .onEnded { _ in dragStart = nil }
+        )
+        .contextMenu { SectionMenu(bar: hoveredBar) }
+        .accessibilityElement()
+        .accessibilityLabel("Chord Grid")
+        .accessibilityValue(accessibilityValue(grid, playing: playing))
+        .accessibilityHint("Click a beat to play from there, drag over beats to loop them")
+    }
+
+    /// A click goes to the beat; a second one on the same beat opens Change Chord on its chord.
+    private func click(at point: CGPoint, grid: ChordGridData, geometry: ChordGridGeometry) {
+        guard let beat = geometry.beat(atX: point.x, y: point.y), grid.beats.indices.contains(beat) else { return }
+        let now = Date()
+        if let last = lastClick, last.beat == beat, now.timeIntervalSince(last.time) < NSEvent.doubleClickInterval {
+            lastClick = nil
+            model.changeChord(atTime: grid.beats[beat].time)
+            return
+        }
+        lastClick = (now, beat)
+        model.player.seek(to: grid.beats[beat].time)
+    }
+
+    /// The section and the chords of the bar playing.
+    private func accessibilityValue(_ grid: ChordGridData, playing: Int?) -> String {
+        guard let playing, let place = ChordGridRules.place(ofBeat: playing, in: grid.bars) else { return "" }
+        let chords = grid.bars[place.bar].cells.compactMap(\.chord)
+        var unique: [String] = []
+        for chord in chords where unique.last != chord { unique.append(chord) }
+        let section = SectionRules.section(containingBar: place.bar, sections: grid.sections, bars: grid.bars).map { grid.titles[$0] }
+        return ([section] + [unique.joined(separator: ", ")]).compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: ": ")
+    }
+}
+
+/// The sections of the chord grid, from a right click on a bar (`bar`) or the Song menu (the bar playing).
+struct SectionMenu: View {
+    @Environment(AppModel.self) private var model
+    /// Nil: the bar playing.
+    var bar: Int?
+
+    var body: some View {
+        let song = model.selectedSong
+        let enabled = model.canChangeSections(song)
+        let grid = song.map { model.chordGrid(of: $0) }
+        let target = bar ?? song.flatMap { model.gridBarPlaying(of: $0) }
+        let startsHere = grid.flatMap { grid in target.map { SectionRules.starts(atBar: $0, sections: grid.sections, bars: grid.bars) } } ?? false
+        let section = enabled ? model.section(atBar: target) : nil
+        let title = section.flatMap { index in grid?.titles[index] }
+        Menu(startsHere ? String(localized: "Change Section") : String(localized: "Start Section Here")) {
+            ForEach(SectionKind.allCases) { kind in
+                Button(kind.title) {
+                    if startsHere, let section { model.changeSection(section, to: kind) } else { model.startSection(kind, atBar: target) }
+                }
+            }
+        }
+        .disabled(!enabled || target == nil)
+        Button(title.map { String(localized: "Rename “\($0)”…") } ?? String(localized: "Rename Section…")) {
+            if let section { model.renameSection(section) }
+        }
+        .disabled(section == nil)
+        Button(title.map { String(localized: "Remove “\($0)”") } ?? String(localized: "Remove Section")) {
+            if let section { model.removeSection(section) }
+        }
+        .disabled(section == nil)
+        Divider()
+        Button("Guess Sections Again") { model.guessSectionsAgain() }
+            .disabled(!enabled || !(grid?.sectionsSaved ?? false))
+    }
+}
+
+/// Rename Section: a name for a section of the grid; an empty one gives back its kind's title.
+struct RenameSectionSheet: View {
+    @Environment(AppModel.self) private var model
+    @Environment(\.dismiss) private var dismiss
+    let rename: SectionRename
+    @State private var name: String
+
+    init(rename: SectionRename) {
+        self.rename = rename
+        _name = State(initialValue: rename.title)
+    }
+
+    var body: some View {
+        VStack(spacing: 0) {
+            Form {
+                Section {
+                    TextField("Name", text: $name)
+                } header: {
+                    Text("Rename Section")
+                }
+            }
+            .formStyle(.grouped)
+            .fitsContent()
+
+            HStack(spacing: Space.md) {
+                Spacer()
+                Button("Cancel", role: .cancel) { dismiss() }
+                    .keyboardShortcut(.cancelAction)
+                Button("Rename") {
+                    model.saveSectionName(name, for: rename)
+                    dismiss()
+                }
+                .buttonStyle(.borderedProminent)
+                .keyboardShortcut(.defaultAction)
+            }
+            .padding(Space.xl)
+        }
+        .frame(width: 420)
+        .noInitialFocus()
+    }
+}
+
+extension SectionKind {
+    /// The label's color in the grid: a system color per kind.
+    var color: Color {
+        switch self {
+        case .intro: .gray
+        case .verse: .blue
+        case .preChorus: .teal
+        case .chorus: .mint
+        case .bridge: .orange
+        case .solo: .purple
+        case .instrumental: .cyan
+        case .outro: .indigo
+        case .other: .brown
+        }
+    }
+}

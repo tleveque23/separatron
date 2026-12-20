@@ -160,6 +160,8 @@ enum SeedData {
     private static func applyOptions(to model: AppModel, context: ModelContext, seeded: Bool) {
         // APP_SEED_LYRICS=on shows the lyrics instead of the tracks.
         if ProcessInfo.processInfo.environment["APP_SEED_LYRICS"] == "on" { model.detailMode = .lyrics }
+        // APP_SEED_GRID=on shows the chord grid.
+        if ProcessInfo.processInfo.environment["APP_SEED_GRID"] == "on" { model.detailMode = .grid }
         // APP_SEED_CHORDS=on shows the chord lane.
         if ProcessInfo.processInfo.environment["APP_SEED_CHORDS"] == "on" { model.showsChords = true }
         // APP_SEED_DIAGRAMS=on shows the chord diagrams under the tracks.

@@ -300,7 +300,7 @@ final class AppModel {
 
     /// What the song's page shows: its tracks, or its lyrics with the chords above.
     enum DetailMode: String, CaseIterable, Identifiable {
-        case tracks, lyrics
+        case tracks, lyrics, grid
         var id: String { rawValue }
     }
 
@@ -509,9 +509,9 @@ final class AppModel {
         song.shownChords().map(ChordDiagramStrip.chords) ?? []
     }
 
-    /// Change Chord can open: the chords and their diagrams shown, not being found or edited.
+    /// Change Chord can open: the chords and their diagrams shown (or the chord grid), not being found or edited.
     func canChangeChord(_ song: Song?) -> Bool {
-        guard let song, song.state == .separated, showsChords, lyricsDraft == nil,
+        guard let song, song.state == .separated, showsChords || detailMode == .grid, lyricsDraft == nil,
               !separation.isFindingChords(song) else { return false }
         return !diagramChords(of: song).isEmpty
     }
@@ -526,6 +526,12 @@ final class AppModel {
         let span = chords[index]
         changingChord = ChordChange(song: song.id, guitar: song.folder.guitar, start: span.start, chord: span.chord,
                                     same: ChordEdit.countSame(song.shownChords() ?? [], at: span.start))
+    }
+
+    /// A double click on a cell of the chord grid: Change Chord on the chord playing at `time`.
+    func changeChord(atTime time: Double) {
+        guard let song = selectedSong, canChangeChord(song) else { return }
+        changeChord(at: ChordDiagramStrip.playing(at: time + 0.001, in: diagramChords(of: song)))
     }
 
     /// Saves a chord chosen in Change Chord: the chord in the song (as it sounds, with a capo),
@@ -554,6 +560,96 @@ final class AppModel {
         } else {
             separation.findChords(song)
         }
+    }
+
+    // MARK: Chord grid and sections
+
+    /// Changes when a song's sections are saved or guessed again, so the grid reads them again.
+    private(set) var sectionsVersion = 0
+    /// Rename Section…, open on a section of the song shown.
+    var renamingSection: SectionRename?
+    @ObservationIgnored private var gridCache: (key: String, grid: ChordGridData)?
+
+    /// The chord grid of the song shown: its beats (the metronome's), bars, and sections, the ones the
+    /// person set or else the ones guessed from the lyrics.
+    func chordGrid(of song: Song) -> ChordGridData {
+        let beats = song.id == beatsSong ? player.metronomeBeats : []
+        let key = "\(song.id.hashValue) \(separation.chordsVersion) \(separation.lyricsVersion) \(song.capo) \(sectionsVersion) "
+            + "\(beats.count) \(beats.first?.time ?? 0) \(beats.last?.time ?? 0) \(separation.isFindingChords(song))"
+        if let gridCache, gridCache.key == key { return gridCache.grid }
+        let chords = separation.isFindingChords(song) ? nil : song.shownChords()
+        let meter = ChordGridRules.meter(of: beats)
+        let bars = ChordGridRules.bars(beats: beats, chords: chords ?? [], meter: meter)
+        let saved = SectionRules.load(from: song.folder.sections)
+        let sections = saved ?? SectionRules.guess(lines: LyricsFile.load(from: song.folder.lyrics)?.lines ?? [], bars: bars)
+        let grid = ChordGridData(beats: beats, meter: meter, bars: bars, hasChords: chords != nil, sections: sections,
+                                 titles: SectionRules.titles(sections), sectionsSaved: saved != nil)
+        gridCache = (key, grid)
+        return grid
+    }
+
+    /// The bar playing, in the chord grid.
+    func gridBarPlaying(of song: Song) -> Int? {
+        ChordGridRules.bar(at: player.position, in: chordGrid(of: song).bars)
+    }
+
+    /// The sections can change: the grid shown, with its bars.
+    func canChangeSections(_ song: Song?) -> Bool {
+        guard let song, detailMode == .grid, song.state == .separated, lyricsDraft == nil else { return false }
+        return !chordGrid(of: song).bars.isEmpty
+    }
+
+    /// Saves the song's sections in `sections.json`: from now on they are the person's, not guessed.
+    func saveSections(_ sections: [SongSection], of song: Song) {
+        try? SectionRules.save(sections, to: song.folder.sections)
+        sectionsVersion += 1
+    }
+
+    /// Song > Sections > a kind, or a right click on a bar: a section of that kind from the bar on (by
+    /// default the bar playing).
+    func startSection(_ kind: SectionKind, atBar bar: Int? = nil) {
+        guard let song = selectedSong, canChangeSections(song) else { return }
+        let grid = chordGrid(of: song)
+        guard let bar = bar ?? gridBarPlaying(of: song) else { return }
+        saveSections(SectionRules.starting(kind, atBar: bar, in: grid.sections, bars: grid.bars), of: song)
+    }
+
+    /// The section a bar is in (by default the bar playing).
+    func section(atBar bar: Int? = nil) -> Int? {
+        guard let song = selectedSong, canChangeSections(song) else { return nil }
+        let grid = chordGrid(of: song)
+        guard let bar = bar ?? gridBarPlaying(of: song) else { return nil }
+        return SectionRules.section(containingBar: bar, sections: grid.sections, bars: grid.bars)
+    }
+
+    func changeSection(_ index: Int, to kind: SectionKind) {
+        guard let song = selectedSong, canChangeSections(song) else { return }
+        saveSections(SectionRules.changing(index, to: kind, in: chordGrid(of: song).sections), of: song)
+    }
+
+    func removeSection(_ index: Int) {
+        guard let song = selectedSong, canChangeSections(song) else { return }
+        saveSections(SectionRules.removing(index, from: chordGrid(of: song).sections), of: song)
+    }
+
+    /// Opens Rename Section on a section.
+    func renameSection(_ index: Int) {
+        guard let song = selectedSong, canChangeSections(song) else { return }
+        let grid = chordGrid(of: song)
+        guard grid.sections.indices.contains(index) else { return }
+        renamingSection = SectionRename(song: song.id, index: index, title: grid.titles[index])
+    }
+
+    func saveSectionName(_ name: String, for rename: SectionRename) {
+        guard let song = selectedSong, song.id == rename.song else { return }
+        saveSections(SectionRules.renaming(rename.index, to: name, in: chordGrid(of: song).sections), of: song)
+    }
+
+    /// Song > Sections > Guess Sections Again: the person's sections go, the guessed ones come back.
+    func guessSectionsAgain() {
+        guard let song = selectedSong else { return }
+        try? FileManager.default.removeItem(at: song.folder.sections)
+        sectionsVersion += 1
     }
 
     // MARK: Capo
@@ -1132,6 +1228,27 @@ extension AppModel {
 }
 
 /// Change Chord, open on one chord of a song.
+/// The chord grid of a song (`AppModel.chordGrid`).
+struct ChordGridData: Equatable {
+    var beats: [Beat]
+    var meter: Int
+    var bars: [ChordGridBar]
+    /// False without chords.json (or while the chords are found again).
+    var hasChords: Bool
+    var sections: [SongSection]
+    var titles: [String]
+    /// The sections are the person's (`sections.json`), not guessed.
+    var sectionsSaved: Bool
+}
+
+/// Rename Section, open on a section of a song.
+struct SectionRename: Identifiable, Equatable {
+    let id = UUID()
+    let song: PersistentIdentifier
+    let index: Int
+    let title: String
+}
+
 struct ChordChange: Identifiable, Equatable {
     let id = UUID()
     let song: PersistentIdentifier
