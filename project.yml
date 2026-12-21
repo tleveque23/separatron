@@ -88,6 +88,8 @@ targets:
     platform: macOS
     sources:
       - path: Tests/SeparatronKitTests
+        excludes:
+          - Fixtures
     dependencies:
       - target: SeparatronKit
     settings:

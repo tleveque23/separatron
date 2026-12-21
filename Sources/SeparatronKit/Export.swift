@@ -29,6 +29,10 @@ public enum ExportKind: String, CaseIterable, Sendable, Identifiable {
     case tracks
     /// One file with the tracks as they sound in the mixer.
     case mix
+    /// An Audacity project: one track per chosen track, with the mixer's settings.
+    case audacity
+    /// A SoundCraft session, in a new folder with its audio.
+    case soundCraft
 
     public var id: String { rawValue }
 
@@ -36,8 +40,13 @@ public enum ExportKind: String, CaseIterable, Sendable, Identifiable {
         switch self {
         case .tracks: String(localized: "Separate Tracks")
         case .mix: String(localized: "Current Mix")
+        case .audacity: "Audacity"
+        case .soundCraft: "SoundCraft"
         }
     }
+
+    /// Whether the person chooses the tracks: every kind but the mix, which takes what is heard.
+    public var choosesTracks: Bool { self != .mix }
 }
 
 /// File and folder names for exports, safe for the Finder.
@@ -61,6 +70,16 @@ public enum ExportNaming {
     /// "Hotel California (mix).wav"
     public static func mixFile(song: String, format: ExportFormat) -> String {
         String(localized: "\(safe(song)) (mix)") + ".\(format.fileExtension)"
+    }
+
+    /// "Hotel California.aup3", an Audacity project or a SoundCraft session.
+    public static func projectFile(song: String, extension ext: String) -> String {
+        "\(safe(song)).\(ext)"
+    }
+
+    /// "Bass.wav", a track's file in a SoundCraft session.
+    public static func sessionTrackFile(track: String) -> String {
+        "\(safe(track)).wav"
     }
 
     /// "Hotel California - tracks"

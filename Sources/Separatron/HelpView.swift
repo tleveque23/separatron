@@ -49,6 +49,9 @@ struct WhatsNewView: View {
 /// Help > About Separatron (the app menu's About item): the icon, the version, and the Buy Me a Coffee
 /// link, which What's New shows on top too. The Rust app has the same (`help.rs`).
 struct AboutView: View {
+    /// The app's license and what it includes from others.
+    static let notices = URL(string: "https://github.com/tleveque23/separatron/blob/master/THIRD-PARTY-NOTICES.md")!
+
     var body: some View {
         VStack(spacing: Space.sm) {
             Image(nsImage: NSApp.applicationIconImage)
@@ -70,6 +73,9 @@ struct AboutView: View {
             Divider()
                 .padding(.vertical, Space.md)
             FretBinderLink()
+            Link("MIT license and third-party notices", destination: Self.notices)
+                .font(.callout)
+                .padding(.top, Space.md)
         }
         .padding(Space.section)
         .frame(width: 400)
@@ -302,6 +308,7 @@ Separatron splits a song into its instruments, finds its chords and its lyrics, 
 ## Export
 
 - **Export…** saves the tracks one by one or the mix of the tracks that are on, in WAV, FLAC, or AAC.
+- **Export… > Audacity** makes one Audacity project with a track for each, set as in the mixer, and the chords and lyrics as label tracks. Choose **Audacity 3 and 4 (.aup3)**, which both open (Audacity 4 converts it), or **Audacity 4 (.aup4)**. **Export… > SoundCraft** makes a SoundCraft session in a new folder, with the tracks in 32-bit WAV and the chords and lyrics as markers.
 - **Export Lyrics as PDF or Word…** saves the lyrics with their chords, in one or two columns, with the font size and margins you choose. The PDF is ready to print. The Word document (.docx) opens in Word, Pages, LibreOffice, or Google Docs, ready to edit: every letter has the same width, so the chords stay over their letters.
 - This export can then be imported into an app like [FretBinder](https://apps.apple.com/ca/app/fretbinder/id6800051428?l=fr-CA), a digital binder for your scores, tabs, and chord charts.
 
@@ -376,6 +383,7 @@ Separatron sépare un morceau en ses instruments, trouve ses accords et ses paro
 ## Exporter
 
 - **Exporter…** enregistre les pistes une à une ou le mixage des pistes actives, en WAV, FLAC ou AAC.
+- **Exporter… > Audacity** crée un projet Audacity avec une piste pour chacune, réglée comme dans le mélangeur, et les accords et les paroles en pistes d’étiquettes. Choisissez **Audacity 3 et 4 (.aup3)**, que les deux ouvrent (Audacity 4 le convertit), ou **Audacity 4 (.aup4)**. **Exporter… > SoundCraft** crée une session SoundCraft dans un nouveau dossier, avec les pistes en WAV 32 bits et les accords et les paroles en marqueurs.
 - **Exporter les paroles en PDF ou Word…** enregistre les paroles avec leurs accords, sur une ou deux colonnes, avec la taille de police et les marges choisies. Le PDF est prêt à imprimer. Le document Word (.docx) s’ouvre dans Word, Pages, LibreOffice ou Google Docs, prêt à modifier : toutes les lettres ont la même largeur, donc les accords restent au-dessus de leurs lettres.
 - Cette exportation peut ensuite être importée dans une application comme [FretBinder](https://apps.apple.com/ca/app/fretbinder/id6800051428?l=fr-CA), un cartable numérique pour vos partitions, tablatures et grilles d’accords.
 
