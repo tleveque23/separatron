@@ -863,6 +863,21 @@ enum SelfTest {
         model.confirmGuessSectionsAgain()
         check("Guess Sections Again forgets the sections set", !model.chordGrid(of: song).sectionsSaved
               && !FileManager.default.fileExists(atPath: song.folder.sections.path))
+        // A double click on an empty cell adds a chord there; Remove Chord takes it out again.
+        check("an empty cell has no chord written", model.gridChord(atBeat: 1) == nil && model.gridChord(atBeat: 0) != nil)
+        model.editGridChord(atBeat: 1)
+        if let change = model.changingChord, change.adding {
+            model.saveChordChange(change, chord: "F:maj", shape: nil, everywhere: false)
+            let added = model.chordGrid(of: song)
+            check("Add Chord writes the chord on the cell clicked, the others stay", added.bars[0].cells.map(\.label) == ["C", "F", nil, nil]
+                  && added.bars[1].cells[0].label == "G/B", "\(added.bars[0].cells.map(\.label))")
+            model.removeGridChord(atBeat: 1)
+            check("Remove Chord takes it out, the chord before plays on", model.chordGrid(of: song).bars[0].cells.map(\.chord) == ["C", "C", "C", "C"],
+                  "\(model.chordGrid(of: song).bars[0].cells.map(\.chord))")
+        } else {
+            check("a double click on an empty cell opens Add Chord", false)
+        }
+        model.changingChord = nil
         model.detailMode = .tracks
         try? FileManager.default.removeItem(at: song.folder.lyrics)
         try? FileManager.default.removeItem(at: song.folder.chords)

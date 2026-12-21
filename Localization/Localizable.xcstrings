@@ -279,6 +279,16 @@
         }
       }
     },
+    "Add Chord…" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajouter un accord…"
+          }
+        }
+      }
+    },
     "Add Songs" : {
       "localizations" : {
         "fr" : {
@@ -925,22 +935,22 @@
         }
       }
     },
+    "Click a beat to play from there, double-click it to change or add its chord, drag over beats to loop them. Click a section's label to change it, drag it to move where the section starts." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cliquez sur un temps pour jouer à partir de là, double-cliquez pour changer ou ajouter son accord, glissez sur des temps pour les mettre en boucle. Cliquez sur l’étiquette d’une section pour la changer, faites-la glisser pour déplacer son début."
+          }
+        }
+      }
+    },
     "Click a beat to play from there, drag over beats to loop them" : {
       "localizations" : {
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cliquez sur un temps pour jouer à partir de là, glissez sur des temps pour les jouer en boucle"
-          }
-        }
-      }
-    },
-    "Click a beat to play from there, drag over beats to loop them. Click a section's label to change it, drag it to move where the section starts." : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cliquez sur un temps pour jouer à partir de là, glissez sur des temps pour les mettre en boucle. Cliquez sur l’étiquette d’une section pour la changer, faites-la glisser pour déplacer son début."
           }
         }
       }
@@ -3602,6 +3612,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Réinstaller"
+          }
+        }
+      }
+    },
+    "Remove Chord" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Supprimer l’accord"
           }
         }
       }

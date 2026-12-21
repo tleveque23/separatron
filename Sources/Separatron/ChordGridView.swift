@@ -25,6 +25,8 @@ struct ChordGridView: View {
     @State private var visible: CGRect = .zero
     /// The bar under the mouse, for the menu of a right click.
     @State private var hoveredBar: Int?
+    /// The cell under the mouse, for Change, Add and Remove Chord in the menu of a right click.
+    @State private var hoveredBeat: Int?
     /// The beat a drag started on: the loop goes from it to the beat under the mouse.
     @State private var dragStart: Int?
     /// A section's label being dragged, and the bar it would start on.
@@ -221,6 +223,8 @@ struct ChordGridView: View {
             case .active(let point):
                 let bar = geometry.bar(atX: point.x, y: point.y, in: grid.bars)
                 if bar != hoveredBar { hoveredBar = bar }
+                let beat = geometry.beat(atX: point.x, y: point.y)
+                if beat != hoveredBeat { hoveredBeat = beat }
             case .ended:
                 break
             }
@@ -257,11 +261,21 @@ struct ChordGridView: View {
                     dragStart = nil
                 }
         )
-        .contextMenu { SectionMenu(bar: hoveredBar) }
+        .contextMenu {
+            if let beat = hoveredBeat {
+                let written = model.gridChord(atBeat: beat) != nil
+                Button(written ? LocalizedStringKey("Change Chord…") : "Add Chord…") { model.editGridChord(atBeat: beat) }
+                    .disabled(!model.canChangeChord(song))
+                Button("Remove Chord") { model.removeGridChord(atBeat: beat) }
+                    .disabled(!written || !model.canChangeChord(song))
+                Divider()
+            }
+            SectionMenu(bar: hoveredBar)
+        }
         .accessibilityElement()
         .accessibilityLabel("Chord Grid")
         .accessibilityValue(accessibilityValue(grid, playing: playing))
-        .accessibilityHint("Click a beat to play from there, drag over beats to loop them. Click a section's label to change it, drag it to move where the section starts.")
+        .accessibilityHint("Click a beat to play from there, double-click it to change or add its chord, drag over beats to loop them. Click a section's label to change it, drag it to move where the section starts.")
     }
 
     /// A click goes to the beat; a second one on the same beat opens Change Chord on its chord.
@@ -270,7 +284,7 @@ struct ChordGridView: View {
         let now = Date()
         if let last = lastClick, last.beat == beat, now.timeIntervalSince(last.time) < NSEvent.doubleClickInterval {
             lastClick = nil
-            model.changeChord(atTime: grid.beats[beat].time)
+            model.editGridChord(atBeat: beat)
             return
         }
         lastClick = (now, beat)

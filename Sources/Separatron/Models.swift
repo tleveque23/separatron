@@ -531,10 +531,40 @@ final class AppModel {
                                     same: ChordEdit.countSame(song.shownChords() ?? [], at: span.start))
     }
 
-    /// A double click on a cell of the chord grid: Change Chord on the chord playing at `time`.
-    func changeChord(atTime time: Double) {
+    /// The chord written on a beat of the chord grid: of the chords whose start is nearest to that beat, the
+    /// longest (as the grid writes it). Nil on an empty cell.
+    func gridChord(atBeat beat: Int) -> Int? {
+        guard let song = selectedSong else { return nil }
+        let beats = chordGrid(of: song).beats
+        guard beats.indices.contains(beat) else { return nil }
+        let chords = diagramChords(of: song)
+        return chords.indices.filter { ChordGridRules.nearestBeat(to: chords[$0].start, in: beats) == beat }
+            .max { chords[$0].end - chords[$0].start < chords[$1].end - chords[$1].start }
+    }
+
+    /// A double click on a cell of the chord grid, or Change Chord… and Add Chord… from a right click: Change
+    /// Chord on the chord written there, or, on an empty cell, a chord added from that beat on.
+    func editGridChord(atBeat beat: Int) {
         guard let song = selectedSong, canChangeChord(song) else { return }
-        changeChord(at: ChordDiagramStrip.playing(at: time + 0.001, in: diagramChords(of: song)))
+        if let index = gridChord(atBeat: beat) {
+            changeChord(at: index)
+            return
+        }
+        let beats = chordGrid(of: song).beats
+        guard beats.indices.contains(beat) else { return }
+        let time = beats[beat].time
+        let length = beats.indices.contains(beat + 1) ? beats[beat + 1].time - time : (beat > 0 ? time - beats[beat - 1].time : 0.5)
+        let chords = diagramChords(of: song)
+        let playing = chords.last { $0.start <= time + 0.001 && time < $0.end }?.chord ?? "C:maj"
+        changingChord = ChordChange(song: song.id, guitar: song.folder.guitar, start: time, chord: playing, same: 0,
+                                    adding: true, length: length)
+    }
+
+    /// Remove Chord, from a right click on a cell of the chord grid: the chord before plays on in its place.
+    func removeGridChord(atBeat beat: Int) {
+        guard let song = selectedSong, canChangeChord(song), let index = gridChord(atBeat: beat),
+              let found = song.chords() else { return }
+        separation.saveChordChange(ChordEdit.remove(found, start: diagramChords(of: song)[index].start), position: nil, of: song)
     }
 
     /// Saves a chord chosen in Change Chord: the chord in the song (as it sounds, with a capo),
@@ -542,9 +572,11 @@ final class AppModel {
     func saveChordChange(_ change: ChordChange, chord: String, shape: GuitarChord?, everywhere: Bool) {
         guard let song = context.registeredModel(for: change.song) as Song?, !song.isDeleted else { return }
         var spans: [ChordSpan]?
-        if !ChordRules.isSameChord(chord, change.chord), let found = song.chords() {
+        if !ChordRules.isSameChord(chord, change.chord) || change.adding, let found = song.chords() {
             let sounding = ChordRules.transpose(chord, by: song.capo, flats: ChordRules.usesFlats(found))
-            spans = ChordEdit.replace(found, at: change.start, with: sounding, everywhere: everywhere)
+            spans = change.adding
+                ? ChordEdit.insert(found, at: change.start, chord: sounding, length: change.length)
+                : ChordEdit.replace(found, at: change.start, with: sounding, everywhere: everywhere)
         }
         let shown = guitarLibrary.shape(for: chord, in: SongGuitarChords.load(from: change.guitar))
         var position: ChordPosition?
@@ -1346,4 +1378,7 @@ struct ChordChange: Identifiable, Equatable {
     let chord: String
     /// How many chords of the song are the same, it included.
     let same: Int
+    /// Add Chord: a chord from `start` (an empty cell of the chord grid), `length` long at the end of the song.
+    var adding = false
+    var length = 0.0
 }
