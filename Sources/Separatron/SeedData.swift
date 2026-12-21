@@ -160,6 +160,8 @@ enum SeedData {
     private static func applyOptions(to model: AppModel, context: ModelContext, seeded: Bool) {
         // APP_SEED_LYRICS=on shows the lyrics instead of the tracks.
         if ProcessInfo.processInfo.environment["APP_SEED_LYRICS"] == "on" { model.detailMode = .lyrics }
+        // APP_SEED_GRID=on shows the chord grid.
+        if ProcessInfo.processInfo.environment["APP_SEED_GRID"] == "on" { model.detailMode = .grid }
         // APP_SEED_CHORDS=on shows the chord lane.
         if ProcessInfo.processInfo.environment["APP_SEED_CHORDS"] == "on" { model.showsChords = true }
         // APP_SEED_DIAGRAMS=on shows the chord diagrams under the tracks.
@@ -183,6 +185,20 @@ enum SeedData {
             if let fret = ProcessInfo.processInfo.environment["APP_SEED_CAPO"].flatMap(Int.init) { model.setCapo(fret, of: song) }
             // APP_SEED_METRONOME=on turns the metronome on (APP_STORE runs don't keep it).
             if ProcessInfo.processInfo.environment["APP_SEED_METRONOME"] == "on" { model.player.metronomeOn = true }
+            // APP_SEED_GRID_PDF=<file stem> writes the song's chord grid as a PDF in one and in two columns
+            // (<stem>-1.pdf, <stem>-2.pdf), once its beats are read.
+            if let stem = ProcessInfo.processInfo.environment["APP_SEED_GRID_PDF"] {
+                Task {
+                    try? await Task.sleep(for: .seconds(2))
+                    for columns in [1, 2] {
+                        let document = ChordGridPDFDocument.make(title: song.title, artist: song.artist, grid: model.chordGrid(of: song),
+                                                                 capo: song.capo, tempo: model.tempo(of: song),
+                                                                 options: ChordGridPDFOptions(columns: columns))
+                        try? document.data.write(to: URL(fileURLWithPath: "\(stem)-\(columns).pdf"))
+                        print("SEED grid PDF \(columns) column(s): \(document.pages) page(s)")
+                    }
+                }
+            }
             // APP_SEED_POSITION=<seconds> moves the playhead once the song is loaded.
             // APP_SEED_LOOP=<start>-<end> loops that part of it.
             let position = ProcessInfo.processInfo.environment["APP_SEED_POSITION"].flatMap(Double.init)

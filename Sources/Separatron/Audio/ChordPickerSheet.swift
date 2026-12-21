@@ -45,7 +45,7 @@ struct ChordPickerSheet: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: Space.md) {
-            Text("Change Chord")
+            Text(change.adding ? LocalizedStringKey("Add Chord") : "Change Chord")
                 .font(.headline)
             if let editing {
                 editor(editing.shape, isNew: editing.edited == nil)

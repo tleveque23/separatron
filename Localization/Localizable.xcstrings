@@ -279,6 +279,16 @@
         }
       }
     },
+    "Add Chord…" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajouter un accord…"
+          }
+        }
+      }
+    },
     "Add Songs" : {
       "localizations" : {
         "fr" : {
@@ -595,6 +605,16 @@
         }
       }
     },
+    "Bridge" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pont"
+          }
+        }
+      }
+    },
     "Buy Me a Coffee" : {
       "localizations" : {
         "fr" : {
@@ -705,6 +725,26 @@
         }
       }
     },
+    "Change Section" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Changer la section"
+          }
+        }
+      }
+    },
+    "Change Sections" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Changer les sections"
+          }
+        }
+      }
+    },
     "Change all %lld %@ chords of the song" : {
       "localizations" : {
         "fr" : {
@@ -805,6 +845,16 @@
         }
       }
     },
+    "Chord Grid" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Grille d’accords"
+          }
+        }
+      }
+    },
     "Chord Positions Only" : {
       "localizations" : {
         "fr" : {
@@ -835,12 +885,32 @@
         }
       }
     },
+    "Chords Not Found" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Accords introuvables"
+          }
+        }
+      }
+    },
     "Chords before the lyrics" : {
       "localizations" : {
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Accords avant les paroles"
+          }
+        }
+      }
+    },
+    "Chorus" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Refrain"
           }
         }
       }
@@ -861,6 +931,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Clic"
+          }
+        }
+      }
+    },
+    "Click a beat to play from there, double-click it to change or add its chord, drag over beats to loop them. Click a section's label to change it, drag it to move where the section starts." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cliquez sur un temps pour jouer à partir de là, double-cliquez pour changer ou ajouter son accord, glissez sur des temps pour les mettre en boucle. Cliquez sur l’étiquette d’une section pour la changer, faites-la glisser pour déplacer son début."
+          }
+        }
+      }
+    },
+    "Click a beat to play from there, drag over beats to loop them" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cliquez sur un temps pour jouer à partir de là, glissez sur des temps pour les jouer en boucle"
           }
         }
       }
@@ -1487,6 +1577,16 @@
         }
       }
     },
+    "Export Chord Grid as PDF…" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exporter la grille d’accords en PDF…"
+          }
+        }
+      }
+    },
     "Export Here" : {
       "localizations" : {
         "fr" : {
@@ -1503,6 +1603,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Exporter les paroles en PDF ou Word…"
+          }
+        }
+      }
+    },
+    "Export the chord grid as a PDF (⌥⌘P)" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exporter la grille d’accords en PDF (⌥⌘P)"
           }
         }
       }
@@ -1707,6 +1817,26 @@
         }
       }
     },
+    "Find the beats of this song to see its chords in a grid." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trouvez les temps de ce morceau pour voir ses accords en grille."
+          }
+        }
+      }
+    },
+    "Find the chords of this song to see them in a grid." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trouvez les accords de ce morceau pour les voir en grille."
+          }
+        }
+      }
+    },
     "Find the chords of “%@” again?" : {
       "localizations" : {
         "fr" : {
@@ -1883,6 +2013,46 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Graphite"
+          }
+        }
+      }
+    },
+    "Guess Again" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deviner de nouveau"
+          }
+        }
+      }
+    },
+    "Guess Sections Again" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deviner les sections à nouveau"
+          }
+        }
+      }
+    },
+    "Guess Sections Again…" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deviner les sections à nouveau…"
+          }
+        }
+      }
+    },
+    "Guess the sections again?" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deviner les sections à nouveau ?"
           }
         }
       }
@@ -2133,6 +2303,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Instrumental"
+          }
+        }
+      }
+    },
+    "Intro" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Intro"
           }
         }
       }
@@ -2429,6 +2609,36 @@
         }
       }
     },
+    "Merge Sections" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Regrouper les sections"
+          }
+        }
+      }
+    },
+    "Merge with Next" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Regrouper avec la suivante"
+          }
+        }
+      }
+    },
+    "Merge with Previous" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Regrouper avec la précédente"
+          }
+        }
+      }
+    },
     "Metronome" : {
       "localizations" : {
         "fr" : {
@@ -2535,6 +2745,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Vers la droite"
+          }
+        }
+      }
+    },
+    "Move Section" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Déplacer la section"
           }
         }
       }
@@ -2649,12 +2869,32 @@
         }
       }
     },
+    "No Beats" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucun temps"
+          }
+        }
+      }
+    },
     "No Capo" : {
       "localizations" : {
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sans capo"
+          }
+        }
+      }
+    },
+    "No Chords" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucun accord"
           }
         }
       }
@@ -2979,6 +3219,16 @@
         }
       }
     },
+    "Outro" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Outro"
+          }
+        }
+      }
+    },
     "PDF" : {
       "localizations" : {
         "fr" : {
@@ -3099,6 +3349,16 @@
         }
       }
     },
+    "Play or click a bar of this section, then split it there." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lisez ou cliquez une mesure de cette section, puis divisez-la là."
+          }
+        }
+      }
+    },
     "Playback" : {
       "localizations" : {
         "fr" : {
@@ -3181,6 +3441,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pratique"
+          }
+        }
+      }
+    },
+    "Pre-Chorus" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pré-refrain"
           }
         }
       }
@@ -3366,6 +3636,26 @@
         }
       }
     },
+    "Remove Chord" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Supprimer l’accord"
+          }
+        }
+      }
+    },
+    "Remove Section" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Supprimer la section"
+          }
+        }
+      }
+    },
     "Remove from Playlist" : {
       "localizations" : {
         "fr" : {
@@ -3376,12 +3666,62 @@
         }
       }
     },
+    "Remove “%@”" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Supprimer « %@ »"
+          }
+        }
+      }
+    },
+    "Rename" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Renommer"
+          }
+        }
+      }
+    },
     "Rename Playlist" : {
       "localizations" : {
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Renommer la liste de lecture"
+          }
+        }
+      }
+    },
+    "Rename Section" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Renommer la section"
+          }
+        }
+      }
+    },
+    "Rename Section…" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Renommer la section…"
+          }
+        }
+      }
+    },
+    "Rename “%@”…" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Renommer « %@ »…"
           }
         }
       }
@@ -3562,6 +3902,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Rechercher : Am7, F#m, D/F#…"
+          }
+        }
+      }
+    },
+    "Section" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Section"
+          }
+        }
+      }
+    },
+    "Section Kind" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Type de section"
+          }
+        }
+      }
+    },
+    "Sections" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sections"
           }
         }
       }
@@ -3916,6 +4286,16 @@
         }
       }
     },
+    "Show the tracks (⌘1), the lyrics with their chords (⌘2), or the chords in a grid (⌘3)" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Afficher les pistes (⌘1), les paroles avec leurs accords (⌘2) ou les accords en grille (⌘3)"
+          }
+        }
+      }
+    },
     "Slower" : {
       "localizations" : {
         "fr" : {
@@ -3952,6 +4332,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Moins fort"
+          }
+        }
+      }
+    },
+    "Solo" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solo"
           }
         }
       }
@@ -4076,12 +4466,52 @@
         }
       }
     },
+    "Split Section" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diviser la section"
+          }
+        }
+      }
+    },
+    "Split Section Here" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diviser la section ici"
+          }
+        }
+      }
+    },
+    "Split at Bar Playing" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diviser à la mesure jouée"
+          }
+        }
+      }
+    },
     "Standard" : {
       "localizations" : {
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Standard"
+          }
+        }
+      }
+    },
+    "Start Section Here" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Commencer une section ici"
           }
         }
       }
@@ -4344,6 +4774,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Le modèle n’a pas pu être téléchargé."
+          }
+        }
+      }
+    },
+    "The sections you changed in this song will be lost." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les sections que vous avez changées dans ce morceau seront perdues."
           }
         }
       }
@@ -4784,6 +5224,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Utiliser"
+          }
+        }
+      }
+    },
+    "Verse" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couplet"
           }
         }
       }

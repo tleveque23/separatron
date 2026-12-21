@@ -1,7 +1,7 @@
 import SwiftUI
 import SeparatronKit
 
-/// Tracks or Lyrics, in the song's toolbar (View > Tracks ⌘1, Lyrics ⌘2).
+/// Tracks, Lyrics, or Chord Grid, in the song's toolbar (View > Tracks ⌘1, Lyrics ⌘2, Chord Grid ⌘3).
 struct DetailModePicker: View {
     @Environment(AppModel.self) private var model
 
@@ -10,10 +10,11 @@ struct DetailModePicker: View {
         Picker("Show", selection: $model.detailMode) {
             Label("Tracks", systemImage: "slider.horizontal.3").tag(AppModel.DetailMode.tracks)
             Label("Lyrics", systemImage: "text.quote").tag(AppModel.DetailMode.lyrics)
+            Label("Chord Grid", systemImage: "square.grid.3x3").tag(AppModel.DetailMode.grid)
         }
         .pickerStyle(.segmented)
         .labelStyle(.iconOnly)
-        .help("Show the tracks (⌘1) or the lyrics with their chords (⌘2)")
+        .help("Show the tracks (⌘1), the lyrics with their chords (⌘2), or the chords in a grid (⌘3)")
     }
 }
 
