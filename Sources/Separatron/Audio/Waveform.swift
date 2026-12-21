@@ -125,7 +125,7 @@ struct ScrubsPlayhead: ViewModifier {
                     .onChanged { value in
                         let player = model.player
                         if resumeAfterDrag == nil {
-                            countAfterDrag = player.countNumber != nil
+                            countAfterDrag = player.isCounting
                             resumeAfterDrag = player.isPlaying
                             player.pause()
                         }

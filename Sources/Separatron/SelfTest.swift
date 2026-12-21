@@ -917,16 +917,16 @@ enum SelfTest {
         player.countInOn = true
         player.seek(to: 0)
         player.togglePlayback()
-        check("Play counts before the song", player.isPlaying && player.countNumber == 4, "\(String(describing: player.countNumber))")
-        try? await Task.sleep(for: .seconds(0.9))
+        check("Play counts before the song", player.isPlaying && player.isCounting)
+        try? await Task.sleep(for: .seconds(1.15))
         check("the playhead waits during the count", player.position == 0 && player.countNumber == 3, "\(player.position) \(String(describing: player.countNumber))")
         player.togglePlayback()
-        check("Space during the count calls it off", !player.isPlaying && player.countNumber == nil && player.position == 0)
+        check("Space during the count calls it off", !player.isPlaying && !player.isCounting && player.countNumber == nil && player.position == 0)
         player.togglePlayback()
-        try? await Task.sleep(for: .seconds(2.6))
+        try? await Task.sleep(for: .seconds(3))
         check("the song starts after the count", player.isPlaying && player.countNumber == nil && (0.2...0.9).contains(player.position), "\(player.position)")
         player.seek(to: 0.5)
-        check("moving the playhead while playing doesn’t count", player.isPlaying && player.countNumber == nil)
+        check("moving the playhead while playing doesn’t count", player.isPlaying && !player.isCounting)
         player.pause()
         player.countInOn = false
 
@@ -1019,24 +1019,26 @@ enum SelfTest {
         try? await Task.sleep(for: .seconds(0.5))
         player.metronomeBeats = (0..<8).map { Beat(time: Double($0) * 0.5, isDownbeat: $0 % 4 == 0) }
         player.countInOn = true
-        for run in 0..<8 {
-            player.rate = run % 2 == 0 ? 1 : 0.75
-            let asked = Double(DispatchTime.now().uptimeNanoseconds) / 1e9
-            let heard = await player.measureCountIn(from: 0, seconds: 3.6, cold: run < 4)
-            let played = player.lastPlayed
-            print("COUNTIN DEBUG cold \(run < 4) loop \(Int(player.loopTime * 1000)) ms: \(heard.clicks.map { Int(($0 - asked) * 1000) }) song \(heard.song.prefix(1).map { Int(($0 - asked) * 1000) }) tracks \(played.count) spread \(Int(((played.max() ?? 0) - (played.min() ?? 0)) * 1000)) ms")
-        }
-        for (rate, position) in [(1.0, 0.0), (0.75, 0.0), (0.75, 0.25), (0.5, 0.0), (1.5, 0.0), (1.0, 0.25)] {
+        let cases = [
+            (rate: 1.0, from: 0.0, bars: 1, cold: true), (1, 0, 1, false), (1, 0.25, 1, false), (1, 0, 2, false),
+            (0.75, 0, 1, true), (0.75, 0, 1, false), (0.75, 0.25, 1, false), (0.5, 0, 1, true), (0.5, 0, 1, false),
+            (1.5, 0, 1, true), (1.5, 0, 2, false),
+        ]
+        for (rate, position, bars, cold) in cases {
             player.rate = rate
+            player.countInBars = bars
             let beat = 0.5 / rate
-            let heard = await player.measureCountIn(from: position, seconds: 5 * beat + 0.6)
+            let heard = await player.measureCountIn(from: position, seconds: Double(4 * bars + 1) * beat + 0.7, cold: cold)
             let gaps = zip(heard.clicks.dropFirst(), heard.clicks).map { $0 - $1 }
-            let nextBeat = heard.song.first.map { $0 - (heard.clicks.last ?? 0) }
-            let detail = "clicks \(gaps.map(milliseconds).joined(separator: ", ")) ms apart, the beat \(nextBeat.map(milliseconds) ?? "missing") ms after the last one, for a beat of \(milliseconds(beat)) ms"
-            print("COUNTIN \(rate) from \(position): \(detail)")
-            check("the count runs into the song’s beat at \(Int(rate * 100)) % from \(position) s",
-                  gaps.count == 3 && gaps.allSatisfy { abs($0 - beat) < 0.005 } && nextBeat.map { abs($0 - beat) < 0.02 } == true, detail)
+            let nextBeat = heard.song.map { $0 - (heard.clicks.last ?? 0) }
+            let detail = "\(heard.clicks.count) clicks \(gaps.map(milliseconds).joined(separator: ", ")) ms apart, the first \(heard.peaks.first ?? 0) loud, the second \(heard.peaks.dropFirst().first ?? 0), the beat \(nextBeat.map(milliseconds) ?? "missing") ms after the last one, for a beat of \(milliseconds(beat)) ms, the tracks \(milliseconds(heard.spread)) ms apart"
+            let name = "the count of \(bars * 4) into the song at \(Int(rate * 100)) % from \(position) s\(cold ? ", at the first Play" : "")"
+            print("COUNTIN \(name): \(detail)")
+            check("\(name): every click is heard, the first one as loud", heard.clicks.count == 4 * bars
+                  && gaps.allSatisfy { abs($0 - beat) < 0.005 } && abs((heard.peaks.first ?? 0) - (heard.peaks.dropFirst().first ?? 1)) < 0.01, detail)
+            check("\(name): the 12 tracks start together, on the beat", nextBeat.map { abs($0 - beat) < 0.02 } == true && heard.spread < 0.001, detail)
         }
+        player.countInBars = 1
         player.rate = PlaybackSpeed.normal
         player.countInOn = false
         model.delete(hits)
