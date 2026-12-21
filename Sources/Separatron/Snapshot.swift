@@ -11,7 +11,7 @@ import SeparatronKit
 /// settings-<tab>-light.png and settings-<tab>-dark.png for every Settings tab, then quits.
 /// Each PNG gets a <page>-<mode>-layout.json with the grid probes (tools/check-layout.swift).
 /// APP_SNAPSHOT_PAGES=all,starred limits the pages. Add "settings" to include Settings,
-/// "export" for the export sheet, "youtube" for the Import from YouTube sheet (link, downloading, failed), "importsheet" for the import sheet, "addsongs" for a playlist's Add Songs sheet, "editsong" for the Edit Song sheet and its artist suggestions, "volume" for the master volume popover, "tempo" for the tempo popover, "changechord" for Change Chord and a new position (with APP_SEED_CHORDS=on), "trackcontrols" for the tracks popover under the lyrics, "lyricsedit" for the lyrics editor, a line with the caret (lyricstyping), a chord's popover, and the Revert to Original choice (printed), "lyricspdf" for the Export Lyrics as PDF window and page 1 of the PDF (one and two columns, two sizes), "lyricsclicks" to drive the lyrics editor with real clicks and drags and print CHECK lines, "spacekey" to press Space four times and print whether it plays, "muteprobe" to click a track's switch while playing and print how fast it answers, "playlist" for the first playlist, "help" for Help > Separatron Help and Keyboard Shortcuts (help-light.png, shortcuts-dark.png…). APP_SNAPSHOT_IMPORT=<audio file> imports it and captures the list. APP_SNAPSHOT_SEPARATE=<audio file> imports it with Fast, separates it, and captures the song.
+/// "export" for the export sheet, "youtube" for the Import from YouTube sheet (link, downloading, failed), "importsheet" for the import sheet, "addsongs" for a playlist's Add Songs sheet, "editsong" for the Edit Song sheet and its artist suggestions, "volume" for the master volume popover, "tempo" for the tempo popover, "changechord" for Change Chord and a new position (with APP_SEED_CHORDS=on), "trackcontrols" for the tracks popover under the lyrics, "lyricsedit" for the lyrics editor, a line with the caret (lyricstyping), a chord's popover, and the Revert to Original choice (printed), "gridpdf" for the chord grid and the Export Chord Grid as PDF window, "lyricspdf" for the Export Lyrics as PDF window and page 1 of the PDF (one and two columns, two sizes), "lyricsclicks" to drive the lyrics editor with real clicks and drags and print CHECK lines, "spacekey" to press Space four times and print whether it plays, "muteprobe" to click a track's switch while playing and print how fast it answers, "playlist" for the first playlist, "help" for Help > Separatron Help and Keyboard Shortcuts (help-light.png, shortcuts-dark.png…). APP_SNAPSHOT_IMPORT=<audio file> imports it and captures the list. APP_SNAPSHOT_SEPARATE=<audio file> imports it with Fast, separates it, and captures the song.
 /// Add APP_ACCENT=<id> to see the pages in another accent, APP_SNAPSHOT_SIZE=<width>x<height> for the window's size,
 /// APP_SNAPSHOT_SIDEBAR=hidden to fold the sidebar. Opened with `open --env …`, the window is active, as people see it.
 enum Snapshot {
@@ -266,6 +266,28 @@ enum Snapshot {
                 }
                 model.renamingSection = nil
                 model.player.loopRegion = nil
+                model.detailMode = .tracks
+                try? await Task.sleep(for: .seconds(0.5))
+            }
+            // The chord grid where the playhead is (APP_SEED_POSITION), then File > Export Chord Grid as PDF.
+            if only?.contains("gridpdf") == true {
+                model.sidebar = .all
+                model.detailMode = .grid
+                model.showsChordDiagrams = false
+                try? await Task.sleep(for: .seconds(2))
+                for mode in ["light", "dark"] {
+                    NSApp.appearance = NSAppearance(named: mode == "light" ? .aqua : .darkAqua)
+                    try? await Task.sleep(for: .seconds(0.8))
+                    capture(to: "\(dir)/gridview-\(mode).png")
+                }
+                model.exportingChordGridPDF = model.selectedSong
+                try? await Task.sleep(for: .seconds(1.5))
+                for mode in ["light", "dark"] {
+                    NSApp.appearance = NSAppearance(named: mode == "light" ? .aqua : .darkAqua)
+                    try? await Task.sleep(for: .seconds(0.8))
+                    capture(to: "\(dir)/gridpdf-\(mode).png", window: NSApp.windows.first(where: \.isSheet))
+                }
+                model.exportingChordGridPDF = nil
                 model.detailMode = .tracks
                 try? await Task.sleep(for: .seconds(0.5))
             }

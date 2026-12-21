@@ -22,6 +22,8 @@ enum ChordGridPDFDocument {
     static let columnGap: CGFloat = 24
     /// A chord's name is made smaller to fit, down to this, then goes on over the empty cells after it.
     private static let smallestText: CGFloat = 0.7
+    /// A section's title is made smaller to fit its label, down to this, then cut.
+    private static let smallestLabel: CGFloat = 0.75
 
     static func make(title: String, artist: String, grid: ChordGridData, capo: Int, tempo: Double?, options: ChordGridPDFOptions,
                      paper: CGSize = NSPrintInfo.shared.paperSize) -> LyricsPDF.Document {
@@ -109,10 +111,21 @@ enum ChordGridPDFDocument {
             let box = rect(label.rect)
             NSColor(white: 0.85, alpha: 1).setFill()
             NSBezierPath(roundedRect: box, xRadius: corner, yRadius: corner).fill()
-            let title = NSAttributedString(string: grid.titles[label.section], attributes: [.font: labelFont, .foregroundColor: NSColor.black])
+            // Read from the top, as in the grid; a long title in a short section is smaller, down to
+            // `smallestLabel`, then cut with an ellipsis, as in the grid.
+            let room = box.height - corner * 2
+            func attributed(_ string: String) -> NSAttributedString {
+                NSAttributedString(string: string, attributes: [.font: labelFont, .foregroundColor: NSColor.black])
+            }
+            var title = attributed(grid.titles[label.section])
+            var scale = max(min(room / max(title.size().width, 1), 1), smallestLabel)
+            var letters = Array(grid.titles[label.section])
+            while title.size().width * scale > room, letters.count > 1 {
+                letters.removeLast()
+                title = attributed(String(letters).trimmingCharacters(in: .whitespaces) + "…")
+            }
+            scale = min(scale, room / max(title.size().width, 1))
             let measured = title.size()
-            // Read from the top, as in the grid; a long title in a short section is smaller.
-            let scale = min((box.height - corner * 2) / max(measured.width, 1), 1)
             context.saveGState()
             context.translateBy(x: box.midX, y: box.midY)
             context.rotate(by: .pi / 2)

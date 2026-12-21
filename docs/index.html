@@ -33,6 +33,7 @@
     <nav class="topnav">
       <a href="#features"><span class="en">Features</span><span class="fr">Fonctions</span></a>
       <a href="#lyrics"><span class="en">Lyrics</span><span class="fr">Paroles</span></a>
+      <a href="#grid"><span class="en">Chord grid</span><span class="fr">Grille</span></a>
       <a href="#download"><span class="en">Download</span><span class="fr">Télécharger</span></a>
       <a href="#support"><span class="en">Support</span><span class="fr">Soutenir</span></a>
     </nav>
@@ -105,8 +106,8 @@
     </article>
     <article class="card">
       <h3><span class="en">Chords</span><span class="fr">Accords</span></h3>
-      <p class="en">The chords are found for you and scroll with the song, with their guitar diagrams if you like. Double-click one to change it. Put a capo on any fret, and every chord shows the shape to play.</p>
-      <p class="fr">Les accords sont trouvés pour vous et défilent avec le morceau, avec leurs diagrammes de guitare si vous voulez. Double-cliquez sur un accord pour le changer. Mettez un capo sur n'importe quelle case, et chaque accord montre la forme à jouer.</p>
+      <p class="en">The chords are found for you and scroll with the song, with their guitar diagrams if you like, or sit in a grid of bars with the song's sections. Double-click one to change it. Put a capo on any fret, and every chord shows the shape to play.</p>
+      <p class="fr">Les accords sont trouvés pour vous et défilent avec le morceau, avec leurs diagrammes de guitare si vous voulez, ou se rangent dans une grille de mesures avec les sections du morceau. Double-cliquez sur un accord pour le changer. Mettez un capo sur n'importe quelle case, et chaque accord montre la forme à jouer.</p>
     </article>
     <article class="card">
       <h3><span class="en">Tempo, loop and metronome</span><span class="fr">Tempo, boucle et métronome</span></h3>
@@ -215,7 +216,44 @@
   </div>
 </section>
 
-<section id="presets" class="wrap section">
+<section id="grid" class="wrap section">
+  <h2><span class="en">Chord grid</span><span class="fr">Grille d'accords</span></h2>
+  <p class="lead en">See the whole song at a glance: a box for each beat, a line between bars, each chord where it starts, and the sections (Intro, Verse, Chorus…) guessed from the lyrics. The grid follows the song; click a beat to play from there, or drag over beats to loop them.</p>
+  <p class="lead fr">Voyez tout le morceau d'un coup d'œil : une case par temps, une ligne entre les mesures, chaque accord là où il commence, et les sections (Intro, Couplet, Refrain…) devinées à partir des paroles. La grille suit le morceau ; un clic sur un temps y amène la lecture, et un glissement sur des temps les met en boucle.</p>
+  <div class="shot">
+    <picture class="en">
+      <source media="(prefers-color-scheme: dark)" srcset="chord-grid-dark.png">
+      <img src="chord-grid-light.png" width="1360" height="1000" loading="lazy" alt="The chord grid of Fast Car: each section's name at the left of its bars, four bars of four beats in a row, each chord in the box where it starts, the beat playing lit">
+    </picture>
+    <picture class="fr">
+      <source media="(prefers-color-scheme: dark)" srcset="fr/chord-grid-dark.png">
+      <img src="fr/chord-grid-light.png" width="1360" height="1000" loading="lazy" alt="La grille d'accords de Fast Car : le nom de chaque section à gauche de ses mesures, quatre mesures de quatre temps par rangée, chaque accord dans la case où il commence, le temps joué en surbrillance">
+    </picture>
+  </div>
+  <div class="two">
+    <div>
+      <h3><span class="en">Shape the sections</span><span class="fr">Façonnez les sections</span></h3>
+      <p class="en">Split a section at any bar, merge it with the one before or after, change its kind, rename it, or drag its label to where it starts. Undo takes a change back. Double-click a box to change or add a chord, and right-click it to remove one.</p>
+      <p class="fr">Divisez une section à n'importe quelle mesure, regroupez-la avec la précédente ou la suivante, changez son type, renommez-la, ou faites glisser son étiquette là où elle commence. Annuler reprend un changement. Double-cliquez sur une case pour changer ou ajouter un accord, et un clic droit le supprime.</p>
+    </div>
+    <div>
+      <h3><span class="en">Print it</span><span class="fr">Imprimez-la</span></h3>
+      <p class="en">One or two columns, the text size and the margins, with a live preview. Each section stays in one column when it fits, with the title, the artist, the capo and the tempo on top.</p>
+      <p class="fr">Une ou deux colonnes, la taille du texte et les marges, avec un aperçu en direct. Chaque section reste dans une seule colonne quand elle y tient, avec le titre, l'artiste, le capo et le tempo en haut.</p>
+      <picture class="en">
+        <source media="(prefers-color-scheme: dark)" srcset="chord-grid-pdf-dark.png">
+        <img src="chord-grid-pdf-light.png" width="1360" height="1000" loading="lazy" alt="The Export Chord Grid as PDF window: the options on the left, the first page of the grid on the right">
+      </picture>
+      <picture class="fr">
+        <source media="(prefers-color-scheme: dark)" srcset="fr/chord-grid-pdf-dark.png">
+        <img src="fr/chord-grid-pdf-light.png" width="1360" height="1000" loading="lazy" alt="La fenêtre Exporter la grille d'accords en PDF : les options à gauche, la première page de la grille à droite">
+      </picture>
+    </div>
+  </div>
+</section>
+
+<section id="presets" class="section alt">
+  <div class="wrap">
   <h2><span class="en">Three presets</span><span class="fr">Trois préréglages</span></h2>
   <div class="table">
     <table>
@@ -247,10 +285,10 @@
   </div>
   <p class="note en">On a Mac with Apple silicon, a 4-minute song takes about 30 seconds with Fast. On Windows and Linux, an NVIDIA card makes it fast; without one, everything runs on the processor, which takes longer.</p>
   <p class="note fr">Sur un Mac Apple silicon, un morceau de 4 minutes prend environ 30 secondes en Rapide. Sous Windows et Linux, une carte NVIDIA le rend rapide ; sans elle, tout tourne sur le processeur, ce qui prend plus de temps.</p>
+  </div>
 </section>
 
-<section id="download" class="section alt">
-  <div class="wrap">
+<section id="download" class="wrap section">
     <h2><span class="en">Download</span><span class="fr">Télécharger</span></h2>
     <p class="lead en">Free. Nothing else to install: on the first separation, the app sets up its engine and downloads the models it needs (an internet connection and a few minutes).</p>
     <p class="lead fr">Gratuit. Rien d'autre à installer : à la première séparation, l'app installe son moteur et télécharge les modèles dont elle a besoin (une connexion internet et quelques minutes).</p>
@@ -322,10 +360,10 @@
       <p class="note en">Also on a Mac: the Rust version, as a <a data-asset="mac-zip" href="https://github.com/tleveque23/separatronRust/releases/latest">.zip</a> (not notarized: right-click the app, then Open). All the files and their checksums are on GitHub: <a href="https://github.com/tleveque23/separatron/releases">Mac</a>, <a href="https://github.com/tleveque23/separatronRust/releases">Windows and Linux</a>.</p>
       <p class="note fr">Aussi sur Mac : la version Rust, en <a data-asset="mac-zip" href="https://github.com/tleveque23/separatronRust/releases/latest">.zip</a> (non notarisée : clic droit sur l'app, puis Ouvrir). Tous les fichiers et leurs sommes de contrôle sont sur GitHub : <a href="https://github.com/tleveque23/separatron/releases">Mac</a>, <a href="https://github.com/tleveque23/separatronRust/releases">Windows et Linux</a>.</p>
     </div>
-  </div>
 </section>
 
-<section id="support" class="wrap section">
+<section id="support" class="section alt">
+  <div class="wrap">
   <h2><span class="en">Support Separatron</span><span class="fr">Soutenir Separatron</span></h2>
   <div class="two">
     <div class="card support">
@@ -345,6 +383,7 @@
         <a href="https://apps.apple.com/app/fretbinder/id6800051428"><span class="en">On the App Store</span><span class="fr">Sur l'App Store</span></a>
       </div>
     </div>
+  </div>
   </div>
 </section>
 

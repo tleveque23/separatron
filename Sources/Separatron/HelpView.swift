@@ -431,6 +431,7 @@ struct ShortcutsView: View {
             .init(action: "Add Songs to Playlist…", keys: "⇧⌘A"),
             .init(action: "Export…", keys: "⌘E"),
             .init(action: "Export Lyrics as PDF or Word…", keys: "⇧⌘E"),
+            .init(action: "Export Chord Grid as PDF…", keys: "⌥⌘P"),
             .init(action: "Settings…", keys: "⌘,"),
         ]),
         Group(menu: String(localized: "menu.edit", defaultValue: "Edit"), items: [
