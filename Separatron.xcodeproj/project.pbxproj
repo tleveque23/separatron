@@ -40,6 +40,7 @@
 		5E1F1E8E2345794C1EBBC0EB /* PresetTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4C975FFB319D1E32AC5C775D /* PresetTests.swift */; };
 		62149C14735F17A90B8B122E /* ExportSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = F951D50A80A918FA0F555F77 /* ExportSheet.swift */; };
 		62F9E36FE4AD4D660848128C /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = EA51F35BC13CDDCCA5D760E2 /* ContentView.swift */; };
+		6378E856D2B8972B406025F8 /* ChordGridPDF.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9DA54E749B534E79CEFD9219 /* ChordGridPDF.swift */; };
 		65DB26EE54C8DD4DFDFB7AD5 /* SeparatronKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = DBE3A58ED33F692BE1D4AC87 /* SeparatronKit.framework */; };
 		6843E9F5EE5EDD85A00239AF /* GuitarChordEditTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F103051E3FE3C5485694B424 /* GuitarChordEditTests.swift */; };
 		6906116C4505107B1445E6D6 /* LyricLineField.swift in Sources */ = {isa = PBXBuildFile; fileRef = 824140A0F87667DBA157D023 /* LyricLineField.swift */; };
@@ -59,6 +60,7 @@
 		919E46BBB92BD0372627F777 /* LyricsEditTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0199F688B3C6602EB6A03EE6 /* LyricsEditTests.swift */; };
 		97911BC899519CCD17589DE9 /* SeparatronKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = DBE3A58ED33F692BE1D4AC87 /* SeparatronKit.framework */; };
 		998790B7CA3E3B8631F6A970 /* Exporter.swift in Sources */ = {isa = PBXBuildFile; fileRef = C5FE83B7FD5C92186AA0A054 /* Exporter.swift */; };
+		9A6B12B3D7E9489C0F93EAA7 /* ChordGridPDFTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7963AE077FF07BFFBEE67356 /* ChordGridPDFTests.swift */; };
 		9CD9D895878E7237944AAC9D /* ChordGridTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0DC18C3000CD4CD9DB5145D7 /* ChordGridTests.swift */; };
 		9F1BBE9A35DBBD251D161217 /* AddSongsSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 93FB9A4D820FF6994890728C /* AddSongsSheet.swift */; };
 		9FB65CDAC9EABA787BE3A7ED /* LevelMeter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 85B740368135B952DFAE2AAB /* LevelMeter.swift */; };
@@ -87,6 +89,7 @@
 		DA2B92557E468399C9BD827C /* Waveform.swift in Sources */ = {isa = PBXBuildFile; fileRef = CA33C8F7D8F3FFD1074C179A /* Waveform.swift */; };
 		DB1849338E96E7C07BB02207 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 42262394AD694C42B98392A1 /* SettingsView.swift */; };
 		DBA380C342B7B04AF04BFD95 /* GuitarChords.swift in Sources */ = {isa = PBXBuildFile; fileRef = DF00D3B622DF6F32BAB9718D /* GuitarChords.swift */; };
+		DC0EEF46E31AA37135E879E2 /* ChordGridPDFSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = CFF7F487460FF1FAD49352C7 /* ChordGridPDFSheet.swift */; };
 		DE1508A4C17505617A2FC0A3 /* HelpView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F4022D80FB2A6F1C012DDB93 /* HelpView.swift */; };
 		DFB0789D9CDC218D900D4B21 /* Library.swift in Sources */ = {isa = PBXBuildFile; fileRef = A65786453F4A0D55EFF018F3 /* Library.swift */; };
 		E288C26F7420D0382F0ADE63 /* SeparationPreset.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4AE62AC9E02488106115482F /* SeparationPreset.swift */; };
@@ -183,6 +186,7 @@
 		6498044009E7C5CD403F8C08 /* ChordPickerSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChordPickerSheet.swift; sourceTree = "<group>"; };
 		6CC30B1633E018FEC0D6DF50 /* WindowBehavior.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WindowBehavior.swift; sourceTree = "<group>"; };
 		6CF5BDC6471FEA6216892E8B /* ChordGrid.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChordGrid.swift; sourceTree = "<group>"; };
+		7963AE077FF07BFFBEE67356 /* ChordGridPDFTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChordGridPDFTests.swift; sourceTree = "<group>"; };
 		818A931B11B03DE524BA0EBE /* SelfTest.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SelfTest.swift; sourceTree = "<group>"; };
 		824140A0F87667DBA157D023 /* LyricLineField.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LyricLineField.swift; sourceTree = "<group>"; };
 		826542754F065D850C2F86E6 /* LyricsSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LyricsSheet.swift; sourceTree = "<group>"; };
@@ -200,6 +204,7 @@
 		95AE5A7D8D38566C49547325 /* Tempo.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Tempo.swift; sourceTree = "<group>"; };
 		978B0FE18B0A0287C4A92979 /* LibraryFiles.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LibraryFiles.swift; sourceTree = "<group>"; };
 		99A1C42035FCD5183B4217AF /* GuitarChordTable.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GuitarChordTable.swift; sourceTree = "<group>"; };
+		9DA54E749B534E79CEFD9219 /* ChordGridPDF.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChordGridPDF.swift; sourceTree = "<group>"; };
 		9DE7D09EC1A4BA8B55A39C4D /* TempoTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TempoTests.swift; sourceTree = "<group>"; };
 		9E11C80538CE51220B4222AB /* AnalysisProgress.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AnalysisProgress.swift; sourceTree = "<group>"; };
 		A65786453F4A0D55EFF018F3 /* Library.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Library.swift; sourceTree = "<group>"; };
@@ -220,6 +225,7 @@
 		C77A666768D4DD38F97FD89A /* PeaksTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PeaksTests.swift; sourceTree = "<group>"; };
 		C9C38DD5E1E2A033D8D83F3D /* EditSongSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EditSongSheet.swift; sourceTree = "<group>"; };
 		CA33C8F7D8F3FFD1074C179A /* Waveform.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Waveform.swift; sourceTree = "<group>"; };
+		CFF7F487460FF1FAD49352C7 /* ChordGridPDFSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChordGridPDFSheet.swift; sourceTree = "<group>"; };
 		D3B942CFE9286BE7CB534570 /* ProcessRunner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProcessRunner.swift; sourceTree = "<group>"; };
 		D80280FB2147FD60CA2CF26D /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Theme.swift; sourceTree = "<group>"; };
 		DBE3A58ED33F692BE1D4AC87 /* SeparatronKit.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = SeparatronKit.framework; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -278,6 +284,7 @@
 			isa = PBXGroup;
 			children = (
 				6CF5BDC6471FEA6216892E8B /* ChordGrid.swift */,
+				9DA54E749B534E79CEFD9219 /* ChordGridPDF.swift */,
 				221EE96D6E5CE53A0B64976F /* Chords.swift */,
 				F6B785ED514F87B2A1654DE2 /* Download.swift */,
 				8972134BEF70569D92C1DBB9 /* Export.swift */,
@@ -382,6 +389,7 @@
 				9E11C80538CE51220B4222AB /* AnalysisProgress.swift */,
 				E524A75F1E7B40C2E856DE5D /* App.swift */,
 				25FFA4CC67EBB52424B76D6F /* AppLanguage.swift */,
+				CFF7F487460FF1FAD49352C7 /* ChordGridPDFSheet.swift */,
 				B9A3B17CA541BCEF0971FFB2 /* ChordGridView.swift */,
 				EA51F35BC13CDDCCA5D760E2 /* ContentView.swift */,
 				9484E93BCF21C512EC97CC12 /* EditorProbe.swift */,
@@ -440,6 +448,7 @@
 		BA5C6DC42FA79CC623F34755 /* SeparatronKitTests */ = {
 			isa = PBXGroup;
 			children = (
+				7963AE077FF07BFFBEE67356 /* ChordGridPDFTests.swift */,
 				0DC18C3000CD4CD9DB5145D7 /* ChordGridTests.swift */,
 				644C37E0FB68267AA0AE6BFC /* ChordTests.swift */,
 				4156D7D6F5100CD95545DB08 /* DownloadTests.swift */,
@@ -588,6 +597,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				D1068C586FF9DE9EFEA16090 /* ChordGrid.swift in Sources */,
+				6378E856D2B8972B406025F8 /* ChordGridPDF.swift in Sources */,
 				8362FB150BF0D2C8F71F13C3 /* Chords.swift in Sources */,
 				A8AA6B9BD388CC4522B4FF05 /* Download.swift in Sources */,
 				C85AA47391F5530859749975 /* Export.swift in Sources */,
@@ -622,6 +632,7 @@
 				477B2F2D0A22FAEA32143BF5 /* AppLanguage.swift in Sources */,
 				2328EA0268F24B9CEB7C620C /* AppearanceSettings.swift in Sources */,
 				F4FEFC60FA35EC51D8139554 /* ChordDiagrams.swift in Sources */,
+				DC0EEF46E31AA37135E879E2 /* ChordGridPDFSheet.swift in Sources */,
 				0AEED394512E51ACD501B9DD /* ChordGridView.swift in Sources */,
 				78FB5730B5F2D74D049CB1EE /* ChordLane.swift in Sources */,
 				C13EA46CF80F4C0F54276FCA /* ChordPickerSheet.swift in Sources */,
@@ -667,6 +678,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				9A6B12B3D7E9489C0F93EAA7 /* ChordGridPDFTests.swift in Sources */,
 				9CD9D895878E7237944AAC9D /* ChordGridTests.swift in Sources */,
 				76076F3A22FD79C0C72F4753 /* ChordTests.swift in Sources */,
 				EBD26A31E8F77B1EDB1DF572 /* DownloadTests.swift in Sources */,

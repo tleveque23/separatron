@@ -37,6 +37,10 @@ struct ContentView: View {
             AddSongsSheet(playlist: playlist)
                 .environment(model)
         }
+        .sheet(item: $model.exportingChordGridPDF) { song in
+            ChordGridPDFSheet(song: song)
+                .environment(model)
+        }
         .sheet(item: $model.exportingLyricsPDF) { song in
             LyricsPDFSheet(song: song)
                 .environment(model)
@@ -623,6 +627,13 @@ struct SongDetail: View {
                             Button("PDF", systemImage: "doc.richtext") { model.exportingLyricsPDF = song }
                                 .disabled(!model.canExportLyricsPDF(song))
                                 .help("Export the lyrics and chords as a PDF or a Word document (⇧⌘E)")
+                        }
+                    }
+                    if model.detailMode == .grid && song.state == .separated {
+                        ToolbarItem {
+                            Button("PDF", systemImage: "doc.richtext") { model.exportingChordGridPDF = song }
+                                .disabled(!model.canExportChordGridPDF(song))
+                                .help("Export the chord grid as a PDF (⌥⌘P)")
                         }
                     }
                     ToolbarItem {

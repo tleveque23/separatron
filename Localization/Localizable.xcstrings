@@ -1577,6 +1577,16 @@
         }
       }
     },
+    "Export Chord Grid as PDF…" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exporter la grille d’accords en PDF…"
+          }
+        }
+      }
+    },
     "Export Here" : {
       "localizations" : {
         "fr" : {
@@ -1593,6 +1603,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Exporter les paroles en PDF ou Word…"
+          }
+        }
+      }
+    },
+    "Export the chord grid as a PDF (⌥⌘P)" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exporter la grille d’accords en PDF (⌥⌘P)"
           }
         }
       }

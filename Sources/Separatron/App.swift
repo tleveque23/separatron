@@ -53,6 +53,9 @@ struct SeparatronApp: App {
                 Button("Export Lyrics as PDF or Word…") { model.exportingLyricsPDF = model.selectedSong }
                     .keyboardShortcut("e", modifiers: [.command, .shift])
                     .disabled(!model.canExportLyricsPDF(model.selectedSong))
+                Button("Export Chord Grid as PDF…") { model.exportingChordGridPDF = model.selectedSong }
+                    .keyboardShortcut("p", modifiers: [.command, .option])
+                    .disabled(!model.canExportChordGridPDF(model.selectedSong))
             }
             CommandGroup(after: .pasteboard) {
                 Divider()

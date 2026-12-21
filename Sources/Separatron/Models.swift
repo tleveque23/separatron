@@ -1252,6 +1252,16 @@ final class AppModel {
     var exportingLyricsPDF: Song?
 
     /// True when the song has lyrics, and they are not being edited.
+    /// File > Export Chord Grid as PDF, open on a song.
+    var exportingChordGridPDF: Song?
+
+    /// The chord grid can be exported: the song shown, with its beats and its chords.
+    func canExportChordGridPDF(_ song: Song?) -> Bool {
+        guard let song, song.id == selectedSong?.id, song.state == .separated, lyricsDraft == nil else { return false }
+        let grid = chordGrid(of: song)
+        return !grid.bars.isEmpty && grid.hasChords
+    }
+
     func canExportLyricsPDF(_ song: Song?) -> Bool {
         guard let song, lyricsDraftSong != song.id else { return false }
         return FileManager.default.fileExists(atPath: song.folder.lyrics.path)
