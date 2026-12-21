@@ -35,7 +35,7 @@ struct TransportBar: View {
 
     private func controls(duration: Double, compact: Bool) -> some View {
         let player = model.player
-        return HStack(spacing: Space.md) {
+        return HStack(spacing: compact ? Space.sm : Space.md) {
             Button("Go to Start", systemImage: "backward.end.fill") { player.returnToStart() }
                 .labelStyle(.iconOnly)
                 .font(.title2)
@@ -56,10 +56,7 @@ struct TransportBar: View {
                 .monospacedDigit()
                 .foregroundStyle(.secondary)
                 .frame(minWidth: 44, alignment: .leading)
-            HStack(spacing: Space.xs) {
-                CountInToggle(compact: compact)
-                CountInMenu()
-            }
+            CountInToggle(compact: compact)
             Divider()
                 .frame(height: Space.xxl)
             MasterVolume()
@@ -117,92 +114,41 @@ private struct PlaybackPosition: View {
     }
 }
 
-/// The count before the song: a checkbox and the menu of its options (its length and its volume), or
-/// in a narrow window one icon with everything in its menu.
+/// The count before the song: a checkbox, or an icon like Loop's in a narrow window, then the small
+/// menu of its options.
 private struct CountInToggle: View {
     @Environment(AppModel.self) private var model
     let compact: Bool
 
     var body: some View {
         @Bindable var player = model.player
-        if compact {
+        HStack(spacing: Space.xs) {
+            Group {
+                if compact {
+                    Toggle("Count-In", systemImage: "timer", isOn: $player.countInOn)
+                        .toggleStyle(.button)
+                        .labelStyle(.iconOnly)
+                        .font(.title3)
+                } else {
+                    Toggle("Count-In", isOn: $player.countInOn)
+                        .toggleStyle(.checkbox)
+                }
+            }
+            .help("Count 4, 3, 2, 1 before the song starts (⌥⇧⌘B)")
             Menu {
-                Toggle("Count-In", isOn: $player.countInOn)
                 CountInOptions(player: player)
             } label: {
-                Image(systemName: "timer")
-                    .font(.title3)
+                Image(systemName: "chevron.down")
+                    .font(.caption.weight(.semibold))
+                    .frame(width: Space.lg, height: Space.xl)
+                    .contentShape(Rectangle())
             }
             .menuStyle(.button)
             .menuIndicator(.hidden)
-            .foregroundStyle(player.countInOn ? AnyShapeStyle(.tint) : AnyShapeStyle(.primary))
-            .fixedSize()
-            .accessibilityLabel("Count-In")
-            .help("Count 4, 3, 2, 1 before the song starts (⌥⇧⌘B)")
-        } else {
-            HStack(spacing: Space.xs) {
-                Toggle("Count-In", isOn: $player.countInOn)
-                    .toggleStyle(.checkbox)
-                    .help("Count 4, 3, 2, 1 before the song starts (⌥⇧⌘B)")
-                Menu {
-                    CountInOptions(player: player)
-                } label: {
-                    Image(systemName: "chevron.down")
-                        .font(.caption)
-                        .frame(width: Space.lg, height: Space.xl)
-                        .contentShape(Rectangle())
-                }
-                .menuStyle(.button)
-                .menuIndicator(.hidden)
-                .accessibilityLabel("Count-In Options")
-                .help("Count-In Options")
-            }
-            .fixedSize()
+            .accessibilityLabel("Count-In Options")
+            .help("Count-In Options")
         }
-    }
-}
-
-/// The small menu beside the count-in's checkbox: how many bars, and its volume in steps (the tempo
-/// popover has a slider for the rest).
-private struct CountInMenu: View {
-    @Environment(AppModel.self) private var model
-    private static let volumes = [0.2, 0.4, 0.6, 0.8, 1.0]
-
-    var body: some View {
-        @Bindable var player = model.player
-        // The step nearest the volume set with the slider is the one checked.
-        let volume = Binding(
-            get: { Self.volumes.min { abs($0 - player.countInVolume) < abs($1 - player.countInVolume) } ?? 1 },
-            set: { player.countInVolume = $0 }
-        )
-        Menu {
-            Section("Count-In Length") {
-                Picker("Count-In Length", selection: $player.countInBars) {
-                    ForEach(CountIn.barChoices, id: \.self) { bars in
-                        Text(bars == 1 ? "1 Bar" : "2 Bars").tag(bars)
-                    }
-                }
-                .pickerStyle(.inline)
-                .labelsHidden()
-            }
-            Section("Count-In Volume") {
-                Picker("Count-In Volume", selection: volume) {
-                    ForEach(Self.volumes, id: \.self) { level in
-                        Text(level, format: .percent.precision(.fractionLength(0))).tag(level)
-                    }
-                }
-                .pickerStyle(.inline)
-                .labelsHidden()
-            }
-        } label: {
-            Image(systemName: "chevron.down")
-                .font(.caption.weight(.semibold))
-        }
-        .menuStyle(.borderlessButton)
-        .menuIndicator(.hidden)
         .fixedSize()
-        .accessibilityLabel("Count-In Options")
-        .help("Count-in options: its length and volume")
     }
 }
 

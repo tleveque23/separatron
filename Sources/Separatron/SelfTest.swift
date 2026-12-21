@@ -906,6 +906,7 @@ enum SelfTest {
         check("Playback > Count-In Options has the bars and the volumes",
               options.map { menu in menu.items.map(\.title).contains(bars) && menu.items.contains { $0.title.contains("80") && $0.state == .on } } == true,
               "\(options?.items.map { "\($0.title)\($0.state == .on ? " on" : "")" } ?? [])")
+        print("COUNTIN MENU \(options?.items.map { "\($0.state == .on ? "✓" : "")\($0.isSeparatorItem ? "—" : $0.title)" } ?? [])")
         if let options, let index = options.items.firstIndex(where: { $0.title == bars }) {
             options.performActionForItem(at: index)
             check("choosing 2 Bars in it counts two bars", player.countInBars == 2, "\(player.countInBars)")

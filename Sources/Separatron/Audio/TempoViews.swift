@@ -170,6 +170,11 @@ struct CountInControls: View {
 struct CountInOptions: View {
     @Bindable var player: MultitrackPlayer
 
+    /// The choice nearest the volume, which the slider sets between them.
+    private var nearestVolume: Double? {
+        CountIn.volumeChoices.min { abs($0 - player.countInVolume) < abs($1 - player.countInVolume) }
+    }
+
     var body: some View {
         Section("Count-In Length") {
             ForEach(CountIn.barChoices, id: \.self) { bars in
@@ -178,7 +183,7 @@ struct CountInOptions: View {
         }
         Section("Count-In Volume") {
             ForEach(CountIn.volumeChoices, id: \.self) { volume in
-                Toggle(isOn: Binding(get: { abs(player.countInVolume - volume) < 0.005 }, set: { _ in player.countInVolume = volume })) {
+                Toggle(isOn: Binding(get: { nearestVolume == volume }, set: { _ in player.countInVolume = volume })) {
                     Text(volume, format: .percent.precision(.fractionLength(0)))
                 }
             }
