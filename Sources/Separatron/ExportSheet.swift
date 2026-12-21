@@ -90,6 +90,8 @@ struct ExportSheet: View {
             }
             .formStyle(.grouped)
             .disabled(progress != nil)
+            // On the form alone: its content's height, with the buttons under it.
+            .fitsContent()
 
             HStack(spacing: Space.md) {
                 if let progress {
@@ -114,7 +116,6 @@ struct ExportSheet: View {
             .padding(Space.xl)
         }
         .frame(width: 460)
-        .fitsContent()
         .noInitialFocus()
     }
 
