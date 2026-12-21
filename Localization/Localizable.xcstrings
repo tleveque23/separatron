@@ -3695,12 +3695,12 @@
         }
       }
     },
-    "Put a capo on a fret: the chords show the shapes to play (⌥⌘↑ ⌥⌘↓)" : {
+    "Put a capo on a fret, or below 0 for a guitar tuned lower: the chords show the shapes to play (⌥⌘↑ ⌥⌘↓)" : {
       "localizations" : {
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Placer un capo sur une case : les accords montrent les formes à jouer (⌥⌘↑ ⌥⌘↓)"
+            "value" : "Placer un capo sur une case, ou sous 0 pour une guitare accordée plus bas : les accords montrent les formes à jouer (⌥⌘↑ ⌥⌘↓)"
           }
         }
       }

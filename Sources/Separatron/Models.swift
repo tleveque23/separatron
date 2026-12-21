@@ -22,7 +22,7 @@ final class Song {
     var presetRaw: String?
     var lastError: String?
     var processingSeconds: Double?
-    /// The fret the capo is on, 0 without one: the chords are shown as the shapes played with it.
+    /// The fret the capo is on, 0 without one, below 0 for a guitar tuned lower (ChordRules.capoFrets): the chords are shown as the shapes played with it.
     var capo: Int = 0
     /// The tempo the person set, in beats per minute; nil: the tempo found (beats.json).
     var bpm: Double?
@@ -774,7 +774,7 @@ final class AppModel {
         song != nil && lyricsDraft == nil
     }
 
-    /// Song > Capo: puts the capo on a fret (0 takes it off).
+    /// Song > Capo: puts the capo on a fret (0 takes it off, below 0 the guitar is tuned lower).
     func setCapo(_ fret: Int, of song: Song? = nil) {
         guard let song = song ?? selectedSong, canSetCapo(song) else { return }
         song.capo = min(max(fret, ChordRules.capoFrets.lowerBound), ChordRules.capoFrets.upperBound)
