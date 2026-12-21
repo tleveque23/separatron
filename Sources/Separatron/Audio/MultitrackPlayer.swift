@@ -300,7 +300,7 @@ final class MultitrackPlayer {
     /// For tests: plays from `position` with the count and measures what the audio thread makes, before the
     /// volumes (so the self-test stays silent): when each click of the count starts and when the tracks
     /// come out of the speed change, in seconds of host time.
-    func measureCountIn(from position: Double, seconds: Double) async -> (clicks: [Double], song: [Double]) {
+    func measureCountIn(from position: Double, seconds: Double, cold: Bool = false) async -> (clicks: [Double], song: [Double]) {
         pause()
         seek(to: position)
         // The speed change still lets out the end of what played before.
@@ -308,12 +308,24 @@ final class MultitrackPlayer {
         let clicks = OnsetTap(silence: 0.1), song = OnsetTap(silence: 0.1)
         clicks.install(on: countInNode)
         song.install(on: timePitch)
+        if cold { engine.stop() }
         play(countingIn: true)
         try? await Task.sleep(for: .seconds(seconds))
+        lastPlayed = playedByTrack
         pause()
         countInNode.removeTap(onBus: 0)
         timePitch.removeTap(onBus: 0)
         return (clicks.onsets, song.onsets)
+    }
+
+    @ObservationIgnored var loopTime = 0.0
+    @ObservationIgnored var lastPlayed: [Double] = []
+    /// For tests: how many seconds each track has played, all at the same moment of the audio thread.
+    var playedByTrack: [Double] {
+        guard let now = tracks.first?.node.lastRenderTime else { return [] }
+        return tracks.map { track in
+            track.node.playerTime(forNodeTime: now).map { Double($0.sampleTime) / $0.sampleRate } ?? -1
+        }
     }
 
     // MARK: Transport
@@ -375,7 +387,9 @@ final class MultitrackPlayer {
         // Every node starts on the same host time, a little ahead, so they stay in sync.
         let now = mach_absolute_time()
         let start = AVAudioTime(hostTime: now + AVAudioTime.hostTime(forSeconds: Self.startMargin))
+        let begun = mach_absolute_time()
         for track in tracks { track.node.play(at: start) }
+        loopTime = MetronomeVoice.seconds(ofHost: mach_absolute_time() - begun)
         // When the song starts, after the count.
         let host = now + AVAudioTime.hostTime(forSeconds: Self.startMargin + (counting?.length ?? 0))
         let latency = timePitch.latency

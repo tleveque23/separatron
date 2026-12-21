@@ -1004,13 +1004,28 @@ enum SelfTest {
         hits.sourceExtension = "wav"
         model.container.mainContext.insert(hits)
         try? FileManager.default.createDirectory(at: hits.folder.url, withIntermediateDirectories: true)
-        try? writeHits(to: hits.folder.original(extension: "wav"), seconds: 4)
+        // As many tracks as a song can have: starting them all takes a while.
+        try? FileManager.default.createDirectory(at: hits.folder.stems, withIntermediateDirectories: true)
+        for kind in [StemKind.leadVocals, .backingVocals, .kick, .snare, .toms, .hihat, .ride, .crash, .bass, .guitar, .piano, .other] {
+            let stem = Stem(kind: kind)
+            model.container.mainContext.insert(stem)
+            stem.song = hits
+            try? writeHits(to: hits.folder.stem(kind), seconds: 4)
+        }
+        hits.state = .separated
         // Saved first: its id changes when it is saved, and the song would no longer be the one chosen.
         try? model.container.mainContext.save()
         model.selection = hits.id
         try? await Task.sleep(for: .seconds(0.5))
         player.metronomeBeats = (0..<8).map { Beat(time: Double($0) * 0.5, isDownbeat: $0 % 4 == 0) }
         player.countInOn = true
+        for run in 0..<8 {
+            player.rate = run % 2 == 0 ? 1 : 0.75
+            let asked = Double(DispatchTime.now().uptimeNanoseconds) / 1e9
+            let heard = await player.measureCountIn(from: 0, seconds: 3.6, cold: run < 4)
+            let played = player.lastPlayed
+            print("COUNTIN DEBUG cold \(run < 4) loop \(Int(player.loopTime * 1000)) ms: \(heard.clicks.map { Int(($0 - asked) * 1000) }) song \(heard.song.prefix(1).map { Int(($0 - asked) * 1000) }) tracks \(played.count) spread \(Int(((played.max() ?? 0) - (played.min() ?? 0)) * 1000)) ms")
+        }
         for (rate, position) in [(1.0, 0.0), (0.75, 0.0), (0.75, 0.25), (0.5, 0.0), (1.5, 0.0), (1.0, 0.25)] {
             player.rate = rate
             let beat = 0.5 / rate
@@ -1030,7 +1045,7 @@ enum SelfTest {
     private static func milliseconds(_ seconds: Double) -> String { "\(Int((seconds * 1000).rounded()))" }
 
     /// A drum hit every half second, 44.1 kHz stereo.
-    private static func writeHits(to url: URL, seconds: Double) throws {
+    private static func writeHits(to url: URL, seconds: Double, level: Double = 1.0 / 12) throws {
         let format = AVAudioFormat(standardFormatWithSampleRate: 44_100, channels: 2)!
         let frames = AVAudioFrameCount(44_100 * seconds)
         let buffer = AVAudioPCMBuffer(pcmFormat: format, frameCapacity: frames)!
@@ -1039,10 +1054,11 @@ enum SelfTest {
             let samples = buffer.floatChannelData![channel]
             for frame in 0..<Int(frames) {
                 let t = Double(frame % 22_050) / 44_100
-                samples[frame] = Float(0.6 * exp(-t / 0.02) * sin(2 * .pi * 900 * t))
+                samples[frame] = Float(0.6 * exp(-t / 0.02) * sin(2 * .pi * 900 * t) * level)
             }
         }
-        try AVAudioFile(forWriting: url, settings: format.settings).write(from: buffer)
+        let flac: [String: Any] = [AVFormatIDKey: kAudioFormatFLAC, AVSampleRateKey: 44_100, AVNumberOfChannelsKey: 2]
+        try AVAudioFile(forWriting: url, settings: url.pathExtension == "flac" ? flac : format.settings).write(from: buffer)
     }
 
     /// Phase 6: export tracks and mixes. `song` has bass (1 s) and drums (2 s), 440 Hz at 0.2.
