@@ -70,7 +70,7 @@ enum Snapshot {
                 let pages = SidebarItem.filters + model.playlists.prefix(1).map { SidebarItem.playlist($0.persistentModelID) }
                 for page in pages where only?.contains(page.name) ?? true {
                     model.sidebar = page
-                    try? await Task.sleep(for: .seconds(0.5))
+                    try? await Task.sleep(for: .seconds(0.8))
                     capture(to: "\(dir)/\(page.name)-\(mode).png")
                 }
             }
@@ -119,7 +119,7 @@ enum Snapshot {
                 try? await Task.sleep(for: .seconds(1))
                 for mode in ["light", "dark"] {
                     NSApp.appearance = NSAppearance(named: mode == "light" ? .aqua : .darkAqua)
-                    try? await Task.sleep(for: .seconds(0.5))
+                    try? await Task.sleep(for: .seconds(0.8))
                     capture(to: "\(dir)/importsheet-\(mode).png", window: NSApp.windows.first(where: \.isSheet))
                 }
                 // Import closes the sheet while a field is being edited.
@@ -152,7 +152,7 @@ enum Snapshot {
                 try? await Task.sleep(for: .seconds(1))
                 for mode in ["light", "dark"] {
                     NSApp.appearance = NSAppearance(named: mode == "light" ? .aqua : .darkAqua)
-                    try? await Task.sleep(for: .seconds(0.5))
+                    try? await Task.sleep(for: .seconds(0.8))
                     capture(to: "\(dir)/addsongs-\(mode).png", window: NSApp.windows.first(where: \.isSheet))
                 }
                 model.addingSongsTo = nil
@@ -165,7 +165,7 @@ enum Snapshot {
                 try? await Task.sleep(for: .seconds(1))
                 for mode in ["light", "dark"] {
                     NSApp.appearance = NSAppearance(named: mode == "light" ? .aqua : .darkAqua)
-                    try? await Task.sleep(for: .seconds(0.5))
+                    try? await Task.sleep(for: .seconds(0.8))
                     capture(to: "\(dir)/editsong-\(mode).png", window: NSApp.windows.first(where: \.isSheet))
                 }
                 if let sheet = NSApp.windows.first(where: \.isSheet),
@@ -192,7 +192,7 @@ enum Snapshot {
                 try? await Task.sleep(for: .seconds(1))
                 for mode in ["light", "dark"] {
                     NSApp.appearance = NSAppearance(named: mode == "light" ? .aqua : .darkAqua)
-                    try? await Task.sleep(for: .seconds(0.5))
+                    try? await Task.sleep(for: .seconds(0.8))
                     let popover = NSApp.windows.first { $0.isVisible && $0.className.contains("Popover") }
                     print("SNAPSHOT volume popover: \(popover.map { "\($0.frame)" } ?? "none")")
                     capture(to: "\(dir)/volume-\(mode).png", window: popover)
@@ -211,18 +211,18 @@ enum Snapshot {
                 try? await Task.sleep(for: .seconds(1))
                 for mode in ["light", "dark"] {
                     NSApp.appearance = NSAppearance(named: mode == "light" ? .aqua : .darkAqua)
-                    try? await Task.sleep(for: .seconds(0.5))
+                    try? await Task.sleep(for: .seconds(0.8))
                     capture(to: "\(dir)/changechord-\(mode).png", window: NSApp.windows.first(where: \.isSheet))
                 }
                 // Again, on New Position with a few fingers down.
                 model.changingChord = nil
-                try? await Task.sleep(for: .seconds(0.5))
+                try? await Task.sleep(for: .seconds(0.8))
                 model.chordPickerSample = true
                 model.changeChord()
                 try? await Task.sleep(for: .seconds(1))
                 for mode in ["light", "dark"] {
                     NSApp.appearance = NSAppearance(named: mode == "light" ? .aqua : .darkAqua)
-                    try? await Task.sleep(for: .seconds(0.5))
+                    try? await Task.sleep(for: .seconds(0.8))
                     capture(to: "\(dir)/changechord-new-\(mode).png", window: NSApp.windows.first(where: \.isSheet))
                 }
                 model.chordPickerSample = false
@@ -236,7 +236,7 @@ enum Snapshot {
                 try? await Task.sleep(for: .seconds(1))
                 for mode in ["light", "dark"] {
                     NSApp.appearance = NSAppearance(named: mode == "light" ? .aqua : .darkAqua)
-                    try? await Task.sleep(for: .seconds(0.5))
+                    try? await Task.sleep(for: .seconds(0.8))
                     let popover = NSApp.windows.first { $0.isVisible && $0.className.contains("Popover") }
                     print("SNAPSHOT tempo popover: \(popover.map { "\($0.frame)" } ?? "none")")
                     capture(to: "\(dir)/tempo-\(mode).png", window: popover)
@@ -259,7 +259,7 @@ enum Snapshot {
                         try? await Task.sleep(for: .seconds(1))
                         player.seek(to: 21)
                         player.togglePlayback()
-                        try? await Task.sleep(for: .seconds(0.5))
+                        try? await Task.sleep(for: .seconds(0.8))
                         print("SNAPSHOT countin \(page.rawValue): \(player.countNumber.map(String.init) ?? "none")")
                         capture(to: "\(dir)/countin-\(page.rawValue)-\(mode).png")
                         player.pause()
@@ -286,14 +286,14 @@ enum Snapshot {
                 }
                 for mode in ["light", "dark"] {
                     NSApp.appearance = NSAppearance(named: mode == "light" ? .aqua : .darkAqua)
-                    try? await Task.sleep(for: .seconds(0.5))
+                    try? await Task.sleep(for: .seconds(0.8))
                     capture(to: "\(dir)/grid-\(mode).png")
                 }
                 model.renameSection(1)
                 try? await Task.sleep(for: .seconds(1))
                 for mode in ["light", "dark"] {
                     NSApp.appearance = NSAppearance(named: mode == "light" ? .aqua : .darkAqua)
-                    try? await Task.sleep(for: .seconds(0.5))
+                    try? await Task.sleep(for: .seconds(0.8))
                     capture(to: "\(dir)/renamesection-\(mode).png", window: NSApp.windows.first(where: \.isSheet))
                 }
                 model.renamingSection = nil
@@ -309,14 +309,14 @@ enum Snapshot {
                 try? await Task.sleep(for: .seconds(2))
                 for mode in ["light", "dark"] {
                     NSApp.appearance = NSAppearance(named: mode == "light" ? .aqua : .darkAqua)
-                    try? await Task.sleep(for: .seconds(0.5))
+                    try? await Task.sleep(for: .seconds(0.8))
                     capture(to: "\(dir)/gridview-\(mode).png")
                 }
                 model.exportingChordGridPDF = model.selectedSong
                 try? await Task.sleep(for: .seconds(1.5))
                 for mode in ["light", "dark"] {
                     NSApp.appearance = NSAppearance(named: mode == "light" ? .aqua : .darkAqua)
-                    try? await Task.sleep(for: .seconds(0.5))
+                    try? await Task.sleep(for: .seconds(0.8))
                     capture(to: "\(dir)/gridpdf-\(mode).png", window: NSApp.windows.first(where: \.isSheet))
                 }
                 model.exportingChordGridPDF = nil
@@ -331,7 +331,7 @@ enum Snapshot {
                 try? await Task.sleep(for: .seconds(1))
                 for mode in ["light", "dark"] {
                     NSApp.appearance = NSAppearance(named: mode == "light" ? .aqua : .darkAqua)
-                    try? await Task.sleep(for: .seconds(0.5))
+                    try? await Task.sleep(for: .seconds(0.8))
                     let popover = NSApp.windows.first { $0.isVisible && $0.className.contains("Popover") }
                     print("SNAPSHOT track controls popover: \(popover.map { "\($0.frame)" } ?? "none")")
                     capture(to: "\(dir)/trackcontrols-\(mode).png", window: popover)
@@ -355,7 +355,7 @@ enum Snapshot {
                 try? await Task.sleep(for: .seconds(1))
                 for mode in ["light", "dark"] {
                     NSApp.appearance = NSAppearance(named: mode == "light" ? .aqua : .darkAqua)
-                    try? await Task.sleep(for: .seconds(0.5))
+                    try? await Task.sleep(for: .seconds(0.8))
                     capture(to: "\(dir)/lyricsedit-\(mode).png")
                 }
                 // The second line with the caret in it: nothing moves.
@@ -363,7 +363,7 @@ enum Snapshot {
                 try? await Task.sleep(for: .seconds(1))
                 for mode in ["light", "dark"] {
                     NSApp.appearance = NSAppearance(named: mode == "light" ? .aqua : .darkAqua)
-                    try? await Task.sleep(for: .seconds(0.5))
+                    try? await Task.sleep(for: .seconds(0.8))
                     capture(to: "\(dir)/lyricstyping-\(mode).png")
                 }
                 let responder = NSApp.windows.compactMap { $0.firstResponder as? LyricLineTextView }.first
@@ -373,7 +373,7 @@ enum Snapshot {
                 try? await Task.sleep(for: .seconds(1))
                 for mode in ["light", "dark"] {
                     NSApp.appearance = NSAppearance(named: mode == "light" ? .aqua : .darkAqua)
-                    try? await Task.sleep(for: .seconds(0.5))
+                    try? await Task.sleep(for: .seconds(0.8))
                     let popover = NSApp.windows.first { $0.isVisible && $0.className.contains("Popover") }
                     print("SNAPSHOT chord popover: \(popover.map { "\($0.frame)" } ?? "none")")
                     capture(to: "\(dir)/chordpopover-\(mode).png", window: popover)
@@ -470,7 +470,7 @@ enum Snapshot {
                 try? await Task.sleep(for: .seconds(1.5))
                 for mode in ["light", "dark"] {
                     NSApp.appearance = NSAppearance(named: mode == "light" ? .aqua : .darkAqua)
-                    try? await Task.sleep(for: .seconds(0.5))
+                    try? await Task.sleep(for: .seconds(0.8))
                     capture(to: "\(dir)/lyricspdf-\(mode).png", window: NSApp.windows.first(where: \.isSheet))
                 }
                 // ⌘0: a whole page in the preview, then ⌘- once.
@@ -481,10 +481,10 @@ enum Snapshot {
                                                         charactersIgnoringModifiers: key, isARepeat: false, keyCode: key == "0" ? 29 : 27) {
                             NSApp.sendEvent(event)
                         }
-                        try? await Task.sleep(for: .seconds(0.5))
+                        try? await Task.sleep(for: .seconds(0.8))
                         for mode in key == "0" ? ["dark", "light"] : ["light"] {
                             NSApp.appearance = NSAppearance(named: mode == "light" ? .aqua : .darkAqua)
-                            try? await Task.sleep(for: .seconds(0.5))
+                            try? await Task.sleep(for: .seconds(0.8))
                             capture(to: "\(dir)/lyricspdf-\(key == "0" ? "wholepage" : "zoomout")-\(mode).png", window: sheet)
                         }
                     }
@@ -497,7 +497,7 @@ enum Snapshot {
                 try? await Task.sleep(for: .seconds(1.5))
                 for mode in ["light", "dark"] {
                     NSApp.appearance = NSAppearance(named: mode == "light" ? .aqua : .darkAqua)
-                    try? await Task.sleep(for: .seconds(0.5))
+                    try? await Task.sleep(for: .seconds(0.8))
                     capture(to: "\(dir)/lyricsword-\(mode).png", window: NSApp.windows.first(where: \.isSheet))
                 }
                 UserDefaults.standard.set(false, forKey: "lyricsExportWord")
@@ -511,7 +511,7 @@ enum Snapshot {
                 try? await Task.sleep(for: .seconds(1))
                 for mode in ["light", "dark"] {
                     NSApp.appearance = NSAppearance(named: mode == "light" ? .aqua : .darkAqua)
-                    try? await Task.sleep(for: .seconds(0.5))
+                    try? await Task.sleep(for: .seconds(0.8))
                     // With APP_SNAPSHOT_SIZE (the README's shots), the window with the sheet over it.
                     if env["APP_SNAPSHOT_SIZE"] != nil {
                         captureWithSheet(to: "\(dir)/export-\(mode).png")
@@ -538,7 +538,7 @@ enum Snapshot {
                     try? await Task.sleep(for: .seconds(1))
                     for mode in ["light", "dark"] {
                         NSApp.appearance = NSAppearance(named: mode == "light" ? .aqua : .darkAqua)
-                        try? await Task.sleep(for: .seconds(0.5))
+                        try? await Task.sleep(for: .seconds(0.8))
                         capture(to: "\(dir)/youtube-\(name)-\(mode).png", window: NSApp.windows.first(where: \.isSheet))
                     }
                 }
@@ -553,14 +553,14 @@ enum Snapshot {
                     NSApp.appearance = NSAppearance(named: mode == "light" ? .aqua : .darkAqua)
                     for tab in SettingsTab.allCases {
                         model.settingsTab = tab
-                        try? await Task.sleep(for: .seconds(0.5))
+                        try? await Task.sleep(for: .seconds(0.8))
                         let settings = NSApp.windows.first { $0.isVisible && $0 !== main && !$0.isSheet }
                         capture(to: "\(dir)/settings-\(tab.rawValue)-\(mode).png", window: settings)
                     }
                     // The downloader's ? button, in Settings > Engine.
                     model.settingsTab = .engine
                     model.showingDownloaderHelp = true
-                    try? await Task.sleep(for: .seconds(0.5))
+                    try? await Task.sleep(for: .seconds(0.8))
                     capture(to: "\(dir)/settings-downloaderhelp-\(mode).png",
                             window: NSApp.windows.first { $0.isVisible && $0.className.contains("Popover") })
                     model.showingDownloaderHelp = false
@@ -577,7 +577,7 @@ enum Snapshot {
                         ?? NSApp.keyWindow
                     for mode in ["light", "dark"] {
                         NSApp.appearance = NSAppearance(named: mode == "light" ? .aqua : .darkAqua)
-                        try? await Task.sleep(for: .seconds(0.5))
+                        try? await Task.sleep(for: .seconds(0.8))
                         capture(to: "\(dir)/\(id)-\(mode).png", window: window)
                     }
                     window?.close()
