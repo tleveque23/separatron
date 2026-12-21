@@ -10,7 +10,9 @@ struct ExportSheet: View {
     @AppStorage("exportFormat") private var format = ExportFormat.wav
     @AppStorage("audacityVersion") private var version = AudacityVersion.aup3
     @AppStorage("exportLabels") private var labels = true
-    @State private var kind = ExportKind.tracks
+    /// `APP_SEED_EXPORT=audacity` (or another kind) in snapshots chooses the kind at first.
+    @State private var kind = Store.isOverridden
+        ? ExportKind(rawValue: ProcessInfo.processInfo.environment["APP_SEED_EXPORT"] ?? "") ?? .tracks : .tracks
     @State private var excluded: Set<String> = []
     @State private var progress: Double?
     @State private var error: String?
