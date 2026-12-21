@@ -293,6 +293,13 @@ Separatron splits a song into its instruments, finds its chords and its lyrics, 
 - **Capo** puts a capo on the song: the chords are shown as the shapes you play with the capo on that fret, while the song keeps its pitch.
 - **Song > Find Chords Again** finds them again.
 
+## Chord grid
+
+- **Chord Grid** in the toolbar (**View > Chord Grid**, ⌘3) shows the chords in a grid: a box per beat, a line between bars, four bars in a row. A chord is written where it starts; **N.C.** means no chord. The beats are the metronome's, so a tempo you set moves the grid too, and with a capo it shows the shapes you play.
+- The beat playing is lit and the grid follows the song. Click a beat to play from there, drag over beats to loop them, and double-click a chord to change it.
+- The parts of the song (Intro, Verse, Chorus…) are guessed from the lyrics: the words sung again and again make the chorus. Double-click a cell to change its chord, or to add one on an empty cell; right-click a cell to remove its chord. Right-click a bar (or use **Song > Sections**) to split its section there, change its kind, rename it, or merge it with the section before or after. Click a section's label for the same in a panel, or drag the label to the bar the section should start on. **Edit > Undo** takes a change back; **Guess Sections Again** forgets your changes, after asking.
+- **File > Export Chord Grid as PDF** (⌥⌘P, or **PDF** in the toolbar of the Chord Grid) prints the grid with its sections, in one or two columns, at the text size you choose, with a preview.
+
 ## Lyrics
 
 - **Lyrics** in the toolbar shows the lyrics with the chords over the words. The line being sung is lit and the view follows the song; click a line to play from there.
@@ -368,6 +375,13 @@ Separatron sépare un morceau en ses instruments, trouve ses accords et ses paro
 - **Capo** met un capodastre sur le morceau : les accords sont affichés comme les formes à jouer avec le capo sur cette case, et le morceau garde sa hauteur.
 - **Morceau > Trouver les accords de nouveau** relance la recherche.
 
+## Grille d’accords
+
+- **Grille d’accords** dans la barre d’outils (**Présentation > Grille d’accords**, ⌘3) affiche les accords en grille : une case par temps, une barre entre les mesures, quatre mesures par ligne. Un accord est écrit là où il commence ; **N.C.** veut dire pas d’accord. Les temps sont ceux du métronome : un tempo que vous fixez déplace aussi la grille, et avec un capo elle montre les formes à jouer.
+- Le temps joué est éclairé et la grille suit le morceau. Cliquez sur un temps pour jouer à partir de là, glissez sur des temps pour les jouer en boucle, et double-cliquez sur un accord pour le changer.
+- Les parties du morceau (Intro, Couplet, Refrain…) sont devinées à partir des paroles : les mots chantés plusieurs fois font le refrain. Double-cliquez sur une case pour changer son accord, ou pour en ajouter un dans une case vide ; cliquez avec le bouton droit sur une case pour supprimer son accord. Cliquez avec le bouton droit sur une mesure (ou passez par **Morceau > Sections**) pour y diviser sa section, changer son type, la renommer ou la regrouper avec la précédente ou la suivante. Cliquez sur l’étiquette d’une section pour faire de même dans un panneau, ou faites-la glisser jusqu’à la mesure où la section doit commencer. **Édition > Annuler** reprend un changement ; **Deviner les sections à nouveau** oublie vos changements, après confirmation.
+- **Fichier > Exporter la grille d’accords en PDF** (⌥⌘P, ou **PDF** dans la barre d’outils de la grille) imprime la grille avec ses sections, sur une ou deux colonnes, à la taille de texte choisie, avec un aperçu.
+
 ## Paroles
 
 - **Paroles** dans la barre d’outils affiche les paroles avec les accords au-dessus des mots. La ligne chantée est éclairée et la vue suit le morceau ; cliquez sur une ligne pour jouer à partir de là.
@@ -425,6 +439,7 @@ struct ShortcutsView: View {
             .init(action: "Add Songs to Playlist…", keys: "⇧⌘A"),
             .init(action: "Export…", keys: "⌘E"),
             .init(action: "Export Lyrics as PDF or Word…", keys: "⇧⌘E"),
+            .init(action: "Export Chord Grid as PDF…", keys: "⌥⌘P"),
             .init(action: "Settings…", keys: "⌘,"),
         ]),
         Group(menu: String(localized: "menu.edit", defaultValue: "Edit"), items: [
@@ -481,6 +496,7 @@ struct ShortcutsView: View {
         Group(menu: String(localized: "menu.view", defaultValue: "View"), items: [
             .init(action: "Tracks", keys: "⌘1"),
             .init(action: "Lyrics", keys: "⌘2"),
+            .init(action: "Chord Grid", keys: "⌘3"),
             .init(action: "Track Controls", keys: "⌘T"),
             .init(action: "Show Chords", keys: "⇧⌘K"),
             .init(action: "Show Chord Diagrams", keys: "⇧⌘G"),

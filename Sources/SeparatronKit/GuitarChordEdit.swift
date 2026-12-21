@@ -389,4 +389,46 @@ public enum ChordEdit {
             return change ? ChordSpan(start: span.start, end: span.end, chord: chord) : span
         }
     }
+
+    /// The chords with `chord` from `at` (a beat of the chord grid where no chord starts): the chord playing
+    /// there stops at `at`, and the new one plays until it would have ended. Where no chord plays, it lasts
+    /// until the next one, or `length` at the end.
+    public static func insert(_ spans: [ChordSpan], at: Double, chord: String, length: Double) -> [ChordSpan] {
+        if let found = spans.first(where: { isAt($0, at) }) {
+            return replace(spans, at: found.start, with: chord, everywhere: false)
+        }
+        var result: [ChordSpan] = []
+        result.reserveCapacity(spans.count + 1)
+        var placed = false
+        for span in spans {
+            if !placed, span.start < at, at < span.end {
+                result.append(ChordSpan(start: span.start, end: at, chord: span.chord))
+                result.append(ChordSpan(start: at, end: span.end, chord: chord))
+                placed = true
+                continue
+            }
+            if !placed, span.start > at {
+                result.append(ChordSpan(start: at, end: span.start, chord: chord))
+                placed = true
+            }
+            result.append(span)
+        }
+        if !placed { result.append(ChordSpan(start: at, end: at + max(length, 0.001), chord: chord)) }
+        return result
+    }
+
+    /// The chords without the one starting at `start`: the chord before it plays on in its place, or, first or
+    /// after a gap, no chord ("N").
+    public static func remove(_ spans: [ChordSpan], start: Double) -> [ChordSpan] {
+        guard let index = spans.firstIndex(where: { isAt($0, start) }) else { return spans }
+        var result = spans
+        let end = result[index].end
+        if index > 0, abs(result[index - 1].end - start) < 0.05 {
+            result[index - 1].end = end
+            result.remove(at: index)
+        } else {
+            result[index].chord = "N"
+        }
+        return result
+    }
 }

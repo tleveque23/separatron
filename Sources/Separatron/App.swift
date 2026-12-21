@@ -53,6 +53,9 @@ struct SeparatronApp: App {
                 Button("Export Lyrics as PDF or Word…") { model.exportingLyricsPDF = model.selectedSong }
                     .keyboardShortcut("e", modifiers: [.command, .shift])
                     .disabled(!model.canExportLyricsPDF(model.selectedSong))
+                Button("Export Chord Grid as PDF…") { model.exportingChordGridPDF = model.selectedSong }
+                    .keyboardShortcut("p", modifiers: [.command, .option])
+                    .disabled(!model.canExportChordGridPDF(model.selectedSong))
             }
             CommandGroup(after: .pasteboard) {
                 Divider()
@@ -235,6 +238,8 @@ struct SeparatronApp: App {
                 Button("Change Chord…") { model.changeChord() }
                     .keyboardShortcut("g", modifiers: [.command, .option])
                     .disabled(!model.canChangeChord(model.selectedSong))
+                Menu("Sections") { SectionMenu().environment(model) }
+                    .disabled(!model.canChangeSections(model.selectedSong))
                 Divider()
                 Menu("Capo") {
                     // The menu bar has no window environment: the picker gets the model here.
@@ -273,16 +278,18 @@ struct SeparatronApp: App {
                     .keyboardShortcut("1")
                 Toggle("Lyrics", isOn: Binding(get: { model.detailMode == .lyrics }, set: { if $0 { model.detailMode = .lyrics } }))
                     .keyboardShortcut("2")
+                Toggle("Chord Grid", isOn: Binding(get: { model.detailMode == .grid }, set: { if $0 { model.detailMode = .grid } }))
+                    .keyboardShortcut("3")
                 Button("Track Controls") { model.showingTrackControls.toggle() }
                     .keyboardShortcut("t")
-                    .disabled(model.detailMode != .lyrics || model.selectedSong?.state != .separated || !model.player.hasTracks)
+                    .disabled(model.detailMode == .tracks || model.selectedSong?.state != .separated || !model.player.hasTracks)
                 Divider()
                 Toggle("Show Chords", isOn: Binding(get: { model.showsChords }, set: { model.showsChords = $0 }))
                     .keyboardShortcut("k", modifiers: [.command, .shift])
                 Toggle("Show Chord Diagrams", isOn: Binding(get: { model.showsChordDiagrams }, set: { model.showsChordDiagrams = $0 }))
                     .keyboardShortcut("g", modifiers: [.command, .shift])
-                    // Only with the chords shown, under which they go.
-                    .disabled(!model.showsChords)
+                    // Only with the chords shown, under which they go (always in the chord grid).
+                    .disabled(!model.showsChords && model.detailMode != .grid)
                 Divider()
                 Menu("Sort By") { SongSortMenu(model: model) }
                     .disabled(!(model.sidebar?.isSortable ?? false))

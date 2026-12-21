@@ -810,6 +810,80 @@ enum SelfTest {
         check("a tempo set is kept on the song", song.bpm == 60 && model.tempo(of: song) == 60 && player.metronomeBeats.map(\.time) == [0, 1, 2])
         model.setTempo(120)
         check("setting the tempo found again follows the band", song.bpm == nil)
+
+        // View > Chord Grid: a cell per beat of the metronome, the chords where they start, sections guessed
+        // from the lyrics and changed with the Song menu.
+        let gridBeats = stride(from: 0.0, to: 10, by: 0.5).map { $0 }
+        try? TempoRules.save(BeatsFile(beats: gridBeats, downbeats: gridBeats.filter { $0.truncatingRemainder(dividingBy: 2) == 0 }), to: song.folder.beats)
+        SeedData.writeSampleChords(seconds: 10, to: song.folder.chords)
+        let chorusLine = [LyricWord(text: "la", start: 4, end: 4.5), LyricWord(text: "la", start: 4.5, end: 5),
+                          LyricWord(text: "love", start: 5, end: 5.5)]
+        try? LyricsFile(source: .lrclib, language: "en", lines: [
+            LyricLine(start: 4, end: 5.5, words: chorusLine), LyricLine(start: 5.5, end: 5.5, words: []),
+            LyricLine(start: 8, end: 9.5, words: chorusLine.map { LyricWord(text: $0.text, start: $0.start + 4, end: $0.end + 4) }),
+        ]).save(to: song.folder.lyrics)
+        model.refreshBeats()
+        model.detailMode = .grid
+        let grid = model.chordGrid(of: song)
+        check("the chord grid has a bar every four beats", grid.meter == 4 && grid.bars.count == 5 && grid.bars.allSatisfy { $0.cells.count == 4 },
+              "\(grid.meter) \(grid.bars.map(\.cells.count))")
+        check("a chord is written where it starts", grid.bars[0].cells.map(\.label) == ["C", nil, nil, nil] && grid.bars[1].cells[0].label == "G/B")
+        check("the sections are guessed from the lyrics", grid.sections.map(\.kind) == [.intro, .chorus] && !grid.sectionsSaved,
+              "\(grid.sections)")
+        check("the sections can change in the chord grid", model.canChangeSections(song))
+        model.startSection(.verse, atBar: 1)
+        let changed = model.chordGrid(of: song)
+        check("a section started on a bar is saved with the song", changed.sectionsSaved && changed.titles == ["Intro", "Verse", "Chorus"]
+              && SectionRules.load(from: song.folder.sections)?.count == 3, "\(changed.titles)")
+        // Split, merge and move, each undone with Edit > Undo.
+        let undo = UndoManager()
+        undo.groupsByEvent = false
+        model.undoManager = undo
+        func step(_ change: () -> Void) {
+            undo.beginUndoGrouping()
+            change()
+            undo.endUndoGrouping()
+        }
+        check("a bar no section starts on can split one", model.canSplitSection(atBar: 3) && !model.canSplitSection(atBar: 2))
+        step { model.splitSection(atBar: 3) }
+        check("Split Section Here cuts the section in two of the same kind", model.chordGrid(of: song).titles == ["Intro", "Verse", "Chorus 1", "Chorus 2"],
+              "\(model.chordGrid(of: song).titles)")
+        step { model.mergeSection(3, withNext: false) }
+        check("Merge with Previous joins them again", model.chordGrid(of: song).titles == ["Intro", "Verse", "Chorus"])
+        undo.undo()
+        check("Undo brings the split back", model.chordGrid(of: song).titles == ["Intro", "Verse", "Chorus 1", "Chorus 2"])
+        undo.redo()
+        check("Redo merges them again", model.chordGrid(of: song).titles == ["Intro", "Verse", "Chorus"])
+        step { model.moveSection(2, toBar: 3) }
+        check("a section moved starts on the bar it was dragged to", model.chordGrid(of: song).sections[2].start == model.chordGrid(of: song).bars[3].start)
+        step { model.mergeSection(0, withNext: true) }
+        check("Merge with Next keeps the first one's kind", model.chordGrid(of: song).sections.map(\.kind) == [.intro, .chorus])
+        model.undoManager = nil
+        model.guessSectionsAgain()
+        check("Guess Sections Again asks first", model.pendingGuessSections?.id == song.id && model.chordGrid(of: song).sectionsSaved)
+        model.confirmGuessSectionsAgain()
+        check("Guess Sections Again forgets the sections set", !model.chordGrid(of: song).sectionsSaved
+              && !FileManager.default.fileExists(atPath: song.folder.sections.path))
+        // A double click on an empty cell adds a chord there; Remove Chord takes it out again.
+        check("an empty cell has no chord written", model.gridChord(atBeat: 1) == nil && model.gridChord(atBeat: 0) != nil)
+        model.editGridChord(atBeat: 1)
+        if let change = model.changingChord, change.adding {
+            model.saveChordChange(change, chord: "F:maj", shape: nil, everywhere: false)
+            let added = model.chordGrid(of: song)
+            check("Add Chord writes the chord on the cell clicked, the others stay", added.bars[0].cells.map(\.label) == ["C", "F", nil, nil]
+                  && added.bars[1].cells[0].label == "G/B", "\(added.bars[0].cells.map(\.label))")
+            model.removeGridChord(atBeat: 1)
+            check("Remove Chord takes it out, the chord before plays on", model.chordGrid(of: song).bars[0].cells.map(\.chord) == ["C", "C", "C", "C"],
+                  "\(model.chordGrid(of: song).bars[0].cells.map(\.chord))")
+        } else {
+            check("a double click on an empty cell opens Add Chord", false)
+        }
+        model.changingChord = nil
+        model.detailMode = .tracks
+        try? FileManager.default.removeItem(at: song.folder.lyrics)
+        try? FileManager.default.removeItem(at: song.folder.chords)
+        try? TempoRules.save(BeatsFile(beats: [0, 0.5, 1, 1.5, 2], downbeats: [0, 2]), to: song.folder.beats)
+        model.refreshBeats()
         player.metronomeOn = true
         player.seek(to: 0)
         player.play()

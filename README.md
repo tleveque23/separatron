@@ -26,6 +26,7 @@ The app is in English and French. It follows the system language, and you can ch
 - **Chord diagrams** under the tracks, with the chords shown (View > Show Chord Diagrams, or their checkbox): how to play each chord on the guitar, live, the chord playing in the middle and the ones before and after fading on each side. Drag the top edge to make them bigger; with a capo, the shapes you play. The shapes come from [chords-db](https://github.com/tombatossals/chords-db) (MIT).
 - **Change a chord**: double-click it to pick the right one, go through its positions on the neck, or draw your own, barre included (see below).
 - **Tempo, loop, and metronome**: the song's tempo in BPM in the player bar, found on your Mac by [Beat This!](https://github.com/CPJKU/beat_this) after each separation; click it to set another one (typed, halved, doubled, or tapped). Drag on the time ruler to loop a part, on the beats; I and O set its ends. A Metronome track under the others clicks on the beats, with its volume and its sound, in time at any speed.
+- **Chord grid** (⌘3): the chords in a grid of beats and bars, with the song's sections (Intro, Verse, Chorus…) that you can split, merge, move, and rename, and a PDF to print (see below).
 - **Lyrics with chords**, timed on the Mac's GPU, in a mode of their own (see below), with a **capo** for each song: the chords then show the shapes to play.
 - **Waveforms** for each track, with zoom (pinch or ⌘+/⌘-) and scrolling.
 - **Export** the tracks one by one, or the mix as you hear it, as 24-bit WAV, FLAC, or AAC. Or open them in another audio app: an **Audacity** project (.aup3 for Audacity 3 and 4, or .aup4) or a **SoundCraft** session, a track for each with the mixer's volume and pan, and the chords and lyrics as labels or markers.
@@ -47,6 +48,26 @@ Not the right chord, or another way to play it? **Double-click a chord** in the 
 **New Position** and **Edit Position** draw your own: click a string at a fret to put a finger there, click again to number it, click over the nut to open or mute a string, and tick **Barre** to hold the strings of a fret with one finger. Your positions are kept for every song. Song > Revert to Original Lyrics and Chords… puts back the chords as they were found, and Find Chords Again (⌥⌘K) asks before it replaces the ones you changed.
 
 <img alt="A new position for F♯m being drawn: a barre on fret 2 with the Barre checkbox ticked, fingers 3 and 4 on fret 4, the first fret and the notes of the six strings" src="docs/new-position-dark.png" width="600">
+
+## Chord grid
+
+Chord Grid in the toolbar (View > Chord Grid, ⌘3) shows the chords as a musician writes them: a box for each beat, a line between bars, and each chord in the box where it starts (N.C. when nothing is played). The beat playing is lit and the grid follows the song; click a beat to play from there, or drag over beats to loop them. The beats are the metronome's, so a tempo you set moves the grid too, and with a capo it shows the shapes you play.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/chord-grid-dark.png">
+  <img alt="The chord grid of Fast Car: each section's name in a label at the left of its bars, four bars of four beats in a row, the chord written in the box where it starts, the beat playing lit, and the player on top" src="docs/chord-grid-light.png">
+</picture>
+
+**Sections.** The parts of the song (Intro, Verse, Chorus…) are guessed from the lyrics: the words sung again and again make the chorus, and the chords help where the words don't repeat. You have the last word: right-click a bar (or use Song > Sections) to split its section there, change its kind, rename it, or merge it with the section before or after. Click a section's label for the same in a panel, or drag the label to the bar the section should start on. Edit > Undo takes a change back, and Guess Sections Again asks before it forgets your changes.
+
+**Chords in the grid.** Double-click a box to change its chord, or to add one on an empty box: the new chord plays until the next one. Right-click a box to remove its chord; the one before goes on in its place.
+
+**The grid as a PDF.** File > Export Chord Grid as PDF… (⌥⌘P, or PDF in the toolbar of the grid) shows the pages beside their options: one or two columns, the text size (from 8 to 24 pt), and the top and bottom margins. The grid grows with the text, a row holds as many bars as fit, and a section stays in one column when it fits; a longer one goes on in the next column with its name again. The title, the artist, the capo, and the tempo are on top, black on white, ready to print or to import into [FretBinder](https://apps.apple.com/ca/app/fretbinder/id6800051428?l=fr-CA).
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/chord-grid-pdf-dark.png">
+  <img alt="The Export Chord Grid as PDF window: the columns, the text size, and the top and bottom margins on the left, and the preview of the first page on the right with the title, the artist, the tempo, and the sections of the grid" src="docs/chord-grid-pdf-light.png">
+</picture>
 
 ## Lyrics and chords
 
@@ -166,6 +187,7 @@ Help > Keyboard Shortcuts (⌘/) shows them in the app, and Help > Separatron He
 | Edit song (title and artist) | ⌘I or Return |
 | Export | ⌘E |
 | Export the lyrics as a PDF or a Word document | ⇧⌘E |
+| Export the chord grid as a PDF | ⌥⌘P |
 | Delete song | ⌘⌫ |
 | Show in Finder | ⇧⌘R |
 | Separate / cancel separation | ⌘↩ / ⌘. |
@@ -190,7 +212,7 @@ Help > Keyboard Shortcuts (⌘/) shows them in the app, and Help > Separatron He
 | Show / hide the chord diagrams | ⇧⌘G |
 | Change the chord | ⌥⌘G |
 | Find the chords again | ⌥⌘K |
-| Tracks / lyrics | ⌘1 / ⌘2 |
+| Tracks / lyrics / chord grid | ⌘1 / ⌘2 / ⌘3 |
 | Track controls (lyrics) | ⌘T |
 | Find the lyrics again | ⌥⌘L |
 | Raise / lower the capo | ⌥⌘↑ / ⌥⌘↓ |
@@ -279,6 +301,7 @@ L'app est en anglais et en français. Elle suit la langue du système, et on peu
 - **Diagrammes d'accords** sous les pistes, avec les accords affichés (Présentation > Afficher les diagrammes d'accords, ou leur case à cocher) : comment jouer chaque accord à la guitare, en direct, l'accord joué au milieu, les précédents et les suivants qui s'estompent de chaque côté. Tirez le bord du haut pour les agrandir ; avec un capo, les formes à jouer. Les formes viennent de [chords-db](https://github.com/tombatossals/chords-db) (MIT).
 - **Changer un accord** : double-cliquez dessus pour choisir le bon, parcourir ses positions sur le manche, ou dessiner les vôtres, barré compris (voir plus bas).
 - **Tempo, boucle et métronome** : le tempo du morceau en BPM dans la barre du lecteur, trouvé sur votre Mac par [Beat This!](https://github.com/CPJKU/beat_this) après chaque séparation ; un clic permet d'en choisir un autre (tapé, divisé, doublé ou battu). Glissez sur la règle du temps pour boucler une partie, sur les temps ; I et O placent ses bords. Une piste Métronome sous les autres bat les temps, avec son volume et son son, en mesure à toutes les vitesses.
+- **Grille d'accords** (⌘3) : les accords dans une grille de temps et de mesures, avec les sections du morceau (Intro, Couplet, Refrain…) que vous pouvez diviser, regrouper, déplacer et renommer, et un PDF à imprimer (voir plus bas).
 - **Paroles avec les accords**, synchronisées par le processeur graphique du Mac, dans un mode à part (voir plus bas), avec un **capo** pour chaque morceau : les accords montrent alors les formes à jouer.
 - **Formes d'onde** pour chaque piste, avec zoom (pincement ou ⌘+/⌘-) et défilement.
 - **Exportation** des pistes une par une, ou du mélange tel qu'on l'entend, en WAV 24 bits, FLAC ou AAC. Ou ouvrez-les dans une autre app audio : un projet **Audacity** (.aup3 pour Audacity 3 et 4, ou .aup4) ou une session **SoundCraft**, une piste pour chacune avec le volume et le panoramique du mélangeur, et les accords et les paroles en étiquettes ou en marqueurs.
@@ -300,6 +323,26 @@ Ce n'est pas le bon accord, ou vous le jouez autrement ? **Double-cliquez sur un
 **Nouvelle position** et **Modifier la position** permettent de dessiner les vôtres : cliquez sur une corde à une case pour y poser un doigt, cliquez encore pour le numéroter, cliquez au-dessus du sillet pour laisser une corde à vide ou la rendre muette, et cochez **Barré** pour tenir les cordes d'une case avec un seul doigt. Vos positions sont gardées pour tous les morceaux. Morceau > Revenir aux paroles et accords d'origine… remet les accords trouvés, et Trouver les accords de nouveau (⌥⌘K) demande avant de remplacer ceux que vous avez changés.
 
 <img alt="Une nouvelle position de F♯m en cours de dessin : un barré à la case 2 avec la case Barré cochée, les doigts 3 et 4 à la case 4, la première case et les notes des six cordes" src="docs/fr/new-position-dark.png" width="600">
+
+## Grille d'accords
+
+Grille d'accords dans la barre d'outils (Présentation > Grille d'accords, ⌘3) montre les accords comme les écrit un musicien : une case par temps, une ligne entre les mesures, et chaque accord dans la case où il commence (N.C. quand rien n'est joué). Le temps joué est en surbrillance et la grille suit le morceau ; un clic sur un temps y amène la lecture, et un glissement sur des temps les met en boucle. Les temps sont ceux du métronome, donc un tempo que vous choisissez déplace aussi la grille, et avec un capo elle montre les formes à jouer.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/fr/chord-grid-dark.png">
+  <img alt="La grille d'accords de Fast Car : le nom de chaque section dans une étiquette à gauche de ses mesures, quatre mesures de quatre temps par rangée, l'accord écrit dans la case où il commence, le temps joué en surbrillance, et le lecteur en haut" src="docs/fr/chord-grid-light.png">
+</picture>
+
+**Sections.** Les parties du morceau (Intro, Couplet, Refrain…) sont devinées à partir des paroles : les mots chantés plusieurs fois font le refrain, et les accords aident là où les mots ne se répètent pas. Vous avez le dernier mot : un clic droit sur une mesure (ou Morceau > Sections) y divise sa section, change son type, la renomme ou la regroupe avec la précédente ou la suivante. Un clic sur l'étiquette d'une section fait de même dans un panneau, et on peut faire glisser l'étiquette jusqu'à la mesure où la section doit commencer. Édition > Annuler reprend un changement, et Deviner les sections à nouveau demande avant d'oublier vos changements.
+
+**Les accords dans la grille.** Double-cliquez sur une case pour changer son accord, ou pour en ajouter un dans une case vide : le nouvel accord joue jusqu'au suivant. Un clic droit sur une case supprime son accord ; celui d'avant continue à sa place.
+
+**La grille en PDF.** Fichier > Exporter la grille d'accords en PDF… (⌥⌘P, ou PDF dans la barre d'outils de la grille) montre les pages à côté de leurs options : une ou deux colonnes, la taille du texte (de 8 à 24 pt), et les marges du haut et du bas. La grille grandit avec le texte, une rangée contient autant de mesures qu'il en tient, et une section reste dans une seule colonne quand elle y tient ; une plus longue continue dans la colonne suivante avec son nom répété. Le titre, l'artiste, le capo et le tempo sont en haut, en noir sur blanc, prêts à imprimer ou à importer dans [FretBinder](https://apps.apple.com/ca/app/fretbinder/id6800051428?l=fr-CA).
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/fr/chord-grid-pdf-dark.png">
+  <img alt="La fenêtre Exporter la grille d'accords en PDF : les colonnes, la taille du texte et les marges du haut et du bas à gauche, et l'aperçu de la première page à droite avec le titre, l'artiste, le tempo et les sections de la grille" src="docs/fr/chord-grid-pdf-light.png">
+</picture>
 
 ## Paroles et accords
 
@@ -419,6 +462,7 @@ Aide > Raccourcis clavier (⌘/) les présente dans l'app, et Aide > Aide de Sep
 | Modifier le morceau (titre et artiste) | ⌘I ou Retour |
 | Exporter | ⌘E |
 | Exporter les paroles en PDF ou en document Word | ⇧⌘E |
+| Exporter la grille d'accords en PDF | ⌥⌘P |
 | Supprimer le morceau | ⌘⌫ |
 | Afficher dans le Finder | ⇧⌘R |
 | Séparer / annuler la séparation | ⌘↩ / ⌘. |
@@ -443,7 +487,7 @@ Aide > Raccourcis clavier (⌘/) les présente dans l'app, et Aide > Aide de Sep
 | Afficher / masquer les diagrammes d’accords | ⇧⌘G |
 | Changer l’accord | ⌥⌘G |
 | Trouver les accords de nouveau | ⌥⌘K |
-| Pistes / paroles | ⌘1 / ⌘2 |
+| Pistes / paroles / grille d'accords | ⌘1 / ⌘2 / ⌘3 |
 | Contrôle des pistes (paroles) | ⌘T |
 | Trouver les paroles de nouveau | ⌥⌘L |
 | Monter / descendre le capo | ⌥⌘↑ / ⌥⌘↓ |

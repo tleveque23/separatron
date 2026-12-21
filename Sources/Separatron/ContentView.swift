@@ -37,6 +37,10 @@ struct ContentView: View {
             AddSongsSheet(playlist: playlist)
                 .environment(model)
         }
+        .sheet(item: $model.exportingChordGridPDF) { song in
+            ChordGridPDFSheet(song: song)
+                .environment(model)
+        }
         .sheet(item: $model.exportingLyricsPDF) { song in
             LyricsPDFSheet(song: song)
                 .environment(model)
@@ -47,6 +51,10 @@ struct ContentView: View {
         }
         .sheet(item: $model.changingChord) { change in
             ChordPickerSheet(change: change)
+                .environment(model)
+        }
+        .sheet(item: $model.renamingSection) { rename in
+            RenameSectionSheet(rename: rename)
                 .environment(model)
         }
         .confirmationDialog(
@@ -562,6 +570,12 @@ struct SongDetail: View {
                     if model.detailMode == .lyrics {
                         LyricsView(song: song)
                             .safeAreaInset(edge: .bottom, spacing: 0) { LyricsBar(song: song) }
+                    } else if model.detailMode == .grid {
+                        VStack(spacing: 0) {
+                            ChordGridView(song: song)
+                            ChordDiagramPanel(song: song)
+                        }
+                        .safeAreaInset(edge: .bottom, spacing: 0) { LyricsBar(song: song) }
                     } else {
                         HStack(spacing: 0) {
                             VStack(spacing: 0) {
@@ -588,7 +602,7 @@ struct SongDetail: View {
                 // The player stays at the top, over the tracks and over the lyrics (which have no zoom).
                 if song.state != .queued && song.state != .separating {
                     VStack(spacing: 0) {
-                        TransportBar(fallbackDuration: song.duration, zooms: !(song.state == .separated && model.detailMode == .lyrics),
+                        TransportBar(fallbackDuration: song.duration, zooms: !(song.state == .separated && model.detailMode != .tracks),
                                      song: song.state == .separated ? song : nil)
                         Divider()
                     }
@@ -613,6 +627,13 @@ struct SongDetail: View {
                             Button("PDF", systemImage: "doc.richtext") { model.exportingLyricsPDF = song }
                                 .disabled(!model.canExportLyricsPDF(song))
                                 .help("Export the lyrics and chords as a PDF or a Word document (⇧⌘E)")
+                        }
+                    }
+                    if model.detailMode == .grid && song.state == .separated {
+                        ToolbarItem {
+                            Button("PDF", systemImage: "doc.richtext") { model.exportingChordGridPDF = song }
+                                .disabled(!model.canExportChordGridPDF(song))
+                                .help("Export the chord grid as a PDF (⌥⌘P)")
                         }
                     }
                     ToolbarItem {

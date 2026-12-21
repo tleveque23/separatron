@@ -54,6 +54,24 @@ public enum TempoRules {
         return clamp(60 / mean)
     }
 
+    /// The tempo of the beats found, with their bars: when the model heard the song at half speed for most of it
+    /// (two beats a bar, at a pulse it also heard twice as fast for a while), the faster pulse, which gives bars
+    /// of four beats as people count them ("Au pays des sapins géants": 68 BPM found, 136 played).
+    public static func foundBPM(_ file: BeatsFile) -> Double? {
+        guard let bpm = bpm(of: file.beats) else { return nil }
+        let period = 60 / bpm
+        let bars = zip(file.downbeats.dropFirst(), file.downbeats).map { $0 - $1 }.filter { $0 > 0 }.sorted()
+        guard bars.count >= 4 else { return bpm }
+        // The bar as found where the model missed no first beat: the shorter ones.
+        let beatsInBar = bars[bars.count / 4] / period
+        let gaps = zip(file.beats.dropFirst(), file.beats).map { $0 - $1 }
+        let doubled = gaps.filter { abs($0 - period / 2) <= period * 0.1 }.count
+        if (1.7...2.3).contains(beatsInBar), Double(doubled) >= Double(gaps.count) * 0.15, bpm * 2 <= range.upperBound {
+            return clamp(bpm * 2)
+        }
+        return bpm
+    }
+
     /// A tempo people can set: in the range, to 0.1 BPM.
     public static func clamp(_ bpm: Double) -> Double {
         let rounded = (bpm * 10).rounded() / 10
@@ -123,7 +141,7 @@ public enum TempoRules {
             return beats
         }
         guard let file else { return [] }
-        let times = Self.bpm(of: file.beats).map { steady(file.beats, period: 60 / $0) } ?? file.beats
+        let times = Self.foundBPM(file).map { steady(file.beats, period: 60 / $0) } ?? file.beats
         let downbeats = file.downbeats
         var next = 0
         let found = times.map { time in

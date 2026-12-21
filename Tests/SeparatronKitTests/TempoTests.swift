@@ -112,3 +112,29 @@ import Testing
     #expect(json.contains("\"modelDir\""))
     #expect(json.contains("\"output\""))
 }
+
+/// Like "Au pays des sapins géants": a bar every 1.75 s (4 beats at about 137 BPM). The model hears every beat for
+/// 50 s, then one in two, and misses one first beat in two after that.
+private func halfHeard() -> BeatsFile {
+    let beat = 1.75 / 4
+    var beats: [Double] = [], downbeats: [Double] = []
+    for index in 0..<400 {
+        let time = 0.64 + Double(index) * beat
+        if time > 200 { break }
+        if time < 50 || index % 2 == 0 { beats.append((time * 1000).rounded() / 1000) }
+        if index % 4 == 0, time < 50 || index % 8 == 0 { downbeats.append((time * 1000).rounded() / 1000) }
+    }
+    return BeatsFile(beats: beats, downbeats: downbeats)
+}
+
+@Test func foundTempoTakesTheFasterPulseWhenBarsHaveTwoBeats() {
+    let file = halfHeard()
+    #expect(TempoRules.bpm(of: file.beats)?.rounded() == 69)
+    #expect(TempoRules.foundBPM(file)?.rounded() == 137)
+    let grid = TempoRules.grid(file, bpm: nil, duration: 200)
+    let downbeats = grid.indices.filter { grid[$0].isDownbeat }
+    #expect(zip(downbeats.dropFirst(), downbeats).allSatisfy { $0 - $1 == 4 })
+    // A song really heard at its speed keeps it: every beat found, a first beat every 4.
+    let steady = BeatsFile(beats: (0..<100).map { Double($0) * 0.5 }, downbeats: (0..<25).map { Double($0) * 2 })
+    #expect(TempoRules.foundBPM(steady) == 120)
+}

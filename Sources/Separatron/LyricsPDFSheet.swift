@@ -144,7 +144,7 @@ struct LyricsPDFSheet: View {
 }
 
 /// The top and bottom margins in millimetres or inches, as the Mac measures.
-private enum MarginUnit {
+enum MarginUnit {
     static let metric = Locale.current.measurementSystem != .us
     /// Points in one unit.
     static let points = metric ? 72 / 25.4 : 72.0
@@ -210,7 +210,7 @@ final class PreviewZoom {
 
 /// The pages of a PDF, one under the other. It keeps its page and its zoom
 /// when the PDF is redrawn.
-private struct PDFPreview: NSViewRepresentable {
+struct PDFPreview: NSViewRepresentable {
     let data: Data?
     let zoom: PreviewZoom
 

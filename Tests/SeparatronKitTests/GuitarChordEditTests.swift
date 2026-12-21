@@ -247,3 +247,20 @@ func chordChanged() {
     #expect(ChordEdit.replace(spans, at: 4, with: "E:min", everywhere: true).map(\.chord) == ["E:min", "C:maj", "E:min", "N"])
     #expect(ChordEdit.replace(spans, at: 9, with: "E:min", everywhere: true) == spans)
 }
+
+@Test("Chord Edit inserts a chord on any beat and removes one") func chordEditInsertsAndRemovesAChord() {
+    func span(_ start: Double, _ end: Double, _ chord: String) -> ChordSpan { ChordSpan(start: start, end: end, chord: chord) }
+    let spans = [span(0, 4, "N"), span(4, 8, "D:maj"), span(8, 12, "G:maj")]
+    // In the middle of D: D stops there, A plays until D would have ended.
+    #expect(ChordEdit.insert(spans, at: 6, chord: "A:maj", length: 2) == [span(0, 4, "N"), span(4, 6, "D:maj"), span(6, 8, "A:maj"), span(8, 12, "G:maj")])
+    // Where a chord starts, it changes; after the last one, it lasts `length`.
+    #expect(ChordEdit.insert(spans, at: 8, chord: "E:min", length: 2)[2] == span(8, 12, "E:min"))
+    #expect(ChordEdit.insert(spans, at: 13, chord: "C:maj", length: 2)[3] == span(13, 15, "C:maj"))
+    // In a gap, until the next one.
+    let gapped = [span(0, 2, "C:maj"), span(6, 8, "G:maj")]
+    #expect(ChordEdit.insert(gapped, at: 3, chord: "F:maj", length: 2)[1] == span(3, 6, "F:maj"))
+    // Removed: the one before plays on; the first one becomes no chord.
+    #expect(ChordEdit.remove(spans, start: 8) == [span(0, 4, "N"), span(4, 12, "D:maj")])
+    #expect(ChordEdit.remove(gapped, start: 6)[1] == span(6, 8, "N"))
+    #expect(ChordEdit.remove(spans, start: 5) == spans)
+}
