@@ -56,7 +56,10 @@ struct TransportBar: View {
                 .monospacedDigit()
                 .foregroundStyle(.secondary)
                 .frame(minWidth: 44, alignment: .leading)
-            CountInToggle(compact: compact)
+            HStack(spacing: Space.xs) {
+                CountInToggle(compact: compact)
+                CountInMenu()
+            }
             Divider()
                 .frame(height: Space.xxl)
             MasterVolume()
@@ -115,7 +118,7 @@ private struct PlaybackPosition: View {
 }
 
 /// The count before the song: a checkbox, or an icon like Loop's in a narrow window. Its length and
-/// volume are in the tempo popover.
+/// volume are in the menu beside it.
 private struct CountInToggle: View {
     @Environment(AppModel.self) private var model
     let compact: Bool
@@ -135,6 +138,50 @@ private struct CountInToggle: View {
         }
         .fixedSize()
         .help("Count 4, 3, 2, 1 before the song starts (⌥⇧⌘B)")
+    }
+}
+
+/// The small menu beside the count-in's checkbox: how many bars, and its volume in steps (the tempo
+/// popover has a slider for the rest).
+private struct CountInMenu: View {
+    @Environment(AppModel.self) private var model
+    private static let volumes = [0.2, 0.4, 0.6, 0.8, 1.0]
+
+    var body: some View {
+        @Bindable var player = model.player
+        // The step nearest the volume set with the slider is the one checked.
+        let volume = Binding(
+            get: { Self.volumes.min { abs($0 - player.countInVolume) < abs($1 - player.countInVolume) } ?? 1 },
+            set: { player.countInVolume = $0 }
+        )
+        Menu {
+            Section("Count-In Length") {
+                Picker("Count-In Length", selection: $player.countInBars) {
+                    ForEach(CountIn.barChoices, id: \.self) { bars in
+                        Text(bars == 1 ? "1 Bar" : "2 Bars").tag(bars)
+                    }
+                }
+                .pickerStyle(.inline)
+                .labelsHidden()
+            }
+            Section("Count-In Volume") {
+                Picker("Count-In Volume", selection: volume) {
+                    ForEach(Self.volumes, id: \.self) { level in
+                        Text(level, format: .percent.precision(.fractionLength(0))).tag(level)
+                    }
+                }
+                .pickerStyle(.inline)
+                .labelsHidden()
+            }
+        } label: {
+            Image(systemName: "chevron.down")
+                .font(.caption.weight(.semibold))
+        }
+        .menuStyle(.borderlessButton)
+        .menuIndicator(.hidden)
+        .fixedSize()
+        .accessibilityLabel("Count-In Options")
+        .help("Count-in options: its length and volume")
     }
 }
 
