@@ -38,7 +38,9 @@
 		5877D40CFC59795A533EC350 /* GuitarChordEdit.swift in Sources */ = {isa = PBXBuildFile; fileRef = BA9AEBF5BB7B55C935FFD839 /* GuitarChordEdit.swift */; };
 		5B1625BA43FA3577CE139075 /* EngineRuntime.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0EC104E28BA33F9AFA4429CC /* EngineRuntime.swift */; };
 		5BA0E88A135CD2153EAFFA47 /* separatron_worker.py in Resources */ = {isa = PBXBuildFile; fileRef = 90EEF36DE13B4C83A47FA5BF /* separatron_worker.py */; };
+		5D540BE76BC7D8A614A508D5 /* CountInTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0E7653932058E7E01BDDCBB1 /* CountInTests.swift */; };
 		5E1F1E8E2345794C1EBBC0EB /* PresetTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4C975FFB319D1E32AC5C775D /* PresetTests.swift */; };
+		5EEA5CE5898340EBE49988BA /* CountIn.swift in Sources */ = {isa = PBXBuildFile; fileRef = 89700014F923A76DDF213691 /* CountIn.swift */; };
 		62149C14735F17A90B8B122E /* ExportSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = F951D50A80A918FA0F555F77 /* ExportSheet.swift */; };
 		62F9E36FE4AD4D660848128C /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = EA51F35BC13CDDCCA5D760E2 /* ContentView.swift */; };
 		6378E856D2B8972B406025F8 /* ChordGridPDF.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9DA54E749B534E79CEFD9219 /* ChordGridPDF.swift */; };
@@ -158,6 +160,7 @@
 		0A176BBBCDD50091320C57FC /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Localizable.xcstrings; sourceTree = "<group>"; };
 		0B82F4B1CE0CD418C01112B7 /* YouTubeImport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = YouTubeImport.swift; sourceTree = "<group>"; };
 		0DC18C3000CD4CD9DB5145D7 /* ChordGridTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChordGridTests.swift; sourceTree = "<group>"; };
+		0E7653932058E7E01BDDCBB1 /* CountInTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CountInTests.swift; sourceTree = "<group>"; };
 		0EC104E28BA33F9AFA4429CC /* EngineRuntime.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EngineRuntime.swift; sourceTree = "<group>"; };
 		0EF9EA34D9AA6069D06E9262 /* LevelMeterTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LevelMeterTests.swift; sourceTree = "<group>"; };
 		1214A815695427CB775E631C /* PlaybackSpeedTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlaybackSpeedTests.swift; sourceTree = "<group>"; };
@@ -199,6 +202,7 @@
 		85B740368135B952DFAE2AAB /* LevelMeter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LevelMeter.swift; sourceTree = "<group>"; };
 		88334FFA045961CF1ADDFDD4 /* SeparationQueue.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SeparationQueue.swift; sourceTree = "<group>"; };
 		88E54EC99BC32C022B49B1E3 /* Snapshot.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Snapshot.swift; sourceTree = "<group>"; };
+		89700014F923A76DDF213691 /* CountIn.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CountIn.swift; sourceTree = "<group>"; };
 		8972134BEF70569D92C1DBB9 /* Export.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Export.swift; sourceTree = "<group>"; };
 		8E720F72AD01C708547C4D91 /* FretBinder.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = FretBinder.png; sourceTree = "<group>"; };
 		90EEF36DE13B4C83A47FA5BF /* separatron_worker.py */ = {isa = PBXFileReference; lastKnownFileType = text.script.python; path = separatron_worker.py; sourceTree = "<group>"; };
@@ -292,6 +296,7 @@
 				6CF5BDC6471FEA6216892E8B /* ChordGrid.swift */,
 				9DA54E749B534E79CEFD9219 /* ChordGridPDF.swift */,
 				221EE96D6E5CE53A0B64976F /* Chords.swift */,
+				89700014F923A76DDF213691 /* CountIn.swift */,
 				231E5CC09112EAC757EB4582 /* DAWProject.swift */,
 				F6B785ED514F87B2A1654DE2 /* Download.swift */,
 				8972134BEF70569D92C1DBB9 /* Export.swift */,
@@ -459,6 +464,7 @@
 				7963AE077FF07BFFBEE67356 /* ChordGridPDFTests.swift */,
 				0DC18C3000CD4CD9DB5145D7 /* ChordGridTests.swift */,
 				644C37E0FB68267AA0AE6BFC /* ChordTests.swift */,
+				0E7653932058E7E01BDDCBB1 /* CountInTests.swift */,
 				3923FD2B5717E6A9917E6FF7 /* DAWProjectTests.swift */,
 				4156D7D6F5100CD95545DB08 /* DownloadTests.swift */,
 				C3F099C14037477CBF027C81 /* ExportTests.swift */,
@@ -608,6 +614,7 @@
 				D1068C586FF9DE9EFEA16090 /* ChordGrid.swift in Sources */,
 				6378E856D2B8972B406025F8 /* ChordGridPDF.swift in Sources */,
 				8362FB150BF0D2C8F71F13C3 /* Chords.swift in Sources */,
+				5EEA5CE5898340EBE49988BA /* CountIn.swift in Sources */,
 				A5C582A4FBFE29585630B049 /* DAWProject.swift in Sources */,
 				A8AA6B9BD388CC4522B4FF05 /* Download.swift in Sources */,
 				C85AA47391F5530859749975 /* Export.swift in Sources */,
@@ -692,6 +699,7 @@
 				9A6B12B3D7E9489C0F93EAA7 /* ChordGridPDFTests.swift in Sources */,
 				9CD9D895878E7237944AAC9D /* ChordGridTests.swift in Sources */,
 				76076F3A22FD79C0C72F4753 /* ChordTests.swift in Sources */,
+				5D540BE76BC7D8A614A508D5 /* CountInTests.swift in Sources */,
 				DE5BF4CB42B5E8511224DBE9 /* DAWProjectTests.swift in Sources */,
 				EBD26A31E8F77B1EDB1DF572 /* DownloadTests.swift in Sources */,
 				BA6AAB64E4E1B781270116FF /* ExportTests.swift in Sources */,
@@ -741,7 +749,7 @@
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.productivity";
 				INFOPLIST_KEY_NSPrincipalClass = NSApplication;
 				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/../Frameworks";
-				MARKETING_VERSION = 1.4.0;
+				MARKETING_VERSION = 1.4.1;
 				PRODUCT_BUNDLE_IDENTIFIER = com.separatron.app;
 				PRODUCT_NAME = Separatron;
 				SDKROOT = macosx;
@@ -763,7 +771,7 @@
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.productivity";
 				INFOPLIST_KEY_NSPrincipalClass = NSApplication;
 				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/../Frameworks";
-				MARKETING_VERSION = 1.4.0;
+				MARKETING_VERSION = 1.4.1;
 				PRODUCT_BUNDLE_IDENTIFIER = com.separatron.app;
 				PRODUCT_NAME = Separatron;
 				SDKROOT = macosx;

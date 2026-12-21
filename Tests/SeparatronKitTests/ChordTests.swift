@@ -173,3 +173,16 @@ func transposedChords(_ harte: String, semitones: Int, flats: Bool, expected: St
     let e = [ChordSpan(start: 0, end: 4, chord: "E:maj"), ChordSpan(start: 4, end: 6, chord: "G#:min")]
     #expect(ChordRules.shapes(e, capo: 2).map(\.name) == ["D", "F♯m"])
 }
+
+@Test func belowZeroTheChordsAreTheShapesOfAGuitarTunedLower() {
+    #expect(ChordRules.capoFrets == -4...11)
+    // In E♭ on a guitar tuned a half step down: E, A, B7 and C♯m shapes.
+    let spans = [
+        ChordSpan(start: 0, end: 4, chord: "Eb:maj"), ChordSpan(start: 4, end: 6, chord: "Ab:maj"),
+        ChordSpan(start: 6, end: 7, chord: "Bb:7"), ChordSpan(start: 7, end: 8, chord: "C:min"),
+        ChordSpan(start: 8, end: 9, chord: "N"),
+    ]
+    #expect(ChordRules.shapes(spans, capo: -1).map(\.name) == ["E", "A", "B7", "C♯m", nil])
+    // Four semitones down: C is played as E.
+    #expect(ChordRules.shapes([ChordSpan(start: 0, end: 4, chord: "C:maj")], capo: -4).map(\.name) == ["E"])
+}

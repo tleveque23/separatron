@@ -26,6 +26,7 @@ The app is in English and French. It follows the system language, and you can ch
 - **Chord diagrams** under the tracks, with the chords shown (View > Show Chord Diagrams, or their checkbox): how to play each chord on the guitar, live, the chord playing in the middle and the ones before and after fading on each side. Drag the top edge to make them bigger; with a capo, the shapes you play. The shapes come from [chords-db](https://github.com/tombatossals/chords-db) (MIT).
 - **Change a chord**: double-click it to pick the right one, go through its positions on the neck, or draw your own, barre included (see below).
 - **Tempo, loop, and metronome**: the song's tempo in BPM in the player bar, found on your Mac by [Beat This!](https://github.com/CPJKU/beat_this) after each separation; click it to set another one (typed, halved, doubled, or tapped). Drag on the time ruler to loop a part, on the beats; I and O set its ends. A Metronome track under the others clicks on the beats, with its volume and its sound, in time at any speed.
+- **Count-in** (its checkbox right of the playhead slider, or ⌥⇧⌘B): 4, 3, 2, 1 with drumsticks before the song starts, a large number over the page, one bar or two at the song's tempo and the speed you play it.
 - **Chord grid** (⌘3): the chords in a grid of beats and bars, with the song's sections (Intro, Verse, Chorus…) that you can split, merge, move, and rename, and a PDF to print (see below).
 - **Lyrics with chords**, timed on the Mac's GPU, in a mode of their own (see below), with a **capo** for each song: the chords then show the shapes to play.
 - **Waveforms** for each track, with zoom (pinch or ⌘+/⌘-) and scrolling.
@@ -107,7 +108,7 @@ Switch between the tracks and the lyrics with the buttons in the toolbar, or Vie
   <img alt="The lyrics of Fast Car being edited: a hint on clicking, dragging, Return, and Delete, each chord in a small button above its letter, + after each line, and Cancel and Save in the toolbar" src="docs/lyrics-edit-light.png">
 </picture>
 
-**Capo.** Play with a capo: the Capo button in the toolbar (or Song > Capo) puts one on fret 1 to 11, and Song > Raise Capo and Lower Capo (⌥⌘↑ and ⌥⌘↓) move it a fret at a time. Every chord you see, over the lyrics, in the chord lane, in the editor, and in the PDF, is then the shape you play: with a capo on 3, an E♭ shows as C. The shapes are spelled in the key they make, the PDF prints "Capo 3" under the title, and each song keeps its own capo. The chords found in the song don't change, so taking the capo off brings them back as they sound. In the editor, a chord you type is read as a shape too.
+**Capo.** Play with a capo: the Capo button in the toolbar (or Song > Capo) puts one on fret 1 to 11, and Song > Raise Capo and Lower Capo (⌥⌘↑ and ⌥⌘↓) move it a fret at a time. Every chord you see, over the lyrics, in the chord lane, in the editor, and in the PDF, is then the shape you play: with a capo on 3, an E♭ shows as C. Values below 0, down to -4, are for a guitar tuned lower: at -1, tuned a half step down, an E♭ shows as E. The shapes are spelled in the key they make, the PDF prints "Capo 3" under the title, and each song keeps its own capo. The chords found in the song don't change, so taking the capo off brings them back as they sound. In the editor, a chord you type is read as a shape too.
 
 **Paragraphs.** Lyrics found on LRCLIB keep their blank lines between verses and choruses. In the editor, Return at the end of a line adds an empty line: it stays after Save, as a space between two paragraphs in the lyrics, the editor, and the PDF.
 
@@ -206,6 +207,7 @@ Help > Keyboard Shortcuts (⌘/) shows them in the app, and Help > Separatron He
 | Loop | ⌘L |
 | Loop start / end / clear | I / O / ⇧⌘L |
 | Metronome | ⌘B |
+| Count-in | ⌥⇧⌘B |
 | Set tempo / find the tempo again | ⇧⌘B / ⌥⌘B |
 | Slower / faster / normal speed | ⌘[ / ⌘] / ⌥⌘0 |
 | Previous / next track | ⌥↑ / ⌥↓ |
@@ -310,6 +312,7 @@ L'app est en anglais et en français. Elle suit la langue du système, et on peu
 - **Diagrammes d'accords** sous les pistes, avec les accords affichés (Présentation > Afficher les diagrammes d'accords, ou leur case à cocher) : comment jouer chaque accord à la guitare, en direct, l'accord joué au milieu, les précédents et les suivants qui s'estompent de chaque côté. Tirez le bord du haut pour les agrandir ; avec un capo, les formes à jouer. Les formes viennent de [chords-db](https://github.com/tombatossals/chords-db) (MIT).
 - **Changer un accord** : double-cliquez dessus pour choisir le bon, parcourir ses positions sur le manche, ou dessiner les vôtres, barré compris (voir plus bas).
 - **Tempo, boucle et métronome** : le tempo du morceau en BPM dans la barre du lecteur, trouvé sur votre Mac par [Beat This!](https://github.com/CPJKU/beat_this) après chaque séparation ; un clic permet d'en choisir un autre (tapé, divisé, doublé ou battu). Glissez sur la règle du temps pour boucler une partie, sur les temps ; I et O placent ses bords. Une piste Métronome sous les autres bat les temps, avec son volume et son son, en mesure à toutes les vitesses.
+- **Décompte** (sa case à droite de la ligne de temps, ou ⌥⇧⌘B) : 4, 3, 2, 1 aux baguettes avant le départ du morceau, un grand chiffre sur la page, une ou deux mesures au tempo du morceau et à la vitesse choisie.
 - **Grille d'accords** (⌘3) : les accords dans une grille de temps et de mesures, avec les sections du morceau (Intro, Couplet, Refrain…) que vous pouvez diviser, regrouper, déplacer et renommer, et un PDF à imprimer (voir plus bas).
 - **Paroles avec les accords**, synchronisées par le processeur graphique du Mac, dans un mode à part (voir plus bas), avec un **capo** pour chaque morceau : les accords montrent alors les formes à jouer.
 - **Formes d'onde** pour chaque piste, avec zoom (pincement ou ⌘+/⌘-) et défilement.
@@ -391,7 +394,7 @@ On passe des pistes aux paroles avec les boutons de la barre d'outils, ou avec P
   <img alt="Les paroles de Fast Car en cours de modification : une aide sur les clics, le glisser, Retour et Supprimer, chaque accord dans un petit bouton au-dessus de sa lettre, un + après chaque ligne, et Annuler et Enregistrer dans la barre d'outils" src="docs/fr/lyrics-edit-light.png">
 </picture>
 
-**Capo.** Pour jouer avec un capo : le bouton Capo de la barre d'outils (ou Morceau > Capo) en met un sur la case 1 à 11, et Morceau > Monter le capo et Descendre le capo (⌥⌘↑ et ⌥⌘↓) le déplacent d'une case à la fois. Chaque accord affiché, au-dessus des paroles, dans la bande d'accords, dans l'éditeur et dans le PDF, est alors la forme à jouer : avec un capo sur la case 3, un E♭ s'affiche C. Les formes sont écrites dans la tonalité qu'elles donnent, le PDF indique « Capo 3 » sous le titre, et chaque morceau garde son propre capo. Les accords trouvés dans le morceau ne changent pas : sans capo, ils reviennent tels qu'ils sonnent. Dans l'éditeur, un accord tapé est lu comme une forme lui aussi.
+**Capo.** Pour jouer avec un capo : le bouton Capo de la barre d'outils (ou Morceau > Capo) en met un sur la case 1 à 11, et Morceau > Monter le capo et Descendre le capo (⌥⌘↑ et ⌥⌘↓) le déplacent d'une case à la fois. Chaque accord affiché, au-dessus des paroles, dans la bande d'accords, dans l'éditeur et dans le PDF, est alors la forme à jouer : avec un capo sur la case 3, un E♭ s'affiche C. Les valeurs sous 0, jusqu'à -4, sont pour une guitare accordée plus bas : à -1, accordée un demi-ton plus bas, un E♭ s'affiche E. Les formes sont écrites dans la tonalité qu'elles donnent, le PDF indique « Capo 3 » sous le titre, et chaque morceau garde son propre capo. Les accords trouvés dans le morceau ne changent pas : sans capo, ils reviennent tels qu'ils sonnent. Dans l'éditeur, un accord tapé est lu comme une forme lui aussi.
 
 **Paragraphes.** Les paroles trouvées sur LRCLIB gardent leurs lignes vides entre les couplets et les refrains. Dans l'éditeur, Retour à la fin d'une ligne ajoute une ligne vide : elle reste après l'enregistrement, comme un espace entre deux paragraphes dans les paroles, l'éditeur et le PDF.
 
@@ -490,6 +493,7 @@ Aide > Raccourcis clavier (⌘/) les présente dans l'app, et Aide > Aide de Sep
 | Lire en boucle | ⌘L |
 | Début / fin / effacer la boucle | I / O / ⇧⌘L |
 | Métronome | ⌘B |
+| Décompte | ⌥⇧⌘B |
 | Choisir le tempo / trouver le tempo de nouveau | ⇧⌘B / ⌥⌘B |
 | Plus lent / plus rapide / vitesse normale | ⌘[ / ⌘] / ⌥⌘0 |
 | Piste précédente / suivante | ⌥↑ / ⌥↓ |

@@ -3,7 +3,7 @@ import SwiftUI
 import SeparatronKit
 
 /// The bar above the tracks and the lyrics: back to start, play or pause, loop,
-/// the playhead slider, the time, the speed, and zoom (not over the lyrics).
+/// the playhead slider, the time, the count-in's checkbox, the speed, and zoom (not over the lyrics).
 struct TransportBar: View {
     @Environment(AppModel.self) private var model
     let fallbackDuration: Double
@@ -15,52 +15,10 @@ struct TransportBar: View {
         let player = model.player
         let duration = player.duration > 0 ? player.duration : fallbackDuration
         VStack(alignment: .leading, spacing: Space.xs) {
-            HStack(spacing: Space.md) {
-                Button("Go to Start", systemImage: "backward.end.fill") { player.returnToStart() }
-                    .labelStyle(.iconOnly)
-                    .font(.title2)
-                    .help("Go to start (⌘←)")
-                Button(player.isPlaying ? "Pause" : "Play", systemImage: player.isPlaying ? "pause.circle.fill" : "play.circle.fill") {
-                    player.togglePlayback()
-                }
-                .labelStyle(.iconOnly)
-                .font(.largeTitle)
-                .help(player.isPlaying ? "Pause (Space)" : "Play (Space)")
-                Toggle("Loop", systemImage: "repeat", isOn: Binding(get: { player.isLooping }, set: { player.isLooping = $0 }))
-                    .toggleStyle(.button)
-                    .labelStyle(.iconOnly)
-                    .font(.title2)
-                    .help(model.player.loopRegion == nil ? "Loop the song (⌘L). Drag on the time ruler to loop a part." : "Loop \(model.player.loopRegion?.label ?? "") (⌘L)")
-                PlaybackPosition(duration: duration)
-                Text(MixRules.timecode(duration))
-                    .monospacedDigit()
-                    .foregroundStyle(.secondary)
-                    .frame(minWidth: 44, alignment: .leading)
-                Divider()
-                    .frame(height: Space.xxl)
-                MasterVolume()
-                Divider()
-                    .frame(height: Space.xxl)
-                SpeedControl()
-                if let song {
-                    Divider()
-                        .frame(height: Space.xxl)
-                    TempoButton(song: song)
-                }
-                if zooms {
-                    Divider()
-                        .frame(height: Space.xxl)
-                    Button("Zoom Out", systemImage: "minus.magnifyingglass") { model.zoom(by: 0.5) }
-                        .labelStyle(.iconOnly)
-                        .font(.title3)
-                        .disabled(model.timeline.zoom <= 1)
-                        .help("Zoom out (⌘-)")
-                    Button("Zoom In", systemImage: "plus.magnifyingglass") { model.zoom(by: 2) }
-                        .labelStyle(.iconOnly)
-                        .font(.title3)
-                        .disabled(model.timeline.zoom >= TimelineWindow.maxZoom)
-                        .help("Zoom in (⌘+)")
-                }
+            // In a narrow window the count-in is an icon, so the playhead slider keeps its room.
+            ViewThatFits(in: .horizontal) {
+                controls(duration: duration, compact: false)
+                controls(duration: duration, compact: true)
             }
             .buttonStyle(.borderless)
             .disabled(!player.hasTracks)
@@ -74,6 +32,58 @@ struct TransportBar: View {
         .padding(.vertical, Space.sm)
         .background(.bar)
     }
+
+    private func controls(duration: Double, compact: Bool) -> some View {
+        let player = model.player
+        return HStack(spacing: compact ? Space.sm : Space.md) {
+            Button("Go to Start", systemImage: "backward.end.fill") { player.returnToStart() }
+                .labelStyle(.iconOnly)
+                .font(.title2)
+                .help("Go to start (⌘←)")
+            Button(player.isPlaying ? "Pause" : "Play", systemImage: player.isPlaying ? "pause.circle.fill" : "play.circle.fill") {
+                player.togglePlayback()
+            }
+            .labelStyle(.iconOnly)
+            .font(.largeTitle)
+            .help(player.isPlaying ? "Pause (Space)" : "Play (Space)")
+            Toggle("Loop", systemImage: "repeat", isOn: Binding(get: { player.isLooping }, set: { player.isLooping = $0 }))
+                .toggleStyle(.button)
+                .labelStyle(.iconOnly)
+                .font(.title2)
+                .help(model.player.loopRegion == nil ? "Loop the song (⌘L). Drag on the time ruler to loop a part." : "Loop \(model.player.loopRegion?.label ?? "") (⌘L)")
+            PlaybackPosition(duration: duration, minWidth: compact ? 0 : 120)
+            Text(MixRules.timecode(duration))
+                .monospacedDigit()
+                .foregroundStyle(.secondary)
+                .frame(minWidth: 44, alignment: .leading)
+            CountInToggle(compact: compact)
+            Divider()
+                .frame(height: Space.xxl)
+            MasterVolume()
+            Divider()
+                .frame(height: Space.xxl)
+            SpeedControl()
+            if let song {
+                Divider()
+                    .frame(height: Space.xxl)
+                TempoButton(song: song)
+            }
+            if zooms {
+                Divider()
+                    .frame(height: Space.xxl)
+                Button("Zoom Out", systemImage: "minus.magnifyingglass") { model.zoom(by: 0.5) }
+                    .labelStyle(.iconOnly)
+                    .font(.title3)
+                    .disabled(model.timeline.zoom <= 1)
+                    .help("Zoom out (⌘-)")
+                Button("Zoom In", systemImage: "plus.magnifyingglass") { model.zoom(by: 2) }
+                    .labelStyle(.iconOnly)
+                    .font(.title3)
+                    .disabled(model.timeline.zoom >= TimelineWindow.maxZoom)
+                    .help("Zoom in (⌘+)")
+            }
+        }
+    }
 }
 
 /// The time played and the playhead slider: the only part of the bar that reads the playhead,
@@ -83,6 +93,8 @@ private struct PlaybackPosition: View {
     /// The slider position while it is being dragged.
     @State private var scrub: Double?
     let duration: Double
+    /// The least room the slider asks for: with less, the bar takes its narrow form.
+    let minWidth: CGFloat
 
     var body: some View {
         let player = model.player
@@ -96,8 +108,47 @@ private struct PlaybackPosition: View {
                 scrub = nil
             }
         }
+        .frame(minWidth: minWidth, idealWidth: minWidth, maxWidth: .infinity)
         .accessibilityLabel("Playback position")
         .accessibilityValue(MixRules.timecode(shown))
+    }
+}
+
+/// The count before the song: a checkbox, or an icon like Loop's in a narrow window, then the small
+/// menu of its options.
+private struct CountInToggle: View {
+    @Environment(AppModel.self) private var model
+    let compact: Bool
+
+    var body: some View {
+        @Bindable var player = model.player
+        HStack(spacing: Space.xs) {
+            Group {
+                if compact {
+                    Toggle("Count-In", systemImage: "timer", isOn: $player.countInOn)
+                        .toggleStyle(.button)
+                        .labelStyle(.iconOnly)
+                        .font(.title3)
+                } else {
+                    Toggle("Count-In", isOn: $player.countInOn)
+                        .toggleStyle(.checkbox)
+                }
+            }
+            .help("Count 4, 3, 2, 1 before the song starts (⌥⇧⌘B)")
+            Menu {
+                CountInOptions(player: player)
+            } label: {
+                Image(systemName: "chevron.down")
+                    .font(.caption.weight(.semibold))
+                    .frame(width: Space.lg, height: Space.xl)
+                    .contentShape(Rectangle())
+            }
+            .menuStyle(.button)
+            .menuIndicator(.hidden)
+            .accessibilityLabel("Count-In Options")
+            .help("Count-In Options")
+        }
+        .fixedSize()
     }
 }
 

@@ -153,6 +153,9 @@ struct SeparatronApp: App {
                 Divider()
                 Toggle("Metronome", isOn: Binding(get: { model.player.metronomeOn }, set: { model.player.metronomeOn = $0 }))
                     .keyboardShortcut("b")
+                Toggle("Count-In", isOn: Binding(get: { model.player.countInOn }, set: { model.player.countInOn = $0 }))
+                    .keyboardShortcut("b", modifiers: [.command, .option, .shift])
+                Menu("Count-In Options") { CountInOptions(player: model.player) }
             }
             CommandMenu("Track") {
                 Button("Previous Track") { model.moveStemSelection(by: -1) }

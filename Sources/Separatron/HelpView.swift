@@ -152,21 +152,20 @@ enum WhatsNewText {
     static let en = #"""
 # What’s New in Separatron \#(AppModel.installedVersion)
 
-## Chord grid
+## New in 1.4.1
+
+- **Count-In**, right of the playhead slider (⌥⇧⌘B): 4, 3, 2, 1 with drumsticks before the song starts, and a large number on the page. The small menu beside it chooses one bar or two, and the volume.
+- The **capo** goes down to -4, for a guitar tuned lower: at -1, tuned a half step down, an E♭ shows as E.
+
+## New in 1.4.0
 
 - **Chord Grid** in the toolbar (**View > Chord Grid**, ⌘3) shows the chords as a musician writes them: a box for each beat, a line between bars, each chord where it starts. The beat playing is lit and the grid follows the song; click a beat to play from there, or drag over beats to loop them.
 - The **sections** (Intro, Verse, Chorus…) are guessed from the lyrics and the chords heard again. Right-click a bar to split, rename, change or merge a section, or drag its label to where it starts. Edit > Undo takes a change back.
 - **Double-click a box** to change its chord or add one, and right-click it to remove one.
 - **File > Export Chord Grid as PDF** (⌥⌘P): one or two columns, the text size and the margins, with a preview.
 - Songs the beat finder heard at half speed now get their real tempo.
-
-## Export to Audacity or SoundCraft
-
 - **Export** (⌘E) makes an **Audacity** project (.aup3 for Audacity 3 and 4, or .aup4) or a **SoundCraft** session, a track for each with the mixer’s volume and pan.
 - The chords and lyrics come along as label tracks or markers, and the tempo too.
-
-## Open source
-
 - Separatron is now under the **MIT license**. About Separatron links to the licenses of what it includes.
 
 """#
@@ -174,21 +173,20 @@ enum WhatsNewText {
     static let fr = #"""
 # Nouveautés de Separatron \#(AppModel.installedVersion)
 
-## Grille d’accords
+## Nouveau dans la 1.4.1
+
+- **Décompte**, à droite de la ligne de temps (⌥⇧⌘B) : 4, 3, 2, 1 aux baguettes avant le départ du morceau, avec un grand chiffre sur la page. Le petit menu à côté choisit une ou deux mesures, et le volume.
+- Le **capo** descend jusqu’à -4, pour une guitare accordée plus bas : à -1, accordée un demi-ton plus bas, un E♭ s’affiche E.
+
+## Nouveau dans la 1.4.0
 
 - **Grille d’accords** dans la barre d’outils (**Présentation > Grille d’accords**, ⌘3) montre les accords comme un musicien les écrit : une case par temps, une ligne entre les mesures, chaque accord là où il commence. Le temps joué s’allume et la grille suit le morceau ; un clic sur un temps y amène la lecture, et un glissement sur des temps les met en boucle.
 - Les **sections** (Intro, Couplet, Refrain…) sont devinées à partir des paroles et des accords entendus de nouveau. Un clic droit sur une mesure divise, renomme, change ou regroupe une section, et son étiquette se glisse là où elle commence. Édition > Annuler reprend un changement.
 - **Double-cliquez sur une case** pour changer son accord ou en ajouter un, et un clic droit le supprime.
 - **Fichier > Exporter la grille d’accords en PDF** (⌥⌘P) : une ou deux colonnes, la taille du texte et les marges, avec un aperçu.
 - Les morceaux dont les temps étaient entendus à mi-vitesse ont maintenant leur vrai tempo.
-
-## Exporter vers Audacity ou SoundCraft
-
 - **Exporter** (⌘E) fait un projet **Audacity** (.aup3 pour Audacity 3 et 4, ou .aup4) ou une session **SoundCraft**, une piste pour chacune avec le volume et le panoramique du mélangeur.
 - Les accords et les paroles suivent en pistes d’étiquettes ou en marqueurs, et le tempo aussi.
-
-## Logiciel libre
-
 - Separatron est maintenant sous **licence MIT**. À propos de Separatron mène aux licences de ce qu’il contient.
 
 """#
@@ -287,6 +285,7 @@ Separatron splits a song into its instruments, finds its chords and its lyrics, 
 - After a separation, Separatron finds the beats of the song and its tempo, shown in BPM in the bar at the top. Click it to set another tempo: type it, halve or double it, or click **Tap** on the beats. **Use** goes back to the tempo found. **Song > Find Tempo Again** finds it again.
 - Drag on the time ruler over the tracks to choose a part to loop: it starts and ends on the beats (hold ⌥ to leave them). Drag its edges to resize it, or grab it on the ruler to move it; **Loop** plays it over and over, and turning **Loop** off removes it. **I** and **O** set its start and end at the playhead; **Playback > Clear Loop** loops the whole song again.
 - The **Metronome** track under the others clicks on the beats: its switch, its volume, and its sound (click, wood block, or beep), the first beat of each bar higher. With the tempo found, it follows the band; with a tempo set, it keeps that tempo from the first beat. It keeps time at any speed.
+- **Count-In** (**Playback > Count-In**, ⌥⇧⌘B, or its checkbox to the right of the playhead slider) counts 4, 3, 2, 1 with drumsticks before the song starts, a large number over the page. It counts one or two bars at the song's tempo and at the speed you play it, and it has its own volume, both in the small menu beside the checkbox (or under the tempo). Space during the count calls it off.
 
 ## Chords
 
@@ -294,7 +293,7 @@ Separatron splits a song into its instruments, finds its chords and its lyrics, 
 - With the chords shown, **Chord Diagrams**, the box under the tracks (or **View > Show Chord Diagrams**), shows how to play each chord on the guitar as the song plays: the chord playing in the middle, the ones before and after fading on each side. Drag its top edge to make it taller or shorter; click a diagram to go to that chord.
 - Click a chord in the row at the bottom to go to it and bring its diagram to the middle. Double-click it there (or **Song > Change Chord…**) to change the chord: search for it (Am7, F#m, D/F#) or choose its root, its kind and its bass, then go from one position on the neck to the next with ← and →. **Save** changes the chord there (or every one like it in the song) and keeps the position for that chord in the song. **Song > Revert to Original Lyrics and Chords…** puts back the chords as found.
 - **New Position** and **Edit Position** draw your own position on the diagram: click a string at a fret to put a finger there, again to number it, and click over the nut to leave a string open or mute it. Check **Barre** to hold the strings of a fret with one finger: two dots are enough, the strings between them are held too. Your positions are kept for every song; a position of the app's that you correct shows yours in its place, and **Restore Original** gives it back.
-- **Capo** puts a capo on the song: the chords are shown as the shapes you play with the capo on that fret, while the song keeps its pitch.
+- **Capo** puts a capo on the song: the chords are shown as the shapes you play with the capo on that fret, while the song keeps its pitch. Below 0, down to -4, it is for a guitar tuned lower: at -1, tuned a half step down, an E♭ in the song shows as E.
 - **Song > Find Chords Again** finds them again.
 
 ## Chord grid
@@ -369,6 +368,7 @@ Separatron sépare un morceau en ses instruments, trouve ses accords et ses paro
 - Après une séparation, Separatron trouve les temps du morceau et son tempo, affiché en BPM dans la barre du haut. Cliquez dessus pour choisir un autre tempo : tapez-le, divisez-le ou doublez-le, ou cliquez sur **Taper** au rythme des temps. **Utiliser** revient au tempo trouvé. **Morceau > Trouver le tempo de nouveau** relance la recherche.
 - Glissez sur la règle du temps au-dessus des pistes pour choisir une partie à faire jouer en boucle : elle commence et finit sur les temps (maintenez ⌥ pour s’en détacher). Glissez ses bords pour la redimensionner, ou saisissez-la sur la règle pour la déplacer ; **Boucle** la fait jouer encore et encore, et couper **Boucle** l’efface. **I** et **O** placent son début et sa fin à la tête de lecture ; **Lecture > Effacer la boucle** fait de nouveau boucler tout le morceau.
 - La piste **Métronome**, sous les autres, bat les temps : son interrupteur, son volume et son son (clic, bloc de bois ou bip), le premier temps de chaque mesure plus aigu. Avec le tempo trouvé, il suit les musiciens ; avec un tempo choisi, il garde ce tempo à partir du premier temps. Il reste en mesure à toutes les vitesses.
+- **Décompte** (**Lecture > Décompte**, ⌥⇧⌘B, ou sa case à droite de la ligne de temps) compte 4, 3, 2, 1 aux baguettes avant le départ du morceau, avec un grand chiffre sur la page. Il compte une ou deux mesures au tempo du morceau et à la vitesse choisie, et il a son propre volume, tous deux dans le petit menu à côté de la case (ou sous le tempo). Espace pendant le décompte l’annule.
 
 ## Accords
 
@@ -376,7 +376,7 @@ Separatron sépare un morceau en ses instruments, trouve ses accords et ses paro
 - Avec les accords affichés, **Diagrammes d’accords**, la case sous les pistes (ou **Présentation > Afficher les diagrammes d’accords**), montre comment jouer chaque accord à la guitare pendant la lecture : l’accord joué au milieu, les précédents et les suivants qui s’estompent de chaque côté. Tirez son bord du haut pour l’agrandir ou la réduire ; cliquez sur un diagramme pour aller à cet accord.
 - Cliquez sur un accord dans la rangée du bas pour y aller et amener son diagramme au milieu. Double-cliquez dessus à cet endroit (ou **Morceau > Changer l’accord…**) pour changer l’accord : cherchez-le (Am7, F#m, D/F#) ou choisissez sa note, sa sorte et sa basse, puis passez d’une position du manche à la suivante avec ← et →. **Enregistrer** change l’accord à cet endroit (ou tous les mêmes accords du morceau) et garde la position de cet accord dans le morceau. **Morceau > Revenir aux paroles et accords d’origine…** remet les accords trouvés.
 - **Nouvelle position** et **Modifier la position** dessinent votre propre position sur le diagramme : cliquez sur une corde à une case pour y poser un doigt, encore pour le numéroter, et au-dessus du sillet pour laisser une corde à vide ou la rendre muette. Cochez **Barré** pour tenir les cordes d’une case avec un seul doigt : deux points suffisent, les cordes entre eux sont tenues aussi. Vos positions servent à tous les morceaux ; une position de l’app que vous corrigez affiche la vôtre à sa place, et **Rétablir l’originale** la remet.
-- **Capo** met un capodastre sur le morceau : les accords sont affichés comme les formes à jouer avec le capo sur cette case, et le morceau garde sa hauteur.
+- **Capo** met un capodastre sur le morceau : les accords sont affichés comme les formes à jouer avec le capo sur cette case, et le morceau garde sa hauteur. Sous 0, jusqu’à -4, c’est pour une guitare accordée plus bas : à -1, accordée un demi-ton plus bas, un E♭ du morceau s’affiche E.
 - **Morceau > Trouver les accords de nouveau** relance la recherche.
 
 ## Grille d’accords
@@ -486,6 +486,7 @@ struct ShortcutsView: View {
             .init(action: "Set Loop End", keys: "O"),
             .init(action: "Clear Loop", keys: "⇧⌘L"),
             .init(action: "Metronome", keys: "⌘B"),
+            .init(action: "Count-In", keys: "⌥⇧⌘B"),
         ]),
         Group(menu: String(localized: "Track"), items: [
             .init(action: "Previous Track", keys: "⌥↑"),

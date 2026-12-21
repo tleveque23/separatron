@@ -242,7 +242,7 @@ enum SelfTest {
         check("the chord playing is found", read.indices.contains(ChordRules.index(at: 3, in: read) ?? -1) && read[ChordRules.index(at: 3, in: read)!].name == "G/B")
 
         // Song > Capo: the chords show the shapes played with it; the file keeps them as they sound.
-        check("a song has no capo at first", charted.capo == 0 && model.canMoveCapo(by: 1) && !model.canMoveCapo(by: -1))
+        check("a song has no capo at first", charted.capo == 0 && model.canMoveCapo(by: 1) && model.canMoveCapo(by: -1))
         model.setCapo(3)
         check("the capo is kept with the song", charted.capo == 3)
         let shapes = charted.shownChords() ?? []
@@ -254,6 +254,10 @@ enum SelfTest {
         check("Lower Capo moves it down a fret", charted.capo == 3)
         model.setCapo(40)
         check("the capo stays on the neck", charted.capo == ChordRules.capoFrets.upperBound && !model.canMoveCapo(by: 1))
+        model.setCapo(-2)
+        check("with the capo on -2 (a guitar tuned a step lower), C is played as D", charted.capo == -2 && charted.shownChords()?.first?.name == "D")
+        model.setCapo(-40)
+        check("the capo goes down to -4", charted.capo == -4 && !model.canMoveCapo(by: -1))
         // View > Show Chord Diagrams: the shapes played, with the capo too.
         model.setCapo(3)
         check("chord diagrams are hidden by default", !model.showsChordDiagrams)
@@ -896,6 +900,36 @@ enum SelfTest {
         player.rate = PlaybackSpeed.normal
         player.metronomeOn = false
 
+        // The options of the count in the menu bar, as in the menu beside its checkbox.
+        let options = countInOptionsMenu()
+        let bars = String(localized: "2 Bars")
+        check("Playback > Count-In Options has the bars and the volumes",
+              options.map { menu in menu.items.map(\.title).contains(bars) && menu.items.contains { $0.title.contains("80") && $0.state == .on } } == true,
+              "\(options?.items.map { "\($0.title)\($0.state == .on ? " on" : "")" } ?? [])")
+        print("COUNTIN MENU \(options?.items.map { "\($0.state == .on ? "✓" : "")\($0.isSeparatorItem ? "—" : $0.title)" } ?? [])")
+        if let options, let index = options.items.firstIndex(where: { $0.title == bars }) {
+            options.performActionForItem(at: index)
+            check("choosing 2 Bars in it counts two bars", player.countInBars == 2, "\(player.countInBars)")
+            player.countInBars = 1
+        }
+
+        // The count before the song: a bar at 120 BPM (2 s), the playhead still, then the song.
+        player.countInOn = true
+        player.seek(to: 0)
+        player.togglePlayback()
+        check("Play counts before the song", player.isPlaying && player.isCounting)
+        try? await Task.sleep(for: .seconds(1.15))
+        check("the playhead waits during the count", player.position == 0 && player.countNumber == 3, "\(player.position) \(String(describing: player.countNumber))")
+        player.togglePlayback()
+        check("Space during the count calls it off", !player.isPlaying && !player.isCounting && player.countNumber == nil && player.position == 0)
+        player.togglePlayback()
+        try? await Task.sleep(for: .seconds(3))
+        check("the song starts after the count", player.isPlaying && player.countNumber == nil && (0.2...0.9).contains(player.position), "\(player.position)")
+        player.seek(to: 0.5)
+        check("moving the playhead while playing doesn’t count", player.isPlaying && !player.isCounting)
+        player.pause()
+        player.countInOn = false
+
         // Playback speed: faster and slower in steps, the pitch unit follows, back to normal.
         player.rate = PlaybackSpeed.faster(than: player.rate)
         check("Faster speeds playback up a step", player.rate == 1.05 && player.appliedRate == 1.05)
@@ -942,10 +976,91 @@ enum SelfTest {
         try? await Task.sleep(for: .seconds(0.5))
         check("a song with no tracks plays its original", player.hasTracks && abs(player.duration - 1) < 0.01)
 
+        await countInTimingChecks(model: model)
         model.delete(original)
         model.selection = song.id
         model.delete(song)
         check("deleting the loaded song unloads the player", !player.hasTracks)
+    }
+
+    /// The Count-In Options menu of the menu bar, filled as when it opens.
+    private static func countInOptionsMenu() -> NSMenu? {
+        let title = String(localized: "Count-In Options")
+        for item in NSApp.mainMenu?.items ?? [] {
+            guard let menu = item.submenu else { continue }
+            menu.delegate?.menuNeedsUpdate?(menu)
+            guard let options = menu.items.first(where: { $0.title == title })?.submenu else { continue }
+            options.delegate?.menuNeedsUpdate?(options)
+            return options
+        }
+        return nil
+    }
+
+    /// The count before the song, as heard: the song's next beat is one beat after the last click, at any
+    /// speed, from a beat or between two. Measured on drum hits, which keep their attack at any speed.
+    private static func countInTimingChecks(model: AppModel) async {
+        let player = model.player
+        let hits = Song(title: "Hits")
+        hits.sourceExtension = "wav"
+        model.container.mainContext.insert(hits)
+        try? FileManager.default.createDirectory(at: hits.folder.url, withIntermediateDirectories: true)
+        // As many tracks as a song can have: starting them all takes a while.
+        try? FileManager.default.createDirectory(at: hits.folder.stems, withIntermediateDirectories: true)
+        for kind in [StemKind.leadVocals, .backingVocals, .kick, .snare, .toms, .hihat, .ride, .crash, .bass, .guitar, .piano, .other] {
+            let stem = Stem(kind: kind)
+            model.container.mainContext.insert(stem)
+            stem.song = hits
+            try? writeHits(to: hits.folder.stem(kind), seconds: 4)
+        }
+        hits.state = .separated
+        // Saved first: its id changes when it is saved, and the song would no longer be the one chosen.
+        try? model.container.mainContext.save()
+        model.selection = hits.id
+        try? await Task.sleep(for: .seconds(0.5))
+        player.metronomeBeats = (0..<8).map { Beat(time: Double($0) * 0.5, isDownbeat: $0 % 4 == 0) }
+        player.countInOn = true
+        let cases = [
+            (rate: 1.0, from: 0.0, bars: 1, cold: true), (1, 0, 1, false), (1, 0.25, 1, false), (1, 0, 2, false),
+            (0.75, 0, 1, true), (0.75, 0, 1, false), (0.75, 0.25, 1, false), (0.5, 0, 1, true), (0.5, 0, 1, false),
+            (1.5, 0, 1, true), (1.5, 0, 2, false),
+        ]
+        for (rate, position, bars, cold) in cases {
+            player.rate = rate
+            player.countInBars = bars
+            let beat = 0.5 / rate
+            let heard = await player.measureCountIn(from: position, seconds: Double(4 * bars + 1) * beat + 0.7, cold: cold)
+            let gaps = zip(heard.clicks.dropFirst(), heard.clicks).map { $0 - $1 }
+            let nextBeat = heard.song.map { $0 - (heard.clicks.last ?? 0) }
+            let detail = "\(heard.clicks.count) clicks \(gaps.map(milliseconds).joined(separator: ", ")) ms apart, the first \(heard.peaks.first ?? 0) loud, the second \(heard.peaks.dropFirst().first ?? 0), the beat \(nextBeat.map(milliseconds) ?? "missing") ms after the last one, for a beat of \(milliseconds(beat)) ms, the tracks \(milliseconds(heard.spread)) ms apart"
+            let name = "the count of \(bars * 4) into the song at \(Int(rate * 100)) % from \(position) s\(cold ? ", at the first Play" : "")"
+            print("COUNTIN \(name): \(detail)")
+            check("\(name): every click is heard, the first one as loud", heard.clicks.count == 4 * bars
+                  && gaps.allSatisfy { abs($0 - beat) < 0.005 } && abs((heard.peaks.first ?? 0) - (heard.peaks.dropFirst().first ?? 1)) < 0.01, detail)
+            check("\(name): the 12 tracks start together, on the beat", nextBeat.map { abs($0 - beat) < 0.02 } == true && heard.spread < 0.001, detail)
+        }
+        player.countInBars = 1
+        player.rate = PlaybackSpeed.normal
+        player.countInOn = false
+        model.delete(hits)
+    }
+
+    private static func milliseconds(_ seconds: Double) -> String { "\(Int((seconds * 1000).rounded()))" }
+
+    /// A drum hit every half second, 44.1 kHz stereo.
+    private static func writeHits(to url: URL, seconds: Double, level: Double = 1.0 / 12) throws {
+        let format = AVAudioFormat(standardFormatWithSampleRate: 44_100, channels: 2)!
+        let frames = AVAudioFrameCount(44_100 * seconds)
+        let buffer = AVAudioPCMBuffer(pcmFormat: format, frameCapacity: frames)!
+        buffer.frameLength = frames
+        for channel in 0..<2 {
+            let samples = buffer.floatChannelData![channel]
+            for frame in 0..<Int(frames) {
+                let t = Double(frame % 22_050) / 44_100
+                samples[frame] = Float(0.6 * exp(-t / 0.02) * sin(2 * .pi * 900 * t) * level)
+            }
+        }
+        let flac: [String: Any] = [AVFormatIDKey: kAudioFormatFLAC, AVSampleRateKey: 44_100, AVNumberOfChannelsKey: 2]
+        try AVAudioFile(forWriting: url, settings: url.pathExtension == "flac" ? flac : format.settings).write(from: buffer)
     }
 
     /// Phase 6: export tracks and mixes. `song` has bass (1 s) and drums (2 s), 440 Hz at 0.2.

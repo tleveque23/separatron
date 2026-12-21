@@ -404,6 +404,15 @@ func typedChordNames(_ typed: String, expected: String) {
     #expect(LyricsEdit.chords(draft) == chords)
 }
 
+@Test func belowZeroTheEditorShowsHigherShapes() {
+    let (lyrics, chords) = sample()
+    let draft = LyricsDraft(lyrics: lyrics, chords: chords, capo: -2)
+    #expect(draft.intro.map(\.name) == ["G"])
+    #expect(draft.lines[0].trailing.map(\.name) == ["B"])
+    #expect(draft.lines[1].chords.map(\.name) == ["D"])
+    #expect(LyricsEdit.chords(draft) == chords)
+}
+
 @Test func withACapoATypedChordIsSavedAsItSounds() {
     let (lyrics, chords) = sample()
     var draft = LyricsDraft(lyrics: lyrics, chords: chords, capo: 2)

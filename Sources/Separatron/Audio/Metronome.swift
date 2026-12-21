@@ -5,7 +5,8 @@ import SeparatronKit
 /// The metronome's sound, made on the audio thread after the speed change, so the
 /// clicks stay sharp at any speed. The player tells it where the song is: the time
 /// the tracks started (host time), from where in the song, at what speed, and the loop.
-/// It only reads that, under a lock it never waits for.
+/// It only reads that, under a lock it never waits for. A second one makes the count before the song
+/// (CountIn): its beats are the counts, from before the tracks start.
 nonisolated final class MetronomeVoice: @unchecked Sendable {
     /// The clicks are made at this rate, mono; the mixer converts them.
     static let sampleRate = 48_000.0
@@ -23,6 +24,8 @@ nonisolated final class MetronomeVoice: @unchecked Sendable {
         var loop: LoopRegion?
         /// How late the tracks sound after the speed change (its latency), in seconds.
         var latency = 0.0
+        /// How long before `anchorTime` the clicks start, in seconds of the song: the count's length.
+        var lead = 0.0
         /// Bumped at each start: the audio thread then starts afresh.
         var run = 0
     }
@@ -93,8 +96,8 @@ nonisolated final class MetronomeVoice: @unchecked Sendable {
         let end = start + Double(frames) * step
         lastEnd = end
         finishClick(into: data, from: 0, frames: frames)
-        // Nothing before the tracks start.
-        let from = max(start, state.anchorTime)
+        // Nothing before the tracks start, or before the count.
+        let from = max(start, state.anchorTime - state.lead)
         guard end > from else { return }
         for (spanStart, spanEnd, offset) in spans(from: from, to: end, loop: state.loop) {
             for beat in TempoRules.beats(from: spanStart, to: spanEnd, in: state.beats) {

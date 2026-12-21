@@ -112,6 +112,8 @@ private struct LaneAccessibility: View {
 struct ScrubsPlayhead: ViewModifier {
     @Environment(AppModel.self) private var model
     @State private var resumeAfterDrag: Bool?
+    /// It was still counting when the drag started: the count starts again.
+    @State private var countAfterDrag = false
     @State private var width: CGFloat = 1
 
     func body(content: Content) -> some View {
@@ -123,6 +125,7 @@ struct ScrubsPlayhead: ViewModifier {
                     .onChanged { value in
                         let player = model.player
                         if resumeAfterDrag == nil {
+                            countAfterDrag = player.isCounting
                             resumeAfterDrag = player.isPlaying
                             player.pause()
                         }
@@ -130,7 +133,7 @@ struct ScrubsPlayhead: ViewModifier {
                         player.seek(to: model.timeline.time(atFraction: fraction, duration: player.duration))
                     }
                     .onEnded { _ in
-                        if resumeAfterDrag == true { model.player.play() }
+                        if resumeAfterDrag == true { model.player.play(countingIn: countAfterDrag) }
                         resumeAfterDrag = nil
                     }
             )

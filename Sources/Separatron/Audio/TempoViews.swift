@@ -101,6 +101,8 @@ struct TempoPopover: View {
                     .disabled(!model.canFindTempo(song))
                     .help("Find the tempo and the beats in the song (⌥⌘B)")
             }
+            Divider()
+            CountInControls()
         }
         .controlSize(.small)
         .padding(Space.md)
@@ -127,6 +129,94 @@ struct TempoPopover: View {
         taps.append(now)
         taps = Array(taps.suffix(8))
         if let bpm = TempoRules.tapped(taps) { set(bpm) }
+    }
+}
+
+/// The count before the song, in the tempo popover: its checkbox, its length, and its volume.
+struct CountInControls: View {
+    @Environment(AppModel.self) private var model
+
+    var body: some View {
+        @Bindable var player = model.player
+        VStack(alignment: .leading, spacing: Space.sm) {
+            Toggle("Count-In", isOn: $player.countInOn)
+                .toggleStyle(.checkbox)
+                .help("Count 4, 3, 2, 1 before the song starts (⌥⇧⌘B)")
+            Group {
+                Picker("Count-In Length", selection: $player.countInBars) {
+                    ForEach(CountIn.barChoices, id: \.self) { bars in
+                        Text(bars == 1 ? "1 Bar" : "2 Bars").tag(bars)
+                    }
+                }
+                .pickerStyle(.segmented)
+                .labelsHidden()
+                HStack(spacing: Space.sm) {
+                    Image(systemName: "speaker.wave.2")
+                        .foregroundStyle(.secondary)
+                        .accessibilityHidden(true)
+                    Slider(value: $player.countInVolume, in: 0...1)
+                        .accessibilityLabel("Count-In Volume")
+                        .accessibilityValue(Text(player.countInVolume, format: .percent.precision(.fractionLength(0))))
+                        .help("Volume")
+                }
+            }
+            .disabled(!player.countInOn)
+        }
+    }
+}
+
+/// The count's options as menu items: how many bars, and its volume. In the menu beside its checkbox
+/// and in the Playback menu.
+struct CountInOptions: View {
+    @Bindable var player: MultitrackPlayer
+
+    /// The choice nearest the volume, which the slider sets between them.
+    private var nearestVolume: Double? {
+        CountIn.volumeChoices.min { abs($0 - player.countInVolume) < abs($1 - player.countInVolume) }
+    }
+
+    var body: some View {
+        Section("Count-In Length") {
+            ForEach(CountIn.barChoices, id: \.self) { bars in
+                Toggle(bars == 1 ? "1 Bar" : "2 Bars", isOn: Binding(get: { player.countInBars == bars }, set: { _ in player.countInBars = bars }))
+            }
+        }
+        Section("Count-In Volume") {
+            ForEach(CountIn.volumeChoices, id: \.self) { volume in
+                Toggle(isOn: Binding(get: { nearestVolume == volume }, set: { _ in player.countInVolume = volume })) {
+                    Text(volume, format: .percent.precision(.fractionLength(0)))
+                }
+            }
+        }
+    }
+}
+
+/// The number being counted, large over the page (tracks, lyrics, or chord grid), until the song starts.
+/// Draws only: clicks go through to the page.
+struct CountInOverlay: View {
+    private static let side: CGFloat = 200
+    @Environment(AppModel.self) private var model
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
+        let number = model.player.countNumber
+        ZStack {
+            if let number {
+                Text(verbatim: "\(number)")
+                    .font(.system(size: 136, weight: .bold, design: .rounded))
+                    .monospacedDigit()
+                    .foregroundStyle(number == 1 ? AnyShapeStyle(Palette.accentText) : AnyShapeStyle(.primary))
+                    // A new view for each count, which lands on its beat.
+                    .id(number)
+                    .transition(reduceMotion ? .identity : .asymmetric(insertion: .scale(scale: 1.3), removal: .identity))
+                    .frame(width: Self.side, height: Self.side)
+                    .background(.regularMaterial, in: Circle())
+                    .accessibilityLabel("Count-In")
+                    .accessibilityValue(Text(verbatim: "\(number)"))
+            }
+        }
+        .animation(reduceMotion ? nil : .snappy, value: number)
+        .allowsHitTesting(false)
     }
 }
 
