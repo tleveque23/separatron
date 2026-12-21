@@ -41,6 +41,12 @@ enum Snapshot {
                let window = NSApp.windows.first(where: { $0.canBecomeMain && !$0.isSheet }) {
                 window.setContentSize(NSSize(width: size[0], height: size[1]))
                 window.center()
+                // On a Retina display when there is one, for shots at twice the size.
+                if (window.screen?.backingScaleFactor ?? 2) < 2,
+                   let retina = NSScreen.screens.first(where: { $0.backingScaleFactor >= 2 }) {
+                    let area = retina.visibleFrame
+                    window.setFrameOrigin(NSPoint(x: area.midX - window.frame.width / 2, y: area.midY - window.frame.height / 2))
+                }
             }
             // APP_SNAPSHOT_SIDEBAR=hidden folds the sidebar, as in the README's screenshots.
             if env["APP_SNAPSHOT_SIDEBAR"] == "hidden" {
@@ -480,7 +486,12 @@ enum Snapshot {
                 for mode in ["light", "dark"] {
                     NSApp.appearance = NSAppearance(named: mode == "light" ? .aqua : .darkAqua)
                     try? await Task.sleep(for: .seconds(0.8))
-                    capture(to: "\(dir)/export-\(mode).png", window: NSApp.windows.first(where: \.isSheet))
+                    // With APP_SNAPSHOT_SIZE (the README's shots), the window with the sheet over it.
+                    if env["APP_SNAPSHOT_SIZE"] != nil {
+                        captureWithSheet(to: "\(dir)/export-\(mode).png")
+                    } else {
+                        capture(to: "\(dir)/export-\(mode).png", window: NSApp.windows.first(where: \.isSheet))
+                    }
                 }
                 model.exporting = nil
                 try? await Task.sleep(for: .seconds(0.5))
@@ -585,6 +596,55 @@ enum Snapshot {
         guard let view else { return [] }
         let own = (view as? NSTextField).map { $0.isEditable ? [$0] : [] } ?? []
         return own + view.subviews.flatMap { textFields(in: $0) }
+    }
+
+    /// The main window with its sheet over it, as people see them: a window's own capture leaves
+    /// its sheet out, so both are captured and the sheet is drawn where it sits on the window.
+    private static func captureWithSheet(to path: String) {
+        guard let window = NSApp.windows.first(where: { $0.canBecomeMain && !$0.isSheet }),
+              let sheet = NSApp.windows.first(where: \.isSheet) else {
+            print("SNAPSHOT no window")
+            return
+        }
+        let windowPath = path.replacingOccurrences(of: ".png", with: "-window.png")
+        let sheetPath = path.replacingOccurrences(of: ".png", with: "-sheet.png")
+        capture(to: windowPath, window: window)
+        capture(to: sheetPath, window: sheet)
+        defer {
+            for file in [windowPath, sheetPath, windowPath.replacingOccurrences(of: ".png", with: "-layout.json"),
+                         sheetPath.replacingOccurrences(of: ".png", with: "-layout.json")] {
+                try? FileManager.default.removeItem(atPath: file)
+            }
+        }
+        guard let back = NSImage(contentsOfFile: windowPath)?.cgImage(forProposedRect: nil, context: nil, hints: nil),
+              let front = NSImage(contentsOfFile: sheetPath)?.cgImage(forProposedRect: nil, context: nil, hints: nil),
+              let context = CGContext(data: nil, width: back.width, height: back.height, bitsPerComponent: 8, bytesPerRow: 0,
+                                      space: CGColorSpace(name: CGColorSpace.sRGB)!,
+                                      bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else {
+            print("SNAPSHOT failed \(path)")
+            return
+        }
+        let scale = CGFloat(back.width) / window.frame.width
+        context.draw(back, in: CGRect(x: 0, y: 0, width: back.width, height: back.height))
+        // Both frames count from the bottom left, like the context.
+        let origin = CGPoint(x: (sheet.frame.minX - window.frame.minX) * scale, y: (sheet.frame.minY - window.frame.minY) * scale)
+        let frame = CGRect(origin: origin, size: CGSize(width: front.width, height: front.height))
+        // The sheet's rounded corners and its shadow, which its own capture leaves out.
+        let corners = CGPath(roundedRect: frame, cornerWidth: 16 * scale, cornerHeight: 16 * scale, transform: nil)
+        context.saveGState()
+        context.setShadow(offset: CGSize(width: 0, height: -8 * scale), blur: 40 * scale,
+                          color: NSColor.black.withAlphaComponent(0.3).cgColor)
+        context.addPath(corners)
+        context.setFillColor(NSColor.black.cgColor)
+        context.fillPath()
+        context.restoreGState()
+        context.addPath(corners)
+        context.clip()
+        context.draw(front, in: frame)
+        guard let image = context.makeImage(),
+              let data = NSBitmapImageRep(cgImage: image).representation(using: .png, properties: [:]) else { return }
+        try? data.write(to: URL(fileURLWithPath: path))
+        print("SNAPSHOT \(path)")
     }
 
     private static func capture(to path: String, window: NSWindow? = nil) {

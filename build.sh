@@ -53,6 +53,9 @@ if [[ -d "$here/Icon/AppIcon.icon" ]]; then
 fi
 # FretBinder's icon, for About and What's New.
 cp -X "$here/Icon/FretBinder.png" "$app/Contents/Resources/"
+# The app's license, and the licenses of what it includes (THIRD-PARTY-NOTICES.md).
+mkdir -p "$app/Contents/Resources/Licenses"
+cp -X "$here/LICENSE" "$here/THIRD-PARTY-NOTICES.md" "$here"/Licenses/*.txt "$app/Contents/Resources/Licenses/"
 # Translations: Localization/Localizable.xcstrings -> <lang>.lproj/Localizable.strings.
 xcrun xcstringstool compile "$here/Localization/Localizable.xcstrings" --output-directory "$app/Contents/Resources" >/dev/null
 # The separation worker, run by the app with its own Python runtime.

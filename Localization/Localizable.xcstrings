@@ -209,6 +209,26 @@
         }
       }
     },
+    "A session in a new folder, the tracks in 32-bit WAV, with the mixer’s volume and pan, and which tracks are on." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Une session dans un nouveau dossier, les pistes en WAV 32 bits, avec le volume et le panoramique du mélangeur, et les pistes activées."
+          }
+        }
+      }
+    },
+    "A track could not be read. %@" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Une piste n’a pas pu être lue. %@"
+          }
+        }
+      }
+    },
     "AAC 256 kbps (for sharing)" : {
       "localizations" : {
         "fr" : {
@@ -481,6 +501,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "À %1$@ : %2$@ BPM"
+          }
+        }
+      }
+    },
+    "Audacity 3 and 4 (.aup3)" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Audacity 3 et 4 (.aup3)"
+          }
+        }
+      }
+    },
+    "Audacity 4 (.aup4)" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Audacity 4 (.aup4)"
           }
         }
       }
@@ -795,6 +835,16 @@
         }
       }
     },
+    "Choose at least one track." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choisissez au moins une piste."
+          }
+        }
+      }
+    },
     "Choose where to create the folder “%@”." : {
       "localizations" : {
         "fr" : {
@@ -891,6 +941,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Accords introuvables"
+          }
+        }
+      }
+    },
+    "Chords and lyrics as label tracks" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Accords et paroles en pistes d’étiquettes"
+          }
+        }
+      }
+    },
+    "Chords and lyrics as markers" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Accords et paroles en marqueurs"
           }
         }
       }
@@ -2579,6 +2649,16 @@
         }
       }
     },
+    "MIT license and third-party notices" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Licence MIT et avis de tiers"
+          }
+        }
+      }
+    },
     "Master Volume" : {
       "localizations" : {
         "fr" : {
@@ -3105,6 +3185,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Un seul fichier, tel que vous l’entendez : volume, panoramique et pistes activées."
+          }
+        }
+      }
+    },
+    "One project file, a track for each, with the mixer’s volume and pan, and which tracks are on." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un fichier de projet, une piste pour chacune, avec le volume et le panoramique du mélangeur, et les pistes activées."
           }
         }
       }
@@ -4778,6 +4868,16 @@
         }
       }
     },
+    "The project could not be written. %@" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le projet n’a pas pu être écrit. %@"
+          }
+        }
+      }
+    },
     "The sections you changed in this song will be lost." : {
       "localizations" : {
         "fr" : {
@@ -5234,6 +5334,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Couplet"
+          }
+        }
+      }
+    },
+    "Version" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Version"
           }
         }
       }

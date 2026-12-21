@@ -1311,6 +1311,40 @@ final class AppModel {
         }
     }
 
+    /// What an Audacity project or a SoundCraft session of the tracks holds besides the audio: the
+    /// mixer's settings, the tempo, and the chords (as shown, with the capo) and lyrics when `labels`.
+    func dawProject(of song: Song, stems: [Stem], labels: Bool) -> DAWProject {
+        let tempo = song.bpm ?? song.beatsFound().flatMap { TempoRules.bpm(of: $0.beats) }
+        let chords = labels ? song.chords() ?? [] : []
+        let lyrics = labels ? LyricsFile.load(from: song.folder.lyrics)?.lines ?? [] : []
+        return DAWProject(
+            title: song.title, sampleRate: 0, bpm: tempo,
+            tracks: stems.compactMap { stem in
+                stem.kind.map { DAWTrack(name: stem.title, kind: $0, volume: stem.volume, pan: stem.pan, muted: stem.isMuted) }
+            },
+            chords: DAWProject.chordLabels(chords, capo: song.capo),
+            lyrics: DAWProject.lyricLabels(lyrics))
+    }
+
+    /// The chosen tracks as an Audacity project at `url`, or a SoundCraft session in a new folder in
+    /// `url`. Returns the project file or the session's folder.
+    func exportProject(of song: Song, stems: [Stem], kind: ExportKind, version: AudacityVersion, labels: Bool, to url: URL,
+                       progress: @escaping @MainActor (Double) -> Void) async -> Result<URL, Error> {
+        let chosen = stems.filter { $0.kind != nil }
+        let project = dawProject(of: song, stems: chosen, labels: labels)
+        let files = chosen.compactMap(\.kind).map { song.folder.stem($0) }
+        let report: @Sendable (Double) -> Void = { value in Task { @MainActor in progress(value) } }
+        do {
+            if kind == .soundCraft {
+                return .success(try await DAWExporter.soundCraft(project, tracks: files, in: url, progress: report))
+            }
+            try await DAWExporter.audacity(project, tracks: files, to: url, version: version, progress: report)
+            return .success(url)
+        } catch {
+            return .failure(error)
+        }
+    }
+
     func revealInFinder(_ song: Song) {
         let original = song.folder.original(extension: song.sourceExtension)
         let target = FileManager.default.fileExists(atPath: original.path) ? original : song.folder.url

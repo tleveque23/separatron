@@ -49,6 +49,9 @@ struct WhatsNewView: View {
 /// Help > About Separatron (the app menu's About item): the icon, the version, and the Buy Me a Coffee
 /// link, which What's New shows on top too. The Rust app has the same (`help.rs`).
 struct AboutView: View {
+    /// The app's license and what it includes from others.
+    static let notices = URL(string: "https://github.com/tleveque23/separatron/blob/master/THIRD-PARTY-NOTICES.md")!
+
     var body: some View {
         VStack(spacing: Space.sm) {
             Image(nsImage: NSApp.applicationIconImage)
@@ -70,6 +73,9 @@ struct AboutView: View {
             Divider()
                 .padding(.vertical, Space.md)
             FretBinderLink()
+            Link("MIT license and third-party notices", destination: Self.notices)
+                .font(.callout)
+                .padding(.top, Space.md)
         }
         .padding(Space.section)
         .frame(width: 400)
@@ -146,40 +152,44 @@ enum WhatsNewText {
     static let en = #"""
 # What’s New in Separatron \#(AppModel.installedVersion)
 
-## Fixed in 1.3.1
+## Chord grid
 
-- **Show Chords** works again on a new install: the chord finder couldn’t read its models with the latest PyTorch (“Cannot use weights_only=True…”).
+- **Chord Grid** in the toolbar (**View > Chord Grid**, ⌘3) shows the chords as a musician writes them: a box for each beat, a line between bars, each chord where it starts. The beat playing is lit and the grid follows the song; click a beat to play from there, or drag over beats to loop them.
+- The **sections** (Intro, Verse, Chorus…) are guessed from the lyrics and the chords heard again. Right-click a bar to split, rename, change or merge a section, or drag its label to where it starts. Edit > Undo takes a change back.
+- **Double-click a box** to change its chord or add one, and right-click it to remove one.
+- **File > Export Chord Grid as PDF** (⌥⌘P): one or two columns, the text size and the margins, with a preview.
+- Songs the beat finder heard at half speed now get their real tempo.
 
-## Change a chord
+## Export to Audacity or SoundCraft
 
-- **Double-click a chord** in the lane at the bottom (or **Song > Change Chord…**, ⌥⌘G) to change it: search for it, or choose its root, its kind and its bass.
-- Go through its **positions on the neck** with ← and →. Save changes the chord there, or every one like it in the song, and keeps the position.
-- **New Position** and **Edit Position** draw your own on the diagram, with a **Barre** checkbox. They are kept for every song.
-- **Find Chords Again** asks before it replaces the chords you changed.
+- **Export** (⌘E) makes an **Audacity** project (.aup3 for Audacity 3 and 4, or .aup4) or a **SoundCraft** session, a track for each with the mixer’s volume and pan.
+- The chords and lyrics come along as label tracks or markers, and the tempo too.
 
-## Better
+## Open source
 
-- A click on a chord in the lane brings its diagram to the middle at once, even when the song is paused.
+- Separatron is now under the **MIT license**. About Separatron links to the licenses of what it includes.
 
 """#
 
     static let fr = #"""
 # Nouveautés de Separatron \#(AppModel.installedVersion)
 
-## Corrigé dans la 1.3.1
+## Grille d’accords
 
-- **Afficher les accords** fonctionne de nouveau sur une nouvelle installation : la recherche d’accords ne pouvait pas lire ses modèles avec la dernière version de PyTorch (« Cannot use weights_only=True… »).
+- **Grille d’accords** dans la barre d’outils (**Présentation > Grille d’accords**, ⌘3) montre les accords comme un musicien les écrit : une case par temps, une ligne entre les mesures, chaque accord là où il commence. Le temps joué s’allume et la grille suit le morceau ; un clic sur un temps y amène la lecture, et un glissement sur des temps les met en boucle.
+- Les **sections** (Intro, Couplet, Refrain…) sont devinées à partir des paroles et des accords entendus de nouveau. Un clic droit sur une mesure divise, renomme, change ou regroupe une section, et son étiquette se glisse là où elle commence. Édition > Annuler reprend un changement.
+- **Double-cliquez sur une case** pour changer son accord ou en ajouter un, et un clic droit le supprime.
+- **Fichier > Exporter la grille d’accords en PDF** (⌥⌘P) : une ou deux colonnes, la taille du texte et les marges, avec un aperçu.
+- Les morceaux dont les temps étaient entendus à mi-vitesse ont maintenant leur vrai tempo.
 
-## Changer un accord
+## Exporter vers Audacity ou SoundCraft
 
-- **Double-cliquez sur un accord** dans la bande du bas (ou **Morceau > Changer l’accord…**, ⌥⌘G) pour le changer : cherchez-le, ou choisissez sa note, sa sorte et sa basse.
-- Parcourez ses **positions sur le manche** avec ← et →. Enregistrer change l’accord à cet endroit, ou tous les mêmes accords du morceau, et garde la position.
-- **Nouvelle position** et **Modifier la position** permettent de dessiner les vôtres sur le diagramme, avec une case **Barré**. Elles sont gardées pour tous les morceaux.
-- **Trouver les accords de nouveau** demande avant de remplacer les accords que vous avez changés.
+- **Exporter** (⌘E) fait un projet **Audacity** (.aup3 pour Audacity 3 et 4, ou .aup4) ou une session **SoundCraft**, une piste pour chacune avec le volume et le panoramique du mélangeur.
+- Les accords et les paroles suivent en pistes d’étiquettes ou en marqueurs, et le tempo aussi.
 
-## Mieux
+## Logiciel libre
 
-- Un clic sur un accord dans la bande amène tout de suite son diagramme au milieu, même en pause.
+- Separatron est maintenant sous **licence MIT**. À propos de Separatron mène aux licences de ce qu’il contient.
 
 """#
 }
@@ -309,6 +319,7 @@ Separatron splits a song into its instruments, finds its chords and its lyrics, 
 ## Export
 
 - **Export…** saves the tracks one by one or the mix of the tracks that are on, in WAV, FLAC, or AAC.
+- **Export… > Audacity** makes one Audacity project with a track for each, set as in the mixer, and the chords and lyrics as label tracks. Choose **Audacity 3 and 4 (.aup3)**, which both open (Audacity 4 converts it), or **Audacity 4 (.aup4)**. **Export… > SoundCraft** makes a SoundCraft session in a new folder, with the tracks in 32-bit WAV and the chords and lyrics as markers.
 - **Export Lyrics as PDF or Word…** saves the lyrics with their chords, in one or two columns, with the font size and margins you choose. The PDF is ready to print. The Word document (.docx) opens in Word, Pages, LibreOffice, or Google Docs, ready to edit: every letter has the same width, so the chords stay over their letters.
 - This export can then be imported into an app like [FretBinder](https://apps.apple.com/ca/app/fretbinder/id6800051428?l=fr-CA), a digital binder for your scores, tabs, and chord charts.
 
@@ -390,6 +401,7 @@ Separatron sépare un morceau en ses instruments, trouve ses accords et ses paro
 ## Exporter
 
 - **Exporter…** enregistre les pistes une à une ou le mixage des pistes actives, en WAV, FLAC ou AAC.
+- **Exporter… > Audacity** crée un projet Audacity avec une piste pour chacune, réglée comme dans le mélangeur, et les accords et les paroles en pistes d’étiquettes. Choisissez **Audacity 3 et 4 (.aup3)**, que les deux ouvrent (Audacity 4 le convertit), ou **Audacity 4 (.aup4)**. **Exporter… > SoundCraft** crée une session SoundCraft dans un nouveau dossier, avec les pistes en WAV 32 bits et les accords et les paroles en marqueurs.
 - **Exporter les paroles en PDF ou Word…** enregistre les paroles avec leurs accords, sur une ou deux colonnes, avec la taille de police et les marges choisies. Le PDF est prêt à imprimer. Le document Word (.docx) s’ouvre dans Word, Pages, LibreOffice ou Google Docs, prêt à modifier : toutes les lettres ont la même largeur, donc les accords restent au-dessus de leurs lettres.
 - Cette exportation peut ensuite être importée dans une application comme [FretBinder](https://apps.apple.com/ca/app/fretbinder/id6800051428?l=fr-CA), un cartable numérique pour vos partitions, tablatures et grilles d’accords.
 

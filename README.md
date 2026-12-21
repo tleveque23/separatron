@@ -29,7 +29,7 @@ The app is in English and French. It follows the system language, and you can ch
 - **Chord grid** (⌘3): the chords in a grid of beats and bars, with the song's sections (Intro, Verse, Chorus…) that you can split, merge, move, and rename, and a PDF to print (see below).
 - **Lyrics with chords**, timed on the Mac's GPU, in a mode of their own (see below), with a **capo** for each song: the chords then show the shapes to play.
 - **Waveforms** for each track, with zoom (pinch or ⌘+/⌘-) and scrolling.
-- **Export** the tracks one by one, or the mix as you hear it, as 24-bit WAV, FLAC, or AAC.
+- **Export** the tracks one by one, or the mix as you hear it, as 24-bit WAV, FLAC, or AAC. Or open them in another audio app: an **Audacity** project (.aup3 for Audacity 3 and 4, or .aup4) or a **SoundCraft** session, a track for each with the mixer's volume and pan, and the chords and lyrics as labels or markers.
 - **What’s New** opens by itself the first time a newer version starts (Help > What’s New in Separatron), and the app tells you at launch when a new version is out.
 - **Settings**: language, show the chords, look for the lyrics online, default preset, export format, engine status, downloaded models and the space they use, accent color.
 
@@ -67,6 +67,15 @@ Chord Grid in the toolbar (View > Chord Grid, ⌘3) shows the chords as a musici
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/chord-grid-pdf-dark.png">
   <img alt="The Export Chord Grid as PDF window: the columns, the text size, and the top and bottom margins on the left, and the preview of the first page on the right with the title, the artist, the tempo, and the sections of the grid" src="docs/chord-grid-pdf-light.png">
+</picture>
+
+## Export to Audacity or SoundCraft
+
+Export (⌘E) also makes a project for your audio editor. Choose **Audacity** for one project file: .aup3, which Audacity 3 and 4 open, or .aup4, Audacity 4's own. Choose **SoundCraft** for a session in a new folder, with the tracks in 32-bit WAV beside it. Pick the tracks; each one keeps the mixer's volume and pan, the muted ones stay muted, and the chords (as shapes with a capo) and the lyrics come along as label tracks in Audacity or markers in SoundCraft. The tempo goes with them.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/export-daw-dark.png">
+  <img alt="The Export window over Fast Car with Audacity chosen: the version of the project, the tracks to export, and the chords and lyrics as label tracks" src="docs/export-daw-light.png">
 </picture>
 
 ## Lyrics and chords
@@ -265,6 +274,10 @@ Songs are downloaded with [yt-dlp](https://github.com/yt-dlp/yt-dlp) (Unlicense)
 
 The app includes [uv](https://github.com/astral-sh/uv) (MIT or Apache 2.0). The engine installs FFmpeg on your Mac from PyPI with [imageio-ffmpeg](https://github.com/imageio/imageio-ffmpeg); FFmpeg is under the LGPL or GPL, and is not part of the app. The engine also installs [diffq](https://github.com/facebookresearch/diffq) (CC BY-NC 4.0) from a wheel built for Apple silicon in `Worker/wheels`, so no compiler is needed.
 
+## License
+
+Separatron is under the [MIT license](LICENSE). [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) lists what it includes from others and their licenses.
+
 ---
 
 <a id="francais"></a>
@@ -300,7 +313,7 @@ L'app est en anglais et en français. Elle suit la langue du système, et on peu
 - **Grille d'accords** (⌘3) : les accords dans une grille de temps et de mesures, avec les sections du morceau (Intro, Couplet, Refrain…) que vous pouvez diviser, regrouper, déplacer et renommer, et un PDF à imprimer (voir plus bas).
 - **Paroles avec les accords**, synchronisées par le processeur graphique du Mac, dans un mode à part (voir plus bas), avec un **capo** pour chaque morceau : les accords montrent alors les formes à jouer.
 - **Formes d'onde** pour chaque piste, avec zoom (pincement ou ⌘+/⌘-) et défilement.
-- **Exportation** des pistes une par une, ou du mélange tel qu'on l'entend, en WAV 24 bits, FLAC ou AAC.
+- **Exportation** des pistes une par une, ou du mélange tel qu'on l'entend, en WAV 24 bits, FLAC ou AAC. Ou ouvrez-les dans une autre app audio : un projet **Audacity** (.aup3 pour Audacity 3 et 4, ou .aup4) ou une session **SoundCraft**, une piste pour chacune avec le volume et le panoramique du mélangeur, et les accords et les paroles en étiquettes ou en marqueurs.
 - **Nouveautés** s'ouvre de lui-même au premier lancement d'une version plus récente (Aide > Nouveautés de la version), et l'app vous prévient au lancement quand une nouvelle version est sortie.
 - **Réglages** : langue, affichage des accords, recherche des paroles en ligne, préréglage par défaut, format d'exportation, état du moteur, modèles téléchargés et leur taille, couleur d'accent.
 
@@ -338,6 +351,15 @@ Grille d'accords dans la barre d'outils (Présentation > Grille d'accords, ⌘3)
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/fr/chord-grid-pdf-dark.png">
   <img alt="La fenêtre Exporter la grille d'accords en PDF : les colonnes, la taille du texte et les marges du haut et du bas à gauche, et l'aperçu de la première page à droite avec le titre, l'artiste, le tempo et les sections de la grille" src="docs/fr/chord-grid-pdf-light.png">
+</picture>
+
+## Exporter vers Audacity ou SoundCraft
+
+Exporter (⌘E) fait aussi un projet pour votre logiciel audio. Choisissez **Audacity** pour un seul fichier de projet : .aup3, qu'Audacity 3 et 4 ouvrent, ou .aup4, le format d'Audacity 4. Choisissez **SoundCraft** pour une session dans un nouveau dossier, avec les pistes en WAV 32 bits à côté. Choisissez les pistes ; chacune garde le volume et le panoramique du mélangeur, les pistes coupées restent coupées, et les accords (en formes avec un capo) et les paroles suivent en pistes d'étiquettes dans Audacity ou en marqueurs dans SoundCraft. Le tempo suit aussi.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/fr/export-daw-dark.png">
+  <img alt="La fenêtre Exporter sur Fast Car avec Audacity choisi : la version du projet, les pistes à exporter, et les accords et les paroles en pistes d'étiquettes" src="docs/fr/export-daw-light.png">
 </picture>
 
 ## Paroles et accords
@@ -535,3 +557,7 @@ Separatron s'appuie sur audio-separator, Demucs, lv-chordia, Beat This!, stable-
 Les morceaux sont téléchargés avec [yt-dlp](https://github.com/yt-dlp/yt-dlp) (Unlicense) et [Deno](https://deno.com) (MIT), installés dans le moteur depuis PyPI.
 
 L'app contient [uv](https://github.com/astral-sh/uv) (MIT ou Apache 2.0). Le moteur installe FFmpeg sur votre Mac depuis PyPI avec [imageio-ffmpeg](https://github.com/imageio/imageio-ffmpeg) ; FFmpeg est sous licence LGPL ou GPL et ne fait pas partie de l'app. Le moteur installe aussi [diffq](https://github.com/facebookresearch/diffq) (CC BY-NC 4.0) à partir d'un wheel compilé pour Apple Silicon dans `Worker/wheels` : aucun compilateur n'est nécessaire.
+
+## Licence
+
+Separatron est sous [licence MIT](LICENSE). [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) liste ce qu'elle contient d'autres auteurs et leurs licences.

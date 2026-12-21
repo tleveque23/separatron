@@ -2,12 +2,17 @@ import AppKit
 import SwiftUI
 import SeparatronKit
 
-/// Export a song's tracks (one file each, in a new folder) or its current mix.
+/// Export a song's tracks (one file each, in a new folder), its current mix, or its tracks as an
+/// Audacity project or a SoundCraft session.
 struct ExportSheet: View {
     @Environment(AppModel.self) private var model
     @Environment(\.dismiss) private var dismiss
     @AppStorage("exportFormat") private var format = ExportFormat.wav
-    @State private var kind = ExportKind.tracks
+    @AppStorage("audacityVersion") private var version = AudacityVersion.aup3
+    @AppStorage("exportLabels") private var labels = true
+    /// `APP_SEED_EXPORT=audacity` (or another kind) in snapshots chooses the kind at first.
+    @State private var kind = Store.isOverridden
+        ? ExportKind(rawValue: ProcessInfo.processInfo.environment["APP_SEED_EXPORT"] ?? "") ?? .tracks : .tracks
     @State private var excluded: Set<String> = []
     @State private var progress: Double?
     @State private var error: String?
@@ -30,14 +35,23 @@ struct ExportSheet: View {
                         ForEach(ExportKind.allCases) { Text($0.displayName).tag($0) }
                     }
                     .pickerStyle(.segmented)
-                    Picker("Format", selection: $format) {
-                        ForEach(ExportFormat.allCases) { Text($0.displayName).tag($0) }
+                    switch kind {
+                    case .tracks, .mix:
+                        Picker("Format", selection: $format) {
+                            ForEach(ExportFormat.allCases) { Text($0.displayName).tag($0) }
+                        }
+                    case .audacity:
+                        Picker("Version", selection: $version) {
+                            ForEach(AudacityVersion.allCases) { Text($0.displayName).tag($0) }
+                        }
+                    case .soundCraft:
+                        EmptyView()
                     }
                 } header: {
                     Text("Export “\(song.title)”")
                 }
                 switch kind {
-                case .tracks:
+                case .tracks, .audacity, .soundCraft:
                     Section {
                         ForEach(song.orderedStems) { stem in
                             Toggle(isOn: Binding(
@@ -57,8 +71,13 @@ struct ExportSheet: View {
                             .buttonStyle(.link)
                         }
                     } footer: {
-                        Text("One file per track, in a new folder.")
+                        Text(tracksFooter)
                             .foregroundStyle(.secondary)
+                    }
+                    if kind != .tracks {
+                        Section {
+                            Toggle(kind == .audacity ? "Chords and lyrics as label tracks" : "Chords and lyrics as markers", isOn: $labels)
+                        }
                     }
                 case .mix:
                     Section {
@@ -71,6 +90,8 @@ struct ExportSheet: View {
             }
             .formStyle(.grouped)
             .disabled(progress != nil)
+            // On the form alone: its content's height, with the buttons under it.
+            .fitsContent()
 
             HStack(spacing: Space.md) {
                 if let progress {
@@ -90,13 +111,20 @@ struct ExportSheet: View {
                 Button("Export…") { start() }
                     .buttonStyle(.borderedProminent)
                     .keyboardShortcut(.defaultAction)
-                    .disabled(progress != nil || (kind == .tracks ? chosen.isEmpty : audibleCount == 0))
+                    .disabled(progress != nil || (kind.choosesTracks ? chosen.isEmpty : audibleCount == 0))
             }
             .padding(Space.xl)
         }
         .frame(width: 460)
-        .fitsContent()
         .noInitialFocus()
+    }
+
+    private var tracksFooter: LocalizedStringKey {
+        switch kind {
+        case .audacity: "One project file, a track for each, with the mixer’s volume and pan, and which tracks are on."
+        case .soundCraft: "A session in a new folder, the tracks in 32-bit WAV, with the mixer’s volume and pan, and which tracks are on."
+        default: "One file per track, in a new folder."
+        }
     }
 
     private func start() {
@@ -117,6 +145,23 @@ struct ExportSheet: View {
             panel.canCreateDirectories = true
             guard panel.runModal() == .OK, let url = panel.url else { return }
             run { await model.exportMix(of: song, to: url, format: format, progress: $0) }
+        case .audacity:
+            let panel = NSSavePanel()
+            panel.nameFieldStringValue = ExportNaming.projectFile(song: song.title, extension: version.fileExtension)
+            panel.canCreateDirectories = true
+            guard panel.runModal() == .OK, let url = panel.url else { return }
+            let (stems, version, labels) = (chosen, version, labels)
+            run { await model.exportProject(of: song, stems: stems, kind: .audacity, version: version, labels: labels, to: url, progress: $0) }
+        case .soundCraft:
+            let panel = NSOpenPanel()
+            panel.canChooseFiles = false
+            panel.canChooseDirectories = true
+            panel.canCreateDirectories = true
+            panel.prompt = String(localized: "Export Here")
+            panel.message = String(localized: "Choose where to create the folder “\(ExportNaming.safe(song.title))”.")
+            guard panel.runModal() == .OK, let parent = panel.url else { return }
+            let (stems, labels) = (chosen, labels)
+            run { await model.exportProject(of: song, stems: stems, kind: .soundCraft, version: .aup3, labels: labels, to: parent, progress: $0) }
         }
     }
 
