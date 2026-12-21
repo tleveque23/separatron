@@ -598,6 +598,7 @@ struct SongDetail: View {
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .overlay { CountInOverlay() }
             .safeAreaInset(edge: .top, spacing: 0) {
                 // The player stays at the top, over the tracks and over the lyrics (which have no zoom).
                 if song.state != .queued && song.state != .separating {

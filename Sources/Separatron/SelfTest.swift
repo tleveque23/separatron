@@ -896,6 +896,23 @@ enum SelfTest {
         player.rate = PlaybackSpeed.normal
         player.metronomeOn = false
 
+        // The count before the song: a bar at 120 BPM (2 s), the playhead still, then the song.
+        player.countInOn = true
+        player.seek(to: 0)
+        player.togglePlayback()
+        check("Play counts before the song", player.isPlaying && player.countNumber == 4, "\(String(describing: player.countNumber))")
+        try? await Task.sleep(for: .seconds(0.9))
+        check("the playhead waits during the count", player.position == 0 && player.countNumber == 3, "\(player.position) \(String(describing: player.countNumber))")
+        player.togglePlayback()
+        check("Space during the count calls it off", !player.isPlaying && player.countNumber == nil && player.position == 0)
+        player.togglePlayback()
+        try? await Task.sleep(for: .seconds(2.6))
+        check("the song starts after the count", player.isPlaying && player.countNumber == nil && (0.2...0.9).contains(player.position), "\(player.position)")
+        player.seek(to: 0.5)
+        check("moving the playhead while playing doesn’t count", player.isPlaying && player.countNumber == nil)
+        player.pause()
+        player.countInOn = false
+
         // Playback speed: faster and slower in steps, the pitch unit follows, back to normal.
         player.rate = PlaybackSpeed.faster(than: player.rate)
         check("Faster speeds playback up a step", player.rate == 1.05 && player.appliedRate == 1.05)

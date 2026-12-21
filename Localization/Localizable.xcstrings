@@ -149,12 +149,32 @@
         }
       }
     },
+    "1 Bar" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 mesure"
+          }
+        }
+      }
+    },
     "12 tracks: lead vocals, backing vocals, and drums in detail." : {
       "localizations" : {
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "12 pistes : voix principale, chœurs et batterie en détail."
+          }
+        }
+      }
+    },
+    "2 Bars" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "2 mesures"
           }
         }
       }
@@ -1152,6 +1172,46 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Corrigée"
+          }
+        }
+      }
+    },
+    "Count 4, 3, 2, 1 before the song starts (⌥⇧⌘B)" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compter 4, 3, 2, 1 avant le départ du morceau (⌥⇧⌘B)"
+          }
+        }
+      }
+    },
+    "Count-In" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Décompte"
+          }
+        }
+      }
+    },
+    "Count-In Length" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Longueur du décompte"
+          }
+        }
+      }
+    },
+    "Count-In Volume" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Volume du décompte"
           }
         }
       }

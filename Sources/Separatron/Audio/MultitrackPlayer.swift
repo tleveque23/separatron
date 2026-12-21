@@ -50,7 +50,7 @@ final class MultitrackPlayer {
         didSet {
             timePitch.rate = Float(rate)
             // The metronome counts from where the tracks started at this speed: start again from here.
-            if rate != oldValue, metronomeOn { restartIfPlaying() }
+            if rate != oldValue, metronomeOn || countNumber != nil { restartIfPlaying() }
         }
     }
 
@@ -80,6 +80,29 @@ final class MultitrackPlayer {
             metronome.update { $0.sound = sounds }
         }
     }
+
+    // MARK: Count-in
+
+    /// The count before the song starts (CountIn), when Play is pressed: its switch, how many bars, and
+    /// its volume (0...1, squared like a track's). Kept between launches.
+    var countInOn: Bool = MultitrackPlayer.saved("countIn.on", false) {
+        didSet { save("countIn.on", countInOn) }
+    }
+    var countInBars: Int = MultitrackPlayer.saved("countIn.bars", 1) {
+        didSet { save("countIn.bars", countInBars) }
+    }
+    var countInVolume: Double = MultitrackPlayer.saved("countIn.volume", 0.8) {
+        didSet {
+            save("countIn.volume", countInVolume)
+            countInNode.volume = Float(MixRules.gain(volume: countInVolume, isMuted: false))
+        }
+    }
+    /// The number counted now (4, 3, 2, 1), nil when the song plays or is stopped.
+    private(set) var countNumber: Int?
+    /// The count of the current run, and the host time of its first click.
+    @ObservationIgnored private var runningCount: (count: CountIn, start: Double)?
+    private let countIn = MetronomeVoice()
+    private let countInNode: AVAudioSourceNode
 
     private static func saved<Value>(_ key: String, _ fallback: Value) -> Value {
         Store.isOverridden ? fallback : UserDefaults.standard.object(forKey: key) as? Value ?? fallback
@@ -136,15 +159,18 @@ final class MultitrackPlayer {
 
     init() {
         metronomeNode = metronome.makeNode()
+        countInNode = countIn.makeNode()
         engine.attach(timePitch)
         engine.attach(output)
         engine.attach(metronomeNode)
+        engine.attach(countInNode)
         engine.attach(boost)
         engine.attach(limiter)
         engine.disconnectNodeOutput(engine.mainMixerNode)
         engine.connect(engine.mainMixerNode, to: timePitch, format: nil)
         engine.connect(timePitch, to: output, format: nil)
         engine.connect(metronomeNode, to: output, format: AVAudioFormat(standardFormatWithSampleRate: MetronomeVoice.sampleRate, channels: 1))
+        engine.connect(countInNode, to: output, format: AVAudioFormat(standardFormatWithSampleRate: MetronomeVoice.sampleRate, channels: 1))
         engine.connect(output, to: boost, format: nil)
         engine.connect(boost, to: limiter, format: nil)
         engine.connect(limiter, to: engine.outputNode, format: nil)
@@ -156,14 +182,19 @@ final class MultitrackPlayer {
             $0.isOn = metronomeOn
             $0.sound = sounds
         }
+        countInNode.volume = Float(MixRules.gain(volume: countInVolume, isMuted: false))
+        let counts = (normal: CountIn.samples(rate: MetronomeVoice.sampleRate, last: false),
+                      accent: CountIn.samples(rate: MetronomeVoice.sampleRate, last: true))
+        countIn.update { $0.sound = counts }
         configObserver = NotificationCenter.default.addObserver(
             forName: .AVAudioEngineConfigurationChange, object: engine, queue: .main
         ) { [weak self] _ in
             // The output device changed and the engine stopped. Carry on from where we were.
             MainActor.assumeIsolated {
                 guard let self, self.isPlaying else { return }
+                let counting = self.countNumber != nil
                 self.pause()
-                self.play()
+                self.play(countingIn: counting)
             }
         }
     }
@@ -263,11 +294,14 @@ final class MultitrackPlayer {
 
     // MARK: Transport
 
+    /// Play and pause, as people ask for it: with the count before the song when it is on. Pausing
+    /// during the count calls it off.
     func togglePlayback() {
-        isPlaying ? pause() : play()
+        isPlaying ? pause() : play(countingIn: countInOn)
     }
 
-    func play() {
+    /// Plays from the playhead, after the count with `countingIn`.
+    func play(countingIn: Bool = false) {
         guard hasTracks, !isPlaying else { return }
         let loop = activeLoop
         if let loop {
@@ -306,8 +340,9 @@ final class MultitrackPlayer {
             }
         }
         guard segmentsLeft > 0 else { return }
-        // Every node starts on the same host time, a little ahead, so they stay in sync.
-        let host = mach_absolute_time() + AVAudioTime.hostTime(forSeconds: 0.05)
+        let count = countingIn ? CountIn(beats: metronomeBeats, position: position, rate: rate, bars: countInBars) : nil
+        // Every node starts on the same host time, a little ahead and after the count, so they stay in sync.
+        let host = mach_absolute_time() + AVAudioTime.hostTime(forSeconds: 0.05 + (count?.length ?? 0))
         let start = AVAudioTime(hostTime: host)
         for track in tracks { track.node.play(at: start) }
         let latency = timePitch.latency
@@ -319,6 +354,26 @@ final class MultitrackPlayer {
             state.loop = loop
             state.latency = latency
             state.run += 1
+        }
+        if let count {
+            // The counts are beats of the song before the playhead, so they run on into it.
+            let lead = count.length * rate
+            let clicks = count.clicks.map { [position, rate] in
+                Beat(time: position - lead + $0.time * rate, isDownbeat: $0.isLast)
+            }
+            countIn.update { [position, rate] state in
+                state.isOn = true
+                state.isRunning = true
+                state.beats = clicks
+                state.anchorHost = MetronomeVoice.seconds(ofHost: host)
+                state.anchorTime = position
+                state.lead = lead
+                state.rate = rate
+                state.latency = latency
+                state.run += 1
+            }
+            runningCount = (count, MetronomeVoice.seconds(ofHost: host) + latency - count.length)
+            countNumber = count.clicks.first?.number
         }
         isPlaying = true
         startClock()
@@ -341,10 +396,11 @@ final class MultitrackPlayer {
     /// Starts again from where playback is, after a change to the loop or the speed.
     private func restartIfPlaying() {
         guard isPlaying else { return }
+        let counting = countNumber != nil
         position = renderedPosition() ?? position
         stopNodes()
         isPlaying = false
-        play()
+        play(countingIn: counting)
     }
 
     func pause() {
@@ -354,13 +410,14 @@ final class MultitrackPlayer {
         isPlaying = false
     }
 
-    /// Moves the playhead. Playback carries on from there if it was running.
+    /// Moves the playhead. Playback carries on from there if it was running, and the count starts again.
     func seek(to seconds: Double) {
         let wasPlaying = isPlaying
+        let counting = countNumber != nil
         stopNodes()
         isPlaying = false
         position = MixRules.clamp(seconds, duration: duration)
-        if wasPlaying { play() }
+        if wasPlaying { play(countingIn: counting) }
     }
 
     func skip(by seconds: Double) {
@@ -385,6 +442,9 @@ final class MultitrackPlayer {
         clock?.cancel()
         clock = nil
         metronome.update { $0.isRunning = false }
+        countIn.update { $0.isRunning = false }
+        runningCount = nil
+        if countNumber != nil { countNumber = nil }
         for track in tracks { track.node.stop() }
     }
 
@@ -396,12 +456,22 @@ final class MultitrackPlayer {
         return MixRules.clamp(runningLoop?.wrap(linear) ?? linear, duration: duration)
     }
 
+    /// The number shown, from the clock the clicks follow; written only when it changes.
+    private func updateCount() {
+        guard let running = runningCount else { return }
+        let elapsed = MetronomeVoice.seconds(ofHost: mach_absolute_time()) - running.start
+        let number = running.count.number(at: elapsed)
+        if number != countNumber { countNumber = number }
+        if number == nil { runningCount = nil }
+    }
+
     private func startClock() {
         clock?.cancel()
         clock = Task { [weak self] in
             while !Task.isCancelled {
                 guard let self else { return }
                 if let now = self.renderedPosition() { self.position = now }
+                self.updateCount()
                 try? await Task.sleep(for: .milliseconds(33))
             }
         }
