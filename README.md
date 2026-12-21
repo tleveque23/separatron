@@ -69,6 +69,15 @@ Chord Grid in the toolbar (View > Chord Grid, ⌘3) shows the chords as a musici
   <img alt="The Export Chord Grid as PDF window: the columns, the text size, and the top and bottom margins on the left, and the preview of the first page on the right with the title, the artist, the tempo, and the sections of the grid" src="docs/chord-grid-pdf-light.png">
 </picture>
 
+## Export to Audacity or SoundCraft
+
+Export (⌘E) also makes a project for your audio editor. Choose **Audacity** for one project file: .aup3, which Audacity 3 and 4 open, or .aup4, Audacity 4's own. Choose **SoundCraft** for a session in a new folder, with the tracks in 32-bit WAV beside it. Pick the tracks; each one keeps the mixer's volume and pan, the muted ones stay muted, and the chords (as shapes with a capo) and the lyrics come along as label tracks in Audacity or markers in SoundCraft. The tempo goes with them.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/export-daw-dark.png">
+  <img alt="The Export window over Fast Car with Audacity chosen: the version of the project, the tracks to export, and the chords and lyrics as label tracks" src="docs/export-daw-light.png">
+</picture>
+
 ## Lyrics and chords
 
 Switch between the tracks and the lyrics with the buttons in the toolbar, or View > Tracks (⌘1) and View > Lyrics (⌘2).
@@ -342,6 +351,15 @@ Grille d'accords dans la barre d'outils (Présentation > Grille d'accords, ⌘3)
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/fr/chord-grid-pdf-dark.png">
   <img alt="La fenêtre Exporter la grille d'accords en PDF : les colonnes, la taille du texte et les marges du haut et du bas à gauche, et l'aperçu de la première page à droite avec le titre, l'artiste, le tempo et les sections de la grille" src="docs/fr/chord-grid-pdf-light.png">
+</picture>
+
+## Exporter vers Audacity ou SoundCraft
+
+Exporter (⌘E) fait aussi un projet pour votre logiciel audio. Choisissez **Audacity** pour un seul fichier de projet : .aup3, qu'Audacity 3 et 4 ouvrent, ou .aup4, le format d'Audacity 4. Choisissez **SoundCraft** pour une session dans un nouveau dossier, avec les pistes en WAV 32 bits à côté. Choisissez les pistes ; chacune garde le volume et le panoramique du mélangeur, les pistes coupées restent coupées, et les accords (en formes avec un capo) et les paroles suivent en pistes d'étiquettes dans Audacity ou en marqueurs dans SoundCraft. Le tempo suit aussi.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/fr/export-daw-dark.png">
+  <img alt="La fenêtre Exporter sur Fast Car avec Audacity choisi : la version du projet, les pistes à exporter, et les accords et les paroles en pistes d'étiquettes" src="docs/fr/export-daw-light.png">
 </picture>
 
 ## Paroles et accords
