@@ -26,6 +26,7 @@ The app is in English and French. It follows the system language, and you can ch
 - **Chord diagrams** under the tracks, with the chords shown (View > Show Chord Diagrams, or their checkbox): how to play each chord on the guitar, live, the chord playing in the middle and the ones before and after fading on each side. Drag the top edge to make them bigger; with a capo, the shapes you play. The shapes come from [chords-db](https://github.com/tombatossals/chords-db) (MIT).
 - **Change a chord**: double-click it to pick the right one, go through its positions on the neck, or draw your own, barre included (see below).
 - **Tempo, loop, and metronome**: the song's tempo in BPM in the player bar, found on your Mac by [Beat This!](https://github.com/CPJKU/beat_this) after each separation; click it to set another one (typed, halved, doubled, or tapped). Drag on the time ruler to loop a part, on the beats; I and O set its ends. A Metronome track under the others clicks on the beats, with its volume and its sound, in time at any speed.
+- **Count-in** (its checkbox right of the playhead slider, or ⌥⇧⌘B): 4, 3, 2, 1 with drumsticks before the song starts, a large number over the page, one bar or two at the song's tempo and the speed you play it.
 - **Chord grid** (⌘3): the chords in a grid of beats and bars, with the song's sections (Intro, Verse, Chorus…) that you can split, merge, move, and rename, and a PDF to print (see below).
 - **Lyrics with chords**, timed on the Mac's GPU, in a mode of their own (see below), with a **capo** for each song: the chords then show the shapes to play.
 - **Waveforms** for each track, with zoom (pinch or ⌘+/⌘-) and scrolling.
@@ -206,6 +207,7 @@ Help > Keyboard Shortcuts (⌘/) shows them in the app, and Help > Separatron He
 | Loop | ⌘L |
 | Loop start / end / clear | I / O / ⇧⌘L |
 | Metronome | ⌘B |
+| Count-in | ⌥⇧⌘B |
 | Set tempo / find the tempo again | ⇧⌘B / ⌥⌘B |
 | Slower / faster / normal speed | ⌘[ / ⌘] / ⌥⌘0 |
 | Previous / next track | ⌥↑ / ⌥↓ |
@@ -310,6 +312,7 @@ L'app est en anglais et en français. Elle suit la langue du système, et on peu
 - **Diagrammes d'accords** sous les pistes, avec les accords affichés (Présentation > Afficher les diagrammes d'accords, ou leur case à cocher) : comment jouer chaque accord à la guitare, en direct, l'accord joué au milieu, les précédents et les suivants qui s'estompent de chaque côté. Tirez le bord du haut pour les agrandir ; avec un capo, les formes à jouer. Les formes viennent de [chords-db](https://github.com/tombatossals/chords-db) (MIT).
 - **Changer un accord** : double-cliquez dessus pour choisir le bon, parcourir ses positions sur le manche, ou dessiner les vôtres, barré compris (voir plus bas).
 - **Tempo, boucle et métronome** : le tempo du morceau en BPM dans la barre du lecteur, trouvé sur votre Mac par [Beat This!](https://github.com/CPJKU/beat_this) après chaque séparation ; un clic permet d'en choisir un autre (tapé, divisé, doublé ou battu). Glissez sur la règle du temps pour boucler une partie, sur les temps ; I et O placent ses bords. Une piste Métronome sous les autres bat les temps, avec son volume et son son, en mesure à toutes les vitesses.
+- **Décompte** (sa case à droite de la ligne de temps, ou ⌥⇧⌘B) : 4, 3, 2, 1 aux baguettes avant le départ du morceau, un grand chiffre sur la page, une ou deux mesures au tempo du morceau et à la vitesse choisie.
 - **Grille d'accords** (⌘3) : les accords dans une grille de temps et de mesures, avec les sections du morceau (Intro, Couplet, Refrain…) que vous pouvez diviser, regrouper, déplacer et renommer, et un PDF à imprimer (voir plus bas).
 - **Paroles avec les accords**, synchronisées par le processeur graphique du Mac, dans un mode à part (voir plus bas), avec un **capo** pour chaque morceau : les accords montrent alors les formes à jouer.
 - **Formes d'onde** pour chaque piste, avec zoom (pincement ou ⌘+/⌘-) et défilement.
@@ -490,6 +493,7 @@ Aide > Raccourcis clavier (⌘/) les présente dans l'app, et Aide > Aide de Sep
 | Lire en boucle | ⌘L |
 | Début / fin / effacer la boucle | I / O / ⇧⌘L |
 | Métronome | ⌘B |
+| Décompte | ⌥⇧⌘B |
 | Choisir le tempo / trouver le tempo de nouveau | ⇧⌘B / ⌥⌘B |
 | Plus lent / plus rapide / vitesse normale | ⌘[ / ⌘] / ⌥⌘0 |
 | Piste précédente / suivante | ⌥↑ / ⌥↓ |
