@@ -1,4 +1,5 @@
 import AVFoundation
+import os
 import SwiftData
 import SeparatronKit
 
@@ -149,6 +150,10 @@ final class MultitrackPlayer {
     private var tracks: [Track] = []
     /// Where the current run of the nodes started, in seconds.
     private var startPosition: Double = 0
+    /// How long the tracks wait for the count after the nodes start, in seconds of the song.
+    private var startDelay = 0.0
+    /// How far ahead the nodes are started, in seconds.
+    private static let startMargin = 0.05
     /// Bumped on every stop, so callbacks from older runs are ignored.
     private var generation = 0
     private var segmentsLeft = 0
@@ -292,6 +297,25 @@ final class MultitrackPlayer {
         tracks.first { $0.stem === stem }?.node.volume
     }
 
+    /// For tests: plays from `position` with the count and measures what the audio thread makes, before the
+    /// volumes (so the self-test stays silent): when each click of the count starts and when the tracks
+    /// come out of the speed change, in seconds of host time.
+    func measureCountIn(from position: Double, seconds: Double) async -> (clicks: [Double], song: [Double]) {
+        pause()
+        seek(to: position)
+        // The speed change still lets out the end of what played before.
+        try? await Task.sleep(for: .seconds(0.4))
+        let clicks = OnsetTap(silence: 0.1), song = OnsetTap(silence: 0.1)
+        clicks.install(on: countInNode)
+        song.install(on: timePitch)
+        play(countingIn: true)
+        try? await Task.sleep(for: .seconds(seconds))
+        pause()
+        countInNode.removeTap(onBus: 0)
+        timePitch.removeTap(onBus: 0)
+        return (clicks.onsets, song.onsets)
+    }
+
     // MARK: Transport
 
     /// Play and pause, as people ask for it: with the count before the song when it is on. Pausing
@@ -321,6 +345,9 @@ final class MultitrackPlayer {
         startPosition = position
         runningLoop = loop
         segmentsLeft = 0
+        let counting = countingIn ? CountIn(beats: metronomeBeats, position: position, rate: rate, bars: countInBars) : nil
+        // The tracks wait for the count in their own time, which the speed change stretches like the song.
+        startDelay = (counting?.length ?? 0) * rate
         for track in tracks {
             let rate = track.file.processingFormat.sampleRate
             let first = AVAudioFramePosition(position * rate)
@@ -328,23 +355,29 @@ final class MultitrackPlayer {
             let count = last - first
             guard count > 0 else { continue }
             segmentsLeft += 1
+            let start = counting == nil ? nil : AVAudioTime(sampleTime: AVAudioFramePosition(startDelay * rate), atRate: rate)
             if let loop {
                 // The loop twice in the queue, and once more each time one is read: never a gap.
-                track.node.scheduleSegment(track.file, startingFrame: first, frameCount: AVAudioFrameCount(count), at: nil)
+                track.node.scheduleSegment(track.file, startingFrame: first, frameCount: AVAudioFrameCount(count), at: start)
                 scheduleLoop(of: track, loop, run: run)
                 scheduleLoop(of: track, loop, run: run)
             } else {
-                track.node.scheduleSegment(track.file, startingFrame: first, frameCount: AVAudioFrameCount(count), at: nil, completionCallbackType: .dataPlayedBack) { [weak self] _ in
+                track.node.scheduleSegment(track.file, startingFrame: first, frameCount: AVAudioFrameCount(count), at: start, completionCallbackType: .dataPlayedBack) { [weak self] _ in
                     Task { @MainActor in self?.segmentFinished(run) }
                 }
             }
         }
         guard segmentsLeft > 0 else { return }
-        let count = countingIn ? CountIn(beats: metronomeBeats, position: position, rate: rate, bars: countInBars) : nil
-        // Every node starts on the same host time, a little ahead and after the count, so they stay in sync.
-        let host = mach_absolute_time() + AVAudioTime.hostTime(forSeconds: 0.05 + (count?.length ?? 0))
-        let start = AVAudioTime(hostTime: host)
+        // The speed change starts afresh: what it still holds from an earlier speed would shift the tracks
+        // from the count and the metronome, by up to a tenth of a second.
+        timePitch.reset()
+        // Every node starts on the same host time, a little ahead, so they stay in sync. Before the speed
+        // change that little wait is stretched too, so it is asked for at the speed played.
+        let now = mach_absolute_time()
+        let start = AVAudioTime(hostTime: now + AVAudioTime.hostTime(forSeconds: Self.startMargin * rate))
         for track in tracks { track.node.play(at: start) }
+        // When the song starts, after the count.
+        let host = now + AVAudioTime.hostTime(forSeconds: Self.startMargin + (counting?.length ?? 0))
         let latency = timePitch.latency
         metronome.update { [position, rate] state in
             state.isRunning = true
@@ -355,7 +388,7 @@ final class MultitrackPlayer {
             state.latency = latency
             state.run += 1
         }
-        if let count {
+        if let count = counting {
             // The counts are beats of the song before the playhead, so they run on into it.
             let lead = count.length * rate
             let clicks = count.clicks.map { [position, rate] in
@@ -451,7 +484,7 @@ final class MultitrackPlayer {
     private func renderedPosition() -> Double? {
         guard let node = tracks.first?.node, let nodeTime = node.lastRenderTime,
               let time = node.playerTime(forNodeTime: nodeTime), time.sampleRate > 0 else { return nil }
-        let played = max(0, Double(time.sampleTime) / time.sampleRate)
+        let played = max(0, Double(time.sampleTime) / time.sampleRate - startDelay)
         let linear = startPosition + played
         return MixRules.clamp(runningLoop?.wrap(linear) ?? linear, duration: duration)
     }
@@ -473,6 +506,36 @@ final class MultitrackPlayer {
                 if let now = self.renderedPosition() { self.position = now }
                 self.updateCount()
                 try? await Task.sleep(for: .milliseconds(33))
+            }
+        }
+    }
+}
+
+/// For tests: the host times (seconds) at which a node's sound starts again after some silence.
+private nonisolated final class OnsetTap: Sendable {
+    private struct Found {
+        var onsets: [Double] = []
+        var lastLoud = -Double.infinity
+    }
+    private let silence: Double
+    private let found = OSAllocatedUnfairLock(initialState: Found())
+
+    init(silence: Double) { self.silence = silence }
+
+    var onsets: [Double] { found.withLock { $0.onsets } }
+
+    func install(on node: AVAudioNode) {
+        node.installTap(onBus: 0, bufferSize: 4096, format: nil) { [self] buffer, time in
+            guard time.isHostTimeValid, let data = buffer.floatChannelData?[0] else { return }
+            let start = MetronomeVoice.seconds(ofHost: time.hostTime)
+            let rate = buffer.format.sampleRate
+            let samples = Array(UnsafeBufferPointer(start: data, count: Int(buffer.frameLength)))
+            found.withLock { found in
+                for (frame, sample) in samples.enumerated() where abs(sample) > 0.02 {
+                    let now = start + Double(frame) / rate
+                    if now - found.lastLoud > silence { found.onsets.append(now) }
+                    found.lastLoud = now
+                }
             }
         }
     }

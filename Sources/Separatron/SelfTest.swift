@@ -911,6 +911,19 @@ enum SelfTest {
         player.seek(to: 0.5)
         check("moving the playhead while playing doesn’t count", player.isPlaying && player.countNumber == nil)
         player.pause()
+        // As heard: the song's next beat is one beat after the last click, at any speed, from a beat or between two.
+        for (rate, position) in [(1.0, 0.0), (0.75, 0), (0.75, 0.25), (0.5, 0), (1.5, 0), (1, 0.25)] {
+            player.rate = rate
+            let beat = 0.5 / rate
+            let heard = await player.measureCountIn(from: position, seconds: 4 * beat + 0.6)
+            let gaps = zip(heard.clicks.dropFirst(), heard.clicks).map { $0 - $1 }
+            let nextBeat = heard.song.first.map { $0 + (position == 0 ? 0 : 0.5 - position) / rate - (heard.clicks.last ?? 0) }
+            let detail = "gaps \(gaps.map { Int(($0 * 1000).rounded()) }) ms, next beat \(nextBeat.map { "\(Int(($0 * 1000).rounded()))" } ?? "none") ms after the last click, a beat is \(Int((beat * 1000).rounded())) ms"
+            print("COUNTIN \(rate) from \(position): \(detail); song \(heard.song.map { Int((($0 - (heard.clicks.last ?? 0)) * 1000).rounded()) })")
+            check("the count runs into the song’s beat at \(Int(rate * 100)) % from \(position) s",
+                  gaps.count == 3 && gaps.allSatisfy { abs($0 - beat) < 0.005 } && nextBeat.map { abs($0 - beat) < 0.02 } == true, detail)
+        }
+        player.rate = PlaybackSpeed.normal
         player.countInOn = false
 
         // Playback speed: faster and slower in steps, the pitch unit follows, back to normal.
