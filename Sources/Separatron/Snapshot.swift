@@ -259,7 +259,7 @@ enum Snapshot {
                         try? await Task.sleep(for: .seconds(1))
                         player.seek(to: 21)
                         player.togglePlayback()
-                        try? await Task.sleep(for: .seconds(0.4))
+                        try? await Task.sleep(for: .seconds(0.8))
                         print("SNAPSHOT countin \(page.rawValue): \(player.countNumber.map(String.init) ?? "none")")
                         capture(to: "\(dir)/countin-\(page.rawValue)-\(mode).png")
                         player.pause()

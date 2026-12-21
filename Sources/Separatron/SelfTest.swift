@@ -917,16 +917,16 @@ enum SelfTest {
         player.countInOn = true
         player.seek(to: 0)
         player.togglePlayback()
-        check("Play counts before the song", player.isPlaying && player.countNumber == 4, "\(String(describing: player.countNumber))")
-        try? await Task.sleep(for: .seconds(0.9))
+        check("Play counts before the song", player.isPlaying && player.isCounting)
+        try? await Task.sleep(for: .seconds(1.15))
         check("the playhead waits during the count", player.position == 0 && player.countNumber == 3, "\(player.position) \(String(describing: player.countNumber))")
         player.togglePlayback()
-        check("Space during the count calls it off", !player.isPlaying && player.countNumber == nil && player.position == 0)
+        check("Space during the count calls it off", !player.isPlaying && !player.isCounting && player.countNumber == nil && player.position == 0)
         player.togglePlayback()
-        try? await Task.sleep(for: .seconds(2.6))
+        try? await Task.sleep(for: .seconds(3))
         check("the song starts after the count", player.isPlaying && player.countNumber == nil && (0.2...0.9).contains(player.position), "\(player.position)")
         player.seek(to: 0.5)
-        check("moving the playhead while playing doesn’t count", player.isPlaying && player.countNumber == nil)
+        check("moving the playhead while playing doesn’t count", player.isPlaying && !player.isCounting)
         player.pause()
         player.countInOn = false
 
@@ -1014,7 +1014,7 @@ enum SelfTest {
         for (rate, position) in [(1.0, 0.0), (0.75, 0.0), (0.75, 0.25), (0.5, 0.0), (1.5, 0.0), (1.0, 0.25)] {
             player.rate = rate
             let beat = 0.5 / rate
-            let heard = await player.measureCountIn(from: position, seconds: 5 * beat + 0.6)
+            let heard = await player.measureCountIn(from: position, seconds: 5 * beat + 0.9)
             let gaps = zip(heard.clicks.dropFirst(), heard.clicks).map { $0 - $1 }
             let nextBeat = heard.song.first.map { $0 - (heard.clicks.last ?? 0) }
             let detail = "clicks \(gaps.map(milliseconds).joined(separator: ", ")) ms apart, the beat \(nextBeat.map(milliseconds) ?? "missing") ms after the last one, for a beat of \(milliseconds(beat)) ms"
