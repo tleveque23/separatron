@@ -165,6 +165,27 @@ struct CountInControls: View {
     }
 }
 
+/// The count's options as menu items: how many bars, and its volume. In the menu beside its checkbox
+/// and in the Playback menu.
+struct CountInOptions: View {
+    @Bindable var player: MultitrackPlayer
+
+    var body: some View {
+        Section("Count-In Length") {
+            ForEach(CountIn.barChoices, id: \.self) { bars in
+                Toggle(bars == 1 ? "1 Bar" : "2 Bars", isOn: Binding(get: { player.countInBars == bars }, set: { _ in player.countInBars = bars }))
+            }
+        }
+        Section("Count-In Volume") {
+            ForEach(CountIn.volumeChoices, id: \.self) { volume in
+                Toggle(isOn: Binding(get: { abs(player.countInVolume - volume) < 0.005 }, set: { _ in player.countInVolume = volume })) {
+                    Text(volume, format: .percent.precision(.fractionLength(0)))
+                }
+            }
+        }
+    }
+}
+
 /// The number being counted, large over the page (tracks, lyrics, or chord grid), until the song starts.
 /// Draws only: clicks go through to the page.
 struct CountInOverlay: View {

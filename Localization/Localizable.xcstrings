@@ -1206,6 +1206,16 @@
         }
       }
     },
+    "Count-In Options" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Options du décompte"
+          }
+        }
+      }
+    },
     "Count-In Volume" : {
       "localizations" : {
         "fr" : {

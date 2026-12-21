@@ -900,6 +900,18 @@ enum SelfTest {
         player.rate = PlaybackSpeed.normal
         player.metronomeOn = false
 
+        // The options of the count in the menu bar, as in the menu beside its checkbox.
+        let options = countInOptionsMenu()
+        let bars = String(localized: "2 Bars")
+        check("Playback > Count-In Options has the bars and the volumes",
+              options.map { menu in menu.items.map(\.title).contains(bars) && menu.items.contains { $0.title.contains("80") && $0.state == .on } } == true,
+              "\(options?.items.map { "\($0.title)\($0.state == .on ? " on" : "")" } ?? [])")
+        if let options, let index = options.items.firstIndex(where: { $0.title == bars }) {
+            options.performActionForItem(at: index)
+            check("choosing 2 Bars in it counts two bars", player.countInBars == 2, "\(player.countInBars)")
+            player.countInBars = 1
+        }
+
         // The count before the song: a bar at 120 BPM (2 s), the playhead still, then the song.
         player.countInOn = true
         player.seek(to: 0)
@@ -968,6 +980,19 @@ enum SelfTest {
         model.selection = song.id
         model.delete(song)
         check("deleting the loaded song unloads the player", !player.hasTracks)
+    }
+
+    /// The Count-In Options menu of the menu bar, filled as when it opens.
+    private static func countInOptionsMenu() -> NSMenu? {
+        let title = String(localized: "Count-In Options")
+        for item in NSApp.mainMenu?.items ?? [] {
+            guard let menu = item.submenu else { continue }
+            menu.delegate?.menuNeedsUpdate?(menu)
+            guard let options = menu.items.first(where: { $0.title == title })?.submenu else { continue }
+            options.delegate?.menuNeedsUpdate?(options)
+            return options
+        }
+        return nil
     }
 
     /// The count before the song, as heard: the song's next beat is one beat after the last click, at any

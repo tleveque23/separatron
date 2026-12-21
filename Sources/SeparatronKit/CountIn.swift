@@ -18,6 +18,8 @@ public struct CountIn: Sendable, Equatable {
 
     /// How many bars people can count.
     public static let barChoices = [1, 2]
+    /// The volumes in the count's menu; its slider has the ones between.
+    public static let volumeChoices = [1, 0.8, 0.6, 0.4, 0.2]
     /// Without beats, one count a second.
     static let plainPeriod = 1.0
     /// A beat this close before the playhead is the one it is on.

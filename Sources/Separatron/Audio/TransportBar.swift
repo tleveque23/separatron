@@ -114,27 +114,48 @@ private struct PlaybackPosition: View {
     }
 }
 
-/// The count before the song: a checkbox, or an icon like Loop's in a narrow window. Its length and
-/// volume are in the tempo popover.
+/// The count before the song: a checkbox and the menu of its options (its length and its volume), or
+/// in a narrow window one icon with everything in its menu.
 private struct CountInToggle: View {
     @Environment(AppModel.self) private var model
     let compact: Bool
 
     var body: some View {
         @Bindable var player = model.player
-        Group {
-            if compact {
-                Toggle("Count-In", systemImage: "timer", isOn: $player.countInOn)
-                    .toggleStyle(.button)
-                    .labelStyle(.iconOnly)
+        if compact {
+            Menu {
+                Toggle("Count-In", isOn: $player.countInOn)
+                CountInOptions(player: player)
+            } label: {
+                Image(systemName: "timer")
                     .font(.title3)
-            } else {
+            }
+            .menuStyle(.button)
+            .menuIndicator(.hidden)
+            .foregroundStyle(player.countInOn ? AnyShapeStyle(.tint) : AnyShapeStyle(.primary))
+            .fixedSize()
+            .accessibilityLabel("Count-In")
+            .help("Count 4, 3, 2, 1 before the song starts (⌥⇧⌘B)")
+        } else {
+            HStack(spacing: Space.xs) {
                 Toggle("Count-In", isOn: $player.countInOn)
                     .toggleStyle(.checkbox)
+                    .help("Count 4, 3, 2, 1 before the song starts (⌥⇧⌘B)")
+                Menu {
+                    CountInOptions(player: player)
+                } label: {
+                    Image(systemName: "chevron.down")
+                        .font(.caption)
+                        .frame(width: Space.lg, height: Space.xl)
+                        .contentShape(Rectangle())
+                }
+                .menuStyle(.button)
+                .menuIndicator(.hidden)
+                .accessibilityLabel("Count-In Options")
+                .help("Count-In Options")
             }
+            .fixedSize()
         }
-        .fixedSize()
-        .help("Count 4, 3, 2, 1 before the song starts (⌥⇧⌘B)")
     }
 }
 
