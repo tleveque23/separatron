@@ -723,10 +723,10 @@ struct CapoMenu: View {
             Text(Self.title(song.capo))
         }
         .disabled(!model.canSetCapo(song))
-        .help("Put a capo on a fret: the chords show the shapes to play (⌥⌘↑ ⌥⌘↓)")
+        .help("Put a capo on a fret, or below 0 for a guitar tuned lower: the chords show the shapes to play (⌥⌘↑ ⌥⌘↓)")
     }
 
-    /// "No Capo", "Capo 3".
+    /// "No Capo", "Capo 3", "Capo -2".
     static func title(_ fret: Int) -> String {
         fret == 0 ? String(localized: "No Capo") : String(localized: "Capo \(fret)")
     }

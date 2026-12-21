@@ -189,8 +189,9 @@ public enum ChordRules {
 
     // MARK: Capo
 
-    /// The frets a capo can go on: 0 is no capo.
-    public static let capoFrets = 0...11
+    /// The frets a capo can go on: 0 is no capo. Below 0, a guitar tuned that many semitones lower,
+    /// so the shapes are higher than the chords as they sound.
+    public static let capoFrets = -4...11
 
     private static let sharpRoots = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"]
     private static let flatRoots = ["C", "Db", "D", "Eb", "E", "F", "Gb", "G", "Ab", "A", "Bb", "B"]
@@ -240,7 +241,7 @@ public enum ChordRules {
     }
 
     /// The chords as played with a capo on `capo`: each one `capo` semitones
-    /// lower, spelled in the key they make. With no capo, as they are.
+    /// lower (higher below 0), spelled in the key they make. With no capo, as they are.
     public static func shapes(_ spans: [ChordSpan], capo: Int) -> [ChordSpan] {
         guard capo % 12 != 0 else { return spans }
         let flats = usesFlats(spans, movedBy: -capo)

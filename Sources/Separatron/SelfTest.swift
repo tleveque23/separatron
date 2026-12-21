@@ -242,7 +242,7 @@ enum SelfTest {
         check("the chord playing is found", read.indices.contains(ChordRules.index(at: 3, in: read) ?? -1) && read[ChordRules.index(at: 3, in: read)!].name == "G/B")
 
         // Song > Capo: the chords show the shapes played with it; the file keeps them as they sound.
-        check("a song has no capo at first", charted.capo == 0 && model.canMoveCapo(by: 1) && !model.canMoveCapo(by: -1))
+        check("a song has no capo at first", charted.capo == 0 && model.canMoveCapo(by: 1) && model.canMoveCapo(by: -1))
         model.setCapo(3)
         check("the capo is kept with the song", charted.capo == 3)
         let shapes = charted.shownChords() ?? []
@@ -254,6 +254,10 @@ enum SelfTest {
         check("Lower Capo moves it down a fret", charted.capo == 3)
         model.setCapo(40)
         check("the capo stays on the neck", charted.capo == ChordRules.capoFrets.upperBound && !model.canMoveCapo(by: 1))
+        model.setCapo(-2)
+        check("with the capo on -2 (a guitar tuned a step lower), C is played as D", charted.capo == -2 && charted.shownChords()?.first?.name == "D")
+        model.setCapo(-40)
+        check("the capo goes down to -4", charted.capo == -4 && !model.canMoveCapo(by: -1))
         // View > Show Chord Diagrams: the shapes played, with the capo too.
         model.setCapo(3)
         check("chord diagrams are hidden by default", !model.showsChordDiagrams)
