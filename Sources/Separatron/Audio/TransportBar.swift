@@ -3,7 +3,7 @@ import SwiftUI
 import SeparatronKit
 
 /// The bar above the tracks and the lyrics: back to start, play or pause, loop,
-/// the playhead slider, the time, the speed, and zoom (not over the lyrics).
+/// the playhead slider, the time, the count-in's checkbox, the speed, and zoom (not over the lyrics).
 struct TransportBar: View {
     @Environment(AppModel.self) private var model
     let fallbackDuration: Double
@@ -36,6 +36,11 @@ struct TransportBar: View {
                     .monospacedDigit()
                     .foregroundStyle(.secondary)
                     .frame(minWidth: 44, alignment: .leading)
+                // Its length and volume are in the tempo popover.
+                Toggle("Count-In", isOn: Binding(get: { player.countInOn }, set: { player.countInOn = $0 }))
+                    .toggleStyle(.checkbox)
+                    .fixedSize()
+                    .help("Count 4, 3, 2, 1 before the song starts (⌥⇧⌘B)")
                 Divider()
                     .frame(height: Space.xxl)
                 MasterVolume()
