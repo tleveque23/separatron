@@ -1,6 +1,7 @@
 import AppKit
 import AVFoundation
 import PDFKit
+import SQLite3
 import SwiftData
 import SeparatronKit
 
@@ -923,6 +924,49 @@ enum SelfTest {
         }
         bass?.isMuted = false
         drums?.isMuted = false
+        await projectExportChecks(model: model, song: song, out: out)
+    }
+
+    /// Phase 6: the tracks as an Audacity project and a SoundCraft session.
+    private static func projectExportChecks(model: AppModel, song: Song, out: URL) async {
+        let stems = song.orderedStems.filter { $0.kind == .bass || $0.kind == .drums }
+        for version in AudacityVersion.allCases {
+            let url = out.appending(path: ExportNaming.projectFile(song: song.title, extension: version.fileExtension))
+            let result = await model.exportProject(of: song, stems: stems, kind: .audacity, version: version, labels: true, to: url) { _ in }
+            check("an Audacity project (.\(version.fileExtension)) is written", (try? result.get()) != nil, "\(result)")
+            var db: OpaquePointer?
+            guard sqlite3_open_v2(url.path, &db, SQLITE_OPEN_READONLY, nil) == SQLITE_OK else {
+                check("the Audacity project opens as SQLite", false)
+                continue
+            }
+            defer { sqlite3_close_v2(db) }
+            func integer(_ sql: String) -> Int64 {
+                var statement: OpaquePointer?
+                guard sqlite3_prepare_v2(db, sql, -1, &statement, nil) == SQLITE_OK else { return -1 }
+                defer { sqlite3_finalize(statement) }
+                return sqlite3_step(statement) == SQLITE_ROW ? sqlite3_column_int64(statement, 0) : -1
+            }
+            check("the project is Audacity's", integer("PRAGMA application_id") == Int64(AudacityFormat.applicationID)
+                    && integer("PRAGMA user_version") == Int64(version.userVersion))
+            // Bass 1 s and drums 2 s, each in one block per channel, 44 100 and 88 200 samples.
+            check("each track is a stereo pair of blocks", integer("SELECT count(*) FROM sampleblocks") == 4
+                    && integer("SELECT sum(length(samples)) FROM sampleblocks") == Int64((44_100 + 88_200) * 2 * 4))
+            check("the project has its document", integer("SELECT length(doc) FROM project WHERE id = 1") > 0)
+        }
+
+        let session = await model.exportProject(of: song, stems: stems, kind: .soundCraft, version: .aup3, labels: true, to: out) { _ in }
+        let folder = try? session.get()
+        check("a SoundCraft session is a new folder", folder?.lastPathComponent == "Lecteur", "\(session)")
+        if let folder {
+            let json = (try? Data(contentsOf: folder.appending(path: "Lecteur.scraft")))
+                .flatMap { try? JSONSerialization.jsonObject(with: $0) as? [String: Any] }
+            let tracks = json?["tracks"] as? [[String: Any]]
+            check("the session has a track for each", tracks?.count == 2 && json?["format_version"] as? Int == 1)
+            let wav = folder.appending(path: "Audio Files/Bass.wav")
+            let file = try? AVAudioFile(forReading: wav)
+            check("the session's tracks are 32-bit float WAV", file?.fileFormat.commonFormat == .pcmFormatFloat32
+                    && file?.length == 44_100, "\(String(describing: file?.fileFormat))")
+        }
     }
 
     /// A 440 Hz tone, 44.1 kHz stereo.
