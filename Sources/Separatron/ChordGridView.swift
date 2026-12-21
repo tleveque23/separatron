@@ -27,6 +27,10 @@ struct ChordGridView: View {
     @State private var hoveredBar: Int?
     /// The beat a drag started on: the loop goes from it to the beat under the mouse.
     @State private var dragStart: Int?
+    /// A section's label being dragged, and the bar it would start on.
+    @State private var sectionDrag: (section: Int, bar: Int?)?
+    /// The section whose panel is open, from a click on its label.
+    @State private var panelSection: Int?
     @State private var lastClick: (time: Date, beat: Int)?
 
     var body: some View {
@@ -74,6 +78,13 @@ struct ChordGridView: View {
             }
         }
         .task(id: song.id) { model.findLyricsIfNeeded(song) }
+        .alert("Guess the sections again?",
+               isPresented: Binding(get: { model.pendingGuessSections != nil }, set: { if !$0 { model.pendingGuessSections = nil } })) {
+            Button("Guess Again", role: .destructive) { model.confirmGuessSectionsAgain() }
+            Button("Cancel", role: .cancel) {}
+        } message: {
+            Text("The sections you changed in this song will be lost.")
+        }
     }
 
     // MARK: The grid
@@ -89,6 +100,13 @@ struct ChordGridView: View {
             let row = playing.flatMap { geometry.cells[$0] }.map(\.y)
             ScrollView {
                 canvas(grid, geometry: geometry, playing: playing)
+                    .popover(isPresented: Binding(get: { panelSection != nil }, set: { if !$0 { panelSection = nil } }),
+                             attachmentAnchor: .rect(.rect(panelAnchor(geometry))), arrowEdge: .trailing) {
+                        if let panelSection {
+                            SectionPanel(index: panelSection) { self.panelSection = nil }
+                                .environment(model)
+                        }
+                    }
                     .frame(width: width, height: geometry.height)
                     .padding(.horizontal, Space.section)
                     .padding(.vertical, Space.xl)
@@ -98,6 +116,17 @@ struct ChordGridView: View {
             .onScrollGeometryChange(for: CGRect.self) { $0.visibleRect } action: { _, rect in visible = rect }
             .onChange(of: row) { _, row in follow(row) }
         }
+    }
+
+    /// The label of the section whose panel is open.
+    private func panelAnchor(_ geometry: ChordGridGeometry) -> CGRect {
+        guard let rect = geometry.labels.first(where: { $0.section == panelSection })?.rect else { return .zero }
+        return CGRect(x: rect.x, y: rect.y, width: rect.width, height: rect.height)
+    }
+
+    /// The section whose label is at a point.
+    private func label(at point: CGPoint, in geometry: ChordGridGeometry) -> Int? {
+        geometry.labels.first { $0.rect.contains(x: point.x, y: point.y) }?.section
     }
 
     /// The row playing stays in view: when it leaves, it goes a third of the way down.
@@ -179,6 +208,12 @@ struct ChordGridView: View {
                 turned.scaleBy(x: scale, y: scale)
                 turned.draw(title, in: CGRect(x: -width / 2, y: -size.height / 2, width: width, height: size.height))
             }
+            // A label dragged: a line before the bar the section would start on.
+            if let drag = sectionDrag, let bar = drag.bar, let beat = grid.bars[bar].cells.first?.beat, let frame = geometry.cells[beat] {
+                let rect = CGRect(x: frame.x - Self.barLineWidth * 2, y: frame.y - Space.xs, width: Self.barLineWidth * 2,
+                                  height: frame.height + Space.xs * 2)
+                context.fill(Path(roundedRect: rect, cornerRadius: Self.barLineWidth), with: .color(Palette.accent))
+            }
         }
         .contentShape(Rectangle())
         .onContinuousHover { phase in
@@ -190,10 +225,25 @@ struct ChordGridView: View {
                 break
             }
         }
-        .onTapGesture { point in click(at: point, grid: grid, geometry: geometry) }
+        .onTapGesture { point in
+            if let section = label(at: point, in: geometry), model.canChangeSections(song) {
+                panelSection = section
+            } else {
+                click(at: point, grid: grid, geometry: geometry)
+            }
+        }
         .gesture(
             DragGesture(minimumDistance: Space.sm)
                 .onChanged { drag in
+                    // A label dragged moves its section's start, along the bars it can start on.
+                    if sectionDrag != nil || (dragStart == nil && model.canChangeSections(song)),
+                       let section = sectionDrag?.section ?? label(at: drag.startLocation, in: geometry) {
+                        let range = SectionRules.movableBars(section, sections: grid.sections, bars: grid.bars)
+                        let bar = geometry.bar(atX: max(drag.location.x, Self.metrics.labelWidth + Self.metrics.labelGap + 1),
+                                               y: drag.location.y, in: grid.bars)
+                        sectionDrag = (section, bar.flatMap { bar in range.map { min(max(bar, $0.lowerBound), $0.upperBound) } })
+                        return
+                    }
                     let start = dragStart ?? geometry.nearestBeat(toX: drag.startLocation.x, y: drag.startLocation.y)
                     dragStart = start
                     guard let start, let end = geometry.nearestBeat(toX: drag.location.x, y: drag.location.y),
@@ -201,13 +251,17 @@ struct ChordGridView: View {
                     model.player.loopRegion = region
                     model.player.isLooping = true
                 }
-                .onEnded { _ in dragStart = nil }
+                .onEnded { _ in
+                    if let drag = sectionDrag, let bar = drag.bar { model.moveSection(drag.section, toBar: bar) }
+                    sectionDrag = nil
+                    dragStart = nil
+                }
         )
         .contextMenu { SectionMenu(bar: hoveredBar) }
         .accessibilityElement()
         .accessibilityLabel("Chord Grid")
         .accessibilityValue(accessibilityValue(grid, playing: playing))
-        .accessibilityHint("Click a beat to play from there, drag over beats to loop them")
+        .accessibilityHint("Click a beat to play from there, drag over beats to loop them. Click a section's label to change it, drag it to move where the section starts.")
     }
 
     /// A click goes to the beat; a second one on the same beat opens Change Chord on its chord.
@@ -237,7 +291,7 @@ struct ChordGridView: View {
 /// The sections of the chord grid, from a right click on a bar (`bar`) or the Song menu (the bar playing).
 struct SectionMenu: View {
     @Environment(AppModel.self) private var model
-    /// Nil: the bar playing.
+    /// Nil: the bar playing, from the Song menu.
     var bar: Int?
 
     var body: some View {
@@ -245,28 +299,84 @@ struct SectionMenu: View {
         let enabled = model.canChangeSections(song)
         let grid = song.map { model.chordGrid(of: $0) }
         let target = bar ?? song.flatMap { model.gridBarPlaying(of: $0) }
-        let startsHere = grid.flatMap { grid in target.map { SectionRules.starts(atBar: $0, sections: grid.sections, bars: grid.bars) } } ?? false
         let section = enabled ? model.section(atBar: target) : nil
         let title = section.flatMap { index in grid?.titles[index] }
-        Menu(startsHere ? String(localized: "Change Section") : String(localized: "Start Section Here")) {
-            ForEach(SectionKind.allCases) { kind in
-                Button(kind.title) {
-                    if startsHere, let section { model.changeSection(section, to: kind) } else { model.startSection(kind, atBar: target) }
+        Button("Split Section Here") { model.splitSection(atBar: target) }
+            .disabled(!model.canSplitSection(atBar: target))
+        if bar != nil {
+            Menu("Section Kind") {
+                ForEach(SectionKind.allCases) { kind in
+                    Toggle(kind.title, isOn: Binding(get: { section.map { grid?.sections[$0].kind == kind } ?? false },
+                                                     set: { _ in if let section { model.changeSection(section, to: kind) } }))
                 }
             }
+            .disabled(section == nil)
         }
-        .disabled(!enabled || target == nil)
         Button(title.map { String(localized: "Rename “\($0)”…") } ?? String(localized: "Rename Section…")) {
             if let section { model.renameSection(section) }
         }
         .disabled(section == nil)
-        Button(title.map { String(localized: "Remove “\($0)”") } ?? String(localized: "Remove Section")) {
-            if let section { model.removeSection(section) }
-        }
-        .disabled(section == nil)
+        Button("Merge with Previous") { if let section { model.mergeSection(section, withNext: false) } }
+            .disabled(!model.canMergeSection(section, withNext: false))
+        Button("Merge with Next") { if let section { model.mergeSection(section, withNext: true) } }
+            .disabled(!model.canMergeSection(section, withNext: true))
         Divider()
-        Button("Guess Sections Again") { model.guessSectionsAgain() }
+        Button("Guess Sections Again…") { model.guessSectionsAgain() }
             .disabled(!enabled || !(grid?.sectionsSaved ?? false))
+    }
+}
+
+/// The panel a click on a section's label opens: its kind, its name, and the sections around it.
+struct SectionPanel: View {
+    @Environment(AppModel.self) private var model
+    let index: Int
+    let close: () -> Void
+    @State private var name = ""
+
+    var body: some View {
+        let grid = model.selectedSong.map { model.chordGrid(of: $0) }
+        if let grid, grid.sections.indices.contains(index) {
+            let section = grid.sections[index]
+            VStack(alignment: .leading, spacing: Space.md) {
+                Text(grid.titles[index])
+                    .font(.headline)
+                Picker("Section Kind", selection: Binding(get: { section.kind }, set: { model.changeSection(index, to: $0) })) {
+                    ForEach(SectionKind.allCases) { kind in
+                        Text(kind.title).tag(kind)
+                    }
+                }
+                TextField("Name", text: $name, prompt: Text(section.kind.title))
+                    .onSubmit { model.saveSectionName(name, ofSection: index) }
+                Divider()
+                Button("Merge with Previous") {
+                    model.mergeSection(index, withNext: false)
+                    close()
+                }
+                .disabled(!model.canMergeSection(index, withNext: false))
+                Button("Merge with Next") {
+                    model.mergeSection(index, withNext: true)
+                    close()
+                }
+                .disabled(!model.canMergeSection(index, withNext: true))
+                Button("Split at Bar Playing") {
+                    model.splitSection()
+                    close()
+                }
+                .disabled(!model.canSplitSection() || model.section() != index)
+                .help("Play or click a bar of this section, then split it there.")
+            }
+            .buttonStyle(.link)
+            .padding(Space.lg)
+            .frame(width: 260)
+            .onAppear { name = section.name ?? "" }
+            .onDisappear {
+                // A name typed and not submitted is kept too.
+                if model.selectedSong.map({ model.chordGrid(of: $0).sections.indices.contains(index) }) == true,
+                   name != (section.name ?? "") {
+                    model.saveSectionName(name, ofSection: index)
+                }
+            }
+        }
     }
 }
 

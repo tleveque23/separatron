@@ -834,7 +834,33 @@ enum SelfTest {
         let changed = model.chordGrid(of: song)
         check("a section started on a bar is saved with the song", changed.sectionsSaved && changed.titles == ["Intro", "Verse", "Chorus"]
               && SectionRules.load(from: song.folder.sections)?.count == 3, "\(changed.titles)")
+        // Split, merge and move, each undone with Edit > Undo.
+        let undo = UndoManager()
+        undo.groupsByEvent = false
+        model.undoManager = undo
+        func step(_ change: () -> Void) {
+            undo.beginUndoGrouping()
+            change()
+            undo.endUndoGrouping()
+        }
+        check("a bar no section starts on can split one", model.canSplitSection(atBar: 3) && !model.canSplitSection(atBar: 2))
+        step { model.splitSection(atBar: 3) }
+        check("Split Section Here cuts the section in two of the same kind", model.chordGrid(of: song).titles == ["Intro", "Verse", "Chorus 1", "Chorus 2"],
+              "\(model.chordGrid(of: song).titles)")
+        step { model.mergeSection(3, withNext: false) }
+        check("Merge with Previous joins them again", model.chordGrid(of: song).titles == ["Intro", "Verse", "Chorus"])
+        undo.undo()
+        check("Undo brings the split back", model.chordGrid(of: song).titles == ["Intro", "Verse", "Chorus 1", "Chorus 2"])
+        undo.redo()
+        check("Redo merges them again", model.chordGrid(of: song).titles == ["Intro", "Verse", "Chorus"])
+        step { model.moveSection(2, toBar: 3) }
+        check("a section moved starts on the bar it was dragged to", model.chordGrid(of: song).sections[2].start == model.chordGrid(of: song).bars[3].start)
+        step { model.mergeSection(0, withNext: true) }
+        check("Merge with Next keeps the first one's kind", model.chordGrid(of: song).sections.map(\.kind) == [.intro, .chorus])
+        model.undoManager = nil
         model.guessSectionsAgain()
+        check("Guess Sections Again asks first", model.pendingGuessSections?.id == song.id && model.chordGrid(of: song).sectionsSaved)
+        model.confirmGuessSectionsAgain()
         check("Guess Sections Again forgets the sections set", !model.chordGrid(of: song).sectionsSaved
               && !FileManager.default.fileExists(atPath: song.folder.sections.path))
         model.detailMode = .tracks

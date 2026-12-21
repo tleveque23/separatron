@@ -291,7 +291,7 @@ Separatron splits a song into its instruments, finds its chords and its lyrics, 
 
 - **Chord Grid** in the toolbar (**View > Chord Grid**, ⌘3) shows the chords in a grid: a box per beat, a line between bars, four bars in a row. A chord is written where it starts; **N.C.** means no chord. The beats are the metronome's, so a tempo you set moves the grid too, and with a capo it shows the shapes you play.
 - The beat playing is lit and the grid follows the song. Click a beat to play from there, drag over beats to loop them, and double-click a chord to change it.
-- The parts of the song (Intro, Verse, Chorus…) are guessed from the lyrics: the words sung again and again make the chorus. Right-click a bar (or use **Song > Sections**) to start a section there, change its kind, rename it, or remove it. **Guess Sections Again** forgets your changes.
+- The parts of the song (Intro, Verse, Chorus…) are guessed from the lyrics: the words sung again and again make the chorus. Right-click a bar (or use **Song > Sections**) to split its section there, change its kind, rename it, or merge it with the section before or after. Click a section's label for the same in a panel, or drag the label to the bar the section should start on. **Edit > Undo** takes a change back; **Guess Sections Again** forgets your changes, after asking.
 
 ## Lyrics
 
@@ -371,7 +371,7 @@ Separatron sépare un morceau en ses instruments, trouve ses accords et ses paro
 
 - **Grille d’accords** dans la barre d’outils (**Présentation > Grille d’accords**, ⌘3) affiche les accords en grille : une case par temps, une barre entre les mesures, quatre mesures par ligne. Un accord est écrit là où il commence ; **N.C.** veut dire pas d’accord. Les temps sont ceux du métronome : un tempo que vous fixez déplace aussi la grille, et avec un capo elle montre les formes à jouer.
 - Le temps joué est éclairé et la grille suit le morceau. Cliquez sur un temps pour jouer à partir de là, glissez sur des temps pour les jouer en boucle, et double-cliquez sur un accord pour le changer.
-- Les parties du morceau (Intro, Couplet, Refrain…) sont devinées à partir des paroles : les mots chantés plusieurs fois font le refrain. Cliquez avec le bouton droit sur une mesure (ou passez par **Morceau > Sections**) pour y commencer une section, changer sa sorte, la renommer ou la supprimer. **Deviner les sections à nouveau** oublie vos changements.
+- Les parties du morceau (Intro, Couplet, Refrain…) sont devinées à partir des paroles : les mots chantés plusieurs fois font le refrain. Cliquez avec le bouton droit sur une mesure (ou passez par **Morceau > Sections**) pour y diviser sa section, changer son type, la renommer ou la regrouper avec la précédente ou la suivante. Cliquez sur l’étiquette d’une section pour faire de même dans un panneau, ou faites-la glisser jusqu’à la mesure où la section doit commencer. **Édition > Annuler** reprend un changement ; **Deviner les sections à nouveau** oublie vos changements, après confirmation.
 
 ## Paroles
 

@@ -725,6 +725,16 @@
         }
       }
     },
+    "Change Sections" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Changer les sections"
+          }
+        }
+      }
+    },
     "Change all %lld %@ chords of the song" : {
       "localizations" : {
         "fr" : {
@@ -921,6 +931,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cliquez sur un temps pour jouer à partir de là, glissez sur des temps pour les jouer en boucle"
+          }
+        }
+      }
+    },
+    "Click a beat to play from there, drag over beats to loop them. Click a section's label to change it, drag it to move where the section starts." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cliquez sur un temps pour jouer à partir de là, glissez sur des temps pour les mettre en boucle. Cliquez sur l’étiquette d’une section pour la changer, faites-la glisser pour déplacer son début."
           }
         }
       }
@@ -1967,12 +1987,42 @@
         }
       }
     },
+    "Guess Again" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deviner de nouveau"
+          }
+        }
+      }
+    },
     "Guess Sections Again" : {
       "localizations" : {
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Deviner les sections à nouveau"
+          }
+        }
+      }
+    },
+    "Guess Sections Again…" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deviner les sections à nouveau…"
+          }
+        }
+      }
+    },
+    "Guess the sections again?" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deviner les sections à nouveau ?"
           }
         }
       }
@@ -2529,6 +2579,36 @@
         }
       }
     },
+    "Merge Sections" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Regrouper les sections"
+          }
+        }
+      }
+    },
+    "Merge with Next" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Regrouper avec la suivante"
+          }
+        }
+      }
+    },
+    "Merge with Previous" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Regrouper avec la précédente"
+          }
+        }
+      }
+    },
     "Metronome" : {
       "localizations" : {
         "fr" : {
@@ -2635,6 +2715,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Vers la droite"
+          }
+        }
+      }
+    },
+    "Move Section" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Déplacer la section"
           }
         }
       }
@@ -3229,6 +3319,16 @@
         }
       }
     },
+    "Play or click a bar of this section, then split it there." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lisez ou cliquez une mesure de cette section, puis divisez-la là."
+          }
+        }
+      }
+    },
     "Playback" : {
       "localizations" : {
         "fr" : {
@@ -3776,6 +3876,16 @@
         }
       }
     },
+    "Section Kind" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Type de section"
+          }
+        }
+      }
+    },
     "Sections" : {
       "localizations" : {
         "fr" : {
@@ -4316,6 +4426,36 @@
         }
       }
     },
+    "Split Section" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diviser la section"
+          }
+        }
+      }
+    },
+    "Split Section Here" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diviser la section ici"
+          }
+        }
+      }
+    },
+    "Split at Bar Playing" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diviser à la mesure jouée"
+          }
+        }
+      }
+    },
     "Standard" : {
       "localizations" : {
         "fr" : {
@@ -4594,6 +4734,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Le modèle n’a pas pu être téléchargé."
+          }
+        }
+      }
+    },
+    "The sections you changed in this song will be lost." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les sections que vous avez changées dans ce morceau seront perdues."
           }
         }
       }

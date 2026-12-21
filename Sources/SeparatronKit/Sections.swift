@@ -124,6 +124,45 @@ public enum SectionRules {
         return result
     }
 
+    /// Split Section Here: a section from `bar`, of the kind of the one it was in (Section before the first);
+    /// nothing changes on a bar a section already starts on.
+    public static func splitting(bar: Int, in sections: [SongSection], bars: [ChordGridBar]) -> [SongSection] {
+        guard bars.indices.contains(bar), !starts(atBar: bar, sections: sections, bars: bars) else { return sections }
+        let kind = section(containingBar: bar, sections: sections, bars: bars).map { sections[$0].kind } ?? .other
+        return sorted(sections + [SongSection(start: bars[bar].start, kind: kind)])
+    }
+
+    /// Merge with Previous: the section at `index` joins the one before, which keeps its kind and name.
+    public static func mergingWithPrevious(_ index: Int, in sections: [SongSection]) -> [SongSection] {
+        guard index > 0 else { return sections }
+        return removing(index, from: sections)
+    }
+
+    /// Merge with Next: the section after `index` joins it.
+    public static func mergingWithNext(_ index: Int, in sections: [SongSection]) -> [SongSection] {
+        removing(index + 1, from: sections)
+    }
+
+    /// The bars a section's start can be dragged to: after the start of the one before, before the start of the
+    /// one after.
+    public static func movableBars(_ index: Int, sections: [SongSection], bars: [ChordGridBar]) -> ClosedRange<Int>? {
+        func start(_ index: Int) -> Int? {
+            sections.indices.contains(index) ? ChordGridRules.nearestBar(to: sections[index].start, in: bars) : nil
+        }
+        guard start(index) != nil else { return nil }
+        let low = start(index - 1).map { $0 + 1 } ?? 0
+        let high = (start(index + 1) ?? bars.count) - 1
+        return low <= high ? low...high : nil
+    }
+
+    /// The section at `index` starts at `bar` instead, kept between its neighbors.
+    public static func moving(_ index: Int, bar: Int, in sections: [SongSection], bars: [ChordGridBar]) -> [SongSection] {
+        guard let range = movableBars(index, sections: sections, bars: bars) else { return sections }
+        var result = sections
+        result[index].start = bars[min(max(bar, range.lowerBound), range.upperBound)].start
+        return result
+    }
+
     /// Without the section at `index`: its bars join the one before.
     public static func removing(_ index: Int, from sections: [SongSection]) -> [SongSection] {
         guard sections.indices.contains(index) else { return sections }
@@ -138,6 +177,8 @@ public enum SectionRules {
     static let fewestWords = 3
     /// Two stanzas sharing this much of their words are the same part (a chorus sung again).
     static let sameWords = 0.5
+    /// The most bars verses in a row are merged into.
+    static let longestVerse = 16
 
     /// Sections guessed from the lyrics: each stanza (lines between two blank lines, or after a pause
     /// of a bar and a half) is a part. The words sung most often again are the chorus, the other
@@ -171,17 +212,34 @@ public enum SectionRules {
 
         // The same words again: the same part.
         var group = Array(stanzas.indices)
-        func root(_ index: Int) -> Int {
+        func root(_ group: [Int], _ index: Int) -> Int {
             var index = index
             while group[index] != index { index = group[index] }
             return index
         }
         for first in stanzas.indices {
             for second in stanzas.indices where second > first {
-                if similarity(stanzas[first].words, stanzas[second].words) >= sameWords { group[root(second)] = root(first) }
+                if similarity(stanzas[first].words, stanzas[second].words) >= sameWords {
+                    group[root(group, second)] = root(group, first)
+                }
             }
         }
-        let groups = stanzas.indices.map(root)
+        var groups = stanzas.indices.map { root(group, $0) }
+        // No words sung again: the same chords again make the same part, unless every stanza has them.
+        if groups.enumerated().allSatisfy({ $0.element == $0.offset }), stanzas.count >= 3 {
+            let chords = stanzas.map { chordsOf($0, bars: bars) }
+            var byChords = Array(stanzas.indices)
+            for first in stanzas.indices {
+                for second in stanzas.indices where second > first {
+                    if chords[first].count >= 2, chords[first] == chords[second] {
+                        let (a, b) = (root(byChords, first), root(byChords, second))
+                        byChords[b] = a
+                    }
+                }
+            }
+            let found = stanzas.indices.map { root(byChords, $0) }
+            if found.contains(where: { $0 != found[0] }) { groups = found }
+        }
         var sizes: [Int: Int] = [:]
         for id in groups { sizes[id, default: 0] += 1 }
         // The part sung most often; of two as often, the one heard first later (verses come first).
@@ -226,7 +284,27 @@ public enum SectionRules {
                 sections.append((after, .outro))
             }
         }
-        return sections.map { SongSection(start: bars[$0.bar].start, kind: $0.kind) }
+        // Verses in a row are one verse, as long as it stays under 16 bars: a stanza of four bars is not a part.
+        var merged: [(bar: Int, kind: SectionKind)] = []
+        for (index, section) in sections.enumerated() {
+            let end = index + 1 < sections.count ? sections[index + 1].bar : bars.count
+            if let last = merged.last, last.kind == .verse, section.kind == .verse, end - last.bar <= longestVerse { continue }
+            merged.append(section)
+        }
+        return merged.map { SongSection(start: bars[$0.bar].start, kind: $0.kind) }
+    }
+
+    /// The chords of a stanza's bars, each once where it changes.
+    private static func chordsOf(_ stanza: Stanza, bars: [ChordGridBar]) -> [String] {
+        let first = ChordGridRules.nearestBar(to: stanza.start, in: bars) ?? 0
+        let last = max(ChordGridRules.bar(at: stanza.end, in: bars) ?? first, first)
+        var chords: [String] = []
+        for bar in bars[first...min(last, bars.count - 1)] {
+            for cell in bar.cells {
+                if let chord = cell.chord, chords.last != chord { chords.append(chord) }
+            }
+        }
+        return chords
     }
 
     private struct Stanza {

@@ -231,7 +231,10 @@ final class AppModel {
     let container: ModelContainer
     var sidebar: SidebarItem? = .all
     var selection: PersistentIdentifier? {
-        didSet { leaveLyricsEdit(unless: selection == lyricsDraftSong) }
+        didSet {
+            leaveLyricsEdit(unless: selection == lyricsDraftSong)
+            forgetSectionsUndo(unless: selection)
+        }
     }
     var searchText = ""
     /// What the songs are sorted by, everywhere but Recent (View > Sort By), kept in UserDefaults.
@@ -602,9 +605,38 @@ final class AppModel {
     }
 
     /// Saves the song's sections in `sections.json`: from now on they are the person's, not guessed.
-    func saveSections(_ sections: [SongSection], of song: Song) {
-        try? SectionRules.save(sections, to: song.folder.sections)
+    /// Edit > Undo puts back the ones before (`action` names it).
+    func saveSections(_ sections: [SongSection], of song: Song, action: String = String(localized: "Change Sections")) {
+        setSections(sections, of: song, action: action)
+    }
+
+    /// The song's sections: saved, or nil to remove `sections.json` and show the guessed ones. Undoable.
+    private func setSections(_ sections: [SongSection]?, of song: Song, action: String) {
+        let url = song.folder.sections
+        let before = SectionRules.load(from: url)
+        guard before != sections.map(SectionRules.sorted) else { return }
+        if let sections {
+            try? SectionRules.save(sections, to: url)
+        } else {
+            try? FileManager.default.removeItem(at: url)
+        }
         sectionsVersion += 1
+        forgetSectionsUndo(unless: song.id)
+        undoManager?.registerUndo(withTarget: sectionsUndo) { [weak self] _ in
+            MainActor.assumeIsolated { self?.setSections(before, of: song, action: action) }
+        }
+        undoManager?.setActionName(action)
+    }
+
+    /// The target of the sections' undo steps: they are forgotten when another song is shown.
+    @ObservationIgnored private let sectionsUndo = SectionsUndo()
+    @ObservationIgnored private var sectionsUndoSong: PersistentIdentifier?
+
+    /// Another song shown: the undo steps of the sections of the one before go.
+    func forgetSectionsUndo(unless song: PersistentIdentifier?) {
+        guard song != sectionsUndoSong else { return }
+        sectionsUndoSong = song
+        undoManager?.removeAllActions(withTarget: sectionsUndo)
     }
 
     /// Song > Sections > a kind, or a right click on a bar: a section of that kind from the bar on (by
@@ -629,9 +661,43 @@ final class AppModel {
         saveSections(SectionRules.changing(index, to: kind, in: chordGrid(of: song).sections), of: song)
     }
 
-    func removeSection(_ index: Int) {
+    /// Song > Sections > Split Section Here, or a right click on a bar: the section is cut in two at the bar
+    /// (by default the bar playing).
+    func splitSection(atBar bar: Int? = nil) {
         guard let song = selectedSong, canChangeSections(song) else { return }
-        saveSections(SectionRules.removing(index, from: chordGrid(of: song).sections), of: song)
+        let grid = chordGrid(of: song)
+        guard let bar = bar ?? gridBarPlaying(of: song) else { return }
+        saveSections(SectionRules.splitting(bar: bar, in: grid.sections, bars: grid.bars), of: song,
+                     action: String(localized: "Split Section"))
+    }
+
+    func canSplitSection(atBar bar: Int? = nil) -> Bool {
+        guard let song = selectedSong, canChangeSections(song) else { return false }
+        let grid = chordGrid(of: song)
+        guard let bar = bar ?? gridBarPlaying(of: song) else { return false }
+        return grid.bars.indices.contains(bar) && !SectionRules.starts(atBar: bar, sections: grid.sections, bars: grid.bars)
+    }
+
+    /// The section and the one before (or after) become one.
+    func mergeSection(_ index: Int, withNext: Bool) {
+        guard let song = selectedSong, canChangeSections(song) else { return }
+        let sections = chordGrid(of: song).sections
+        let merged = withNext ? SectionRules.mergingWithNext(index, in: sections) : SectionRules.mergingWithPrevious(index, in: sections)
+        saveSections(merged, of: song, action: String(localized: "Merge Sections"))
+    }
+
+    func canMergeSection(_ index: Int?, withNext: Bool) -> Bool {
+        guard let index, let song = selectedSong, canChangeSections(song) else { return false }
+        let count = chordGrid(of: song).sections.count
+        return withNext ? index + 1 < count : index > 0 && index < count
+    }
+
+    /// The section starts on another bar, kept between its neighbors (a drag of its first bar's line).
+    func moveSection(_ index: Int, toBar bar: Int) {
+        guard let song = selectedSong, canChangeSections(song) else { return }
+        let grid = chordGrid(of: song)
+        saveSections(SectionRules.moving(index, bar: bar, in: grid.sections, bars: grid.bars), of: song,
+                     action: String(localized: "Move Section"))
     }
 
     /// Opens Rename Section on a section.
@@ -644,14 +710,29 @@ final class AppModel {
 
     func saveSectionName(_ name: String, for rename: SectionRename) {
         guard let song = selectedSong, song.id == rename.song else { return }
-        saveSections(SectionRules.renaming(rename.index, to: name, in: chordGrid(of: song).sections), of: song)
+        saveSectionName(name, ofSection: rename.index)
     }
 
-    /// Song > Sections > Guess Sections Again: the person's sections go, the guessed ones come back.
+    func saveSectionName(_ name: String, ofSection index: Int) {
+        guard let song = selectedSong, canChangeSections(song) else { return }
+        saveSections(SectionRules.renaming(index, to: name, in: chordGrid(of: song).sections), of: song,
+                     action: String(localized: "Rename Section"))
+    }
+
+    /// Guess Sections Again, waiting for the person's answer: their sections would go.
+    var pendingGuessSections: Song?
+
+    /// Song > Sections > Guess Sections Again: asks first, then the person's sections go and the guessed
+    /// ones come back (Edit > Undo brings them back).
     func guessSectionsAgain() {
         guard let song = selectedSong else { return }
-        try? FileManager.default.removeItem(at: song.folder.sections)
-        sectionsVersion += 1
+        pendingGuessSections = song
+    }
+
+    func confirmGuessSectionsAgain() {
+        guard let song = pendingGuessSections else { return }
+        pendingGuessSections = nil
+        setSections(nil, of: song, action: String(localized: "Guess Sections Again"))
     }
 
     // MARK: Capo
@@ -1241,6 +1322,9 @@ struct ChordGridData: Equatable {
     /// The sections are the person's (`sections.json`), not guessed.
     var sectionsSaved: Bool
 }
+
+/// What the sections' undo steps are registered on.
+final class SectionsUndo {}
 
 /// Rename Section, open on a section of a song.
 struct SectionRename: Identifiable, Equatable {

@@ -155,6 +155,61 @@ private let blank = LyricLine(start: 0, end: 0, words: [])
     #expect(SectionRules.load(from: url) == [SongSection(start: 0, kind: .intro, name: "Count-in"), SongSection(start: 8, kind: .chorus)])
 }
 
+@Test func sectionsSplitMergedAndMoved() {
+    // Bars of 2 s, 10 of them.
+    let bars = ChordGridRules.bars(beats: beats(40), chords: [], meter: 4)
+    var sections = [SongSection(start: 2, kind: .verse), SongSection(start: 10, kind: .chorus, name: "Hook")]
+    // Split: the kind of the section it was in; before the first, Section; on a start, nothing.
+    sections = SectionRules.splitting(bar: 3, in: sections, bars: bars)
+    #expect(sections[1] == SongSection(start: 6, kind: .verse))
+    #expect(SectionRules.splitting(bar: 0, in: sections, bars: bars)[0] == SongSection(start: 0, kind: .other))
+    #expect(SectionRules.splitting(bar: 5, in: sections, bars: bars) == sections)
+    #expect(SectionRules.splitting(bar: 10, in: sections, bars: bars) == sections)
+    // Merge: the one before keeps its kind and name.
+    #expect(SectionRules.mergingWithPrevious(2, in: sections)[1] == SongSection(start: 6, kind: .verse))
+    #expect(SectionRules.mergingWithPrevious(0, in: sections) == sections)
+    #expect(SectionRules.mergingWithNext(1, in: sections) == [SongSection(start: 2, kind: .verse), SongSection(start: 6, kind: .verse)])
+    #expect(SectionRules.mergingWithNext(2, in: sections) == sections)
+    // Move: between its neighbors' starts.
+    #expect(SectionRules.movableBars(1, sections: sections, bars: bars) == 2...4)
+    #expect(SectionRules.movableBars(0, sections: sections, bars: bars) == 0...2)
+    #expect(SectionRules.movableBars(2, sections: sections, bars: bars) == 4...9)
+    #expect(SectionRules.moving(1, bar: 4, in: sections, bars: bars)[1].start == 8)
+    #expect(SectionRules.moving(1, bar: 9, in: sections, bars: bars)[1].start == 8)
+    #expect(SectionRules.moving(1, bar: 0, in: sections, bars: bars)[1].start == 4)
+    #expect(SectionRules.moving(2, bar: 7, in: sections, bars: bars)[2] == SongSection(start: 14, kind: .chorus, name: "Hook"))
+    #expect(SectionRules.moving(5, bar: 7, in: sections, bars: bars) == sections)
+}
+
+@Test func sectionsGuessedMergeVersesAndHearChords() {
+    // Bars of 2 s, 40 of them; stanzas of 4 bars with nothing sung again: one verse up to 16 bars.
+    let bars = ChordGridRules.bars(beats: beats(160), chords: [], meter: 4)
+    let words = ["sun rises high", "rain falls down", "wind blows cold", "night comes soon", "birds fly far", "snow lies deep"]
+    let lines = (0..<6).flatMap { index -> [LyricLine] in
+        let start = Double(index) * 8
+        return [line(start, start + 7, words[index]), blank]
+    }
+    let guessed = SectionRules.guess(lines: lines, bars: bars)
+    #expect(guessed.map(\.start) == [0, 32, 48] && guessed.map(\.kind) == [.verse, .verse, .outro], "\(guessed)")
+
+    // The same chords again where no words are: a chorus.
+    var chords: [ChordSpan] = []
+    for part in 0..<6 {
+        let start = Double(part) * 16
+        let names = part % 2 == 1 ? ["G", "D", "Em", "C"] : ["A", "B", "C", "D"].map { "\($0)\(part)" }
+        for (index, name) in names.enumerated() {
+            chords.append(ChordSpan(start: start + Double(index) * 4, end: start + Double(index) * 4 + 2, chord: name))
+        }
+    }
+    let chordBars = ChordGridRules.bars(beats: beats(192), chords: chords, meter: 4)
+    let sung = ["one two three", "four five six", "seven eight nine", "ten eleven twelve", "red green blue", "cat dog bird"]
+    let chordLines = (0..<6).flatMap { index -> [LyricLine] in
+        let start = Double(index) * 16
+        return [line(start, start + 15, sung[index]), blank]
+    }
+    #expect(SectionRules.guess(lines: chordLines, bars: chordBars).map(\.kind) == [.verse, .chorus, .verse, .chorus, .verse, .chorus])
+}
+
 @Test func sectionsGuessedFromTheLyrics() {
     // Bars of 2 s, 40 of them.
     let bars = ChordGridRules.bars(beats: beats(160), chords: [], meter: 4)
