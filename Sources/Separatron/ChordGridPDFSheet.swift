@@ -136,7 +136,7 @@ enum ChordGridPDFDocument {
         for line in geometry.barLines {
             let box = rect(line)
             NSColor.black.setFill()
-            CGRect(x: box.midX - 0.6, y: box.minY, width: 1.2, height: box.height).fill()
+            CGRect(x: box.midX - 0.6, y: box.minY, width: 1.2, height: box.height).fill() // grid: ok a hairline between bars
         }
         let unlimited = CGSize(width: CGFloat.infinity, height: CGFloat.infinity)
         for bar in grid.bars {

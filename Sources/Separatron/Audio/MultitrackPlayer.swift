@@ -369,12 +369,12 @@ final class MultitrackPlayer {
         }
         guard segmentsLeft > 0 else { return }
         // The speed change starts afresh: what it still holds from an earlier speed would shift the tracks
-        // from the count and the metronome, by up to a tenth of a second.
+        // from the count and the metronome, by up to a tenth of a second. Just before the nodes start, so
+        // it always fills up again after them (the self-test measures where the song comes out).
         timePitch.reset()
-        // Every node starts on the same host time, a little ahead, so they stay in sync. Before the speed
-        // change that little wait is stretched too, so it is asked for at the speed played.
+        // Every node starts on the same host time, a little ahead, so they stay in sync.
         let now = mach_absolute_time()
-        let start = AVAudioTime(hostTime: now + AVAudioTime.hostTime(forSeconds: Self.startMargin * rate))
+        let start = AVAudioTime(hostTime: now + AVAudioTime.hostTime(forSeconds: Self.startMargin))
         for track in tracks { track.node.play(at: start) }
         // When the song starts, after the count.
         let host = now + AVAudioTime.hostTime(forSeconds: Self.startMargin + (counting?.length ?? 0))
@@ -531,7 +531,7 @@ private nonisolated final class OnsetTap: Sendable {
             let rate = buffer.format.sampleRate
             let samples = Array(UnsafeBufferPointer(start: data, count: Int(buffer.frameLength)))
             found.withLock { found in
-                for (frame, sample) in samples.enumerated() where abs(sample) > 0.02 {
+                for (frame, sample) in samples.enumerated() where abs(sample) > 0.2 {
                     let now = start + Double(frame) / rate
                     if now - found.lastLoud > silence { found.onsets.append(now) }
                     found.lastLoud = now

@@ -915,19 +915,6 @@ enum SelfTest {
         player.seek(to: 0.5)
         check("moving the playhead while playing doesn’t count", player.isPlaying && player.countNumber == nil)
         player.pause()
-        // As heard: the song's next beat is one beat after the last click, at any speed, from a beat or between two.
-        for (rate, position) in [(1.0, 0.0), (0.75, 0), (0.75, 0.25), (0.5, 0), (1.5, 0), (1, 0.25)] {
-            player.rate = rate
-            let beat = 0.5 / rate
-            let heard = await player.measureCountIn(from: position, seconds: 4 * beat + 0.6)
-            let gaps = zip(heard.clicks.dropFirst(), heard.clicks).map { $0 - $1 }
-            let nextBeat = heard.song.first.map { $0 + (position == 0 ? 0 : 0.5 - position) / rate - (heard.clicks.last ?? 0) }
-            let detail = "gaps \(gaps.map { Int(($0 * 1000).rounded()) }) ms, next beat \(nextBeat.map { "\(Int(($0 * 1000).rounded()))" } ?? "none") ms after the last click, a beat is \(Int((beat * 1000).rounded())) ms"
-            print("COUNTIN \(rate) from \(position): \(detail); song \(heard.song.map { Int((($0 - (heard.clicks.last ?? 0)) * 1000).rounded()) })")
-            check("the count runs into the song’s beat at \(Int(rate * 100)) % from \(position) s",
-                  gaps.count == 3 && gaps.allSatisfy { abs($0 - beat) < 0.005 } && nextBeat.map { abs($0 - beat) < 0.02 } == true, detail)
-        }
-        player.rate = PlaybackSpeed.normal
         player.countInOn = false
 
         // Playback speed: faster and slower in steps, the pitch unit follows, back to normal.
@@ -976,10 +963,60 @@ enum SelfTest {
         try? await Task.sleep(for: .seconds(0.5))
         check("a song with no tracks plays its original", player.hasTracks && abs(player.duration - 1) < 0.01)
 
+        await countInTimingChecks(model: model)
         model.delete(original)
         model.selection = song.id
         model.delete(song)
         check("deleting the loaded song unloads the player", !player.hasTracks)
+    }
+
+    /// The count before the song, as heard: the song's next beat is one beat after the last click, at any
+    /// speed, from a beat or between two. Measured on drum hits, which keep their attack at any speed.
+    private static func countInTimingChecks(model: AppModel) async {
+        let player = model.player
+        let hits = Song(title: "Hits")
+        hits.sourceExtension = "wav"
+        model.container.mainContext.insert(hits)
+        try? FileManager.default.createDirectory(at: hits.folder.url, withIntermediateDirectories: true)
+        try? writeHits(to: hits.folder.original(extension: "wav"), seconds: 4)
+        // Saved first: its id changes when it is saved, and the song would no longer be the one chosen.
+        try? model.container.mainContext.save()
+        model.selection = hits.id
+        try? await Task.sleep(for: .seconds(0.5))
+        player.metronomeBeats = (0..<8).map { Beat(time: Double($0) * 0.5, isDownbeat: $0 % 4 == 0) }
+        player.countInOn = true
+        for (rate, position) in [(1.0, 0.0), (0.75, 0.0), (0.75, 0.25), (0.5, 0.0), (1.5, 0.0), (1.0, 0.25)] {
+            player.rate = rate
+            let beat = 0.5 / rate
+            let heard = await player.measureCountIn(from: position, seconds: 5 * beat + 0.6)
+            let gaps = zip(heard.clicks.dropFirst(), heard.clicks).map { $0 - $1 }
+            let nextBeat = heard.song.first.map { $0 - (heard.clicks.last ?? 0) }
+            let detail = "clicks \(gaps.map(milliseconds).joined(separator: ", ")) ms apart, the beat \(nextBeat.map(milliseconds) ?? "missing") ms after the last one, for a beat of \(milliseconds(beat)) ms"
+            print("COUNTIN \(rate) from \(position): \(detail)")
+            check("the count runs into the song’s beat at \(Int(rate * 100)) % from \(position) s",
+                  gaps.count == 3 && gaps.allSatisfy { abs($0 - beat) < 0.005 } && nextBeat.map { abs($0 - beat) < 0.02 } == true, detail)
+        }
+        player.rate = PlaybackSpeed.normal
+        player.countInOn = false
+        model.delete(hits)
+    }
+
+    private static func milliseconds(_ seconds: Double) -> String { "\(Int((seconds * 1000).rounded()))" }
+
+    /// A drum hit every half second, 44.1 kHz stereo.
+    private static func writeHits(to url: URL, seconds: Double) throws {
+        let format = AVAudioFormat(standardFormatWithSampleRate: 44_100, channels: 2)!
+        let frames = AVAudioFrameCount(44_100 * seconds)
+        let buffer = AVAudioPCMBuffer(pcmFormat: format, frameCapacity: frames)!
+        buffer.frameLength = frames
+        for channel in 0..<2 {
+            let samples = buffer.floatChannelData![channel]
+            for frame in 0..<Int(frames) {
+                let t = Double(frame % 22_050) / 44_100
+                samples[frame] = Float(0.6 * exp(-t / 0.02) * sin(2 * .pi * 900 * t))
+            }
+        }
+        try AVAudioFile(forWriting: url, settings: format.settings).write(from: buffer)
     }
 
     /// Phase 6: export tracks and mixes. `song` has bass (1 s) and drums (2 s), 440 Hz at 0.2.
