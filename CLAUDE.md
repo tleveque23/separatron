@@ -60,7 +60,7 @@ SwiftData database and no server.
 - Then check the grid: `tools/grid-lint.sh` and `swift tools/check-layout.swift /tmp/Separatron-shots/*-layout.json`. Both print PASS.
 - A change is done when the build has no errors, the grid checks pass, and you looked at the light and dark snapshots.
 - After each new feature, always open the Swift and the Rust version on Thierry's Mac, without being asked, so he can try it: built in `/tmp` from the feature's branch, each on a copy of his library
-  (`APP_DEST=/tmp/<x>-app ./build.sh`, then `open -n --env APP_STORE=/tmp/<x>-libs/swift.store /tmp/<x>-app/Separatron.app`, the songs in `/tmp/<x>-libs/swift.library/songs`, copied with `cp -c`). Leave both open and say what to try. Never his real library or his installed app.
+  (`APP_DEST=/tmp/<x>-app ./build.sh`, then `open -n --env APP_STORE=/tmp/<x>-libs/swift.store --env APP_VOLUME=0 /tmp/<x>-app/Separatron.app`, the songs in `/tmp/<x>-libs/swift.library/songs`, copied with `cp -c`). Leave both open and say what to try. Never his real library or his installed app.
 
 ## Languages
 
