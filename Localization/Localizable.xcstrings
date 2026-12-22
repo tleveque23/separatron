@@ -159,6 +159,16 @@
         }
       }
     },
+    "1 track" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 piste"
+          }
+        }
+      }
+    },
     "12 tracks: lead vocals, backing vocals, and drums in detail." : {
       "localizations" : {
         "fr" : {
@@ -1116,12 +1126,12 @@
         }
       }
     },
-    "Click to choose the track for the M key, double-click to rename it" : {
+    "Click to choose the track for the M key, double-click to rename it, right-click for more" : {
       "localizations" : {
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cliquez pour choisir la piste de la touche M, double-cliquez pour la renommer"
+            "value" : "Cliquez pour choisir la piste de la touche M, double-cliquez pour la renommer, clic droit pour le reste"
           }
         }
       }
@@ -2658,6 +2668,16 @@
         }
       }
     },
+    "Leave it empty for the group’s own name." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Laissez vide pour revenir au nom d’origine du groupe."
+          }
+        }
+      }
+    },
     "Leave without saving (⌥⌘.)" : {
       "localizations" : {
         "fr" : {
@@ -3875,6 +3895,36 @@
         }
       }
     },
+    "Put All Tracks Back" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remettre toutes les pistes"
+          }
+        }
+      }
+    },
+    "Put Back in “%@”" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remettre dans « %@ »"
+          }
+        }
+      }
+    },
+    "Put Track Back in Group" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remettre la piste dans le groupe"
+          }
+        }
+      }
+    },
     "Put a capo on a fret, or below 0 for a guitar tuned lower: the chords show the shapes to play (⌥⌘↑ ⌥⌘↓)" : {
       "localizations" : {
         "fr" : {
@@ -4022,6 +4072,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Renommer"
+          }
+        }
+      }
+    },
+    "Rename Group" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Renommer le groupe"
+          }
+        }
+      }
+    },
+    "Rename Group…" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Renommer le groupe…"
           }
         }
       }
@@ -5034,6 +5104,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Langue du système"
+          }
+        }
+      }
+    },
+    "Take Out of “%@”" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sortir de « %@ »"
+          }
+        }
+      }
+    },
+    "Take Track Out of Group" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sortir la piste du groupe"
           }
         }
       }

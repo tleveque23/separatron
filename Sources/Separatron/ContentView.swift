@@ -891,13 +891,12 @@ struct StemList: View {
                     .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { model.rulerFrame = $0 }
             }
             .listRowSeparator(.hidden)
-            ForEach(song.orderedStems) { stem in
-                let group = TrackGroup.of(stem.kind)
-                if let group, stem === song.parts(of: group).first {
+            ForEach(song.mixerLines) { line in
+                if case .group(let group) = line {
                     TrackGroupRow(group: group, song: song)
                 }
-                if model.isShown(stem.kind) {
-                    StemRow(stem: stem, song: song, isIndented: group != nil,
+                if case .track(let stem) = line, model.isShown(stem) {
+                    StemRow(stem: stem, song: song, isIndented: stem.group != nil,
                             isSelected: stem.kind != nil && stem.kind == model.selectedStem)
                 }
             }
@@ -971,6 +970,8 @@ struct StemRow: View {
             }
         }
         .padding(.vertical, Space.xs)
+        .contentShape(Rectangle())
+        .contextMenu { TrackMenu(stem: stem, song: song) }
         .listRowBackground(
             RoundedRectangle(cornerRadius: Space.sm, style: .continuous)
                 .fill(isSelected ? AnyShapeStyle(Palette.accent.opacity(0.14)) : AnyShapeStyle(.clear))
@@ -1000,7 +1001,7 @@ struct StemRow: View {
                     .onTapGesture { model.selectedStem = stem.kind }
                     // Beside the click, not before it: the track is chosen without waiting for a second click.
                     .simultaneousGesture(TapGesture(count: 2).onEnded { model.startRenaming(stem) })
-                    .help("Click to choose the track for the M key, double-click to rename it")
+                    .help("Click to choose the track for the M key, double-click to rename it, right-click for more")
                     .accessibilityAddTraits(.isButton)
                     .accessibilityHint("Chooses the track for the M key")
                     .accessibilityAction(named: "Rename Track…") { model.startRenaming(stem) }
@@ -1045,10 +1046,13 @@ struct SoloButton: View {
 
 /// The texts of a group's row.
 extension TrackGroup {
-    func title(in song: Song) -> String {
+    /// The person's name for the group, else its own.
+    func title(in song: Song) -> String { song.trackName(whole) ?? ownName }
+
+    var ownName: String {
         switch self {
         case .drums: String(localized: "Drums")
-        case .guitars: song.trackName(.guitar) ?? String(localized: "Guitars")
+        case .guitars: String(localized: "Guitars")
         }
     }
 
@@ -1137,7 +1141,7 @@ struct TrackGroupRow: View {
                 .opacity(anyOn ? 1 : 0.45)
                 .help(group.foldHelp(expanded: expanded))
                 .accessibilityLabel(group.foldLabel(expanded: expanded))
-                Text("\(parts.count) tracks")
+                Text(parts.count == 1 ? "1 track" : "\(parts.count) tracks")
                     .font(.callout)
                     .foregroundStyle(.secondary)
                 if group == .guitars {
@@ -1164,8 +1168,56 @@ struct TrackGroupRow: View {
             }
         }
         .padding(.vertical, Space.xs)
+        .contentShape(Rectangle())
+        .contextMenu { TrackGroupMenu(group: group, song: song) }
         .accessibilityElement(children: .contain)
         .accessibilityLabel(group.title(in: song))
+    }
+}
+
+/// The menu of a right click on a track: rename it, take it out of its group or put it back.
+struct TrackMenu: View {
+    @Environment(AppModel.self) private var model
+    let stem: Stem
+    let song: Song
+
+    var body: some View {
+        Button("Rename Track…") { model.startRenaming(stem) }
+        if let kind = stem.kind, let group = TrackGroup.of(kind) {
+            let name = group.title(in: song)
+            if stem.group == nil {
+                Button("Put Back in “\(name)”") { model.setGrouped([kind], true, in: song) }
+            } else {
+                Button("Take Out of “\(name)”") { model.setGrouped([kind], false, in: song) }
+            }
+        }
+        if stem.kind == .guitar, model.canSplitGuitars {
+            Divider()
+            Button("Split the Guitars…") { model.splitOrJoinGuitars() }
+        }
+        if stem.kind?.isGuitarPart == true, model.canJoinGuitars {
+            Divider()
+            Button("Join the Guitars") { model.joinGuitars(of: song) }
+        }
+    }
+}
+
+/// The menu of a right click on a group's row.
+struct TrackGroupMenu: View {
+    @Environment(AppModel.self) private var model
+    let group: TrackGroup
+    let song: Song
+
+    var body: some View {
+        let out = song.allParts(of: group).filter { $0.group == nil }.compactMap(\.kind)
+        Button("Rename Group…") { model.startRenaming(group, of: song) }
+        if !out.isEmpty {
+            Button("Put All Tracks Back") { model.setGrouped(out, true, in: song) }
+        }
+        if group == .guitars, model.canJoinGuitars {
+            Divider()
+            Button("Join the Guitars") { model.joinGuitars(of: song) }
+        }
     }
 }
 
@@ -1286,12 +1338,16 @@ private struct TrackAlerts: ViewModifier {
                 case .failed(_, let error): Text(verbatim: error)
                 }
             }
-            .alert("Rename Track", isPresented: Binding(get: { model.renamingTrack != nil }, set: { if !$0 { model.renamingTrack = nil } })) {
-                TextField(model.renamingTrack?.kind?.displayName ?? "", text: $model.trackNameDraft)
+            .alert(model.renamingTrack?.isGroup == true ? "Rename Group" : "Rename Track", isPresented: Binding(get: { model.renamingTrack != nil }, set: { if !$0 { model.renamingTrack = nil } })) {
+                TextField(model.renamingTrack?.ownName ?? "", text: $model.trackNameDraft)
                 Button("Rename") { model.finishRenamingTrack() }
                 Button("Cancel", role: .cancel) { model.renamingTrack = nil }
             } message: {
-                Text("The name is also used in exports. Leave it empty for the track’s own name.")
+                if model.renamingTrack?.isGroup == true {
+                    Text("Leave it empty for the group’s own name.")
+                } else {
+                    Text("The name is also used in exports. Leave it empty for the track’s own name.")
+                }
             }
             .onChange(of: news, initial: true) { _, news in
                 guard news != nil, let song = model.selectedSong else { return }

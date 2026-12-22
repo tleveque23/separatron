@@ -71,13 +71,16 @@ struct TrackControls: View {
             }
             .controlSize(.small)
             Divider()
-            ForEach(song.orderedStems) { stem in
-                let group = TrackGroup.of(stem.kind)
-                if let group, stem === song.parts(of: group).first {
+            ForEach(song.mixerLines) { line in
+                if case .group(let group) = line {
                     groupRow(group)
+                        .contentShape(Rectangle())
+                        .contextMenu { TrackGroupMenu(group: group, song: song) }
                 }
-                if model.isShown(stem.kind) {
-                    row(stem, indented: group != nil)
+                if case .track(let stem) = line, model.isShown(stem) {
+                    row(stem, indented: stem.group != nil)
+                        .contentShape(Rectangle())
+                        .contextMenu { TrackMenu(stem: stem, song: song) }
                 }
             }
         }

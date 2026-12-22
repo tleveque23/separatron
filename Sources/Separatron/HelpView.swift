@@ -155,7 +155,7 @@ enum WhatsNewText {
 - **Split the guitars**: the icon beside the Guitar track (⌥⇧⌘G) makes an **Acoustic** track and an **Electric** track of it. What belongs to neither goes in a third one, Remainder, so nothing is lost.
 - You can listen to the song while it works. The icon beside **Guitars** joins them again at any time, and the Guitar track is always kept.
 - When a song has only one sort of guitar, Separatron says so and leaves the track as it is.
-- **Rename a track**: double-click its name (or ⌥⌘N). The name is also used in the exports, Audacity and SoundCraft included.
+- **Right-click a track** to rename it, or to take it out of its group (Drums, Guitars) and put it back. Groups can be renamed too, and a double-click on a name also works (⌥⌘N). The names are also used in the exports, Audacity and SoundCraft included.
 
 """#
 
@@ -165,7 +165,7 @@ enum WhatsNewText {
 - **Séparer les guitares** : l’icône à côté de la piste Guitare (⌥⇧⌘G) en fait une piste **Acoustique** et une piste **Électrique**. Ce qui n’appartient à aucune des deux va dans une troisième, Reste : rien n’est perdu.
 - Vous pouvez écouter le morceau pendant ce temps. L’icône à côté de **Guitares** les réunit à tout moment, et la piste Guitare est toujours gardée.
 - Quand un morceau n’a qu’une sorte de guitare, Separatron le dit et laisse la piste telle quelle.
-- **Renommer une piste** : double-cliquez sur son nom (ou ⌥⌘N). Ce nom sert aussi dans les exportations, Audacity et SoundCraft compris.
+- **Cliquez avec le bouton droit sur une piste** pour la renommer, ou pour la sortir de son groupe (Batterie, Guitares) et l’y remettre. Les groupes peuvent aussi être renommés, et un double-clic sur un nom fonctionne aussi (⌥⌘N). Les noms servent aussi dans les exportations, Audacity et SoundCraft compris.
 
 """#
 }
@@ -256,7 +256,7 @@ Separatron splits a song into its instruments, finds its chords and its lyrics, 
 - The volume goes up to 200%: above 100% it amplifies a song recorded too softly. The **level meter** at the right of the tracks shows what you hear: green, yellow near the top, red when it is too loud. In the red, a limiter squeezes the loudest moments so they don't crackle, but the sound loses its punch: lower the volume. The light on top stays red two seconds after; click it to turn it off.
 - Each track has its switch (on or off), **S** (solo: only this track), its volume and its pan. The drum parts are grouped under Drums, and can be shown one by one.
 - The icon beside the **Guitar** track (or **Track > Split the Guitars…**, ⌥⇧⌘G) splits it into **Acoustic** and **Electric** guitars, with a third track, **Remainder**, for what belongs to neither when it can be heard: together they are the Guitar track again. It takes a few minutes, and you can listen to the song meanwhile. The icon beside **Guitars** joins them again; splitting once more is then immediate. The result depends on the song: two guitars of the same sort stay together.
-- To rename a track, double-click its name, or choose **Track > Rename Track…** (⌥⌘N). The name is also used in exports. Leave it empty to get the track's own name back.
+- **Right-click a track** to rename it, or to take it out of its group (Drums, Guitars): it then has its own row under the group, and the same menu puts it back. A group can be renamed too. A double-click on a track's name also renames it, and **Track** has the same choices (⌥⌘N, ⌥⇧⌘J). A track's name is also used in exports; leave it empty to get its own name back.
 - Click or drag on a waveform to move the playhead. Zoom in and out to see a part of the song closely.
 - The **Playback** and **Track** menus do all of this from the keyboard.
 
@@ -341,7 +341,7 @@ Separatron sépare un morceau en ses instruments, trouve ses accords et ses paro
 - Le volume va jusqu’à 200 % : au-dessus de 100 %, il amplifie un morceau enregistré trop bas. Le **vumètre**, à droite des pistes, montre ce que vous entendez : vert, jaune près du haut, rouge quand c’est trop fort. Dans le rouge, un limiteur écrase les moments les plus forts pour qu’ils ne grésillent pas, mais le son perd de sa vigueur : baissez le volume. Le voyant du haut reste rouge deux secondes ; cliquez dessus pour l’éteindre.
 - Chaque piste a son interrupteur (active ou non), **S** (solo : seulement cette piste), son volume et son panoramique. Les parties de la batterie sont regroupées sous Batterie et peuvent être affichées une à une.
 - L’icône à côté de la piste **Guitare** (ou **Piste > Séparer les guitares…**, ⌥⇧⌘G) la sépare en guitares **Acoustique** et **Électrique**, avec une troisième piste, **Reste**, pour ce qui n’appartient à aucune des deux quand on peut l’entendre : ensemble, elles redonnent la piste Guitare. Cela prend quelques minutes, et vous pouvez écouter le morceau pendant ce temps. L’icône à côté de **Guitares** les réunit ; les séparer de nouveau est ensuite immédiat. Le résultat dépend du morceau : deux guitares de la même sorte restent ensemble.
-- Pour renommer une piste, double-cliquez sur son nom ou choisissez **Piste > Renommer la piste…** (⌥⌘N). Ce nom sert aussi dans les exportations. Laissez-le vide pour revenir au nom d’origine.
+- **Cliquez avec le bouton droit sur une piste** pour la renommer, ou pour la sortir de son groupe (Batterie, Guitares) : elle a alors sa propre rangée sous le groupe, et le même menu l’y remet. Un groupe peut aussi être renommé. Un double-clic sur le nom d’une piste la renomme aussi, et le menu **Piste** offre les mêmes choix (⌥⌘N, ⌥⇧⌘J). Le nom d’une piste sert aussi dans les exportations ; laissez-le vide pour revenir à son nom d’origine.
 - Cliquez ou glissez sur une forme d’onde pour déplacer la tête de lecture. Zoomez pour voir une partie du morceau de près.
 - Les menus **Lecture** et **Piste** font tout cela au clavier.
 
@@ -476,6 +476,7 @@ struct ShortcutsView: View {
             .init(action: "Track On", keys: "M"),
             .init(action: "Solo Track", keys: "S"),
             .init(action: "Rename Track…", keys: "⌥⌘N"),
+            .init(action: "Take Track Out of Group", keys: "⌥⇧⌘J"),
             .init(action: "Split the Guitars…", keys: "⌥⇧⌘G"),
             .init(action: "Show Guitar Tracks", keys: "⇧⌘J"),
             .init(action: "Show Drum Tracks", keys: "⇧⌘D"),

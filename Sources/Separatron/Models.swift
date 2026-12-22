@@ -29,6 +29,8 @@ final class Song {
     /// The names the person gave the tracks, by kind, as JSON; nil without any. With the song and not
     /// the tracks: a split or a new separation keeps them.
     var trackNamesJSON: String?
+    /// The kinds of the tracks taken out of their group (Drums, Guitars), with commas between; nil without any.
+    var ungroupedTracks: String?
     @Relationship(deleteRule: .cascade, inverse: \Stem.song) var stems: [Stem] = []
     /// The person's playlists this song is in.
     var playlists: [Playlist] = []
@@ -69,9 +71,39 @@ final class Song {
         stems.sorted { ($0.kind?.sortIndex ?? .max) < ($1.kind?.sortIndex ?? .max) }
     }
 
-    /// The tracks under a group's row, in mixer order.
+    /// The tracks under a group's row, in mixer order: without those taken out of it.
     func parts(of group: TrackGroup) -> [Stem] {
+        orderedStems.filter { $0.group == group }
+    }
+
+    /// Every track that belongs to a group, taken out of it or not.
+    func allParts(of group: TrackGroup) -> [Stem] {
         orderedStems.filter { TrackGroup.of($0.kind) == group }
+    }
+
+    private var ungrouped: Set<String> {
+        Set((ungroupedTracks ?? "").split(separator: ",").map(String.init))
+    }
+
+    func isUngrouped(_ kind: StemKind) -> Bool { ungrouped.contains(kind.rawValue) }
+
+    /// Takes tracks out of their group, or puts them back. Like a name, it stays with the song.
+    func setGrouped(_ kinds: [StemKind], _ grouped: Bool) {
+        let raws = Set(kinds.map(\.rawValue))
+        let out = grouped ? ungrouped.subtracting(raws) : ungrouped.union(raws)
+        ungroupedTracks = out.isEmpty ? nil : out.sorted().joined(separator: ",")
+    }
+
+    /// The lines of the mixer: a group's row and its tracks, then those taken out of it.
+    var mixerLines: [MixerLine] {
+        var done: Set<TrackGroup> = []
+        return orderedStems.flatMap { stem -> [MixerLine] in
+            guard let group = TrackGroup.of(stem.kind) else { return [.track(stem)] }
+            guard done.insert(group).inserted else { return [] }
+            let parts = parts(of: group)
+            let out = allParts(of: group).filter { $0.group == nil }
+            return (parts.isEmpty ? [] : [.group(group)]) + (parts + out).map(MixerLine.track)
+        }
     }
 
     private var trackNames: [String: String] {
@@ -110,10 +142,12 @@ final class Song {
     /// when they all have the same, and is off only when they all are.
     @MainActor @discardableResult
     func joinGuitars() -> Bool {
-        let parts = parts(of: .guitars)
+        let parts = allParts(of: .guitars)
         guard let guitar = parts.first else { return false }
         let same = parts.allSatisfy { $0.volume == guitar.volume && $0.pan == guitar.pan }
         let isMuted = parts.allSatisfy(\.isMuted)
+        // Split again, they are all in their group.
+        setGrouped(GuitarSplit.parts, true)
         for part in parts.dropFirst() {
             part.song = nil
             // Out of the song first: a row still on screen can't read a deleted track.
@@ -155,7 +189,26 @@ final class Stem {
     /// The person's name for the track, else its own.
     var title: String { kind.flatMap { song?.trackName($0) } ?? kind?.displayName ?? kindRaw }
     /// The same in the mixer, where the group's row says the rest: "Acoustic" under Guitars.
-    var mixerTitle: String { kind.flatMap { song?.trackName($0) } ?? kind?.mixerName ?? kindRaw }
+    /// Out of the group, its whole name.
+    var mixerTitle: String { group == nil ? title : kind.flatMap { song?.trackName($0) } ?? kind?.mixerName ?? kindRaw }
+    /// The group it is under now: nil once the person took it out.
+    var group: TrackGroup? {
+        guard let kind, song?.isUngrouped(kind) != true else { return nil }
+        return TrackGroup.of(kind)
+    }
+}
+
+/// A line of the mixer.
+enum MixerLine: Identifiable {
+    case group(TrackGroup)
+    case track(Stem)
+
+    var id: AnyHashable {
+        switch self {
+        case .group(let group): group
+        case .track(let stem): stem.persistentModelID
+        }
+    }
 }
 
 /// Tracks shown under one row that folds: the parts of the drum kit, or of a split guitar track.
@@ -165,6 +218,14 @@ nonisolated enum TrackGroup: CaseIterable {
     static func of(_ kind: StemKind?) -> TrackGroup? {
         guard let kind else { return nil }
         return kind.isDrumPart ? .drums : kind.isGuitarPart ? .guitars : nil
+    }
+
+    /// The kind whose name is the group's: the track these come from.
+    var whole: StemKind {
+        switch self {
+        case .drums: .drums
+        case .guitars: .guitar
+        }
     }
 }
 
@@ -220,6 +281,7 @@ struct DeletedSong {
     let processingSeconds: Double?
     let tracks: [Track]
     let trackNamesJSON: String?
+    let ungroupedTracks: String?
     let playlistIDs: [PersistentIdentifier]
 
     init(_ song: Song) {
@@ -238,6 +300,7 @@ struct DeletedSong {
         lastError = song.lastError
         processingSeconds = song.processingSeconds
         trackNamesJSON = song.trackNamesJSON
+        ungroupedTracks = song.ungroupedTracks
         playlistIDs = song.playlists.map(\.persistentModelID)
         tracks = song.stems.map { Track(kindRaw: $0.kindRaw, volume: $0.volume, pan: $0.pan, isMuted: $0.isMuted) }
     }
@@ -256,6 +319,7 @@ struct DeletedSong {
         song.lastError = lastError
         song.processingSeconds = processingSeconds
         song.trackNamesJSON = trackNamesJSON
+        song.ungroupedTracks = ungroupedTracks
         return song
     }
 
@@ -989,7 +1053,7 @@ final class AppModel {
     /// Selects the track above (-1) or below (+1). Starts at the first one.
     func moveStemSelection(by offset: Int) {
         guard let song = selectedSong, song.state == .separated else { return }
-        let kinds = song.orderedStems.compactMap(\.kind).filter(isShown)
+        let kinds = shownKinds(of: song)
         guard !kinds.isEmpty else { return }
         if let current = selectedStem, let index = kinds.firstIndex(of: current) {
             selectedStem = kinds[min(max(index + offset, 0), kinds.count - 1)]
@@ -1003,7 +1067,7 @@ final class AppModel {
         didSet {
             if !Store.isOverridden { UserDefaults.standard.set(drumsExpanded, forKey: "drums.expanded") }
             // A hidden track can't stay chosen.
-            if !drumsExpanded, selectedStem?.isDrumPart == true { selectedStem = nil }
+            if !drumsExpanded, selectedStemRecord?.group == .drums { selectedStem = nil }
         }
     }
 
@@ -1011,7 +1075,7 @@ final class AppModel {
     var guitarsExpanded: Bool = UserDefaults.standard.object(forKey: "guitars.expanded") as? Bool ?? true {
         didSet {
             if !Store.isOverridden { UserDefaults.standard.set(guitarsExpanded, forKey: "guitars.expanded") }
-            if !guitarsExpanded, selectedStem?.isGuitarPart == true { selectedStem = nil }
+            if !guitarsExpanded, selectedStemRecord?.group == .guitars { selectedStem = nil }
         }
     }
 
@@ -1030,9 +1094,32 @@ final class AppModel {
     }
 
     /// False for a track under a folded group.
-    func isShown(_ kind: StemKind?) -> Bool {
-        TrackGroup.of(kind).map(isExpanded) ?? true
+    func isShown(_ stem: Stem) -> Bool {
+        stem.group.map(isExpanded) ?? true
     }
+
+    /// The tracks on screen, in the mixer's order.
+    private func shownKinds(of song: Song) -> [StemKind] {
+        song.mixerLines.compactMap { line in
+            if case .track(let stem) = line, isShown(stem) { stem.kind } else { nil }
+        }
+    }
+
+    /// Takes tracks out of their group (Drums, Guitars), or puts them back.
+    func setGrouped(_ kinds: [StemKind], _ grouped: Bool, in song: Song) {
+        withAnimation { song.setGrouped(kinds, grouped) }
+        if let stem = selectedStemRecord, !isShown(stem) { selectedStem = nil }
+        try? context.save()
+    }
+
+    /// Track > Take Track Out of Group, or Put Track Back in Group.
+    func toggleGrouping() {
+        guard let stem = selectedStemRecord, let song = stem.song, let kind = stem.kind, canGroupSelection else { return }
+        setGrouped([kind], stem.group == nil, in: song)
+    }
+
+    /// True when the chosen track belongs to a group, taken out of it or not.
+    var canGroupSelection: Bool { TrackGroup.of(selectedStemRecord?.kind) != nil }
 
     // MARK: Guitars
 
@@ -1049,7 +1136,7 @@ final class AppModel {
 
     var canJoinGuitars: Bool {
         guard let song = selectedSong, song.state == .separated, !separation.isBusy(with: song) else { return false }
-        return !song.parts(of: .guitars).isEmpty
+        return !song.allParts(of: .guitars).isEmpty
     }
 
     /// Splits guitars split before, at once. False when the model has to run: explain it first.
@@ -1102,17 +1189,31 @@ final class AppModel {
     // MARK: Track names
 
     /// The track being renamed, and the name so far.
-    var renamingTrack: Stem?
+    var renamingTrack: RenamedTrack?
     var trackNameDraft = ""
 
+    /// What is being renamed: a track, or a group's row.
+    struct RenamedTrack {
+        let song: Song
+        let kind: StemKind
+        /// Its own name, shown in the empty field.
+        let ownName: String
+        let isGroup: Bool
+    }
+
     func startRenaming(_ stem: Stem) {
-        guard let kind = stem.kind else { return }
-        trackNameDraft = stem.song?.trackName(kind) ?? ""
-        renamingTrack = stem
+        guard let kind = stem.kind, let song = stem.song else { return }
+        trackNameDraft = song.trackName(kind) ?? ""
+        renamingTrack = RenamedTrack(song: song, kind: kind, ownName: kind.displayName, isGroup: false)
+    }
+
+    func startRenaming(_ group: TrackGroup, of song: Song) {
+        trackNameDraft = song.trackName(group.whole) ?? ""
+        renamingTrack = RenamedTrack(song: song, kind: group.whole, ownName: group.ownName, isGroup: true)
     }
 
     func finishRenamingTrack() {
-        if let stem = renamingTrack, let kind = stem.kind { stem.song?.renameTrack(kind, to: trackNameDraft) }
+        if let track = renamingTrack { track.song.renameTrack(track.kind, to: trackNameDraft) }
         renamingTrack = nil
         try? context.save()
     }

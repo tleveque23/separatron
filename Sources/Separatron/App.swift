@@ -185,6 +185,10 @@ struct SeparatronApp: App {
                 }
                 .keyboardShortcut("n", modifiers: [.command, .option])
                 .disabled(model.selectedStemRecord == nil)
+                Button(model.canGroupSelection && model.selectedStemRecord?.group == nil
+                       ? "Put Track Back in Group" : "Take Track Out of Group") { model.toggleGrouping() }
+                    .keyboardShortcut("j", modifiers: [.command, .shift, .option])
+                    .disabled(!model.canGroupSelection)
                 Divider()
                 Button(model.canJoinGuitars ? "Join the Guitars" : "Split the Guitars…") { model.splitOrJoinGuitars() }
                     .keyboardShortcut("g", modifiers: [.command, .shift, .option])
@@ -193,12 +197,12 @@ struct SeparatronApp: App {
                     withAnimation { model.guitarsExpanded.toggle() }
                 }
                 .keyboardShortcut("j", modifiers: [.command, .shift])
-                .disabled(!model.canJoinGuitars)
+                .disabled(model.selectedSong?.parts(of: .guitars).isEmpty ?? true)
                 Button(model.drumsExpanded ? "Hide Drum Tracks" : "Show Drum Tracks") {
                     withAnimation { model.drumsExpanded.toggle() }
                 }
                 .keyboardShortcut("d", modifiers: [.command, .shift])
-                .disabled(model.drumParts.isEmpty)
+                .disabled(model.selectedSong?.parts(of: .drums).isEmpty ?? true)
                 Toggle("Drum Tracks On", isOn: Binding(
                     get: { model.drumParts.contains { !$0.isMuted } },
                     set: { model.setDrums(on: $0) }))

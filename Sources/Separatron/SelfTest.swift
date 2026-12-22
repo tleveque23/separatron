@@ -775,7 +775,23 @@ enum SelfTest {
             check("a track shows the name given", electric.title == "Solo" && electric.mixerTitle == "Solo" && model.renamingTrack == nil)
         }
         check("exports use the names", model.dawProject(of: band, stems: band.orderedStems, labels: false).tracks.map(\.name).contains("Solo"))
+        // Out of the group, and back.
+        model.selectedStem = .electricGuitar
+        model.toggleGrouping()
+        check("a track taken out goes after its group, with its whole name", band.parts(of: .guitars).compactMap(\.kind) == [.acousticGuitar, .otherGuitar]
+            && band.mixerLines.map(\.id).count == 6 && band.stems.first { $0.kind == .electricGuitar }?.group == nil)
+        model.guitarsExpanded = false
+        check("it stays chosen and shown when the group folds", model.selectedStem == .electricGuitar)
+        model.toggleGrouping()
+        check("put back in a folded group, it is hidden", model.selectedStem == nil && band.parts(of: .guitars).count == 3)
+        model.guitarsExpanded = true
+        model.setGrouped(GuitarSplit.parts, false, in: band)
+        check("with every track out, the group has no row but the guitars can be joined", band.mixerLines.count == 5 && model.canJoinGuitars)
+        model.startRenaming(.guitars, of: band)
+        check("a group is renamed as its track", model.trackNameDraft == "David’s guitar" && model.renamingTrack?.isGroup == true)
+        model.renamingTrack = nil
         model.splitOrJoinGuitars()
+        check("joining puts the parts back in their group", GuitarSplit.parts.allSatisfy { !band.isUngrouped($0) })
         check("joining brings the guitar track back", bandKinds() == [.vocals, .guitar, .other], "\(bandKinds())")
         check("with its settings and its name", band.stems.first { $0.kind == .guitar }.map { $0.volume == 0.6 && $0.pan == -0.5 && $0.title == "David’s guitar" } ?? false)
         band.renameTrack(.guitar, to: " ")
