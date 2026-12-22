@@ -262,7 +262,7 @@ enum Snapshot {
                 if let guitar = model.selectedSong?.stems.first(where: { $0.kind == .guitar }) {
                     model.startRenaming(guitar)
                     try? await Task.sleep(for: .seconds(1))
-                    capture(to: "\(dir)/renametrack-dark.png", window: NSApp.windows.first(where: \.isSheet))
+                    captureOnScreen(to: "\(dir)/renametrack-dark.png", window: NSApp.windows.first(where: \.isSheet))
                     model.renamingTrack = nil
                     try? await Task.sleep(for: .seconds(0.5))
                 }
@@ -350,6 +350,8 @@ enum Snapshot {
             if only?.contains("trackcontrols") == true {
                 model.sidebar = .all
                 model.detailMode = .lyrics
+                // The button must be there first, or its popover sometimes doesn't open.
+                try? await Task.sleep(for: .seconds(0.8))
                 model.showingTrackControls = true
                 try? await Task.sleep(for: .seconds(1))
                 for mode in ["light", "dark"] {
@@ -693,6 +695,21 @@ enum Snapshot {
         guard let image = context.makeImage(),
               let data = NSBitmapImageRep(cgImage: image).representation(using: .png, properties: [:]) else { return }
         try? data.write(to: URL(fileURLWithPath: path))
+        print("SNAPSHOT \(path)")
+    }
+
+    /// An alert's own capture is blank: its part of the screen instead, over the main window.
+    private static func captureOnScreen(to path: String, window: NSWindow?) {
+        guard let window, let screen = NSScreen.screens.first else {
+            print("SNAPSHOT no window")
+            return
+        }
+        let frame = window.frame
+        let shot = Process()
+        shot.executableURL = URL(fileURLWithPath: "/usr/sbin/screencapture")
+        shot.arguments = ["-x", "-R", "\(frame.minX),\(screen.frame.maxY - frame.maxY),\(frame.width),\(frame.height)", path]
+        try? shot.run()
+        shot.waitUntilExit()
         print("SNAPSHOT \(path)")
     }
 
