@@ -1279,9 +1279,9 @@ private struct TrackAlerts: ViewModifier {
             } message: { question in
                 switch question {
                 case .split:
-                    let parts = Text("The Guitar track becomes an acoustic track and an electric track. What belongs to neither goes in a third one, Remainder, when it can be heard.")
-                    let time = Text("It takes a few minutes. You can listen to the song meanwhile, and join the guitars again at any time.")
-                    Text("\(parts)\n\n\(time)")
+                    let parts = String(localized: "The Guitar track becomes an acoustic track and an electric track. What belongs to neither goes in a third one, Remainder, when it can be heard.")
+                    let time = String(localized: "It takes a few minutes. You can listen to the song meanwhile, and join the guitars again at any time.")
+                    Text(verbatim: "\(parts)\n\n\(time)")
                 case .single: Text("The Guitar track stays as it is: the other tracks would be nearly silent.")
                 case .failed(_, let error): Text(verbatim: error)
                 }

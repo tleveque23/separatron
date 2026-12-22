@@ -108,7 +108,7 @@ final class Song {
 
     /// Joins the parts of a split guitar track: the guitar track is back. It keeps their volume and pan
     /// when they all have the same, and is off only when they all are.
-    @discardableResult
+    @MainActor @discardableResult
     func joinGuitars() -> Bool {
         let parts = parts(of: .guitars)
         guard let guitar = parts.first else { return false }
@@ -159,7 +159,7 @@ final class Stem {
 }
 
 /// Tracks shown under one row that folds: the parts of the drum kit, or of a split guitar track.
-enum TrackGroup: CaseIterable {
+nonisolated enum TrackGroup: CaseIterable {
     case drums, guitars
 
     static func of(_ kind: StemKind?) -> TrackGroup? {

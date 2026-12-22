@@ -1116,16 +1116,6 @@
         }
       }
     },
-    "Click to choose the track for the M key" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cliquez pour choisir la piste de la touche M"
-          }
-        }
-      }
-    },
     "Click to choose the track for the M key, double-click to rename it" : {
       "localizations" : {
         "fr" : {
