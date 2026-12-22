@@ -11,7 +11,7 @@ import SeparatronKit
 /// settings-<tab>-light.png and settings-<tab>-dark.png for every Settings tab, then quits.
 /// Each PNG gets a <page>-<mode>-layout.json with the grid probes (tools/check-layout.swift).
 /// APP_SNAPSHOT_PAGES=all,starred limits the pages. Add "settings" to include Settings,
-/// "export" for the export sheet, "youtube" for the Import from YouTube sheet (link, downloading, failed), "importsheet" for the import sheet, "addsongs" for a playlist's Add Songs sheet, "editsong" for the Edit Song sheet and its artist suggestions, "volume" for the master volume popover, "tempo" for the tempo popover, "countin" for the count before the song over each page (silent), "changechord" for Change Chord and a new position (with APP_SEED_CHORDS=on), "trackcontrols" for the tracks popover under the lyrics, "lyricsedit" for the lyrics editor, a line with the caret (lyricstyping), a chord's popover, and the Revert to Original choice (printed), "gridpdf" for the chord grid and the Export Chord Grid as PDF window, "lyricspdf" for the Export Lyrics as PDF window and page 1 of the PDF (one and two columns, two sizes), "lyricsclicks" to drive the lyrics editor with real clicks and drags and print CHECK lines, "spacekey" to press Space four times and print whether it plays, "muteprobe" to click a track's switch while playing and print how fast it answers, "playlist" for the first playlist, "help" for Help > Separatron Help and Keyboard Shortcuts (help-light.png, shortcuts-dark.png…). APP_SNAPSHOT_IMPORT=<audio file> imports it and captures the list. APP_SNAPSHOT_SEPARATE=<audio file> imports it with Fast, separates it, and captures the song.
+/// "export" for the export sheet, "youtube" for the Import from YouTube sheet (link, downloading, failed), "importsheet" for the import sheet, "addsongs" for a playlist's Add Songs sheet, "editsong" for the Edit Song sheet and its artist suggestions, "volume" for the master volume popover, "tempo" for the tempo popover, "countin" for the count before the song over each page (silent), "changechord" for Change Chord and a new position (with APP_SEED_CHORDS=on), "trackcontrols" for the tracks popover under the lyrics, "lyricsedit" for the lyrics editor, a line with the caret (lyricstyping), a chord's popover, and the Revert to Original choice (printed), "gridpdf" for the chord grid and the Export Chord Grid as PDF window, "lyricspdf" for the Export Lyrics as PDF window and page 1 of the PDF (one and two columns, two sizes), "lyricsclicks" to drive the lyrics editor with real clicks and drags and print CHECK lines, "spacekey" to press Space four times and print whether it plays, "muteprobe" to click a track's switch while playing and print how fast it answers, "playlist" for the first playlist, "tuner" for Tools > Tuner with a string too low, then in tune (no microphone), "help" for Help > Separatron Help and Keyboard Shortcuts (help-light.png, shortcuts-dark.png…). APP_SNAPSHOT_IMPORT=<audio file> imports it and captures the list. APP_SNAPSHOT_SEPARATE=<audio file> imports it with Fast, separates it, and captures the song.
 /// Add APP_ACCENT=<id> to see the pages in another accent, APP_SNAPSHOT_SIZE=<width>x<height> for the window's size,
 /// APP_SNAPSHOT_SIDEBAR=hidden to fold the sidebar. Opened with `open --env …`, the window is active, as people see it.
 enum Snapshot {
@@ -566,6 +566,25 @@ enum Snapshot {
                     model.showingDownloaderHelp = false
                     try? await Task.sleep(for: .seconds(0.5))
                 }
+            }
+            // Tools > Tuner, fed as if strings were played.
+            if only?.contains("tuner") == true {
+                openWindow(id: "tuner")
+                try? await Task.sleep(for: .seconds(1))
+                let window = NSApp.windows.first { $0.isVisible && $0.identifier?.rawValue.contains("tuner") == true }
+                for (name, frequency) in [("low", 108.7), ("tuned", 146.8)] {
+                    model.tuner.stop()
+                    for mode in ["light", "dark"] {
+                        NSApp.appearance = NSAppearance(named: mode == "light" ? .aqua : .darkAqua)
+                        for _ in 0..<18 {
+                            model.tuner.take([TunerReading(level: 0.1, frequency: frequency)])
+                            try? await Task.sleep(for: .seconds(0.085))
+                        }
+                        capture(to: "\(dir)/tuner-\(name)-\(mode).png", window: window)
+                    }
+                }
+                window?.close()
+                try? await Task.sleep(for: .seconds(0.5))
             }
             // Help > Separatron Help and Keyboard Shortcuts.
             if only?.contains("help") == true {

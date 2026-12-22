@@ -653,6 +653,9 @@ struct SongDetail: View {
                     ToolbarItem {
                         CapoMenu(song: song)
                     }
+                    ToolbarItem {
+                        TunerButton()
+                    }
                 }
             }
             // Reload the player when the song, its state, or its tracks change.
@@ -690,6 +693,9 @@ struct SongDetail: View {
                     ToolbarItem {
                         Button("No Capo") {}
                             .disabled(true)
+                    }
+                    ToolbarItem {
+                        TunerButton()
                     }
                 }
                 .onAppear { model.player.load(nil) }

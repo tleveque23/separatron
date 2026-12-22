@@ -83,6 +83,16 @@
         }
       }
     },
+    "%lld cents" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld cents"
+          }
+        }
+      }
+    },
     "%lld files couldn’t be imported" : {
       "localizations" : {
         "fr" : {
@@ -165,6 +175,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "12 pistes : voix principale, chœurs et batterie en détail."
+          }
+        }
+      }
+    },
+    "A cent (¢) is a hundredth of a semitone. The microphone is only on while this window is open, and nothing is recorded." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un cent (¢) est un centième de demi-ton. Le micro n’est ouvert que pendant que cette fenêtre est affichée, et rien n’est enregistré."
           }
         }
       }
@@ -285,6 +305,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aperçu de la couleur d’accentuation"
+          }
+        }
+      }
+    },
+    "Acoustic Guitar" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guitare acoustique"
           }
         }
       }
@@ -469,6 +499,16 @@
         }
       }
     },
+    "Almost there" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Presque"
+          }
+        }
+      }
+    },
     "Appearance" : {
       "localizations" : {
         "fr" : {
@@ -591,6 +631,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Chœurs"
+          }
+        }
+      }
+    },
+    "Baritone" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Baryton"
           }
         }
       }
@@ -1005,6 +1055,16 @@
         }
       }
     },
+    "Classical Guitar" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guitare classique"
+          }
+        }
+      }
+    },
     "Clear Loop" : {
       "localizations" : {
         "fr" : {
@@ -1242,6 +1302,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mixage actuel"
+          }
+        }
+      }
+    },
+    "D Tuning (Canadian)" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Accordage en D (canadien)"
           }
         }
       }
@@ -1667,6 +1737,16 @@
         }
       }
     },
+    "Electric Guitar" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guitare électrique"
+          }
+        }
+      }
+    },
     "Engine" : {
       "localizations" : {
         "fr" : {
@@ -2027,6 +2107,16 @@
         }
       }
     },
+    "Finds the string you play. Click a string below to stay on it." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trouve la corde que vous jouez. Cliquez sur une corde ci-dessous pour rester sur elle."
+          }
+        }
+      }
+    },
     "Fine" : {
       "localizations" : {
         "fr" : {
@@ -2103,6 +2193,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Trouvé : %@ BPM"
+          }
+        }
+      }
+    },
+    "Full Step Down" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un ton plus bas"
           }
         }
       }
@@ -2217,12 +2317,42 @@
         }
       }
     },
+    "Half Step Down" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un demi-ton plus bas"
+          }
+        }
+      }
+    },
     "Half the tempo" : {
       "localizations" : {
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Diviser le tempo par deux"
+          }
+        }
+      }
+    },
+    "Headstock" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tête"
+          }
+        }
+      }
+    },
+    "Heard: %@" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entendu : %@"
           }
         }
       }
@@ -2273,6 +2403,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Masquer les pistes de batterie (⇧⌘D)"
+          }
+        }
+      }
+    },
+    "Hold before it locks" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Durée avant de verrouiller"
+          }
+        }
+      }
+    },
+    "Hold it…" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Laissez sonner…"
           }
         }
       }
@@ -2363,6 +2513,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Importation en cours"
+          }
+        }
+      }
+    },
+    "In tune" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Accordée"
+          }
+        }
+      }
+    },
+    "In tune within" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Accordée à moins de"
           }
         }
       }
@@ -2689,6 +2859,16 @@
         }
       }
     },
+    "Low G" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "G grave"
+          }
+        }
+      }
+    },
     "Lower Capo" : {
       "localizations" : {
         "fr" : {
@@ -2759,6 +2939,16 @@
         }
       }
     },
+    "Medium" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Moyenne"
+          }
+        }
+      }
+    },
     "Merge Sections" : {
       "localizations" : {
         "fr" : {
@@ -2825,6 +3015,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Volume du métronome"
+          }
+        }
+      }
+    },
+    "Microphone" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Micro"
           }
         }
       }
@@ -2935,6 +3135,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nom"
+          }
+        }
+      }
+    },
+    "Needle" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aiguille"
           }
         }
       }
@@ -3179,6 +3389,16 @@
         }
       }
     },
+    "Not Connected" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non connecté"
+          }
+        }
+      }
+    },
     "Not Installed" : {
       "localizations" : {
         "fr" : {
@@ -3339,6 +3559,16 @@
         }
       }
     },
+    "Open System Settings" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ouvrir Réglages Système"
+          }
+        }
+      }
+    },
     "Optional" : {
       "localizations" : {
         "fr" : {
@@ -3495,6 +3725,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Lire (Espace)"
+          }
+        }
+      }
+    },
+    "Play a string" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jouez une corde"
           }
         }
       }
@@ -4236,6 +4476,16 @@
         }
       }
     },
+    "Separatron can’t use the microphone. Allow it in System Settings > Privacy & Security > Microphone." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Separatron ne peut pas utiliser le micro. Autorisez-le dans Réglages Système > Confidentialité et sécurité > Microphone."
+          }
+        }
+      }
+    },
     "Separatron Help" : {
       "localizations" : {
         "fr" : {
@@ -4366,6 +4616,16 @@
         }
       }
     },
+    "Silence" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Silence"
+          }
+        }
+      }
+    },
     "Show a whole page in the preview (⌘0)" : {
       "localizations" : {
         "fr" : {
@@ -4472,6 +4732,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Plus lent (⌘[)"
+          }
+        }
+      }
+    },
+    "Smooth" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Douce"
           }
         }
       }
@@ -4666,6 +4936,16 @@
         }
       }
     },
+    "Standard (High G)" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Standard (G aigu)"
+          }
+        }
+      }
+    },
     "Start Section Here" : {
       "localizations" : {
         "fr" : {
@@ -4728,6 +5008,22 @@
         }
       }
     },
+    "String %lld, %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "String %1$lld, %2$@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Corde %1$lld, %2$@"
+          }
+        }
+      }
+    },
     "System" : {
       "localizations" : {
         "fr" : {
@@ -4754,6 +5050,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Taper"
+          }
+        }
+      }
+    },
+    "Target: %@" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cible : %@"
           }
         }
       }
@@ -4928,6 +5234,16 @@
         }
       }
     },
+    "The microphone didn’t start. Check that one is connected, or choose another in the tuner’s settings." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le micro n’a pas démarré. Vérifiez qu’il y en a un de branché, ou choisissez-en un autre dans les réglages de l’accordeur."
+          }
+        }
+      }
+    },
     "The model couldn’t be downloaded." : {
       "localizations" : {
         "fr" : {
@@ -5098,12 +5414,42 @@
         }
       }
     },
+    "Too high: loosen the string" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trop haut : détendez la corde"
+          }
+        }
+      }
+    },
     "Too loud" : {
       "localizations" : {
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Trop fort"
+          }
+        }
+      }
+    },
+    "Too low: tighten the string" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trop bas : tendez la corde"
+          }
+        }
+      }
+    },
+    "Tools" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Outils"
           }
         }
       }
@@ -5184,6 +5530,56 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Réessayer"
+          }
+        }
+      }
+    },
+    "Tune a guitar or a ukulele with the microphone (⇧⌘T)" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Accorder une guitare ou un ukulélé avec le micro (⇧⌘T)"
+          }
+        }
+      }
+    },
+    "Tune this string" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Accorder cette corde"
+          }
+        }
+      }
+    },
+    "Tuner" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Accordeur"
+          }
+        }
+      }
+    },
+    "Tuner Settings" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Réglages de l’accordeur"
+          }
+        }
+      }
+    },
+    "Tuning" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Accordage"
           }
         }
       }
@@ -5284,6 +5680,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Deux"
+          }
+        }
+      }
+    },
+    "Ukulele" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ukulélé"
           }
         }
       }
@@ -5814,6 +6220,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "audio-separator ne se charge pas."
+          }
+        }
+      }
+    },
+    "Auto" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auto"
           }
         }
       }
