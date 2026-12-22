@@ -3029,6 +3029,23 @@
         }
       }
     },
+    "microphone.system" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "System Default"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Par défaut du système"
+          }
+        }
+      }
+    },
     "Mint" : {
       "localizations" : {
         "fr" : {

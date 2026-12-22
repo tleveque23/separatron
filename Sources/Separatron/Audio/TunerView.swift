@@ -176,7 +176,7 @@ struct TunerSettings: View {
         Form {
             Section {
                 Picker("Microphone", selection: $tuner.input) {
-                    Text("System Default").tag(String?.none)
+                    Text(String(localized: "microphone.system", defaultValue: "System Default")).tag(String?.none)
                     ForEach(tuner.inputs) { Text($0.name).tag(String?.some($0.id)) }
                     // Chosen, and unplugged since.
                     if let input = tuner.input, !tuner.inputs.contains(where: { $0.id == input }) {
