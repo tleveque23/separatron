@@ -26,6 +26,9 @@ final class Song {
     var capo: Int = 0
     /// The tempo the person set, in beats per minute; nil: the tempo found (beats.json).
     var bpm: Double?
+    /// The names the person gave the tracks, by kind, as JSON; nil without any. With the song and not
+    /// the tracks: a split or a new separation keeps them.
+    var trackNamesJSON: String?
     @Relationship(deleteRule: .cascade, inverse: \Stem.song) var stems: [Stem] = []
     /// The person's playlists this song is in.
     var playlists: [Playlist] = []
@@ -65,6 +68,70 @@ final class Song {
     var orderedStems: [Stem] {
         stems.sorted { ($0.kind?.sortIndex ?? .max) < ($1.kind?.sortIndex ?? .max) }
     }
+
+    /// The tracks under a group's row, in mixer order.
+    func parts(of group: TrackGroup) -> [Stem] {
+        orderedStems.filter { TrackGroup.of($0.kind) == group }
+    }
+
+    private var trackNames: [String: String] {
+        trackNamesJSON.flatMap { try? JSONDecoder().decode([String: String].self, from: Data($0.utf8)) } ?? [:]
+    }
+
+    /// The name the person gave this kind of track, nil for its own.
+    func trackName(_ kind: StemKind) -> String? { trackNames[kind.rawValue] }
+
+    /// Names a track; an empty name gives it its own name back. At most 60 letters.
+    func renameTrack(_ kind: StemKind, to name: String) {
+        let clean = String(LibraryRules.cleanText(name).prefix(60)).trimmingCharacters(in: .whitespaces)
+        var names = trackNames
+        names[kind.rawValue] = clean.isEmpty ? nil : clean
+        trackNamesJSON = names.isEmpty ? nil : (try? JSONEncoder().encode(names)).map { String(decoding: $0, as: UTF8.self) }
+    }
+
+    /// Splits the guitar track: these parts take its place, each with its volume, pan, and switch, so
+    /// the song sounds the same. False for a song without a guitar track.
+    @discardableResult
+    func splitGuitar(into parts: [StemKind]) -> Bool {
+        guard let guitar = stems.first(where: { $0.kind == .guitar }), let first = parts.first else { return false }
+        for part in parts.dropFirst() {
+            let stem = Stem(kind: part)
+            stem.volume = guitar.volume
+            stem.pan = guitar.pan
+            stem.isMuted = guitar.isMuted
+            modelContext?.insert(stem)
+            stem.song = self
+        }
+        guitar.kindRaw = first.rawValue
+        return true
+    }
+
+    /// Joins the parts of a split guitar track: the guitar track is back. It keeps their volume and pan
+    /// when they all have the same, and is off only when they all are.
+    @discardableResult
+    func joinGuitars() -> Bool {
+        let parts = parts(of: .guitars)
+        guard let guitar = parts.first else { return false }
+        let same = parts.allSatisfy { $0.volume == guitar.volume && $0.pan == guitar.pan }
+        let isMuted = parts.allSatisfy(\.isMuted)
+        for part in parts.dropFirst() {
+            part.song = nil
+            // Out of the song first: a row still on screen can't read a deleted track.
+            let context = modelContext
+            Task { @MainActor in
+                try? await Task.sleep(for: .seconds(1))
+                context?.delete(part)
+                try? context?.save()
+            }
+        }
+        guitar.kindRaw = StemKind.guitar.rawValue
+        guitar.isMuted = isMuted
+        if !same {
+            guitar.volume = 1
+            guitar.pan = 0
+        }
+        return true
+    }
 }
 
 /// One separated track of a song, with its mixer settings.
@@ -85,7 +152,29 @@ final class Stem {
     }
 
     var kind: StemKind? { StemKind(rawValue: kindRaw) }
-    var title: String { kind?.displayName ?? kindRaw }
+    /// The person's name for the track, else its own.
+    var title: String { kind.flatMap { song?.trackName($0) } ?? kind?.displayName ?? kindRaw }
+    /// The same in the mixer, where the group's row says the rest: "Acoustic" under Guitars.
+    var mixerTitle: String { kind.flatMap { song?.trackName($0) } ?? kind?.mixerName ?? kindRaw }
+}
+
+/// Tracks shown under one row that folds: the parts of the drum kit, or of a split guitar track.
+enum TrackGroup: CaseIterable {
+    case drums, guitars
+
+    static func of(_ kind: StemKind?) -> TrackGroup? {
+        guard let kind else { return nil }
+        return kind.isDrumPart ? .drums : kind.isGuitarPart ? .guitars : nil
+    }
+}
+
+/// What the window asks or says about a song's guitars.
+enum GuitarQuestion {
+    /// Split them? With what it does.
+    case split(Song)
+    /// The split found this sort of guitar only.
+    case single(Song, StemKind?)
+    case failed(Song, String)
 }
 
 /// A list of songs the person makes. Deleting it keeps the songs.
@@ -130,6 +219,7 @@ struct DeletedSong {
     let lastError: String?
     let processingSeconds: Double?
     let tracks: [Track]
+    let trackNamesJSON: String?
     let playlistIDs: [PersistentIdentifier]
 
     init(_ song: Song) {
@@ -147,6 +237,7 @@ struct DeletedSong {
         presetRaw = song.presetRaw
         lastError = song.lastError
         processingSeconds = song.processingSeconds
+        trackNamesJSON = song.trackNamesJSON
         playlistIDs = song.playlists.map(\.persistentModelID)
         tracks = song.stems.map { Track(kindRaw: $0.kindRaw, volume: $0.volume, pan: $0.pan, isMuted: $0.isMuted) }
     }
@@ -164,6 +255,7 @@ struct DeletedSong {
         song.presetRaw = presetRaw
         song.lastError = lastError
         song.processingSeconds = processingSeconds
+        song.trackNamesJSON = trackNamesJSON
         return song
     }
 
@@ -897,7 +989,7 @@ final class AppModel {
     /// Selects the track above (-1) or below (+1). Starts at the first one.
     func moveStemSelection(by offset: Int) {
         guard let song = selectedSong, song.state == .separated else { return }
-        let kinds = song.orderedStems.compactMap(\.kind).filter { drumsExpanded || !$0.isDrumPart }
+        let kinds = song.orderedStems.compactMap(\.kind).filter(isShown)
         guard !kinds.isEmpty else { return }
         if let current = selectedStem, let index = kinds.firstIndex(of: current) {
             selectedStem = kinds[min(max(index + offset, 0), kinds.count - 1)]
@@ -913,6 +1005,116 @@ final class AppModel {
             // A hidden track can't stay chosen.
             if !drumsExpanded, selectedStem?.isDrumPart == true { selectedStem = nil }
         }
+    }
+
+    /// The split guitars shown under their group. Kept between launches.
+    var guitarsExpanded: Bool = UserDefaults.standard.object(forKey: "guitars.expanded") as? Bool ?? true {
+        didSet {
+            if !Store.isOverridden { UserDefaults.standard.set(guitarsExpanded, forKey: "guitars.expanded") }
+            if !guitarsExpanded, selectedStem?.isGuitarPart == true { selectedStem = nil }
+        }
+    }
+
+    func isExpanded(_ group: TrackGroup) -> Bool {
+        switch group {
+        case .drums: drumsExpanded
+        case .guitars: guitarsExpanded
+        }
+    }
+
+    func toggle(_ group: TrackGroup) {
+        switch group {
+        case .drums: drumsExpanded.toggle()
+        case .guitars: guitarsExpanded.toggle()
+        }
+    }
+
+    /// False for a track under a folded group.
+    func isShown(_ kind: StemKind?) -> Bool {
+        TrackGroup.of(kind).map(isExpanded) ?? true
+    }
+
+    // MARK: Guitars
+
+    /// The question or the news about the guitars on screen.
+    var guitarQuestion: GuitarQuestion?
+    /// The explanation beside the guitar track, open.
+    var showingGuitarSplit = false
+
+    /// True when the selected song's guitar track can be split.
+    var canSplitGuitars: Bool {
+        guard let song = selectedSong, song.state == .separated, !separation.isBusy(with: song) else { return false }
+        return !separation.isSplittingGuitars(song) && song.stems.contains { $0.kind == .guitar }
+    }
+
+    var canJoinGuitars: Bool {
+        guard let song = selectedSong, song.state == .separated, !separation.isBusy(with: song) else { return false }
+        return !song.parts(of: .guitars).isEmpty
+    }
+
+    /// Splits guitars split before, at once. False when the model has to run: explain it first.
+    func splitSavedGuitars(of song: Song) -> Bool {
+        switch GuitarSplit.saved(in: song.folder)?.result {
+        case .split(let parts):
+            song.splitGuitar(into: parts)
+            try? context.save()
+            return true
+        case .single(let kind):
+            guitarQuestion = .single(song, kind)
+            return true
+        case nil:
+            return false
+        }
+    }
+
+    /// Track > Split the Guitars, or Join the Guitars once they are split.
+    func splitOrJoinGuitars() {
+        guard let song = selectedSong else { return }
+        if canJoinGuitars {
+            joinGuitars(of: song)
+        } else if canSplitGuitars, !splitSavedGuitars(of: song) {
+            guitarQuestion = .split(song)
+        }
+    }
+
+    func startSplittingGuitars(of song: Song) {
+        showingGuitarSplit = false
+        separation.splitGuitars(song)
+    }
+
+    /// Splits though the split found one sort of guitar only.
+    func splitGuitarsAnyway(of song: Song) {
+        guard let split = GuitarSplit.saved(in: song.folder) else { return }
+        song.splitGuitar(into: split.shownParts)
+        try? context.save()
+    }
+
+    func joinGuitars(of song: Song) {
+        song.joinGuitars()
+        try? context.save()
+    }
+
+    /// Whether splitting the guitars downloads the model first.
+    var guitarModelIsMissing: Bool {
+        !FileManager.default.fileExists(atPath: EngineRuntime.models.appending(path: GuitarSplit.model).path)
+    }
+
+    // MARK: Track names
+
+    /// The track being renamed, and the name so far.
+    var renamingTrack: Stem?
+    var trackNameDraft = ""
+
+    func startRenaming(_ stem: Stem) {
+        guard let kind = stem.kind else { return }
+        trackNameDraft = stem.song?.trackName(kind) ?? ""
+        renamingTrack = stem
+    }
+
+    func finishRenamingTrack() {
+        if let stem = renamingTrack, let kind = stem.kind { stem.song?.renameTrack(kind, to: trackNameDraft) }
+        renamingTrack = nil
+        try? context.save()
     }
 
     /// The drum parts of the selected song, empty when it has a single drum track.
@@ -1277,7 +1479,8 @@ final class AppModel {
                       progress: @escaping @MainActor (Double) -> Void) async -> Result<URL, Error> {
         let folder = Exporter.unique(ExportNaming.folder(song: song.title), in: parent)
         let title = song.title
-        let sources = kinds.map { (song.folder.stem($0), ExportNaming.trackFile(song: title, track: $0.displayName, format: format)) }
+        let names = ExportNaming.unique(kinds.map { song.trackName($0) ?? $0.displayName })
+        let sources = zip(kinds, names).map { (song.folder.stem($0), ExportNaming.trackFile(song: title, track: $1, format: format)) }
         do {
             try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
             for (index, (source, name)) in sources.enumerated() {
@@ -1317,10 +1520,12 @@ final class AppModel {
         let tempo = song.bpm ?? song.beatsFound().flatMap { TempoRules.bpm(of: $0.beats) }
         let chords = labels ? song.chords() ?? [] : []
         let lyrics = labels ? LyricsFile.load(from: song.folder.lyrics)?.lines ?? [] : []
+        let known = stems.filter { $0.kind != nil }
+        let names = ExportNaming.unique(known.map(\.title))
         return DAWProject(
             title: song.title, sampleRate: 0, bpm: tempo,
-            tracks: stems.compactMap { stem in
-                stem.kind.map { DAWTrack(name: stem.title, kind: $0, volume: stem.volume, pan: stem.pan, muted: stem.isMuted) }
+            tracks: zip(known, names).compactMap { stem, name in
+                stem.kind.map { DAWTrack(name: name, kind: $0, volume: stem.volume, pan: stem.pan, muted: stem.isMuted) }
             },
             chords: DAWProject.chordLabels(chords, capo: song.capo),
             lyrics: DAWProject.lyricLabels(lyrics))

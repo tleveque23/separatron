@@ -51,6 +51,12 @@ public enum ExportKind: String, CaseIterable, Sendable, Identifiable {
 
 /// File and folder names for exports, safe for the Finder.
 public enum ExportNaming {
+    /// The tracks' names, each one different as a file name: a second "Solo" is "Solo 2".
+    /// Two tracks can have the same name once the person renames them.
+    public static func unique(_ names: [String]) -> [String] {
+        names.reduce(into: []) { taken, name in taken.append(LibraryRules.uniqueName(safe(name), taken: taken)) }
+    }
+
     /// No slashes, colons, or control characters, single spaces, at most 120 characters.
     public static func safe(_ text: String) -> String {
         let cleaned = text.unicodeScalars.map { scalar -> String in

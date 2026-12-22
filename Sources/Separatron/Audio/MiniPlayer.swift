@@ -57,7 +57,6 @@ struct TrackControls: View {
     let song: Song
 
     var body: some View {
-        let drumParts = song.orderedStems.filter { $0.kind?.isDrumPart == true }
         VStack(alignment: .leading, spacing: Space.sm) {
             HStack(spacing: Space.sm) {
                 Text("Tracks")
@@ -73,12 +72,12 @@ struct TrackControls: View {
             .controlSize(.small)
             Divider()
             ForEach(song.orderedStems) { stem in
-                let isDrumPart = stem.kind?.isDrumPart == true
-                if isDrumPart && stem === drumParts.first {
-                    drumsRow(drumParts)
+                let group = TrackGroup.of(stem.kind)
+                if let group, stem === song.parts(of: group).first {
+                    groupRow(group)
                 }
-                if !isDrumPart || model.drumsExpanded {
-                    row(stem, indented: isDrumPart)
+                if model.isShown(stem.kind) {
+                    row(stem, indented: group != nil)
                 }
             }
         }
@@ -96,9 +95,9 @@ struct TrackControls: View {
                 .help("Turn the track on or off")
             SoloButton(stems: [stem], title: stem.title)
                 .help("Solo: only this track on, click again for all")
-            Label(stem.title, systemImage: stem.kind?.symbol ?? "waveform")
+            Label(stem.mixerTitle, systemImage: stem.kind?.symbol ?? "waveform")
                 .lineLimit(1)
-                .padding(.leading, indented ? DrumGroupRow.indent : 0)
+                .padding(.leading, indented ? TrackGroupRow.indent : 0)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .opacity(stem.isMuted ? 0.45 : 1)
             Slider(value: $stem.volume, in: 0...1)
@@ -109,34 +108,36 @@ struct TrackControls: View {
         }
     }
 
-    private func drumsRow(_ parts: [Stem]) -> some View {
+    private func groupRow(_ group: TrackGroup) -> some View {
+        let parts = song.parts(of: group)
         let anyOn = parts.contains { !$0.isMuted }
+        let expanded = model.isExpanded(group)
         return HStack(spacing: Space.md) {
-            Toggle("Drum Tracks On", isOn: Binding(get: { anyOn }, set: { on in parts.forEach { $0.isMuted = !on } }))
+            Toggle(group.switchLabel, isOn: Binding(get: { anyOn }, set: { on in parts.forEach { $0.isMuted = !on } }))
                 .toggleStyle(.switch)
                 .controlSize(.small)
                 .labelsHidden()
-                .help("Turn every drum track on or off (⌥⇧⌘D)")
-            SoloButton(stems: parts, title: String(localized: "Drums"))
-                .help("Solo: only the drum tracks on, click again for all")
+                .help(group.switchHelp)
+            SoloButton(stems: parts, title: group.title(in: song))
+                .help(group.soloHelp)
             Button {
-                withAnimation { model.drumsExpanded.toggle() }
+                withAnimation { model.toggle(group) }
             } label: {
                 HStack(spacing: Space.sm) {
-                    Label("Drums", systemImage: StemKind.drums.symbol)
+                    Label(group.title(in: song), systemImage: group.symbol)
                         .lineLimit(1)
                     Image(systemName: "chevron.right")
                         .font(.caption.weight(.semibold))
                         .foregroundStyle(.secondary)
-                        .rotationEffect(.degrees(model.drumsExpanded ? 90 : 0))
+                        .rotationEffect(.degrees(expanded ? 90 : 0))
                 }
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
             .opacity(anyOn ? 1 : 0.45)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .help(model.drumsExpanded ? "Hide the drum tracks (⇧⌘D)" : "Show the drum tracks (⇧⌘D)")
-            .accessibilityLabel(model.drumsExpanded ? "Hide Drum Tracks" : "Show Drum Tracks")
+            .help(group.foldHelp(expanded: expanded))
+            .accessibilityLabel(group.foldLabel(expanded: expanded))
         }
     }
 }

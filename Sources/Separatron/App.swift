@@ -180,6 +180,20 @@ struct SeparatronApp: App {
                 .keyboardShortcut("s", modifiers: [])
                 .disabled(model.selectedStemRecord == nil)
                 Divider()
+                Button("Rename Track…") {
+                    if let stem = model.selectedStemRecord { model.startRenaming(stem) }
+                }
+                .keyboardShortcut("n", modifiers: [.command, .option])
+                .disabled(model.selectedStemRecord == nil)
+                Divider()
+                Button(model.canJoinGuitars ? "Join the Guitars" : "Split the Guitars…") { model.splitOrJoinGuitars() }
+                    .keyboardShortcut("g", modifiers: [.command, .shift, .option])
+                    .disabled(!model.canJoinGuitars && !model.canSplitGuitars)
+                Button(model.guitarsExpanded ? "Hide Guitar Tracks" : "Show Guitar Tracks") {
+                    withAnimation { model.guitarsExpanded.toggle() }
+                }
+                .keyboardShortcut("j", modifiers: [.command, .shift])
+                .disabled(!model.canJoinGuitars)
                 Button(model.drumsExpanded ? "Hide Drum Tracks" : "Show Drum Tracks") {
                     withAnimation { model.drumsExpanded.toggle() }
                 }

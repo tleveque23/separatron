@@ -289,6 +289,26 @@
         }
       }
     },
+    "Acoustic" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Acoustique"
+          }
+        }
+      }
+    },
+    "Acoustic Guitar" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guitare acoustique"
+          }
+        }
+      }
+    },
     "Add" : {
       "localizations" : {
         "fr" : {
@@ -1106,6 +1126,16 @@
         }
       }
     },
+    "Click to choose the track for the M key, double-click to rename it" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cliquez pour choisir la piste de la touche M, double-cliquez pour la renommer"
+          }
+        }
+      }
+    },
     "Click to move the playhead, drag to choose a part to loop (⌥ to leave the beats)" : {
       "localizations" : {
         "fr" : {
@@ -1667,6 +1697,26 @@
         }
       }
     },
+    "Electric" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Électrique"
+          }
+        }
+      }
+    },
+    "Electric Guitar" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guitare électrique"
+          }
+        }
+      }
+    },
     "Engine" : {
       "localizations" : {
         "fr" : {
@@ -2207,6 +2257,36 @@
         }
       }
     },
+    "Guitar Remainder" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reste des guitares"
+          }
+        }
+      }
+    },
+    "Guitar Tracks On" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pistes de guitare activées"
+          }
+        }
+      }
+    },
+    "Guitars" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guitares"
+          }
+        }
+      }
+    },
     "Half" : {
       "localizations" : {
         "fr" : {
@@ -2247,6 +2327,16 @@
         }
       }
     },
+    "Hide Guitar Tracks" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Masquer les pistes de guitare"
+          }
+        }
+      }
+    },
     "Hide Inspector" : {
       "localizations" : {
         "fr" : {
@@ -2273,6 +2363,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Masquer les pistes de batterie (⇧⌘D)"
+          }
+        }
+      }
+    },
+    "Hide the guitar tracks (⇧⌘J)" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Masquer les pistes de guitare (⇧⌘J)"
           }
         }
       }
@@ -2463,6 +2563,46 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Format invalide."
+          }
+        }
+      }
+    },
+    "It takes a few minutes. You can listen to the song meanwhile, and join the guitars again at any time." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cela prend quelques minutes. Vous pouvez écouter le morceau pendant ce temps, et réunir les guitares à tout moment."
+          }
+        }
+      }
+    },
+    "Join the Guitars" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Réunir les guitares"
+          }
+        }
+      }
+    },
+    "Join the guitars: back to one Guitar track (⌥⇧⌘G)" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Réunir les guitares : revenir à une seule piste Guitare (⌥⇧⌘G)"
+          }
+        }
+      }
+    },
+    "Keep the Guitar Track" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Garder la piste Guitare"
           }
         }
       }
@@ -3109,6 +3249,16 @@
         }
       }
     },
+    "No acoustic or electric guitar was recognized" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucune guitare acoustique ou électrique n’a été reconnue"
+          }
+        }
+      }
+    },
     "No chord by that name." : {
       "localizations" : {
         "fr" : {
@@ -3229,6 +3379,16 @@
         }
       }
     },
+    "On the processor (slower)…" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sur le processeur (plus lent)…"
+          }
+        }
+      }
+    },
     "One" : {
       "localizations" : {
         "fr" : {
@@ -3265,6 +3425,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Un fichier de projet, une piste pour chacune, avec le volume et le panoramique du mélangeur, et les pistes activées."
+          }
+        }
+      }
+    },
+    "Only acoustic guitar was found" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce morceau n’a que de la guitare acoustique"
+          }
+        }
+      }
+    },
+    "Only electric guitar was found" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce morceau n’a que de la guitare électrique"
           }
         }
       }
@@ -3796,6 +3976,16 @@
         }
       }
     },
+    "Remainder" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reste"
+          }
+        }
+      }
+    },
     "Remove Chord" : {
       "localizations" : {
         "fr" : {
@@ -3872,6 +4062,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Renommer la section…"
+          }
+        }
+      }
+    },
+    "Rename Track" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Renommer la piste"
+          }
+        }
+      }
+    },
+    "Rename Track…" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Renommer la piste…"
           }
         }
       }
@@ -4346,6 +4556,16 @@
         }
       }
     },
+    "Show Guitar Tracks" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Afficher les pistes de guitare"
+          }
+        }
+      }
+    },
     "Show Inspector" : {
       "localizations" : {
         "fr" : {
@@ -4422,6 +4642,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Afficher les pistes de batterie (⇧⌘D)"
+          }
+        }
+      }
+    },
+    "Show the guitar tracks (⇧⌘J)" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Afficher les pistes de guitare (⇧⌘J)"
           }
         }
       }
@@ -4536,6 +4766,16 @@
         }
       }
     },
+    "Solo: only the guitar tracks on, click again for all" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solo : seulement les pistes de guitare, cliquez de nouveau pour tout activer"
+          }
+        }
+      }
+    },
     "Solo: only this track on, click again for all" : {
       "localizations" : {
         "fr" : {
@@ -4626,6 +4866,26 @@
         }
       }
     },
+    "Split" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Séparer"
+          }
+        }
+      }
+    },
+    "Split Anyway" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Séparer quand même"
+          }
+        }
+      }
+    },
     "Split Section" : {
       "localizations" : {
         "fr" : {
@@ -4652,6 +4912,46 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Diviser à la mesure jouée"
+          }
+        }
+      }
+    },
+    "Split the Guitars…" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Séparer les guitares…"
+          }
+        }
+      }
+    },
+    "Split the acoustic and electric guitars (⌥⇧⌘G)" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Séparer les guitares acoustiques et électriques (⌥⇧⌘G)"
+          }
+        }
+      }
+    },
+    "Split the guitars?" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Séparer les guitares ?"
+          }
+        }
+      }
+    },
+    "Splitting the guitars…" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Séparation des guitares…"
           }
         }
       }
@@ -4808,6 +5108,26 @@
         }
       }
     },
+    "The Guitar track becomes an acoustic track and an electric track. What belongs to neither goes in a third one, Remainder, when it can be heard." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La piste Guitare devient une piste acoustique et une piste électrique. Ce qui n’appartient à aucune des deux va dans une troisième piste, Reste, si on peut l’entendre."
+          }
+        }
+      }
+    },
+    "The Guitar track stays as it is: the other tracks would be nearly silent." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La piste Guitare reste telle quelle : les autres pistes seraient presque silencieuses."
+          }
+        }
+      }
+    },
     "The audio files of this song can’t be found." : {
       "localizations" : {
         "fr" : {
@@ -4918,6 +5238,26 @@
         }
       }
     },
+    "The first time, the model is downloaded (about 100 MB)." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La première fois, le modèle est téléchargé (environ 100 Mo)."
+          }
+        }
+      }
+    },
+    "The guitars couldn’t be split" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les guitares n’ont pas pu être séparées"
+          }
+        }
+      }
+    },
     "The lyrics are heard in the vocals on your Mac, with a few mistakes now and then." : {
       "localizations" : {
         "fr" : {
@@ -4934,6 +5274,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Le modèle n’a pas pu être téléchargé."
+          }
+        }
+      }
+    },
+    "The name is also used in exports. Leave it empty for the track’s own name." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce nom sert aussi dans les exportations. Laissez vide pour revenir au nom d’origine de la piste."
           }
         }
       }
@@ -5214,6 +5564,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Activer ou désactiver toutes les pistes de batterie (⌥⇧⌘D)"
+          }
+        }
+      }
+    },
+    "Turn every guitar track on or off" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activer ou désactiver toutes les pistes de guitare"
           }
         }
       }
@@ -5514,6 +5874,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "En attente de la recherche du tempo…"
+          }
+        }
+      }
+    },
+    "Waiting to split the guitars…" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En attente de séparer les guitares…"
           }
         }
       }

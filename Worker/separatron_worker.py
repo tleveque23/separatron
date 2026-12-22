@@ -25,6 +25,8 @@ import sys
 import threading
 import time
 
+import separatron_guitar
+
 # Keep the real stdout for events, and send everything else to stderr.
 EVENTS = os.fdopen(os.dup(1), "w", buffering=1)
 os.dup2(2, 1)
@@ -105,6 +107,9 @@ def separate_step(spec):
         import torch
         torch.backends.mps.is_available = lambda: False
     watch_parent()
+    if spec["model"] == separatron_guitar.MODEL:
+        emit(event="step_output", tracks=separatron_guitar.split(spec, emit))
+        return
     progress = report_progress()
     from audio_separator.separator import Separator
 
@@ -295,6 +300,9 @@ def run(job):
         target = os.path.join(stems_dir, f"{kind}.flac")
         shutil.move(tracks[kind], target)
         emit(event="stem", kind=kind, path=target)
+    if job.get("levels"):
+        # Last: its file says that the guitars are split (separatron_guitar.py).
+        shutil.move(os.path.join(work, f"step{len(steps) - 1}", "levels.json"), job["levels"])
     shutil.rmtree(work, ignore_errors=True)
     emit(event="done", seconds=round(time.monotonic() - started, 2))
 

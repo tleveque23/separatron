@@ -56,6 +56,8 @@ targets:
       # The tempo finder (Beat This!), run the same way.
       - path: Worker/separatron_beats.py
         buildPhase: resources
+      - path: Worker/separatron_guitar.py
+        buildPhase: resources
       # The YouTube downloader (yt-dlp), run the same way.
       - path: Worker/separatron_download.py
         buildPhase: resources
@@ -68,7 +70,7 @@ targets:
       base:
         PRODUCT_NAME: Separatron
         PRODUCT_BUNDLE_IDENTIFIER: com.separatron.app
-        MARKETING_VERSION: "1.4.1"
+        MARKETING_VERSION: "1.5.0"
         CURRENT_PROJECT_VERSION: "1"
         GENERATE_INFOPLIST_FILE: YES
         SWIFT_EMIT_LOC_STRINGS: YES
