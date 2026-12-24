@@ -152,6 +152,8 @@ enum WhatsNewText {
     static let en = #"""
 # What’s New in Separatron \#(AppModel.installedVersion)
 
+## New in 1.5.1
+
 - **Loop checkbox**: Loop is now a checkbox in the bar at the top. Turn it off and the part you chose stays on the time ruler, dimmed, ready to loop again.
 - **Right-click the time ruler** to turn the loop on or off, or to clear it. **Playback > Clear Loop** (⇧⌘L) does it too.
 - **What a new version brings**: when a new version is out, the message at launch now lists what is new in it.
@@ -160,10 +162,20 @@ enum WhatsNewText {
 - **Safer**: only secure YouTube links are downloaded, and the names of the files are checked before they are written.
 - The app has a **green icon**, to tell it from the version for Windows and Linux.
 
+## New in 1.5.0
+
+- **Split the guitars**: the icon beside the Guitar track (⌥⇧⌘G) makes an **Acoustic** track and an **Electric** track of it. What belongs to neither goes in a third one, Remainder, so nothing is lost.
+- You can listen to the song while it works. The icon beside **Guitars** joins them again at any time, and the Guitar track is always kept.
+- When a song has only one sort of guitar, Separatron says so and leaves the track as it is.
+- **Right-click a track** to rename it, or to take it out of its group (Drums, Guitars) and put it back. Groups can be renamed too, and a double-click on a name also works (⌥⌘N). The names are also used in the exports, Audacity and SoundCraft included.
+- **Tuner**: tune your guitar or your ukulele without leaving Separatron (**Tools > Tuner**, ⇧⌘T, or the tuning fork in the toolbar). 16 tunings, the string found for you, and a bell when it is in tune. The microphone is only on while the tuner is open.
+
 """#
 
     static let fr = #"""
 # Nouveautés de Separatron \#(AppModel.installedVersion)
+
+## Nouveau dans la 1.5.1
 
 - **Case Lire en boucle** : la boucle est maintenant une case à cocher dans la barre du haut. Décochez-la : la partie choisie reste sur la règle du temps, estompée, prête à reprendre.
 - **Clic droit sur la règle du temps** pour lancer ou arrêter la boucle, ou pour l’effacer. **Lecture > Effacer la boucle** (⇧⌘L) le fait aussi.
@@ -172,6 +184,14 @@ enum WhatsNewText {
 - **Plus solide** : une exportation qui échoue ou que vous annulez n’efface plus le fichier qu’elle remplaçait, et annuler une séparation ou un téléchargement arrête ses outils pour de bon, même quand l’un d’eux se bloque.
 - **Plus sûr** : seuls les liens YouTube sécurisés sont téléchargés, et les noms des fichiers sont vérifiés avant d’être écrits.
 - L’app a une **icône verte**, pour la distinguer de la version pour Windows et Linux.
+
+## Nouveau dans la 1.5.0
+
+- **Séparer les guitares** : l’icône à côté de la piste Guitare (⌥⇧⌘G) en fait une piste **Acoustique** et une piste **Électrique**. Ce qui n’appartient à aucune des deux va dans une troisième, Reste : rien n’est perdu.
+- Vous pouvez écouter le morceau pendant ce temps. L’icône à côté de **Guitares** les réunit à tout moment, et la piste Guitare est toujours gardée.
+- Quand un morceau n’a qu’une sorte de guitare, Separatron le dit et laisse la piste telle quelle.
+- **Cliquez avec le bouton droit sur une piste** pour la renommer, ou pour la sortir de son groupe (Batterie, Guitares) et l’y remettre. Les groupes peuvent aussi être renommés, et un double-clic sur un nom fonctionne aussi (⌥⌘N). Les noms servent aussi dans les exportations, Audacity et SoundCraft compris.
+- **Accordeur** : accordez votre guitare ou votre ukulélé sans quitter Separatron (**Outils > Accordeur**, ⇧⌘T, ou le diapason dans la barre d’outils). 16 accordages, la corde trouvée pour vous, et une cloche quand elle est juste. Le micro n’est ouvert que pendant que l’accordeur est affiché.
 
 """#
 }

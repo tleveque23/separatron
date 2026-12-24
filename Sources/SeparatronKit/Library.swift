@@ -321,6 +321,13 @@ public enum UpdateRules {
         return kept.joined(separator: "\n").trimmingCharacters(in: .whitespacesAndNewlines)
     }
 
+    /// True when a heading of the notes names this version ("## New in 1.5.0").
+    static func hasHeading(_ notes: String, for version: String) -> Bool {
+        notes.split(whereSeparator: \.isNewline).contains { line in
+            line.hasPrefix("#") && line.split(separator: " ").contains { $0 == version }
+        }
+    }
+
     /// Picks the latest published release newer than `installed` and attaches its release notes.
     /// For a patch/minor update (e.g. 1.5.1), includes the notes of that version followed by the earlier
     /// releases in the same major.minor series (e.g. 1.5.0), newest first.
@@ -344,6 +351,8 @@ public enum UpdateRules {
             let include = release.tag == latest.tag
                 || (isPatch && v[0] == padded[0] && v[1] == padded[1] && v[2] < padded[2])
             guard include else { continue }
+            // Notes that already have the earlier versions, each under its heading: not twice.
+            if notes.contains(where: { hasHeading($0.body, for: release.versionString) }) { continue }
             let text = extractNotes(from: release.body, french: french)
             if !text.isEmpty {
                 notes.append(ReleaseNote(version: release.versionString, body: text))
