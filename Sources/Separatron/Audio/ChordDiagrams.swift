@@ -42,7 +42,7 @@ struct ChordDiagramPanel: View {
                     .padding(.bottom, Space.sm)
             }
         }
-        .task(id: "\(song.id.hashValue) \(model.separation.chordsVersion) \(song.capo) \(model.guitarLibraryVersion)") {
+        .task(id: "\(song.id.hashValue) \(model.separation.chordsVersion) \(song.chordOffset) \(model.guitarLibraryVersion)") {
             let loaded = song.shownChords().map(ChordDiagramStrip.chords)
             chords = loaded
             names = (loaded ?? []).map { $0.name ?? "" }

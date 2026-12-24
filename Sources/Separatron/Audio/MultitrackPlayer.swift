@@ -62,8 +62,8 @@ final class MultitrackPlayer {
 
     // MARK: Key
 
-    /// How far the song is transposed, in semitones (0: as recorded). The drums keep their pitch.
-    static let keyRange = -6...6
+    /// How far the song is transposed, in semitones (KeyRules.range); 0: as recorded. The drums keep their
+    /// pitch. Set by the app for the song loaded (`Song.keyShift`).
     var key: Int = 0 {
         didSet {
             guard key != oldValue else { return }
@@ -280,6 +280,7 @@ final class MultitrackPlayer {
         duration = 0
         loadError = nil
         songID = song?.id
+        key = song?.keyShift ?? 0
         guard let song else { return }
 
         var sources: [(Stem?, URL)] = []
@@ -302,7 +303,7 @@ final class MultitrackPlayer {
                 }
                 let node = AVAudioPlayerNode()
                 engine.attach(node)
-                let isDrums = stem?.kind.map { $0 == .drums || $0.isDrumPart } ?? false
+                let isDrums = stem?.kind?.keepsPitch ?? false
                 engine.connect(node, to: isDrums ? drumsMixer : engine.mainMixerNode, format: file.processingFormat)
                 tracks.append(Track(stem: stem, file: file, node: node))
             } catch {
@@ -358,6 +359,9 @@ final class MultitrackPlayer {
         output.outputVolume = SelfTest.requested ? 0 : min(gain, 1)
         boost.globalGain = gain > 1 ? 20 * log10(gain) : 0
     }
+
+    /// The key change of the tracks and of the drums right now, in cents, for tests.
+    var appliedPitch: (tracks: Float, drums: Float) { (timePitch.pitch, drumsPitch.pitch) }
 
     /// The speed the audio unit plays at right now, for tests.
     var appliedRate: Float { timePitch.rate }

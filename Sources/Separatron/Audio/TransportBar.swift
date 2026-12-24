@@ -71,7 +71,6 @@ struct TransportBar: View {
             Divider()
                 .frame(height: Space.xxl)
             SpeedControl()
-            KeyTrial()
             if let song {
                 Divider()
                     .frame(height: Space.xxl)
@@ -201,31 +200,6 @@ struct SpeedControl: View {
                 .help("Back to normal speed (⌥⌘0)")
         }
     }
-}
-
-/// The listening test of the key change: how many semitones the song is moved. Not kept, not translated,
-/// and the chords don't follow yet.
-struct KeyTrial: View {
-    @Environment(AppModel.self) private var model
-
-    var body: some View {
-        let player = model.player
-        Menu {
-            ForEach(MultitrackPlayer.keyRange.reversed(), id: \.self) { key in
-                Toggle(isOn: Binding(get: { player.key == key }, set: { _ in player.key = key })) {
-                    Text(verbatim: Self.label(key))
-                }
-            }
-        } label: {
-            Text(verbatim: "Tonalité \(Self.label(player.key))")
-                .monospacedDigit()
-        }
-        .menuStyle(.borderlessButton)
-        .fixedSize()
-        .foregroundStyle(player.key == 0 ? AnyShapeStyle(.primary) : AnyShapeStyle(Palette.accentText))
-    }
-
-    private static func label(_ key: Int) -> String { key > 0 ? "+\(key)" : "\(key)" }
 }
 
 /// The volume of the whole mix: a speaker button that opens a vertical slider.

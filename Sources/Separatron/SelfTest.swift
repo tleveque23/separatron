@@ -32,6 +32,13 @@ enum SelfTest {
             func songs() -> [Song] { (try? context.fetch(FetchDescriptor<Song>())) ?? [] }
             func stems() -> [Stem] { (try? context.fetch(FetchDescriptor<Stem>())) ?? [] }
 
+            // APP_SELFTEST_ONLY=key: the key change alone. It plays nothing.
+            if ProcessInfo.processInfo.environment["APP_SELFTEST_ONLY"] == "key" {
+                await keyChecks(model: model)
+                finish(code: failures == 0 ? 0 : 1)
+                return
+            }
+
             let missing = StemKind.allCases.filter { NSImage(systemSymbolName: $0.symbol, accessibilityDescription: nil) == nil }
             check("every track kind has an SF Symbol", missing.isEmpty, missing.map(\.symbol).joined(separator: ", "))
 
@@ -1035,6 +1042,7 @@ enum SelfTest {
         check("Show All goes back to the whole song", model.timeline.zoom == 1 && model.timeline.start == 0)
 
         await exportChecks(model: model, song: song)
+        await keyChecks(model: model)
 
         let original = Song(title: "Original")
         original.sourceExtension = "wav"
@@ -1130,6 +1138,102 @@ enum SelfTest {
         }
         let flac: [String: Any] = [AVFormatIDKey: kAudioFormatFLAC, AVSampleRateKey: 44_100, AVNumberOfChannelsKey: 2]
         try AVAudioFile(forWriting: url, settings: url.pathExtension == "flac" ? flac : format.settings).write(from: buffer)
+    }
+
+    /// The song in another key: its chords, the player's two pitch changes, and the exports, measured.
+    private static func keyChecks(model: AppModel) async {
+        let context = model.container.mainContext
+        let song = Song(title: "Key")
+        song.state = .separated
+        context.insert(song)
+        for kind in [StemKind.bass, .drums] {
+            let stem = Stem(kind: kind)
+            context.insert(stem)
+            stem.song = song
+        }
+        try? FileManager.default.createDirectory(at: song.folder.stems, withIntermediateDirectories: true)
+        for kind in [StemKind.bass, .drums] { try? writeHits(to: song.folder.stem(kind), seconds: 3, level: 1) }
+        SeedData.writeSampleChords(seconds: 10, to: song.folder.chords)
+        try? context.save()
+        model.selection = song.id
+        model.player.load(song)
+
+        check("a song plays in its own key at first", song.keyShift == 0 && model.canMoveKey(by: 1) && model.canMoveKey(by: -1))
+        model.setKey(2)
+        check("the key is kept with the song", song.keyShift == 2)
+        check("the player moves the tracks and not the drums", model.player.appliedPitch == (200, 0), "\(model.player.appliedPitch)")
+        check("the chords follow the key, the file keeps them", song.shownChords()?.first?.name == "D" && song.chords()?.first?.name == "C")
+        model.setCapo(2)
+        check("with a capo as high, the shapes are the recorded chords", song.shownChords()?.first?.name == "C")
+        check("the key and the capo are printed", song.printedDetails.contains("+2") && song.printedDetails.contains("Capo 2"), song.printedDetails)
+        model.setCapo(0)
+        model.setKey(40)
+        check("the key stays in its range", song.keyShift == 6 && !model.canMoveKey(by: 1))
+        model.player.load(nil)
+        check("no song, no key change", model.player.appliedPitch.tracks == 0)
+        model.player.load(song)
+        check("the song comes back in its key", model.player.appliedPitch.tracks == 600)
+
+        // The exports: as long, in step, the drums at 900 Hz and the bass moved.
+        let out = URL(fileURLWithPath: NSTemporaryDirectory()).appending(path: "separatron-key-\(UUID().uuidString)")
+        try? FileManager.default.createDirectory(at: out, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: out) }
+        let recorded = measureHits(song.folder.stem(.bass))
+        for key in [-6, -2, 3, 6] {
+            let wanted = 900 * pow(2, Double(key) / 12)
+            let folder = try? await model.exportTracks(of: song, kinds: [.bass, .drums], into: out, format: .wav, key: key) { _ in }.get()
+            let bass = folder.map { measureHits($0.appending(path: "Key - Bass.wav")) }
+            let drums = folder.map { measureHits($0.appending(path: "Key - Drums.wav")) }
+            let detail = "bass \(String(describing: bass)), drums \(String(describing: drums)), recorded \(recorded)"
+            print("KEY \(key): \(detail)")
+            check("exported at \(key), the tracks are as long and in step", bass.map {
+                $0.frames == recorded.frames && abs($0.time - recorded.time) < 0.005 } == true && drums?.time == recorded.time, detail)
+            check("exported at \(key), the bass is moved and the drums are not", bass.map { abs(1200 * log2($0.frequency / wanted)) < 35 } == true
+                  && drums.map { abs(1200 * log2($0.frequency / 900)) < 35 } == true, detail)
+            for (muted, kind) in [(StemKind.drums, StemKind.bass), (.bass, .drums)] {
+                for stem in song.stems { stem.isMuted = stem.kind == muted }
+                let url = out.appending(path: "mix \(key) \(kind.rawValue).wav")
+                _ = await model.exportMix(of: song, to: url, format: .wav, key: key) { _ in }
+                let mix = measureHits(url)
+                check("the mix at \(key), \(kind.rawValue) alone, is in step and in its key", mix.frames == recorded.frames
+                      && abs(mix.time - recorded.time) < 0.005 && abs(1200 * log2(mix.frequency / (kind == .bass ? wanted : 900))) < 35, "\(mix)")
+            }
+        }
+        for stem in song.stems { stem.isMuted = false }
+        let project = model.dawProject(of: song, stems: song.orderedStems, labels: true, key: 2)
+        check("a project's chords are in the key exported", project.chords.first?.title == "D"
+              && model.dawProject(of: song, stems: song.orderedStems, labels: true).chords.first?.title == "C")
+        let session = try? await model.exportProject(of: song, stems: song.orderedStems, kind: .soundCraft, version: .aup3, labels: true, to: out, key: 3) { _ in }.get()
+        let moved = session.map { measureHits($0.appending(path: "Audio Files/Bass.wav")) }
+        check("a session's tracks are transposed", moved.map { abs(1200 * log2($0.frequency / (900 * pow(2, 0.25)))) < 35 && $0.frames == recorded.frames } == true, "\(String(describing: moved))")
+        model.selection = nil
+        model.delete(song)
+    }
+
+    /// The hits of `writeHits`: the second one's middle, by its energy, its strongest frequency, and the file's length.
+    private static func measureHits(_ url: URL) -> (time: Double, frequency: Double, frames: Int64) {
+        guard let file = try? AVAudioFile(forReading: url),
+              let buffer = AVAudioPCMBuffer(pcmFormat: file.processingFormat, frameCapacity: AVAudioFrameCount(file.length)),
+              (try? file.read(into: buffer)) != nil, let samples = buffer.floatChannelData?[0] else { return (-1, 1, 0) }
+        let rate = file.processingFormat.sampleRate
+        let range = Int(0.8 * rate)..<min(Int(1.2 * rate), Int(buffer.frameLength))
+        var sum = 0.0, weight = 0.0
+        for frame in range {
+            let energy = Double(samples[frame] * samples[frame])
+            sum += energy * Double(frame) / rate
+            weight += energy
+        }
+        var best = (frequency: 1.0, power: -1.0)
+        for frequency in stride(from: 500.0, through: 1500, by: 5) {
+            var c = 0.0, s = 0.0
+            for frame in range {
+                let phase = 2 * Double.pi * frequency * Double(frame) / rate
+                c += Double(samples[frame]) * cos(phase)
+                s += Double(samples[frame]) * sin(phase)
+            }
+            if c * c + s * s > best.power { best = (frequency, c * c + s * s) }
+        }
+        return (sum / max(weight, 1e-12), best.frequency, file.length)
     }
 
     /// Phase 6: export tracks and mixes. `song` has bass (1 s) and drums (2 s), 440 Hz at 0.2.

@@ -64,6 +64,9 @@ public enum StemKind: String, CaseIterable, Codable, Sendable, Identifiable {
         }
     }
 
+    /// In another key, the drums stay as they are: they have no key, and moving them blurs their attacks.
+    public var keepsPitch: Bool { self == .drums || isDrumPart }
+
     /// A part of a split guitar track. The mixer groups these under Guitars.
     public var isGuitarPart: Bool { GuitarSplit.parts.contains(self) }
 

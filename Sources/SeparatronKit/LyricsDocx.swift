@@ -149,8 +149,8 @@ public enum LyricsDocx {
     }
 
     /// The .docx file. `blocks` from `LyricsSheet.blocks`, their chords as shown
-    /// (shapes with a capo).
-    public static func document(title: String, artist: String, capo: Int, capoLabel: String, blocks: [SheetBlock],
+    /// (shapes with a capo). `details`: a line under the artist (the key, the capo), empty for none.
+    public static func document(title: String, artist: String, details: String, blocks: [SheetBlock],
                                 options: LyricsDocxOptions) -> Data {
         var zip = ZipWriter()
         zip.add("[Content_Types].xml", contentTypes)
@@ -160,7 +160,7 @@ public enum LyricsDocx {
         zip.add("word/styles.xml", styles(options))
         zip.add("word/settings.xml", settings)
         zip.add("word/footer1.xml", footer(options))
-        zip.add("word/document.xml", body(title: title, artist: artist, capo: capo, capoLabel: capoLabel, blocks: blocks, options: options))
+        zip.add("word/document.xml", body(title: title, artist: artist, details: details, blocks: blocks, options: options))
         return zip.finish()
     }
 
@@ -260,7 +260,7 @@ public enum LyricsDocx {
             + "<w:cols w:num=\"\(columns)\" w:space=\"\(twips(LyricsDocxOptions.columnGap))\"/></w:sectPr>"
     }
 
-    private static func body(title: String, artist: String, capo: Int, capoLabel: String, blocks: [SheetBlock],
+    private static func body(title: String, artist: String, details: String, blocks: [SheetBlock],
                              options: LyricsDocxOptions) -> String {
         let columns = max(options.columns, 1)
         func run(_ text: String, bold: Bool = false) -> String {
@@ -268,7 +268,7 @@ public enum LyricsDocx {
         }
         var heading: [(style: String, text: String, bold: Bool)] = [("Title", title, false)]
         if !artist.isEmpty { heading.append(("Subtitle", artist, false)) }
-        if capo != 0 { heading.append(("Subtitle", capoLabel, true)) }
+        if !details.isEmpty { heading.append(("Subtitle", details, true)) }
         var xml = header + "<w:document \(w)><w:body>"
         for (index, line) in heading.enumerated() {
             let last = index == heading.count - 1

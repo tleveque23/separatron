@@ -14,6 +14,8 @@ struct ExportSheet: View {
     @State private var kind = Store.isOverridden
         ? ExportKind(rawValue: ProcessInfo.processInfo.environment["APP_SEED_EXPORT"] ?? "") ?? .tracks : .tracks
     @State private var excluded: Set<String> = []
+    /// Export in the key the song plays in, when it was changed.
+    @State private var appliesKey = true
     @State private var progress: Double?
     @State private var error: String?
     @State private var task: Task<Void, Never>?
@@ -87,6 +89,14 @@ struct ExportSheet: View {
                             .foregroundStyle(.secondary)
                     }
                 }
+                if song.keyShift != 0 {
+                    Section {
+                        Toggle("Apply the key change (\(KeyRules.label(song.keyShift)))", isOn: $appliesKey)
+                    } footer: {
+                        Text("The drums keep their pitch.")
+                            .foregroundStyle(.secondary)
+                    }
+                }
             }
             .formStyle(.grouped)
             .disabled(progress != nil)
@@ -129,6 +139,7 @@ struct ExportSheet: View {
 
     private func start() {
         error = nil
+        let key = appliesKey ? song.keyShift : 0
         switch kind {
         case .tracks:
             let panel = NSOpenPanel()
@@ -138,20 +149,20 @@ struct ExportSheet: View {
             panel.prompt = String(localized: "Export Here")
             panel.message = String(localized: "Choose where to create the folder “\(ExportNaming.folder(song: song.title))”.")
             guard panel.runModal() == .OK, let parent = panel.url else { return }
-            run { await model.exportTracks(of: song, kinds: chosen.compactMap(\.kind), into: parent, format: format, progress: $0) }
+            run { await model.exportTracks(of: song, kinds: chosen.compactMap(\.kind), into: parent, format: format, key: key, progress: $0) }
         case .mix:
             let panel = NSSavePanel()
             panel.nameFieldStringValue = ExportNaming.mixFile(song: song.title, format: format)
             panel.canCreateDirectories = true
             guard panel.runModal() == .OK, let url = panel.url else { return }
-            run { await model.exportMix(of: song, to: url, format: format, progress: $0) }
+            run { await model.exportMix(of: song, to: url, format: format, key: key, progress: $0) }
         case .audacity:
             let panel = NSSavePanel()
             panel.nameFieldStringValue = ExportNaming.projectFile(song: song.title, extension: version.fileExtension)
             panel.canCreateDirectories = true
             guard panel.runModal() == .OK, let url = panel.url else { return }
             let (stems, version, labels) = (chosen, version, labels)
-            run { await model.exportProject(of: song, stems: stems, kind: .audacity, version: version, labels: labels, to: url, progress: $0) }
+            run { await model.exportProject(of: song, stems: stems, kind: .audacity, version: version, labels: labels, to: url, key: key, progress: $0) }
         case .soundCraft:
             let panel = NSOpenPanel()
             panel.canChooseFiles = false
@@ -161,7 +172,7 @@ struct ExportSheet: View {
             panel.message = String(localized: "Choose where to create the folder “\(ExportNaming.safe(song.title))”.")
             guard panel.runModal() == .OK, let parent = panel.url else { return }
             let (stems, labels) = (chosen, labels)
-            run { await model.exportProject(of: song, stems: stems, kind: .soundCraft, version: .aup3, labels: labels, to: parent, progress: $0) }
+            run { await model.exportProject(of: song, stems: stems, kind: .soundCraft, version: .aup3, labels: labels, to: parent, key: key, progress: $0) }
         }
     }
 

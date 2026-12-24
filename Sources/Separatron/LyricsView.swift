@@ -63,7 +63,7 @@ struct LyricsView: View {
                 }
             }
         }
-        .task(id: "\(song.id.hashValue) \(queue.lyricsVersion) \(queue.chordsVersion) \(song.capo) \(queue.isFindingChords(song))") {
+        .task(id: "\(song.id.hashValue) \(queue.lyricsVersion) \(queue.chordsVersion) \(song.chordOffset) \(queue.isFindingChords(song))") {
             let file = LyricsFile.load(from: song.folder.lyrics)
             // While the chords are found again, the lyrics show none.
             let chords = queue.isFindingChords(song) ? [] : song.shownChords() ?? []

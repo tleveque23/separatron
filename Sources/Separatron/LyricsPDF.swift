@@ -75,9 +75,9 @@ enum LyricsPDF {
         }
     }
 
-    /// The PDF of these lyrics, on the Mac's paper size. `chords` as they sound:
-    /// with a capo, they are printed as the shapes played, and the capo under the title.
-    static func make(title: String, artist: String, lines: [LyricLine], chords: [ChordSpan], capo: Int = 0, options: LyricsPDFOptions,
+    /// The PDF of these lyrics, on the Mac's paper size. `chords` as recorded:
+    /// printed `capo` semitones lower (`Song.chordOffset`), and `details` (the key, the capo) under the title.
+    static func make(title: String, artist: String, lines: [LyricLine], chords: [ChordSpan], capo: Int = 0, details: String = "", options: LyricsPDFOptions,
                      paper: CGSize = NSPrintInfo.shared.paperSize) -> Document {
         let fonts = Fonts(options)
         let size = CGFloat(options.fontSize)
@@ -92,11 +92,11 @@ enum LyricsPDF {
                                                                          .foregroundColor: NSColor.black])
         let artistText = NSAttributedString(string: artist, attributes: [.font: NSFont.systemFont(ofSize: max(size * 1.1, 11)),
                                                                            .foregroundColor: NSColor.black])
-        let capoText = NSAttributedString(string: String(localized: "Capo \(capo)"),
-                                          attributes: [.font: NSFont.systemFont(ofSize: max(size * 1.1, 11), weight: .bold),
-                                                       .foregroundColor: NSColor.black])
+        let detailsText = NSAttributedString(string: details,
+                                             attributes: [.font: NSFont.systemFont(ofSize: max(size * 1.1, 11), weight: .bold),
+                                                          .foregroundColor: NSColor.black])
         let header = titleText.size().height + (artist.isEmpty ? 0 : artistText.size().height)
-            + (capo == 0 ? 0 : capoText.size().height) + size * 1.5
+            + (details.isEmpty ? 0 : detailsText.size().height) + size * 1.5
         let footerFont = NSFont.systemFont(ofSize: max(size * 0.8, 9))
         let footer = ceil(NSLayoutManager().defaultLineHeight(for: footerFont)) + size
         let top = CGFloat(options.topMargin), bottom = CGFloat(options.bottomMargin)
@@ -127,7 +127,7 @@ enum LyricsPDF {
                     artistText.draw(at: CGPoint(x: margin, y: y))
                     y += artistText.size().height
                 }
-                if capo != 0 { capoText.draw(at: CGPoint(x: margin, y: y)) }
+                if !details.isEmpty { detailsText.draw(at: CGPoint(x: margin, y: y)) }
                 first += header
             }
             for (index, blocksInColumn) in page.enumerated() {
@@ -171,10 +171,10 @@ enum LyricsPDF {
     }
 
     /// The Word document of these lyrics: the same blocks as the PDF, the chords as the shapes played with the capo.
-    static func makeDocx(title: String, artist: String, lines: [LyricLine], chords: [ChordSpan], capo: Int = 0, options: LyricsPDFOptions,
+    static func makeDocx(title: String, artist: String, lines: [LyricLine], chords: [ChordSpan], capo: Int = 0, details: String = "", options: LyricsPDFOptions,
                          paper: CGSize = NSPrintInfo.shared.paperSize) -> Data {
         let blocks = LyricsSheet.blocks(lines: lines, chords: ChordRules.shapes(chords, capo: capo))
-        return LyricsDocx.document(title: title, artist: artist, capo: capo, capoLabel: String(localized: "Capo \(capo)"), blocks: blocks,
+        return LyricsDocx.document(title: title, artist: artist, details: details, blocks: blocks,
                                    options: options.docx(paper: paper))
     }
 

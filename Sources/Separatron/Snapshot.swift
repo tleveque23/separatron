@@ -471,7 +471,7 @@ enum Snapshot {
                 // The Word document too (lyrics-word.docx), and its preview (lyricsword-…).
                 var docxOptions = LyricsPDFOptions(columns: 2, fontSize: 10, boldChords: true)
                 docxOptions.word = true
-                try? LyricsPDF.makeDocx(title: song.title, artist: song.artist, lines: lines, chords: chords, capo: song.capo, options: docxOptions)
+                try? LyricsPDF.makeDocx(title: song.title, artist: song.artist, lines: lines, chords: chords, capo: song.chordOffset, details: song.printedDetails, options: docxOptions)
                     .write(to: URL(fileURLWithPath: "\(dir)/lyrics-word.docx"))
                 for (columns, size, margin, word) in [(1, 10.0, 54.0, false), (2, 10.0, 54.0, false), (2, 18.0, 54.0, false), (2, 10.0, 144.0, false),
                                                       (1, 12.0, 54.0, true), (2, 10.0, 54.0, true)] {
@@ -479,7 +479,7 @@ enum Snapshot {
                     options.topMargin = margin
                     options.bottomMargin = margin
                     options.word = word
-                    let pdf = LyricsPDF.make(title: song.title, artist: song.artist, lines: lines, chords: chords, capo: song.capo, options: options)
+                    let pdf = LyricsPDF.make(title: song.title, artist: song.artist, lines: lines, chords: chords, capo: song.chordOffset, details: song.printedDetails, options: options)
                     let name = "\(dir)/\(word ? "lyricsword" : "lyricspdf")-\(columns)col-\(Int(size))pt" + (margin == 54 ? "" : "-margins\(Int(margin))")
                     try? pdf.data.write(to: URL(fileURLWithPath: name + ".pdf"))
                     if let page = PDFDocument(data: pdf.data)?.page(at: 0) {
