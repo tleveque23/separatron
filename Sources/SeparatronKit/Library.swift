@@ -187,6 +187,8 @@ public struct SongFolder: Sendable, Equatable {
     public var guitar: URL { url.appending(path: "guitar.json") }
     /// The sections the person set or changed in the chord grid, as a SectionsFile.
     public var sections: URL { url.appending(path: "sections.json") }
+    /// How loud the parts of the split guitar track are (`GuitarSplit`).
+    public var guitarSplit: URL { url.appending(path: "guitar-split.json") }
     /// The chords and lyrics as found, kept at the first edit for Revert to Original.
     public var chordsOriginal: URL { url.appending(path: "chords.original.json") }
     public var lyricsOriginal: URL { url.appending(path: "lyrics.original.json") }

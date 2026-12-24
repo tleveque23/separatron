@@ -12,9 +12,10 @@ extension StemKind {
         case .drums, .kick, .snare, .toms: .orange
         case .hihat, .ride, .crash: .yellow
         case .bass: .indigo
-        case .guitar: .green
+        case .guitar, .acousticGuitar: .green
+        case .electricGuitar: .mint
         case .piano: .teal
-        case .other: .gray
+        case .other, .otherGuitar: .gray
         }
     }
 }

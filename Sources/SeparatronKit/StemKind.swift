@@ -6,7 +6,10 @@ public enum StemKind: String, CaseIterable, Codable, Sendable, Identifiable {
     case vocals, leadVocals, backingVocals
     case instrumental
     case drums, kick, snare, toms, hihat, ride, crash
-    case bass, guitar, piano, other
+    case bass, guitar
+    /// The guitar track split in two, and what the model put in neither.
+    case acousticGuitar, electricGuitar, otherGuitar
+    case piano, other
 
     public var id: String { rawValue }
 
@@ -25,6 +28,9 @@ public enum StemKind: String, CaseIterable, Codable, Sendable, Identifiable {
         case .crash: String(localized: "Crash")
         case .bass: String(localized: "Bass")
         case .guitar: String(localized: "Guitar")
+        case .acousticGuitar: String(localized: "Acoustic Guitar")
+        case .electricGuitar: String(localized: "Electric Guitar")
+        case .otherGuitar: String(localized: "Guitar Remainder")
         case .piano: String(localized: "Piano")
         case .other: String(localized: "Other")
         }
@@ -43,9 +49,10 @@ public enum StemKind: String, CaseIterable, Codable, Sendable, Identifiable {
         case .hihat: "line.3.horizontal"
         case .ride, .crash: "sparkle"
         case .bass: "waveform.path"
-        case .guitar: "guitars"
+        case .guitar, .acousticGuitar: "guitars"
+        case .electricGuitar: "guitars.fill"
         case .piano: "pianokeys"
-        case .other: "ellipsis.circle"
+        case .other, .otherGuitar: "ellipsis.circle"
         }
     }
 
@@ -54,6 +61,19 @@ public enum StemKind: String, CaseIterable, Codable, Sendable, Identifiable {
         switch self {
         case .kick, .snare, .toms, .hihat, .ride, .crash: true
         default: false
+        }
+    }
+
+    /// A part of a split guitar track. The mixer groups these under Guitars.
+    public var isGuitarPart: Bool { GuitarSplit.parts.contains(self) }
+
+    /// The name in the mixer, where the group's row says the rest: "Acoustic" under Guitars.
+    public var mixerName: String {
+        switch self {
+        case .acousticGuitar: String(localized: "Acoustic")
+        case .electricGuitar: String(localized: "Electric")
+        case .otherGuitar: String(localized: "Remainder")
+        default: displayName
         }
     }
 

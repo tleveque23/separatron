@@ -237,8 +237,8 @@ struct MetronomeRow: View {
                     .labelsHidden()
                     .help("Turn the metronome on or off (⌘B)")
                 // Where the other tracks have their Solo button.
-                Color.clear
-                    .frame(width: Space.xxl, height: 1)
+                SoloButton(stems: [], title: "")
+                    .hidden()
                     .accessibilityHidden(true)
                 Label("Metronome", systemImage: "metronome")
                     .lineLimit(1)

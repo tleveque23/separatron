@@ -27,6 +27,7 @@
 		2E314348C859AFB00551C5B0 /* Tempo.swift in Sources */ = {isa = PBXBuildFile; fileRef = 95AE5A7D8D38566C49547325 /* Tempo.swift */; };
 		3016CBE734077597047A1896 /* Snapshot.swift in Sources */ = {isa = PBXBuildFile; fileRef = 88E54EC99BC32C022B49B1E3 /* Snapshot.swift */; };
 		3332BA09F950FC8E321CF41C /* TunerHeadstockPaths.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5FAA4FE42DD17608F032D202 /* TunerHeadstockPaths.swift */; };
+		34297F9636FE6B8539A5467B /* GuitarSplit.swift in Sources */ = {isa = PBXBuildFile; fileRef = 03A7D1BE4EB69DE6EE3A83FC /* GuitarSplit.swift */; };
 		39CE51C0D6FF1E06A01C970B /* separatron_chords.py in Resources */ = {isa = PBXBuildFile; fileRef = FD2CADFDC229CEEBDF036612 /* separatron_chords.py */; };
 		3BB15990A9864C1F542EC07A /* Metronome.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5DD03E94018FFFB06059F977 /* Metronome.swift */; };
 		44501A297020D9A8770A8E85 /* separatron_download.py in Resources */ = {isa = PBXBuildFile; fileRef = A77A0489759C84044292F70A /* separatron_download.py */; };
@@ -44,6 +45,7 @@
 		5E1F1E8E2345794C1EBBC0EB /* PresetTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4C975FFB319D1E32AC5C775D /* PresetTests.swift */; };
 		5EEA5CE5898340EBE49988BA /* CountIn.swift in Sources */ = {isa = PBXBuildFile; fileRef = 89700014F923A76DDF213691 /* CountIn.swift */; };
 		62149C14735F17A90B8B122E /* ExportSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = F951D50A80A918FA0F555F77 /* ExportSheet.swift */; };
+		624493B3D63D37EEAEAEEB69 /* separatron_guitar.py in Resources */ = {isa = PBXBuildFile; fileRef = 3714EED27100EC17C679DBC1 /* separatron_guitar.py */; };
 		62F9E36FE4AD4D660848128C /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = EA51F35BC13CDDCCA5D760E2 /* ContentView.swift */; };
 		6378E856D2B8972B406025F8 /* ChordGridPDF.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9DA54E749B534E79CEFD9219 /* ChordGridPDF.swift */; };
 		65DB26EE54C8DD4DFDFB7AD5 /* SeparatronKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = DBE3A58ED33F692BE1D4AC87 /* SeparatronKit.framework */; };
@@ -104,6 +106,7 @@
 		DC0EEF46E31AA37135E879E2 /* ChordGridPDFSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = CFF7F487460FF1FAD49352C7 /* ChordGridPDFSheet.swift */; };
 		DE1508A4C17505617A2FC0A3 /* HelpView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F4022D80FB2A6F1C012DDB93 /* HelpView.swift */; };
 		DE5BF4CB42B5E8511224DBE9 /* DAWProjectTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3923FD2B5717E6A9917E6FF7 /* DAWProjectTests.swift */; };
+		DFA84366E557947372FAF0D2 /* GuitarSplitTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B9AD1E2D0810D14A8C7164E5 /* GuitarSplitTests.swift */; };
 		DFB0789D9CDC218D900D4B21 /* Library.swift in Sources */ = {isa = PBXBuildFile; fileRef = A65786453F4A0D55EFF018F3 /* Library.swift */; };
 		E288C26F7420D0382F0ADE63 /* SeparationPreset.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4AE62AC9E02488106115482F /* SeparationPreset.swift */; };
 		E713699F21CE9EA8A81C636E /* AppIcon.icon in Resources */ = {isa = PBXBuildFile; fileRef = 55C043345F59E9AEEB675379 /* AppIcon.icon */; };
@@ -166,6 +169,7 @@
 
 /* Begin PBXFileReference section */
 		0199F688B3C6602EB6A03EE6 /* LyricsEditTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LyricsEditTests.swift; sourceTree = "<group>"; };
+		03A7D1BE4EB69DE6EE3A83FC /* GuitarSplit.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GuitarSplit.swift; sourceTree = "<group>"; };
 		0A176BBBCDD50091320C57FC /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Localizable.xcstrings; sourceTree = "<group>"; };
 		0B82F4B1CE0CD418C01112B7 /* YouTubeImport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = YouTubeImport.swift; sourceTree = "<group>"; };
 		0DC18C3000CD4CD9DB5145D7 /* ChordGridTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChordGridTests.swift; sourceTree = "<group>"; };
@@ -181,6 +185,7 @@
 		25FFA4CC67EBB52424B76D6F /* AppLanguage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppLanguage.swift; sourceTree = "<group>"; };
 		26FECC6A02629D8B97A417A4 /* TransportBar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TransportBar.swift; sourceTree = "<group>"; };
 		2BE2090A5833298D86C7480A /* GuitarChordTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GuitarChordTests.swift; sourceTree = "<group>"; };
+		3714EED27100EC17C679DBC1 /* separatron_guitar.py */ = {isa = PBXFileReference; lastKnownFileType = text.script.python; path = separatron_guitar.py; sourceTree = "<group>"; };
 		3811F7D665A1D3457F797946 /* Separatron.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Separatron.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		3923FD2B5717E6A9917E6FF7 /* DAWProjectTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DAWProjectTests.swift; sourceTree = "<group>"; };
 		3AA24B455F2D3714F6C2F6E5 /* Sections.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Sections.swift; sourceTree = "<group>"; };
@@ -245,6 +250,7 @@
 		B81A8D612066E218C29CD644 /* LyricsDocxTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LyricsDocxTests.swift; sourceTree = "<group>"; };
 		B8A8B31AEF3DDC006295330F /* PeakStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PeakStore.swift; sourceTree = "<group>"; };
 		B9A3B17CA541BCEF0971FFB2 /* ChordGridView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChordGridView.swift; sourceTree = "<group>"; };
+		B9AD1E2D0810D14A8C7164E5 /* GuitarSplitTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GuitarSplitTests.swift; sourceTree = "<group>"; };
 		BA9AEBF5BB7B55C935FFD839 /* GuitarChordEdit.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GuitarChordEdit.swift; sourceTree = "<group>"; };
 		C3F099C14037477CBF027C81 /* ExportTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExportTests.swift; sourceTree = "<group>"; };
 		C5FE83B7FD5C92186AA0A054 /* Exporter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Exporter.swift; sourceTree = "<group>"; };
@@ -321,6 +327,7 @@
 				BA9AEBF5BB7B55C935FFD839 /* GuitarChordEdit.swift */,
 				DF00D3B622DF6F32BAB9718D /* GuitarChords.swift */,
 				99A1C42035FCD5183B4217AF /* GuitarChordTable.swift */,
+				03A7D1BE4EB69DE6EE3A83FC /* GuitarSplit.swift */,
 				82713B840D7B78163757218B /* LevelMeter.swift */,
 				A65786453F4A0D55EFF018F3 /* Library.swift */,
 				E4329D77D8681109256310B2 /* Lyrics.swift */,
@@ -351,6 +358,7 @@
 				5B9532D36A344D5AE10AF3F6 /* separatron_beats.py */,
 				FD2CADFDC229CEEBDF036612 /* separatron_chords.py */,
 				A77A0489759C84044292F70A /* separatron_download.py */,
+				3714EED27100EC17C679DBC1 /* separatron_guitar.py */,
 				94A21CDEA4072E03E0D40153 /* separatron_lyrics.py */,
 				90EEF36DE13B4C83A47FA5BF /* separatron_worker.py */,
 			);
@@ -496,6 +504,7 @@
 				C3F099C14037477CBF027C81 /* ExportTests.swift */,
 				F103051E3FE3C5485694B424 /* GuitarChordEditTests.swift */,
 				2BE2090A5833298D86C7480A /* GuitarChordTests.swift */,
+				B9AD1E2D0810D14A8C7164E5 /* GuitarSplitTests.swift */,
 				0EF9EA34D9AA6069D06E9262 /* LevelMeterTests.swift */,
 				5E05DFA4F9393E9EF9B6DC9A /* LibraryTests.swift */,
 				B81A8D612066E218C29CD644 /* LyricsDocxTests.swift */,
@@ -627,6 +636,7 @@
 				7B1594F7C494CD185DA2696E /* separatron_beats.py in Resources */,
 				39CE51C0D6FF1E06A01C970B /* separatron_chords.py in Resources */,
 				44501A297020D9A8770A8E85 /* separatron_download.py in Resources */,
+				624493B3D63D37EEAEAEEB69 /* separatron_guitar.py in Resources */,
 				F8910C0DA1D4563838947C37 /* separatron_lyrics.py in Resources */,
 				5BA0E88A135CD2153EAFFA47 /* separatron_worker.py in Resources */,
 			);
@@ -649,6 +659,7 @@
 				5877D40CFC59795A533EC350 /* GuitarChordEdit.swift in Sources */,
 				0A2ED1162B93CB7EEF44356B /* GuitarChordTable.swift in Sources */,
 				DBA380C342B7B04AF04BFD95 /* GuitarChords.swift in Sources */,
+				34297F9636FE6B8539A5467B /* GuitarSplit.swift in Sources */,
 				AD9D67D2C94F600E01A07DE9 /* LevelMeter.swift in Sources */,
 				DFB0789D9CDC218D900D4B21 /* Library.swift in Sources */,
 				CD6C32C2CADB0B6517505AEC /* Lyrics.swift in Sources */,
@@ -740,6 +751,7 @@
 				BA6AAB64E4E1B781270116FF /* ExportTests.swift in Sources */,
 				6843E9F5EE5EDD85A00239AF /* GuitarChordEditTests.swift in Sources */,
 				88AAE29AFA230166CB06C7AB /* GuitarChordTests.swift in Sources */,
+				DFA84366E557947372FAF0D2 /* GuitarSplitTests.swift in Sources */,
 				EAD783F734CD05C25DB77D9D /* LevelMeterTests.swift in Sources */,
 				7901D90AAE412759C35A06E1 /* LibraryTests.swift in Sources */,
 				F49466DCA0D701BBF61B76D5 /* LyricsDocxTests.swift in Sources */,
@@ -787,7 +799,7 @@
 				INFOPLIST_KEY_NSMicrophoneUsageDescription = "The tuner listens to your guitar or ukulele. Nothing is recorded.";
 				INFOPLIST_KEY_NSPrincipalClass = NSApplication;
 				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/../Frameworks";
-				MARKETING_VERSION = 1.4.1;
+				MARKETING_VERSION = 1.5.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.separatron.app;
 				PRODUCT_NAME = Separatron;
 				SDKROOT = macosx;
@@ -811,7 +823,7 @@
 				INFOPLIST_KEY_NSMicrophoneUsageDescription = "The tuner listens to your guitar or ukulele. Nothing is recorded.";
 				INFOPLIST_KEY_NSPrincipalClass = NSApplication;
 				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/../Frameworks";
-				MARKETING_VERSION = 1.4.1;
+				MARKETING_VERSION = 1.5.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.separatron.app;
 				PRODUCT_NAME = Separatron;
 				SDKROOT = macosx;

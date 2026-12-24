@@ -152,42 +152,20 @@ enum WhatsNewText {
     static let en = #"""
 # What’s New in Separatron \#(AppModel.installedVersion)
 
-## New in 1.4.1
-
-- **Count-In**, right of the playhead slider (⌥⇧⌘B): 4, 3, 2, 1 with drumsticks before the song starts, and a large number on the page. The small menu beside it chooses one bar or two, and the volume.
-- The **capo** goes down to -4, for a guitar tuned lower: at -1, tuned a half step down, an E♭ shows as E.
-
-## New in 1.4.0
-
-- **Chord Grid** in the toolbar (**View > Chord Grid**, ⌘3) shows the chords as a musician writes them: a box for each beat, a line between bars, each chord where it starts. The beat playing is lit and the grid follows the song; click a beat to play from there, or drag over beats to loop them.
-- The **sections** (Intro, Verse, Chorus…) are guessed from the lyrics and the chords heard again. Right-click a bar to split, rename, change or merge a section, or drag its label to where it starts. Edit > Undo takes a change back.
-- **Double-click a box** to change its chord or add one, and right-click it to remove one.
-- **File > Export Chord Grid as PDF** (⌥⌘P): one or two columns, the text size and the margins, with a preview.
-- Songs the beat finder heard at half speed now get their real tempo.
-- **Export** (⌘E) makes an **Audacity** project (.aup3 for Audacity 3 and 4, or .aup4) or a **SoundCraft** session, a track for each with the mixer’s volume and pan.
-- The chords and lyrics come along as label tracks or markers, and the tempo too.
-- Separatron is now under the **MIT license**. About Separatron links to the licenses of what it includes.
+- **Split the guitars**: the icon beside the Guitar track (⌥⇧⌘G) makes an **Acoustic** track and an **Electric** track of it. What belongs to neither goes in a third one, Remainder, so nothing is lost.
+- You can listen to the song while it works. The icon beside **Guitars** joins them again at any time, and the Guitar track is always kept.
+- When a song has only one sort of guitar, Separatron says so and leaves the track as it is.
+- **Right-click a track** to rename it, or to take it out of its group (Drums, Guitars) and put it back. Groups can be renamed too, and a double-click on a name also works (⌥⌘N). The names are also used in the exports, Audacity and SoundCraft included.
 
 """#
 
     static let fr = #"""
 # Nouveautés de Separatron \#(AppModel.installedVersion)
 
-## Nouveau dans la 1.4.1
-
-- **Décompte**, à droite de la ligne de temps (⌥⇧⌘B) : 4, 3, 2, 1 aux baguettes avant le départ du morceau, avec un grand chiffre sur la page. Le petit menu à côté choisit une ou deux mesures, et le volume.
-- Le **capo** descend jusqu’à -4, pour une guitare accordée plus bas : à -1, accordée un demi-ton plus bas, un E♭ s’affiche E.
-
-## Nouveau dans la 1.4.0
-
-- **Grille d’accords** dans la barre d’outils (**Présentation > Grille d’accords**, ⌘3) montre les accords comme un musicien les écrit : une case par temps, une ligne entre les mesures, chaque accord là où il commence. Le temps joué s’allume et la grille suit le morceau ; un clic sur un temps y amène la lecture, et un glissement sur des temps les met en boucle.
-- Les **sections** (Intro, Couplet, Refrain…) sont devinées à partir des paroles et des accords entendus de nouveau. Un clic droit sur une mesure divise, renomme, change ou regroupe une section, et son étiquette se glisse là où elle commence. Édition > Annuler reprend un changement.
-- **Double-cliquez sur une case** pour changer son accord ou en ajouter un, et un clic droit le supprime.
-- **Fichier > Exporter la grille d’accords en PDF** (⌥⌘P) : une ou deux colonnes, la taille du texte et les marges, avec un aperçu.
-- Les morceaux dont les temps étaient entendus à mi-vitesse ont maintenant leur vrai tempo.
-- **Exporter** (⌘E) fait un projet **Audacity** (.aup3 pour Audacity 3 et 4, ou .aup4) ou une session **SoundCraft**, une piste pour chacune avec le volume et le panoramique du mélangeur.
-- Les accords et les paroles suivent en pistes d’étiquettes ou en marqueurs, et le tempo aussi.
-- Separatron est maintenant sous **licence MIT**. À propos de Separatron mène aux licences de ce qu’il contient.
+- **Séparer les guitares** : l’icône à côté de la piste Guitare (⌥⇧⌘G) en fait une piste **Acoustique** et une piste **Électrique**. Ce qui n’appartient à aucune des deux va dans une troisième, Reste : rien n’est perdu.
+- Vous pouvez écouter le morceau pendant ce temps. L’icône à côté de **Guitares** les réunit à tout moment, et la piste Guitare est toujours gardée.
+- Quand un morceau n’a qu’une sorte de guitare, Separatron le dit et laisse la piste telle quelle.
+- **Cliquez avec le bouton droit sur une piste** pour la renommer, ou pour la sortir de son groupe (Batterie, Guitares) et l’y remettre. Les groupes peuvent aussi être renommés, et un double-clic sur un nom fonctionne aussi (⌥⌘N). Les noms servent aussi dans les exportations, Audacity et SoundCraft compris.
 
 """#
 }
@@ -277,6 +255,8 @@ Separatron splits a song into its instruments, finds its chords and its lyrics, 
 - The bar at the top plays the song: back to start, play or pause, loop, the playhead, the volume, and the speed (slower or faster without changing the pitch). It stays at the top over the tracks and over the lyrics.
 - The volume goes up to 200%: above 100% it amplifies a song recorded too softly. The **level meter** at the right of the tracks shows what you hear: green, yellow near the top, red when it is too loud. In the red, a limiter squeezes the loudest moments so they don't crackle, but the sound loses its punch: lower the volume. The light on top stays red two seconds after; click it to turn it off.
 - Each track has its switch (on or off), **S** (solo: only this track), its volume and its pan. The drum parts are grouped under Drums, and can be shown one by one.
+- The icon beside the **Guitar** track (or **Track > Split the Guitars…**, ⌥⇧⌘G) splits it into **Acoustic** and **Electric** guitars, with a third track, **Remainder**, for what belongs to neither when it can be heard: together they are the Guitar track again. It takes a few minutes, and you can listen to the song meanwhile. The icon beside **Guitars** joins them again; splitting once more is then immediate. The result depends on the song: two guitars of the same sort stay together.
+- **Right-click a track** to rename it, or to take it out of its group (Drums, Guitars): it then has its own row under the group, and the same menu puts it back. A group can be renamed too. A double-click on a track's name also renames it, and **Track** has the same choices (⌥⌘N, ⌥⇧⌘J). A track's name is also used in exports; leave it empty to get its own name back.
 - Click or drag on a waveform to move the playhead. Zoom in and out to see a part of the song closely.
 - The **Playback** and **Track** menus do all of this from the keyboard.
 
@@ -367,6 +347,8 @@ Separatron sépare un morceau en ses instruments, trouve ses accords et ses paro
 - La barre du haut fait jouer le morceau : retour au début, lecture ou pause, boucle, la tête de lecture, le volume et la vitesse (plus lent ou plus rapide sans changer la hauteur). Elle reste en haut, au-dessus des pistes comme des paroles.
 - Le volume va jusqu’à 200 % : au-dessus de 100 %, il amplifie un morceau enregistré trop bas. Le **vumètre**, à droite des pistes, montre ce que vous entendez : vert, jaune près du haut, rouge quand c’est trop fort. Dans le rouge, un limiteur écrase les moments les plus forts pour qu’ils ne grésillent pas, mais le son perd de sa vigueur : baissez le volume. Le voyant du haut reste rouge deux secondes ; cliquez dessus pour l’éteindre.
 - Chaque piste a son interrupteur (active ou non), **S** (solo : seulement cette piste), son volume et son panoramique. Les parties de la batterie sont regroupées sous Batterie et peuvent être affichées une à une.
+- L’icône à côté de la piste **Guitare** (ou **Piste > Séparer les guitares…**, ⌥⇧⌘G) la sépare en guitares **Acoustique** et **Électrique**, avec une troisième piste, **Reste**, pour ce qui n’appartient à aucune des deux quand on peut l’entendre : ensemble, elles redonnent la piste Guitare. Cela prend quelques minutes, et vous pouvez écouter le morceau pendant ce temps. L’icône à côté de **Guitares** les réunit ; les séparer de nouveau est ensuite immédiat. Le résultat dépend du morceau : deux guitares de la même sorte restent ensemble.
+- **Cliquez avec le bouton droit sur une piste** pour la renommer, ou pour la sortir de son groupe (Batterie, Guitares) : elle a alors sa propre rangée sous le groupe, et le même menu l’y remet. Un groupe peut aussi être renommé. Un double-clic sur le nom d’une piste la renomme aussi, et le menu **Piste** offre les mêmes choix (⌥⌘N, ⌥⇧⌘J). Le nom d’une piste sert aussi dans les exportations ; laissez-le vide pour revenir à son nom d’origine.
 - Cliquez ou glissez sur une forme d’onde pour déplacer la tête de lecture. Zoomez pour voir une partie du morceau de près.
 - Les menus **Lecture** et **Piste** font tout cela au clavier.
 
@@ -507,6 +489,10 @@ struct ShortcutsView: View {
             .init(action: "Next Track", keys: "⌥↓"),
             .init(action: "Track On", keys: "M"),
             .init(action: "Solo Track", keys: "S"),
+            .init(action: "Rename Track…", keys: "⌥⌘N"),
+            .init(action: "Take Track Out of Group", keys: "⌥⇧⌘J"),
+            .init(action: "Split the Guitars…", keys: "⌥⇧⌘G"),
+            .init(action: "Show Guitar Tracks", keys: "⇧⌘J"),
             .init(action: "Show Drum Tracks", keys: "⇧⌘D"),
             .init(action: "Drum Tracks On", keys: "⌥⇧⌘D"),
             .init(action: "Turn All Tracks Off", keys: "⌥⇧⌘M"),
