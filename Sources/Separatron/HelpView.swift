@@ -152,6 +152,13 @@ enum WhatsNewText {
     static let en = #"""
 # What’s New in Separatron \#(AppModel.installedVersion)
 
+## New in 1.5.2
+
+- **Change the key**: play a song up to 6 semitones higher or lower, at the same speed, with the **Key** button in the toolbar or **Song > Raise Key** and **Lower Key** (⌥⇧⌘↑ and ⌥⇧⌘↓, ⌥⇧⌘0 for the original key). You hear it at once, and the drums keep their sound.
+- **The chords follow**, everywhere: the chord lane, the diagrams, the grid, the lyrics and the editor. With a capo, you still see the shapes to play.
+- Each song keeps its own key, and its files don't change: the original key is always one click away.
+- **Exports in the new key**: the tracks, the mix, Audacity and SoundCraft, or leave them in the original key with a checkbox. The PDFs and the Word document print the change under the title.
+
 ## New in 1.5.1
 
 - **Loop checkbox**: Loop is now a checkbox in the bar at the top. Turn it off and the part you chose stays on the time ruler, dimmed, ready to loop again.
@@ -174,6 +181,13 @@ enum WhatsNewText {
 
     static let fr = #"""
 # Nouveautés de Separatron \#(AppModel.installedVersion)
+
+## Nouveau dans la 1.5.2
+
+- **Changer la tonalité** : jouez un morceau jusqu’à 6 demi-tons plus haut ou plus bas, à la même vitesse, avec le bouton **Tonalité** de la barre d’outils ou **Morceau > Monter la tonalité** et **Baisser la tonalité** (⌥⇧⌘↑ et ⌥⇧⌘↓, ⌥⇧⌘0 pour la tonalité d’origine). Vous l’entendez aussitôt, et la batterie garde sa sonorité.
+- **Les accords suivent**, partout : la bande d’accords, les diagrammes, la grille, les paroles et l’éditeur. Avec un capo, vous voyez toujours les formes à jouer.
+- Chaque morceau garde sa tonalité, et ses fichiers ne changent pas : la tonalité d’origine est toujours à un clic.
+- **Exportations dans la nouvelle tonalité** : les pistes, le mélange, Audacity et SoundCraft, ou dans la tonalité d’origine grâce à une case à cocher. Les PDF et le document Word indiquent le changement sous le titre.
 
 ## Nouveau dans la 1.5.1
 
