@@ -35,6 +35,16 @@ The app is in English and French. It follows the system language, and you can ch
 - **What’s New** opens by itself the first time a newer version starts (Help > What’s New in Separatron), and the app tells you at launch when a new version is out.
 - **Settings**: language, show the chords, look for the lyrics online, default preset, export format, engine status, downloaded models and the space they use, accent color.
 
+## Split the guitars
+
+Once a song is separated, click the icon beside the **Guitar** track (or Track > Split the Guitars…, ⌥⇧⌘G). It becomes a group, **Guitars**, with an **Acoustic** track and an **Electric** track, and a **Remainder** for what belongs to neither when it can be heard: together they are exactly the Guitar track again. The song stays playable while it works: about two minutes for a 5-minute song on a recent Mac, longer on a computer without a graphics card. The first time, the model is downloaded (about 100 MB). The icon beside **Guitars** joins them again.
+
+It tells the sort of guitar, not who plays: two electric guitars stay together, and when only one sort is found, Separatron says so and leaves the track as it is.
+
+<img alt="Mother by Pink Floyd with its guitars split: the Guitars row, open, with an Acoustic track and an Electric track under it, each with its switch, solo button, volume, pan and waveform" src="docs/guitars-dark.png">
+
+**Names and groups.** Right-click any track to rename it (exports use the name), or to take it out of its group, Drums or Guitars: it gets its own row under the group, and the same menu puts it back. Groups can be renamed too.
+
 ## Chord diagrams
 
 Show the chords (⇧⌘K), then tick **Chord Diagrams** under the tracks (or View > Show Chord Diagrams, ⇧⌘G): each chord's guitar diagram, live. The chord playing is in the middle; the ones before and after fade on each side, and the row slides to the next chord as it starts. Drag the top edge to make the diagrams bigger, and click one to go to that chord. With a capo, they show the shapes you play.
@@ -119,6 +129,12 @@ Switch between the tracks and the lyrics with the buttons in the toolbar, or Vie
   <source media="(prefers-color-scheme: dark)" srcset="docs/lyrics-pdf-dark.png">
   <img alt="The Export Lyrics as PDF window: the columns, font size, bold chords, and top and bottom margins on the left, a whole page of the PDF on the right with the title, the artist, and each chord over its word in two columns, and under it the zoom buttons and Page Width" src="docs/lyrics-pdf-light.png">
 </picture>
+
+## Tuner
+
+Tools > Tuner (⇧⌘T, or the tuning fork in the toolbar) tunes a guitar or a ukulele, with the computer's microphone or an audio interface. Choose one of 16 tunings (standard, drop D, DADGAD, open tunings, a half step down… and four for the ukulele) and play a string: the needle shows how far it is, in cents, and says whether to tighten or loosen it. Hold the note, and a bell rings when it is in tune. With **Auto**, it finds the string you play. The song pauses, and the microphone is on only while the tuner is open: nothing is recorded. It comes from [FretBinder](https://apps.apple.com/ca/app/fretbinder/id6800051428), by the same developer.
+
+<img alt="The tuner on a guitar in standard tuning: the headstock with its six strings, the note heard, and the needle that shows how far it is from the right pitch" src="docs/tuner-dark.png" width="600">
 
 ## Presets
 
@@ -319,12 +335,23 @@ L'app est en anglais et en français. Elle suit la langue du système, et on peu
 - **Changer un accord** : double-cliquez dessus pour choisir le bon, parcourir ses positions sur le manche, ou dessiner les vôtres, barré compris (voir plus bas).
 - **Tempo, boucle et métronome** : le tempo du morceau en BPM dans la barre du lecteur, trouvé sur votre Mac par [Beat This!](https://github.com/CPJKU/beat_this) après chaque séparation ; un clic permet d'en choisir un autre (tapé, divisé, doublé ou battu). Glissez sur la règle du temps pour boucler une partie, sur les temps ; I et O placent ses bords. Une piste Métronome sous les autres bat les temps, avec son volume et son son, en mesure à toutes les vitesses.
 - **Décompte** (sa case à droite de la ligne de temps, ou ⌥⇧⌘B) : 4, 3, 2, 1 aux baguettes avant le départ du morceau, un grand chiffre sur la page, une ou deux mesures au tempo du morceau et à la vitesse choisie.
+- **Accordeur** (Outils > Accordeur, ⇧⌘T, ou le diapason dans la barre d'outils) pour guitare et ukulélé, venu de [FretBinder](https://apps.apple.com/ca/app/fretbinder/id6800051428) : 16 accordages, il trouve la corde jouée, une aiguille en cents, et une cloche quand elle est juste. Il n'écoute le micro ou l'interface audio que pendant que sa fenêtre est ouverte.
 - **Grille d'accords** (⌘3) : les accords dans une grille de temps et de mesures, avec les sections du morceau (Intro, Couplet, Refrain…) que vous pouvez diviser, regrouper, déplacer et renommer, et un PDF à imprimer (voir plus bas).
 - **Paroles avec les accords**, synchronisées par le processeur graphique du Mac, dans un mode à part (voir plus bas), avec un **capo** pour chaque morceau : les accords montrent alors les formes à jouer.
 - **Formes d'onde** pour chaque piste, avec zoom (pincement ou ⌘+/⌘-) et défilement.
 - **Exportation** des pistes une par une, ou du mélange tel qu'on l'entend, en WAV 24 bits, FLAC ou AAC. Ou ouvrez-les dans une autre app audio : un projet **Audacity** (.aup3 pour Audacity 3 et 4, ou .aup4) ou une session **SoundCraft**, une piste pour chacune avec le volume et le panoramique du mélangeur, et les accords et les paroles en étiquettes ou en marqueurs.
 - **Nouveautés** s'ouvre de lui-même au premier lancement d'une version plus récente (Aide > Nouveautés de la version), et l'app vous prévient au lancement quand une nouvelle version est sortie.
 - **Réglages** : langue, affichage des accords, recherche des paroles en ligne, préréglage par défaut, format d'exportation, état du moteur, modèles téléchargés et leur taille, couleur d'accent.
+
+## Séparer les guitares
+
+Une fois un morceau séparé, cliquez sur l'icône à côté de la piste **Guitare** (ou Piste > Séparer les guitares…, ⌥⇧⌘G). Elle devient un groupe, **Guitares**, avec une piste **Acoustique** et une piste **Électrique**, et un **Reste** pour ce qui n'appartient à aucune des deux quand il s'entend : ensemble, elles redonnent exactement la piste Guitare. Le morceau reste écoutable pendant ce temps : environ deux minutes pour un morceau de 5 minutes sur un Mac récent, plus longtemps sur un ordinateur sans carte graphique. La première fois, le modèle est téléchargé (environ 100 Mo). L'icône à côté de **Guitares** les réunit.
+
+L'app distingue les sortes de guitare, pas les musiciens : deux guitares électriques restent ensemble, et quand il n'y a qu'une sorte, Separatron le dit et laisse la piste telle quelle.
+
+<img alt="Mother de Pink Floyd avec ses guitares séparées : la rangée Guitares, ouverte, avec une piste Acoustique et une piste Électrique dessous, chacune avec son interrupteur, son bouton solo, son volume, son panoramique et sa forme d'onde" src="docs/fr/guitars-dark.png">
+
+**Noms et groupes.** Un clic droit sur une piste permet de la renommer (les exportations utilisent ce nom), ou de la sortir de son groupe, Batterie ou Guitares : elle a alors sa propre rangée sous le groupe, et le même menu l'y remet. Les groupes peuvent aussi être renommés.
 
 ## Diagrammes d'accords
 
@@ -410,6 +437,12 @@ On passe des pistes aux paroles avec les boutons de la barre d'outils, ou avec P
   <source media="(prefers-color-scheme: dark)" srcset="docs/fr/lyrics-pdf-dark.png">
   <img alt="La fenêtre Exporter les paroles en PDF : les colonnes, la taille de la police, les accords en gras et les marges du haut et du bas à gauche, une page entière du PDF à droite avec le titre, l'artiste et chaque accord au-dessus de son mot sur deux colonnes, et dessous les boutons de zoom et Largeur de la page" src="docs/fr/lyrics-pdf-light.png">
 </picture>
+
+## Accordeur
+
+Outils > Accordeur (⇧⌘T, ou le diapason dans la barre d'outils) accorde une guitare ou un ukulélé, avec le micro de l'ordinateur ou une interface audio. Choisissez l'un des 16 accordages (standard, drop D, DADGAD, accordages ouverts, un demi-ton plus bas… et quatre pour le ukulélé) et jouez une corde : l'aiguille montre l'écart, en cents, et dit s'il faut tendre ou détendre la corde. Tenez la note, et une cloche sonne quand elle est juste. Avec **Auto**, il trouve la corde que vous jouez. Le morceau se met en pause, et le micro n'est ouvert que pendant que l'accordeur est affiché : rien n'est enregistré. Il vient de [FretBinder](https://apps.apple.com/ca/app/fretbinder/id6800051428), du même développeur.
+
+<img alt="L'accordeur sur une guitare en accordage standard : la tête avec ses six cordes, la note entendue, et l'aiguille qui montre l'écart avec la note juste" src="docs/fr/tuner-dark.png" width="600">
 
 ## Préréglages
 
@@ -510,6 +543,7 @@ Aide > Raccourcis clavier (⌘/) les présente dans l'app, et Aide > Aide de Sep
 | Activer toutes les pistes | ⇧⌘M |
 | Renommer la piste choisie | ⌥⌘N |
 | Sortir la piste choisie de son groupe, ou l'y remettre | ⌥⇧⌘J |
+| Accordeur | ⇧⌘T |
 | Séparer ou réunir les guitares | ⌥⇧⌘G |
 | Afficher / masquer les pistes de guitare | ⇧⌘J |
 | Afficher / masquer les pistes de batterie | ⇧⌘D |

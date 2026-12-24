@@ -156,6 +156,7 @@ enum WhatsNewText {
 - You can listen to the song while it works. The icon beside **Guitars** joins them again at any time, and the Guitar track is always kept.
 - When a song has only one sort of guitar, Separatron says so and leaves the track as it is.
 - **Right-click a track** to rename it, or to take it out of its group (Drums, Guitars) and put it back. Groups can be renamed too, and a double-click on a name also works (⌥⌘N). The names are also used in the exports, Audacity and SoundCraft included.
+- **Tuner**: tune your guitar or your ukulele without leaving Separatron (**Tools > Tuner**, ⇧⌘T, or the tuning fork in the toolbar). 16 tunings, the string found for you, and a bell when it is in tune. The microphone is only on while the tuner is open.
 
 """#
 
@@ -166,6 +167,7 @@ enum WhatsNewText {
 - Vous pouvez écouter le morceau pendant ce temps. L’icône à côté de **Guitares** les réunit à tout moment, et la piste Guitare est toujours gardée.
 - Quand un morceau n’a qu’une sorte de guitare, Separatron le dit et laisse la piste telle quelle.
 - **Cliquez avec le bouton droit sur une piste** pour la renommer, ou pour la sortir de son groupe (Batterie, Guitares) et l’y remettre. Les groupes peuvent aussi être renommés, et un double-clic sur un nom fonctionne aussi (⌥⌘N). Les noms servent aussi dans les exportations, Audacity et SoundCraft compris.
+- **Accordeur** : accordez votre guitare ou votre ukulélé sans quitter Separatron (**Outils > Accordeur**, ⇧⌘T, ou le diapason dans la barre d’outils). 16 accordages, la corde trouvée pour vous, et une cloche quand elle est juste. Le micro n’est ouvert que pendant que l’accordeur est affiché.
 
 """#
 }
