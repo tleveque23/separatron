@@ -6835,6 +6835,36 @@
           }
         }
       }
+    },
+    "Separatron couldn’t open its library database." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Separatron n’a pas pu ouvrir la base de données de sa bibliothèque."
+          }
+        }
+      }
+    },
+    "Continue Temporarily" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Continuer temporairement"
+          }
+        }
+      }
+    },
+    "The download wrote outside its temporary folder." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le téléchargement a écrit hors de son dossier temporaire."
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

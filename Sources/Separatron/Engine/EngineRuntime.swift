@@ -137,7 +137,17 @@ final class EngineRuntime {
         }
         installTask = task
         defer { installTask = nil }
-        try await task.value
+        try await Self.value(of: task)
+    }
+
+    /// The task's result. Cancelling the caller that started it (Cancel Separation, or closing the YouTube
+    /// sheet) stops the task and its tools: a task of its own isn't cancelled with its caller.
+    private static func value(of task: Task<Void, Error>) async throws {
+        try await withTaskCancellationHandler {
+            try await task.value
+        } onCancel: {
+            task.cancel()
+        }
     }
 
     private func performInstall() async throws {
@@ -246,7 +256,7 @@ final class EngineRuntime {
         }
         downloaderTask = task
         defer { downloaderTask = nil }
-        try await task.value
+        try await Self.value(of: task)
     }
 
     /// Downloads one song (separatron_download.py). Cancelling the task stops it.

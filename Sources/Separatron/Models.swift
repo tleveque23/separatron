@@ -158,10 +158,10 @@ final class Song {
         setGrouped(GuitarSplit.parts, true)
         for part in parts.dropFirst() {
             part.song = nil
-            // Detach from the song first, then delete on the next runloop turn once views have updated.
+            // Out of the song first, deleted a second later: a row still on screen can't read a deleted track.
             let context = modelContext
             Task { @MainActor in
-                await Task.yield()
+                try? await Task.sleep(for: .seconds(1))
                 context?.delete(part)
                 try? context?.save()
             }
@@ -1730,7 +1730,7 @@ extension AppModel {
         guard let (data, response) = try? await URLSession.shared.data(for: request),
               (response as? HTTPURLResponse)?.statusCode == 200,
               let releases = try? JSONDecoder().decode([AppRelease].self, from: data),
-              let release = UpdateRules.update(from: releases, installed: Self.installedVersion) else { return }
+              let release = UpdateRules.update(from: releases, installed: Self.installedVersion, french: HelpText.isFrench) else { return }
         availableRelease = release
     }
 }
