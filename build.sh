@@ -58,6 +58,8 @@ mkdir -p "$app/Contents/Resources/Licenses"
 cp -X "$here/LICENSE" "$here/THIRD-PARTY-NOTICES.md" "$here"/Licenses/*.txt "$app/Contents/Resources/Licenses/"
 # Translations: Localization/Localizable.xcstrings -> <lang>.lproj/Localizable.strings.
 xcrun xcstringstool compile "$here/Localization/Localizable.xcstrings" --output-directory "$app/Contents/Resources" >/dev/null
+# Why the tuner needs the microphone, in the question macOS asks.
+xcrun xcstringstool compile "$here/Localization/InfoPlist.xcstrings" --output-directory "$app/Contents/Resources" >/dev/null
 # The separation worker, run by the app with its own Python runtime.
 cp "$here/Worker/separatron_worker.py" "$here/Worker/separatron_chords.py" "$here/Worker/separatron_lyrics.py" "$here/Worker/separatron_download.py" "$here/Worker/separatron_beats.py" "$here/Worker/separatron_guitar.py" "$app/Contents/Resources/"
 # A stand-in for Xcode's install_name_tool, which uv calls: no command line tools needed.
@@ -73,7 +75,8 @@ sign_flags=()
 [[ "$identity" == "Developer ID Application:"* ]] && sign_flags=(--options runtime --timestamp)
 # The helper first, then the app around it (no --deep).
 codesign --force "${sign_flags[@]}" --sign "$identity" "$app/Contents/Helpers/uv" 2>&1 | grep -v "replacing existing signature" || true
-codesign --force "${sign_flags[@]}" --sign "$identity" "$app" 2>&1 | grep -v "replacing existing signature" || true
+# With the hardened runtime, the microphone (the tuner) needs an entitlement.
+codesign --force "${sign_flags[@]}" --entitlements "$here/Separatron.entitlements" --sign "$identity" "$app" 2>&1 | grep -v "replacing existing signature" || true
 echo "installed $app (signed: ${identity})"
 
 if [[ " $* " == *" --open "* ]]; then

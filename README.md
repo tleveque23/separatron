@@ -30,6 +30,7 @@ The app is in English and French. It follows the system language, and you can ch
 - **Count-in** (its checkbox right of the playhead slider, or ⌥⇧⌘B): 4, 3, 2, 1 with drumsticks before the song starts, a large number over the page, one bar or two at the song's tempo and the speed you play it.
 - **Chord grid** (⌘3): the chords in a grid of beats and bars, with the song's sections (Intro, Verse, Chorus…) that you can split, merge, move, and rename, and a PDF to print (see below).
 - **Lyrics with chords**, timed on the Mac's GPU, in a mode of their own (see below), with a **capo** for each song: the chords then show the shapes to play.
+- **Tuner** (Tools > Tuner, ⇧⌘T, or the tuning fork in the toolbar) for guitar and ukulele, from [FretBinder](https://apps.apple.com/ca/app/fretbinder/id6800051428): 16 tunings, finds the string you play, a needle in cents, and a bell when it is in tune. It listens to the microphone or an audio interface only while its window is open.
 - **Waveforms** for each track, with zoom (pinch or ⌘+/⌘-) and scrolling.
 - **Export** the tracks one by one, or the mix as you hear it, as 24-bit WAV, FLAC, or AAC. Or open them in another audio app: an **Audacity** project (.aup3 for Audacity 3 and 4, or .aup4) or a **SoundCraft** session, a track for each with the mixer's volume and pan, and the chords and lyrics as labels or markers.
 - **What’s New** opens by itself the first time a newer version starts (Help > What’s New in Separatron), and the app tells you at launch when a new version is out.
@@ -235,6 +236,7 @@ Help > Keyboard Shortcuts (⌘/) shows them in the app, and Help > Separatron He
 | Edit the lyrics and chords / save / cancel | ⌥⌘E / ⌘S / ⌥⌘. |
 | Revert to the original lyrics and chords | ⇧⌥⌘E |
 | Show inspector | ⌥⌘I |
+| Tuner | ⇧⌘T |
 | Help / keyboard shortcuts | ⌘? / ⌘/ |
 
 ## Where the data lives
