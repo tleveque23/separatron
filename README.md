@@ -27,6 +27,7 @@ The app is in English and French. It follows the system language, and you can ch
 - **Chord diagrams** under the tracks, with the chords shown (View > Show Chord Diagrams, or their checkbox): how to play each chord on the guitar, live, the chord playing in the middle and the ones before and after fading on each side. Drag the top edge to make them bigger; with a capo, the shapes you play. The shapes come from [chords-db](https://github.com/tombatossals/chords-db) (MIT).
 - **Change a chord**: double-click it to pick the right one, go through its positions on the neck, or draw your own, barre included (see below).
 - **Tempo, loop, and metronome**: the song's tempo in BPM in the player bar, found on your Mac by [Beat This!](https://github.com/CPJKU/beat_this) after each separation; click it to set another one (typed, halved, doubled, or tapped). Drag on the time ruler to loop a part, on the beats; I and O set its ends. The **Loop** checkbox in the play bar turns it off and on: the part stays on the ruler, dimmed, until Clear Loop (⇧⌘L, or a right-click on the ruler). A Metronome track under the others clicks on the beats, with its volume and its sound, in time at any speed.
+- **Change the key**: play a song up to 6 semitones higher or lower at the same speed, live, with the drums as they were; the chords follow everywhere (see below).
 - **Count-in** (its checkbox right of the playhead slider, or ⌥⇧⌘B): 4, 3, 2, 1 with drumsticks before the song starts, a large number over the page, one bar or two at the song's tempo and the speed you play it.
 - **Chord grid** (⌘3): the chords in a grid of beats and bars, with the song's sections (Intro, Verse, Chorus…) that you can split, merge, move, and rename, and a PDF to print (see below).
 - **Lyrics with chords**, timed on the Mac's GPU, in a mode of their own (see below), with a **capo** for each song: the chords then show the shapes to play.
@@ -35,6 +36,14 @@ The app is in English and French. It follows the system language, and you can ch
 - **Export** the tracks one by one, or the mix as you hear it, as 24-bit WAV, FLAC, or AAC. Or open them in another audio app: an **Audacity** project (.aup3 for Audacity 3 and 4, or .aup4) or a **SoundCraft** session, a track for each with the mixer's volume and pan, and the chords and lyrics as labels or markers.
 - **What’s New** opens by itself the first time a newer version starts (Help > What’s New in Separatron), and the app tells you at launch when a new version is out, with the list of what it brings.
 - **Settings**: language, show the chords, look for the lyrics online, default preset, export format, engine status, downloaded models and the space they use, accent color.
+
+## Change the key
+
+The **Key** button in the toolbar (or Song > Raise Key and Lower Key, ⌥⇧⌘↑ and ⌥⇧⌘↓) plays the song up to 6 semitones higher or lower, at the same speed, as it plays: to sing it in your range, or to play it with easier chords. The menu names the key when the chords tell it, and ⌥⇧⌘0 goes back to the original one. The drums keep their pitch, so they still sound like drums.
+
+Every chord you see is then the one you hear: in the chord lane, the diagrams, the grid, the lyrics, the editor and the PDFs, which print the change under the title. It works with a capo too: the chords show the shapes to play. Exports are in the new key, or in the original one if you untick the box. Each song keeps its own key, and its files don't change.
+
+<img alt="Fast Car played two semitones higher: the Key button in the toolbar shows the change, and the chords and their diagrams are those of the new key" src="docs/key-dark.png">
 
 ## Split the guitars
 
@@ -249,6 +258,7 @@ Help > Keyboard Shortcuts (⌘/) shows them in the app, and Help > Separatron He
 | Track controls (lyrics) | ⌘T |
 | Find the lyrics again | ⌥⌘L |
 | Raise / lower the capo | ⌥⌘↑ / ⌥⌘↓ |
+| Raise / lower the key / original key | ⌥⇧⌘↑ / ⌥⇧⌘↓ / ⌥⇧⌘0 |
 | Edit the lyrics and chords / save / cancel | ⌥⌘E / ⌘S / ⌥⌘. |
 | Revert to the original lyrics and chords | ⇧⌥⌘E |
 | Show inspector | ⌥⌘I |
@@ -336,6 +346,7 @@ L'app est en anglais et en français. Elle suit la langue du système, et on peu
 - **Diagrammes d'accords** sous les pistes, avec les accords affichés (Présentation > Afficher les diagrammes d'accords, ou leur case à cocher) : comment jouer chaque accord à la guitare, en direct, l'accord joué au milieu, les précédents et les suivants qui s'estompent de chaque côté. Tirez le bord du haut pour les agrandir ; avec un capo, les formes à jouer. Les formes viennent de [chords-db](https://github.com/tombatossals/chords-db) (MIT).
 - **Changer un accord** : double-cliquez dessus pour choisir le bon, parcourir ses positions sur le manche, ou dessiner les vôtres, barré compris (voir plus bas).
 - **Tempo, boucle et métronome** : le tempo du morceau en BPM dans la barre du lecteur, trouvé sur votre Mac par [Beat This!](https://github.com/CPJKU/beat_this) après chaque séparation ; un clic permet d'en choisir un autre (tapé, divisé, doublé ou battu). Glissez sur la règle du temps pour boucler une partie, sur les temps ; I et O placent ses bords. La case **Lire en boucle** de la barre de lecture l'arrête et la reprend : la partie reste sur la règle, estompée, jusqu'à Effacer la boucle (⇧⌘L, ou un clic droit sur la règle). Une piste Métronome sous les autres bat les temps, avec son volume et son son, en mesure à toutes les vitesses.
+- **Changer la tonalité** : jouez un morceau jusqu'à 6 demi-tons plus haut ou plus bas à la même vitesse, en direct, avec la batterie telle quelle ; les accords suivent partout (voir plus bas).
 - **Décompte** (sa case à droite de la ligne de temps, ou ⌥⇧⌘B) : 4, 3, 2, 1 aux baguettes avant le départ du morceau, un grand chiffre sur la page, une ou deux mesures au tempo du morceau et à la vitesse choisie.
 - **Accordeur** (Outils > Accordeur, ⇧⌘T, ou le diapason dans la barre d'outils) pour guitare et ukulélé, venu de [FretBinder](https://apps.apple.com/ca/app/fretbinder/id6800051428) : 16 accordages, il trouve la corde jouée, une aiguille en cents, et une cloche quand elle est juste. Il n'écoute le micro ou l'interface audio que pendant que sa fenêtre est ouverte.
 - **Grille d'accords** (⌘3) : les accords dans une grille de temps et de mesures, avec les sections du morceau (Intro, Couplet, Refrain…) que vous pouvez diviser, regrouper, déplacer et renommer, et un PDF à imprimer (voir plus bas).
@@ -344,6 +355,14 @@ L'app est en anglais et en français. Elle suit la langue du système, et on peu
 - **Exportation** des pistes une par une, ou du mélange tel qu'on l'entend, en WAV 24 bits, FLAC ou AAC. Ou ouvrez-les dans une autre app audio : un projet **Audacity** (.aup3 pour Audacity 3 et 4, ou .aup4) ou une session **SoundCraft**, une piste pour chacune avec le volume et le panoramique du mélangeur, et les accords et les paroles en étiquettes ou en marqueurs.
 - **Nouveautés** s'ouvre de lui-même au premier lancement d'une version plus récente (Aide > Nouveautés de la version), et l'app vous prévient au lancement quand une nouvelle version est sortie, avec la liste de ses nouveautés.
 - **Réglages** : langue, affichage des accords, recherche des paroles en ligne, préréglage par défaut, format d'exportation, état du moteur, modèles téléchargés et leur taille, couleur d'accent.
+
+## Changer la tonalité
+
+Le bouton **Tonalité** de la barre d'outils (ou Morceau > Monter la tonalité et Baisser la tonalité, ⌥⇧⌘↑ et ⌥⇧⌘↓) joue le morceau jusqu'à 6 demi-tons plus haut ou plus bas, à la même vitesse, pendant la lecture : pour le chanter dans votre registre, ou le jouer avec des accords plus faciles. Le menu nomme la tonalité quand les accords la donnent, et ⌥⇧⌘0 revient à celle d'origine. La batterie garde sa hauteur : elle sonne toujours comme une batterie.
+
+Chaque accord affiché est alors celui que vous entendez : dans la bande d'accords, les diagrammes, la grille, les paroles, l'éditeur et les PDF, qui indiquent le changement sous le titre. Le capo fonctionne aussi : les accords montrent les formes à jouer. Les exportations sont dans la nouvelle tonalité, ou dans celle d'origine si vous décochez la case. Chaque morceau garde sa tonalité, et ses fichiers ne changent pas.
+
+<img alt="Fast Car joué deux demi-tons plus haut : le bouton Tonalité de la barre d'outils montre le changement, et les accords et leurs diagrammes sont ceux de la nouvelle tonalité" src="docs/fr/key-dark.png">
 
 ## Séparer les guitares
 
@@ -559,6 +578,7 @@ Aide > Raccourcis clavier (⌘/) les présente dans l'app, et Aide > Aide de Sep
 | Contrôle des pistes (paroles) | ⌘T |
 | Trouver les paroles de nouveau | ⌥⌘L |
 | Monter / descendre le capo | ⌥⌘↑ / ⌥⌘↓ |
+| Monter / baisser la tonalité / tonalité d'origine | ⌥⇧⌘↑ / ⌥⇧⌘↓ / ⌥⇧⌘0 |
 | Modifier les paroles et les accords / enregistrer / annuler | ⌥⌘E / ⌘S / ⌥⌘. |
 | Revenir aux paroles et accords d'origine | ⇧⌥⌘E |
 | Afficher l'inspecteur | ⌥⌘I |
