@@ -48,6 +48,7 @@ final class MultitrackPlayer {
     var rate: Double = PlaybackSpeed.normal {
         didSet {
             timePitch.rate = Float(rate)
+            drumsPitch.rate = Float(rate)
             guard rate != oldValue else { return }
             // The metronome counts from where the tracks started at this speed: start again from here
             // when clicks or count-in are audible, otherwise mark it to re-anchor seamlessly if turned on.
@@ -56,6 +57,18 @@ final class MultitrackPlayer {
             } else if isPlaying {
                 metronomeNeedsAnchor = true
             }
+        }
+    }
+
+    // MARK: Key
+
+    /// How far the song is transposed, in semitones (0: as recorded). The drums keep their pitch.
+    static let keyRange = -6...6
+    var key: Int = 0 {
+        didSet {
+            guard key != oldValue else { return }
+            timePitch.pitch = Float(key * 100)
+            restartIfPlaying()
         }
     }
 
@@ -163,6 +176,9 @@ final class MultitrackPlayer {
     private let engine = AVAudioEngine()
     /// Between the mix and the output: changes the speed, keeps the pitch.
     private let timePitch = AVAudioUnitTimePitch()
+    /// The drums, mixed apart and through a speed change of their own: a new key moves everything but them.
+    private let drumsMixer = AVAudioMixerNode()
+    private let drumsPitch = AVAudioUnitTimePitch()
     /// After the speed change: the tracks and the metronome, then the master volume up to 100 %.
     private let output = AVAudioMixerNode()
     /// The master volume above 100 %, in dB (up to +12). The level meter measures what comes out of it.
@@ -199,6 +215,8 @@ final class MultitrackPlayer {
         metronomeNode = metronome.makeNode()
         countInNode = countIn.makeNode()
         engine.attach(timePitch)
+        engine.attach(drumsMixer)
+        engine.attach(drumsPitch)
         engine.attach(output)
         engine.attach(metronomeNode)
         engine.attach(countInNode)
@@ -207,6 +225,8 @@ final class MultitrackPlayer {
         engine.disconnectNodeOutput(engine.mainMixerNode)
         engine.connect(engine.mainMixerNode, to: timePitch, format: nil)
         engine.connect(timePitch, to: output, format: nil)
+        engine.connect(drumsMixer, to: drumsPitch, format: nil)
+        engine.connect(drumsPitch, to: output, format: nil)
         engine.connect(metronomeNode, to: output, format: AVAudioFormat(standardFormatWithSampleRate: MetronomeVoice.sampleRate, channels: 1))
         engine.connect(countInNode, to: output, format: AVAudioFormat(standardFormatWithSampleRate: MetronomeVoice.sampleRate, channels: 1))
         engine.connect(output, to: boost, format: nil)
@@ -282,7 +302,8 @@ final class MultitrackPlayer {
                 }
                 let node = AVAudioPlayerNode()
                 engine.attach(node)
-                engine.connect(node, to: engine.mainMixerNode, format: file.processingFormat)
+                let isDrums = stem?.kind.map { $0 == .drums || $0.isDrumPart } ?? false
+                engine.connect(node, to: isDrums ? drumsMixer : engine.mainMixerNode, format: file.processingFormat)
                 tracks.append(Track(stem: stem, file: file, node: node))
             } catch {
                 missing.append(stem?.title ?? song.sourceFileName)
@@ -444,6 +465,7 @@ final class MultitrackPlayer {
         // from the count and the metronome, by up to a tenth of a second. Just before the nodes start, so
         // it always fills up again after them (the self-test measures where the song comes out).
         timePitch.reset()
+        drumsPitch.reset()
         // Every node starts at the same moment of the time they share, counted in samples from the audio
         // thread's last turn, so they stay in sync. With a host time each start waits for that thread (about
         // 10 ms a track, too late for the first click of the count with 12 tracks) and is read again before
