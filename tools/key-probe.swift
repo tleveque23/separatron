@@ -2,6 +2,8 @@
 // Usage: swiftc -O tools/key-probe.swift -o /tmp/key-probe && /tmp/key-probe
 // The drums (left) keep their pitch, the rest (right) is transposed. For each speed and key: how far apart the
 // two sides are, the players' clocks, and how exact the notes are.
+// The measured delay is only for comparing keys at one speed: offline, the reset puts the units' clock back on the
+// output's, so at other speeds than 100 % the scheduled start is early or already past, for both sides alike.
 import AVFoundation
 
 let rate = 44_100.0
@@ -20,7 +22,7 @@ func buffer(_ seconds: Double, channel: Int, _ sample: (Double) -> Double) -> AV
 
 struct Result { var left: [Float]; var right: [Float]; var clocks: Double; var latency: (Double, Double) }
 
-func render(_ drums: AVAudioPCMBuffer, _ rest: AVAudioPCMBuffer, speed: Double, cents: Float, drumsCents: Float) throws -> Result {
+func render(_ drums: AVAudioPCMBuffer, _ rest: AVAudioPCMBuffer, speed: Double, cents: Float, drumsCents: Float, late: Double = 0) throws -> Result {
     let engine = AVAudioEngine()
     try engine.enableManualRenderingMode(.offline, format: stereo, maximumFrameCount: 512)
     let output = AVAudioMixerNode()
@@ -40,14 +42,20 @@ func render(_ drums: AVAudioPCMBuffer, _ rest: AVAudioPCMBuffer, speed: Double, 
     }
     try engine.start()
     let out = AVAudioPCMBuffer(pcmFormat: engine.manualRenderingFormat, frameCapacity: 512)!
-    // The engine runs for a while before Play, as in the app.
+    // The engine runs for a while before Play, as in the app. Offline, a node has a clock only once it has
+    // played: without one, every start is in the past and the nodes ignore it.
+    nodes.forEach { $0.play() }
     for _ in 0..<87 { _ = try engine.renderOffline(512, to: out) }
+    nodes.forEach { $0.stop() }
     nodes[0].scheduleBuffer(drums, completionHandler: nil)
     nodes[1].scheduleBuffer(rest, completionHandler: nil)
     units.forEach { $0.reset() }
-    let clocks = nodes.map { $0.lastRenderTime?.sampleTime ?? -1 }
+    let times = nodes.map(\.lastRenderTime)
+    guard times.allSatisfy({ $0?.isSampleTimeValid == true }) else { fatalError("a player has no clock: nothing to measure") }
+    let clocks = times.map { $0!.sampleTime }
     let start = AVAudioTime(sampleTime: clocks[0] + AVAudioFramePosition(0.05 * speed * rate), atRate: rate)
-    nodes.forEach { $0.play(at: start) }
+    nodes[0].play(at: start)
+    nodes[1].play(at: AVAudioTime(sampleTime: start.sampleTime + AVAudioFramePosition(late * rate), atRate: rate))
     var left: [Float] = [], right: [Float] = []
     let total = Int((Double(drums.frameLength) / rate / speed + 0.5) * rate)
     while left.count < total {
@@ -55,8 +63,10 @@ func render(_ drums: AVAudioPCMBuffer, _ rest: AVAudioPCMBuffer, speed: Double, 
         left += UnsafeBufferPointer(start: out.floatChannelData![0], count: Int(out.frameLength))
         right += UnsafeBufferPointer(start: out.floatChannelData![1], count: Int(out.frameLength))
     }
+    // Read while the engine runs, as the app does: a stopped unit says 0.
+    let latency = (units[0].latency, units[1].latency)
     engine.stop()
-    return Result(left: left, right: right, clocks: Double(clocks[1] - clocks[0]) / rate, latency: (units[0].latency, units[1].latency))
+    return Result(left: left, right: right, clocks: Double(clocks[1] - clocks[0]) / rate, latency: latency)
 }
 
 /// The middle of the burst near a time, by energy.
@@ -90,17 +100,25 @@ for drumsCents in [Float(0), 0.01] {
     for speed in [0.5, 0.75, 1.0, 1.5] {
         for cents in [Float(-600), -200, 0, 200, 600] {
             let result = try render(drums, rest, speed: speed, cents: cents, drumsCents: drumsCents)
-            var apart: [Double] = []
+            var apart: [Double] = [], delay: [Double] = []
             for beat in 2...10 {
                 // The left side finds where the hits come out; the right one is compared with it.
-                let expected = 0.05 + Double(beat) * 0.5 / speed + result.latency.0
+                let written = 0.05 + Double(beat) * 0.5 / speed, expected = written + result.latency.0
                 let left = center(result.left, near: expected, reach: 0.15), right = center(result.right, near: expected, reach: 0.15)
                 apart.append((right - left) * 1000)
+                delay.append((left - written) * 1000)
             }
-            print(String(format: "speed %.2f key %+5.0f cents: apart %.1f to %.1f ms, clocks %.2f ms, latency %.1f / %.1f ms",
-                         speed, cents, apart.min()!, apart.max()!, result.clocks * 1000, result.latency.0 * 1000, result.latency.1 * 1000))
+            print(String(format: "speed %.2f key %+5.0f cents: apart %.1f to %.1f ms, clocks %.2f ms, latency %.1f / %.1f ms, measured delay %.1f to %.1f ms",
+                         speed, cents, apart.min()!, apart.max()!, result.clocks * 1000, result.latency.0 * 1000, result.latency.1 * 1000,
+                         delay.min()!, delay.max()!))
         }
     }
+}
+// The probe itself: the rest started 20 ms late must be measured 20 ms apart.
+do {
+    let result = try render(drums, rest, speed: 1, cents: 200, drumsCents: 0, late: 0.02)
+    let at = 0.05 + 2 + result.latency.0
+    print(String(format: "CHECK started 20 ms apart: measured %.1f ms", (center(result.right, near: at, reach: 0.15) - center(result.left, near: at, reach: 0.15)) * 1000))
 }
 let notes = [110, 164.8138, 220, 277.1826, 329.6276]
 let chord = buffer(5, channel: 1) { t in notes.reduce(0) { $0 + 0.15 * sin(2 * .pi * $1 * t) } }
