@@ -96,8 +96,18 @@ public enum TempoRules {
     public static func beatsPerBar(_ file: BeatsFile) -> Int {
         guard file.downbeats.count >= 2 else { return 4 }
         var counts: [Int: Int] = [:]
+        let beats = file.beats
+        var beatIndex = 0
         for (start, end) in zip(file.downbeats, file.downbeats.dropFirst()) {
-            let count = file.beats.filter { $0 >= start - 0.05 && $0 < end - 0.05 }.count
+            let low = start - 0.05
+            let high = end - 0.05
+            while beatIndex < beats.count, beats[beatIndex] < low { beatIndex += 1 }
+            var cursor = beatIndex
+            var count = 0
+            while cursor < beats.count, beats[cursor] < high {
+                count += 1
+                cursor += 1
+            }
             if (2...12).contains(count) { counts[count, default: 0] += 1 }
         }
         return counts.max { $0.value < $1.value || ($0.value == $1.value && $0.key > $1.key) }?.key ?? 4
@@ -122,11 +132,13 @@ public enum TempoRules {
     /// one steady pulse (`steady`), so the clicks follow the band without holes. With a tempo set, even beats at that tempo, from the first
     /// beat of a bar found (or the start), with a bar as long as the one found.
     public static func grid(_ file: BeatsFile?, bpm: Double?, duration: Double) -> [Beat] {
-        if let bpm, bpm > 0 {
-            let period = 60 / bpm
+        if let bpm, bpm.isFinite, bpm > 0 {
+            let safeBpm = clamp(bpm)
+            let period = 60 / safeBpm
             let anchor = file?.downbeats.first ?? file?.beats.first ?? 0
             let meter = file.map(beatsPerBar) ?? 4
-            let end = max(duration, file?.beats.last ?? 0)
+            let end = max(duration.isFinite ? duration : 0, file?.beats.last ?? 0)
+            guard end.isFinite else { return [] }
             var index = -Int((anchor / period).rounded(.down))
             var beats: [Beat] = []
             while true {

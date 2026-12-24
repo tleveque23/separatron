@@ -20,10 +20,12 @@ struct ChordLane: View {
     var isEmbedded = false
     /// The chords from the song's chords.json, cleaned. Nil when there is no file.
     @State private var spans: [ChordSpan]?
+    /// Precomputed display names for each span (avoids reparsing Harte strings at 30 Hz).
+    @State private var names: [String?] = []
     /// The points each chord needs to show its whole name.
     @State private var labelWidths: [Double] = []
-    /// The last click: when, where, and on which chord. The boxes may scroll under the mouse after it.
-    @State private var lastClick: (time: Date, location: CGPoint, index: Int)?
+    /// Precomputed accessibility summary so it isn't rebuilt at 30 Hz.
+    @State private var accessibilitySummary = ""
 
     var body: some View {
         let queue = model.separation
@@ -34,15 +36,18 @@ struct ChordLane: View {
                 let alignedWidth = max(min(model.rulerFrame.width, geometry.size.width - alignedX), 0)
                 // Found again: the old chords go away while the new ones are found.
                 if let spans, !spans.isEmpty, !queue.isFindingChords(song) {
-                    let player = model.player
-                    let aligned = ChordScale(spans: spans, window: model.timeline, duration: player.duration,
-                                             position: player.position, width: Double(alignedWidth), labelWidths: labelWidths).followsTimeline
-                    if aligned, followsTimeline {
-                        boxes(spans, followsTimeline: true)
+                    let aligned = followsTimeline && ChordScale.canFollowTimeline(
+                        spans: spans, window: model.timeline, duration: model.player.duration,
+                        width: Double(alignedWidth), labelWidths: labelWidths
+                    )
+                    if aligned {
+                        ChordLaneBoxes(spans: spans, names: names, labelWidths: labelWidths,
+                                       followsTimeline: true, accessibilitySummary: accessibilitySummary)
                             .frame(width: alignedWidth)
                             .padding(.leading, alignedX)
                     } else {
-                        boxes(spans, followsTimeline: false)
+                        ChordLaneBoxes(spans: spans, names: names, labelWidths: labelWidths,
+                                       followsTimeline: false, accessibilitySummary: accessibilitySummary)
                             .padding(.horizontal, Space.lg)
                     }
                 } else {
@@ -56,8 +61,12 @@ struct ChordLane: View {
         }
         .background(isEmbedded ? AnyShapeStyle(.clear) : AnyShapeStyle(.bar))
         .task(id: "\(song.id.hashValue) \(queue.chordsVersion) \(song.capo)") {
-            spans = song.shownChords()
-            labelWidths = (spans ?? []).map { Self.labelWidth($0.name ?? "") }
+            let loaded = song.shownChords()
+            let displayNames = (loaded ?? []).map(\.name)
+            spans = loaded
+            names = displayNames
+            labelWidths = displayNames.map { Self.labelWidth($0 ?? "") }
+            accessibilitySummary = displayNames.compactMap { $0 }.prefix(40).joined(separator: ", ")
             model.findChordsIfNeeded(song)
         }
     }
@@ -70,62 +79,6 @@ struct ChordLane: View {
         let font = NSFont.systemFont(ofSize: size, weight: .semibold)
         let text = (name as NSString).size(withAttributes: [.font: font]).width
         return ceil(text) + Double(Space.sm + Space.xs)
-    }
-
-    private func boxes(_ spans: [ChordSpan], followsTimeline: Bool) -> some View {
-        let player = model.player
-        let window = model.timeline
-        let playing = ChordRules.index(at: player.position, in: spans)
-        return GeometryReader { geometry in
-            let scale = ChordScale(spans: spans, window: window, duration: player.duration, position: player.position,
-                                   width: Double(geometry.size.width), labelWidths: labelWidths, allowsTimeline: followsTimeline)
-            Canvas { context, size in
-                for (index, span) in spans.enumerated() {
-                    guard let name = span.name else { continue }
-                    let left = CGFloat(scale.x(of: span.start))
-                    let right = CGFloat(scale.x(of: span.end))
-                    guard right > 0, left < size.width else { continue }
-                    let rect = CGRect(x: left + 1, y: 0, width: max(right - left - 2, 1), height: size.height)
-                    let shape = Path(roundedRect: rect, cornerRadius: Space.xs, style: .continuous)
-                    let isPlaying = index == playing
-                    context.fill(shape, with: isPlaying ? .color(Palette.accent) : .style(.quaternary))
-                    let label = context.resolve(Text(name).font(.callout.weight(.semibold))
-                        .foregroundStyle(isPlaying ? AnyShapeStyle(Palette.onAccent) : AnyShapeStyle(.primary)))
-                    let textSize = label.measure(in: size)
-                    guard textSize.width + Space.sm <= rect.width else { continue }
-                    // The name stays in view while the start of a long chord scrolls away.
-                    let x = min(max(rect.minX, 0) + Space.xs, rect.maxX - textSize.width - Space.xs)
-                    context.draw(label, at: CGPoint(x: x, y: rect.midY), anchor: .leading)
-                }
-                if !scale.followsTimeline, player.hasTracks {
-                    // Its own playhead, where the boxes scroll past it.
-                    let x = CGFloat(scale.x(of: player.position))
-                    context.fill(Path(CGRect(x: x - Self.playheadWidth / 2, y: 0, width: Self.playheadWidth, height: size.height)), with: .color(.primary))
-                }
-            }
-            .overlay { if scale.followsTimeline { PlayheadLine() } }
-            .contentShape(Rectangle())
-            .onTapGesture { location in
-                // A double click changes the chord first clicked, even if the boxes scrolled since.
-                let now = Date()
-                if let last = lastClick, now.timeIntervalSince(last.time) < NSEvent.doubleClickInterval,
-                   hypot(location.x - last.location.x, location.y - last.location.y) < Space.sm {
-                    lastClick = nil
-                    // Its index in the diagrams: only the chords with a name.
-                    if spans.indices.contains(last.index), spans[last.index].name != nil {
-                        model.changeChord(at: ChordDiagramStrip.chords(Array(spans[..<last.index])).count)
-                    }
-                    return
-                }
-                let time = scale.time(atX: Double(location.x))
-                guard let index = ChordRules.index(at: time, in: spans) else { return }
-                lastClick = (now, location, index)
-                player.seek(to: spans[index].start)
-            }
-        }
-        .accessibilityElement()
-        .accessibilityLabel("Chords")
-        .accessibilityValue(spans.compactMap(\.name).prefix(40).joined(separator: ", "))
     }
 
     // MARK: Not ready
@@ -152,5 +105,73 @@ struct ChordLane: View {
             Button("Find Chords") { queue.findChords(song) }
                 .controlSize(.small)
         }
+    }
+}
+
+/// Isolated subview that reads `player.position` at 30 Hz so `ChordLane` itself stays static.
+private struct ChordLaneBoxes: View {
+    private static let playheadWidth: CGFloat = 1.5
+
+    @Environment(AppModel.self) private var model
+    let spans: [ChordSpan]
+    let names: [String?]
+    let labelWidths: [Double]
+    let followsTimeline: Bool
+    let accessibilitySummary: String
+    @State private var lastClick: (time: Date, location: CGPoint, index: Int)?
+
+    var body: some View {
+        let player = model.player
+        let window = model.timeline
+        let position = player.position
+        let playing = ChordRules.index(at: position, in: spans)
+        GeometryReader { geometry in
+            let scale = ChordScale(spans: spans, window: window, duration: player.duration, position: position,
+                                   width: Double(geometry.size.width), labelWidths: labelWidths, allowsTimeline: followsTimeline)
+            Canvas { context, size in
+                for (index, span) in spans.enumerated() {
+                    guard index < names.count, let name = names[index] else { continue }
+                    let left = CGFloat(scale.x(of: span.start))
+                    let right = CGFloat(scale.x(of: span.end))
+                    guard right > 0, left < size.width else { continue }
+                    let rect = CGRect(x: left + 1, y: 0, width: max(right - left - 2, 1), height: size.height)
+                    let shape = Path(roundedRect: rect, cornerRadius: Space.xs, style: .continuous)
+                    let isPlaying = index == playing
+                    context.fill(shape, with: isPlaying ? .color(Palette.accent) : .style(.quaternary))
+                    let label = context.resolve(Text(name).font(.callout.weight(.semibold))
+                        .foregroundStyle(isPlaying ? AnyShapeStyle(Palette.onAccent) : AnyShapeStyle(.primary)))
+                    let textSize = label.measure(in: size)
+                    guard textSize.width + Space.sm <= rect.width else { continue }
+                    // The name stays in view while the start of a long chord scrolls away.
+                    let x = min(max(rect.minX, 0) + Space.xs, rect.maxX - textSize.width - Space.xs)
+                    context.draw(label, at: CGPoint(x: x, y: rect.midY), anchor: .leading)
+                }
+                if !scale.followsTimeline, player.hasTracks {
+                    // Its own playhead, where the boxes scroll past it.
+                    let x = CGFloat(scale.x(of: position))
+                    context.fill(Path(CGRect(x: x - Self.playheadWidth / 2, y: 0, width: Self.playheadWidth, height: size.height)), with: .color(.primary))
+                }
+            }
+            .overlay { if scale.followsTimeline { PlayheadLine() } }
+            .contentShape(Rectangle())
+            .onTapGesture { location in
+                let now = Date()
+                if let last = lastClick, now.timeIntervalSince(last.time) < NSEvent.doubleClickInterval,
+                   hypot(location.x - last.location.x, location.y - last.location.y) < Space.sm {
+                    lastClick = nil
+                    if spans.indices.contains(last.index), last.index < names.count, names[last.index] != nil {
+                        model.changeChord(at: ChordDiagramStrip.chords(Array(spans[..<last.index])).count)
+                    }
+                    return
+                }
+                let time = scale.time(atX: Double(location.x))
+                guard let index = ChordRules.index(at: time, in: spans) else { return }
+                lastClick = (now, location, index)
+                player.seek(to: spans[index].start)
+            }
+        }
+        .accessibilityElement()
+        .accessibilityLabel("Chords")
+        .accessibilityValue(accessibilitySummary)
     }
 }

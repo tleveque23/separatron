@@ -40,6 +40,8 @@ final class EngineRuntime {
     }
 
     private(set) var status: Status = .unknown
+    @ObservationIgnored private var installTask: Task<Void, Error>?
+    @ObservationIgnored private var downloaderTask: Task<Void, Error>?
 
     /// APP_RUNTIME=<folder in /tmp> tests a first install without touching the shared runtime.
     static var root: URL {
@@ -113,11 +115,11 @@ final class EngineRuntime {
             status = .missing
             return false
         }
-        // Its own task: closing or switching the Settings tab must not cancel
-        // the check and leave the engine shown as missing.
+        // Check package presence with importlib.util.find_spec (~50 ms) instead of importing PyTorch at launch.
         let python = python, environment = environment
+        let script = "import importlib.util, sys; mods = ['audio_separator', 'audioread', 'lv_chordia', 'stable_whisper', 'beat_this']; sys.exit(0 if all(importlib.util.find_spec(m) is not None for m in mods) else 1)"
         let result = try? await Task {
-            try await ProcessRunner.run(python, ["-c", "import audio_separator.separator, audioread, lv_chordia, stable_whisper, beat_this.inference"], environment: environment)
+            try await ProcessRunner.run(python, ["-c", script], environment: environment)
         }.value
         status = result?.status == 0 ? .ready : .missing
         return status == .ready
@@ -125,7 +127,20 @@ final class EngineRuntime {
 
     /// Creates the Python environment with uv and installs the packages (about 1 GB).
     /// An existing environment first only gets what it lacks (lv-chordia, Beat This!, added later).
+    /// Concurrent callers share the same in-flight task so two installs never collide on `venv`.
     func install() async throws {
+        if let active = installTask {
+            return try await active.value
+        }
+        let task = Task { [self] in
+            try await performInstall()
+        }
+        installTask = task
+        defer { installTask = nil }
+        try await task.value
+    }
+
+    private func performInstall() async throws {
         status = .installing
         do {
             guard let uv else { throw Failure.toolMissing("uv", install: "brew install uv") }
@@ -194,8 +209,9 @@ final class EngineRuntime {
         }
         let python = python, environment = environment
         let (lines, sink) = AsyncStream.makeStream(of: String.self)
+        let script = "import importlib.util, importlib.metadata, sys; sys.exit(1) if not (importlib.util.find_spec('yt_dlp') and importlib.util.find_spec('deno')) else print(importlib.metadata.version('yt-dlp'))"
         let result = try? await Task {
-            try await ProcessRunner.run(python, ["-c", "import yt_dlp, deno; print(yt_dlp.version.__version__)"], environment: environment, lines: sink)
+            try await ProcessRunner.run(python, ["-c", script], environment: environment, lines: sink)
         }.value
         var version: String?
         for await line in lines where !line.isEmpty { version = line }
@@ -215,13 +231,22 @@ final class EngineRuntime {
     }
 
     /// Installs or updates yt-dlp to its latest release (YouTube changes often).
+    /// Serialized so concurrent downloads/settings clicks never race on `uv pip install`.
     func updateDownloader() async throws {
-        guard let uv else { throw Failure.toolMissing("uv", install: "brew install uv") }
-        let arguments = ["pip", "install", "--upgrade", "--python", python.path] + Self.downloaderPackages
-        let result = try await ProcessRunner.run(uv, arguments, environment: environment)
-        guard result.status == 0 else { throw Failure.installFailed(String(result.errorTail.suffix(600))) }
-        UserDefaults.standard.set(Date.now, forKey: Self.downloaderUpdatedKey)
-        await checkDownloader()
+        if let active = downloaderTask {
+            return try await active.value
+        }
+        let task = Task { [self] in
+            guard let uv else { throw Failure.toolMissing("uv", install: "brew install uv") }
+            let arguments = ["pip", "install", "--upgrade", "--python", python.path] + Self.downloaderPackages
+            let result = try await ProcessRunner.run(uv, arguments, environment: environment)
+            guard result.status == 0 else { throw Failure.installFailed(String(result.errorTail.suffix(600))) }
+            UserDefaults.standard.set(Date.now, forKey: Self.downloaderUpdatedKey)
+            await checkDownloader()
+        }
+        downloaderTask = task
+        defer { downloaderTask = nil }
+        try await task.value
     }
 
     /// Downloads one song (separatron_download.py). Cancelling the task stops it.

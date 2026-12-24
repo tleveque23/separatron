@@ -1,3 +1,4 @@
+import Accelerate
 import Foundation
 
 /// The loudest and quietest sample in each short slice of a track, which is
@@ -22,7 +23,9 @@ public struct Peaks: Equatable, Sendable {
     /// Min and max for `columns` equal slices of `start...end` seconds.
     /// A column with no audio under it gets (0, 0).
     public func columns(from start: Double, to end: Double, count columns: Int) -> [(min: Float, max: Float)] {
-        guard columns > 0, end > start, count > 0 else { return Array(repeating: (0, 0), count: max(columns, 0)) }
+        guard columns > 0, sampleRate.isFinite, sampleRate > 0, start.isFinite, end.isFinite, end > start, count > 0 else {
+            return Array(repeating: (0, 0), count: max(columns, 0))
+        }
         let perColumn = (end - start) * bucketsPerSecond / Double(columns)
         let origin = start * bucketsPerSecond
         return (0..<columns).map { column in
@@ -58,15 +61,19 @@ public struct Peaks: Equatable, Sendable {
 
         /// `channels` holds one pointer per channel, each with `frames` samples.
         public mutating func append(channels: [UnsafePointer<Float>], frames: Int) {
+            guard frames > 0, !channels.isEmpty else { return }
             var frame = 0
             while frame < frames {
                 let take = Swift.min(Peaks.samplesPerBucket - filled, frames - frame)
+                let length = vDSP_Length(take)
                 for channel in channels {
-                    for index in frame..<(frame + take) {
-                        let sample = channel[index]
-                        if sample < low { low = sample }
-                        if sample > high { high = sample }
-                    }
+                    let ptr = channel + frame
+                    var chunkLow: Float = .infinity
+                    var chunkHigh: Float = -.infinity
+                    vDSP_minv(ptr, 1, &chunkLow, length)
+                    vDSP_maxv(ptr, 1, &chunkHigh, length)
+                    if chunkLow < low { low = chunkLow }
+                    if chunkHigh > high { high = chunkHigh }
                 }
                 filled += take
                 frame += take
@@ -76,6 +83,7 @@ public struct Peaks: Equatable, Sendable {
 
         public mutating func append(channels: [[Float]]) {
             let frames = channels.map(\.count).min() ?? 0
+            guard frames > 0 else { return }
             var pointers: [UnsafePointer<Float>] = []
             func nest(_ index: Int) {
                 guard index < channels.count else {
@@ -83,7 +91,8 @@ public struct Peaks: Equatable, Sendable {
                     return
                 }
                 channels[index].withUnsafeBufferPointer { buffer in
-                    pointers.append(buffer.baseAddress!)
+                    guard let base = buffer.baseAddress else { return }
+                    pointers.append(base)
                     nest(index + 1)
                     pointers.removeLast()
                 }
@@ -124,22 +133,24 @@ public struct Peaks: Equatable, Sendable {
     }
 
     public init?(encoded data: Data) {
-        let bytes = [UInt8](data)
-        guard bytes.count >= 16, Data(bytes[0..<4]) == Self.magic else { return nil }
-        func read<T: FixedWidthInteger>(_ type: T.Type, at offset: Int) -> T {
-            var value: T = 0
-            for index in 0..<MemoryLayout<T>.size { value |= T(bytes[offset + index]) << (8 * index) }
-            return value
+        guard data.count >= 16 else { return nil }
+        let decoded: (Double, [Float], [Float])? = data.withUnsafeBytes { raw in
+            guard raw.count >= 16,
+                  raw[0] == 0x53, raw[1] == 0x50, raw[2] == 0x4B, raw[3] == 0x31 else { return nil }
+            let rate = Double(bitPattern: UInt64(littleEndian: raw.loadUnaligned(fromByteOffset: 4, as: UInt64.self)))
+            let count = Int(UInt32(littleEndian: raw.loadUnaligned(fromByteOffset: 12, as: UInt32.self)))
+            let (byteCount, overflow) = count.multipliedReportingOverflow(by: 8)
+            guard !overflow, rate.isFinite, rate > 0, raw.count == 16 + byteCount else { return nil }
+            var mins = [Float](repeating: 0, count: count)
+            var maxs = [Float](repeating: 0, count: count)
+            for index in 0..<count {
+                let offset = 16 + index * 8
+                mins[index] = Float(bitPattern: UInt32(littleEndian: raw.loadUnaligned(fromByteOffset: offset, as: UInt32.self)))
+                maxs[index] = Float(bitPattern: UInt32(littleEndian: raw.loadUnaligned(fromByteOffset: offset + 4, as: UInt32.self)))
+            }
+            return (rate, mins, maxs)
         }
-        let rate = Double(bitPattern: read(UInt64.self, at: 4))
-        let count = Int(read(UInt32.self, at: 12))
-        guard rate > 0, bytes.count == 16 + count * 8 else { return nil }
-        var mins = [Float](repeating: 0, count: count)
-        var maxs = [Float](repeating: 0, count: count)
-        for index in 0..<count {
-            mins[index] = Float(bitPattern: read(UInt32.self, at: 16 + index * 8))
-            maxs[index] = Float(bitPattern: read(UInt32.self, at: 20 + index * 8))
-        }
+        guard let (rate, mins, maxs) = decoded else { return nil }
         self.init(sampleRate: rate, mins: mins, maxs: maxs)
     }
 }

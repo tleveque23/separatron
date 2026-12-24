@@ -183,33 +183,43 @@ public struct AudacityBlock: Sendable, Equatable {
         while start < count {
             let end = Swift.min(start + 256, count)
             var low = samples[start], high = samples[start], squares: Float = 0
-            for sample in samples[start..<end] {
-                low = Swift.min(low, sample)
-                high = Swift.max(high, sample)
+            for index in start..<end {
+                let sample = samples[index]
+                if sample < low { low = sample }
+                if sample > high { high = sample }
                 squares += sample * sample
             }
             totalSquares += Double(squares)
-            summary256 += [low, high, (squares / Float(end - start)).squareRoot()]
+            summary256.append(low)
+            summary256.append(high)
+            summary256.append((squares / Float(end - start)).squareRoot())
             start = end
         }
         // Frames past the samples count for nothing: a min above every sample, a max below.
         for _ in used256..<Swift.max(frames256, used256) {
-            summary256 += [Float.greatestFiniteMagnitude, -Float.greatestFiniteMagnitude, 0]
+            summary256.append(Float.greatestFiniteMagnitude)
+            summary256.append(-Float.greatestFiniteMagnitude)
+            summary256.append(0)
         }
 
         // The last 64k frame's RMS is over the 256-frames it holds, the last one counted in part.
         let partial = count % 256 == 0 ? 0.0 : 1.0 - Double(count % 256) / 256.0
-        let usedInLast = Double(used256 - (frames64k - 1) * 256)
+        let usedInLast = frames64k == 0 ? 0.0 : Double(used256 - (frames64k - 1) * 256)
         var summary64k: [Float] = []
+        summary64k.reserveCapacity(frames64k * 3)
         for index in 0..<frames64k {
             var low = Float.greatestFiniteMagnitude, high = -Float.greatestFiniteMagnitude, squares: Float = 0
             for frame in (index * 256)..<((index + 1) * 256) {
-                low = Swift.min(low, summary256[frame * 3])
-                high = Swift.max(high, summary256[frame * 3 + 1])
-                squares += summary256[frame * 3 + 2] * summary256[frame * 3 + 2]
+                let base = frame * 3
+                low = Swift.min(low, summary256[base])
+                high = Swift.max(high, summary256[base + 1])
+                let rms = summary256[base + 2]
+                squares += rms * rms
             }
             let frames = index + 1 < frames64k ? 256.0 : usedInLast - partial
-            summary64k += [low, high, Float((Double(squares) / frames).squareRoot())]
+            summary64k.append(low)
+            summary64k.append(high)
+            summary64k.append(Float((Double(squares) / frames).squareRoot()))
         }
 
         let lows = stride(from: 0, to: summary64k.count, by: 3).map { summary64k[$0] }
@@ -224,11 +234,15 @@ public struct AudacityBlock: Sendable, Equatable {
 
     /// Floats as little-endian bytes.
     public static func bytes(_ values: [Float]) -> Data {
+        #if _endian(big)
         var data = Data(capacity: values.count * 4)
         for value in values {
             withUnsafeBytes(of: value.bitPattern.littleEndian) { data.append(contentsOf: $0) }
         }
         return data
+        #else
+        return values.withUnsafeBufferPointer { Data(buffer: $0) }
+        #endif
     }
 }
 

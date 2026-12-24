@@ -417,8 +417,7 @@ public enum LyricsEdit {
         // A word changed or taken out: the word after the last one kept, as far along.
         return old.indices.map { index in
             if let found = matched[index] { return found }
-            let before = matched.keys.filter { $0 < index }.max()
-            let guess = before.map { matched[$0]! + (index - $0) } ?? index
+            let guess = matched.filter { $0.key < index }.max { $0.key < $1.key }.map { $0.value + (index - $0.key) } ?? index
             return min(guess, max(new.count - 1, 0))
         }
     }

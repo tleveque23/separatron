@@ -256,7 +256,7 @@ private struct TunerReadout: View {
             }
             .monospacedDigit()
             .foregroundStyle(.secondary)
-            TunerGauge(engine: engine)
+            TunerGauge(engine: engine, isListening: tuner.state == .listening)
                 .frame(maxWidth: 560)
         }
     }
@@ -267,6 +267,7 @@ private struct TunerReadout: View {
 /// The needle over a scale from -50 to +50 cents. The zone in the middle is what counts as in tune.
 private struct TunerGauge: View {
     let engine: TunerEngine
+    let isListening: Bool
     @State private var needle = Needle()
 
     /// Kept between frames, not observed: only the canvas moves it.
@@ -279,7 +280,7 @@ private struct TunerGauge: View {
         // Slowly back to the middle in silence.
         let response = engine.isHearing ? engine.needle.response : 0.8
         VStack(spacing: Space.xs) {
-            TimelineView(.animation) { context in
+            TimelineView(.animation(paused: !isListening && !engine.isHearing)) { context in
                 Canvas { graphics, size in
                     let now = context.date.timeIntervalSinceReferenceDate
                     draw(in: &graphics, size: size, at: needle.spring.move(to: target, response: response, at: now), now: now)

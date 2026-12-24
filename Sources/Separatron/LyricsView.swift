@@ -28,6 +28,8 @@ struct LyricsView: View {
     /// Nil until read; read again when a new file is written.
     @State private var lyrics: LyricsFile?
     @State private var rows: [LyricRow] = []
+    /// Precomputed chord-lead widths per row/cell so NSAttributedString sizing never runs at 30 Hz.
+    @State private var leadWidths: [[CGFloat]] = []
 
     var body: some View {
         let queue = model.separation
@@ -65,8 +67,13 @@ struct LyricsView: View {
             let file = LyricsFile.load(from: song.folder.lyrics)
             // While the chords are found again, the lyrics show none.
             let chords = queue.isFindingChords(song) ? [] : song.shownChords() ?? []
+            let builtRows = LyricsLayout.rows(lines: file?.lines ?? [], chords: chords)
             lyrics = file
-            rows = LyricsLayout.rows(lines: file?.lines ?? [], chords: chords)
+            rows = builtRows
+            leadWidths = builtRows.map { row in
+                guard case .line(_, let cells, _) = row else { return [] }
+                return cells.map(Self.lead)
+            }
             model.findLyricsIfNeeded(song)
         }
         .onDisappear {
@@ -78,14 +85,56 @@ struct LyricsView: View {
     private func content(_ lyrics: LyricsFile) -> some View {
         let position = model.player.position
         let current = LyricsLayout.lineIndex(at: position, in: lyrics.lines)
+        let sung = current.map { LyricsLayout.wordsSung(at: position, in: lyrics.lines[$0]) } ?? 0
+        return LyricsRowsView(
+            song: song,
+            lyrics: lyrics,
+            rows: rows,
+            leadWidths: leadWidths,
+            current: current,
+            sung: sung,
+            reduceMotion: reduceMotion
+        )
+    }
+
+    /// How far into its word a cell's chord starts: the width of the letters before it.
+    private static func lead(_ cell: LyricCell) -> CGFloat {
+        guard cell.letter > 0 else { return 0 }
+        let before = String(cell.text.prefix(cell.letter))
+        return NSAttributedString(string: before, attributes: [.font: LyricLineText.font]).size().width
+    }
+}
+
+/// Separate view that receives only `(current, sung)` instead of 30 Hz `player.position`,
+/// so SwiftUI skips rebuilding the lyrics tree until a word boundary is crossed.
+private struct LyricsRowsView: View, Equatable {
+    @Environment(AppModel.self) private var model
+    let song: Song
+    let lyrics: LyricsFile
+    let rows: [LyricRow]
+    let leadWidths: [[CGFloat]]
+    let current: Int?
+    let sung: Int
+    let reduceMotion: Bool
+
+    static func == (lhs: Self, rhs: Self) -> Bool {
+        lhs.song.id == rhs.song.id
+            && lhs.current == rhs.current
+            && lhs.sung == rhs.sung
+            && lhs.reduceMotion == rhs.reduceMotion
+            && lhs.rows == rhs.rows
+            && lhs.lyrics == rhs.lyrics
+    }
+
+    var body: some View {
         let currentRow = rows.firstIndex { row in
             if case .line(let index, _, _) = row { index == current } else { false }
         }
-        return ScrollViewReader { proxy in
+        ScrollViewReader { proxy in
             ScrollView {
-                VStack(alignment: .leading, spacing: Space.xl) {
+                LazyVStack(alignment: .leading, spacing: Space.xl) {
                     ForEach(rows.indices, id: \.self) { index in
-                        row(rows[index], lines: lyrics.lines, current: current, position: position)
+                        row(rows[index], leads: index < leadWidths.count ? leadWidths[index] : [], lines: lyrics.lines)
                             .id(index)
                     }
                 }
@@ -138,7 +187,7 @@ struct LyricsView: View {
     }
 
     @ViewBuilder
-    private func row(_ row: LyricRow, lines: [LyricLine], current: Int?, position: Double) -> some View {
+    private func row(_ row: LyricRow, leads: [CGFloat], lines: [LyricLine]) -> some View {
         switch row {
         case .blank:
             // A new paragraph: a space, as between two verses.
@@ -159,7 +208,7 @@ struct LyricsView: View {
             .accessibilityLabel("Chords \(spans.compactMap(\.name).joined(separator: ", "))")
         case .line(let index, let cells, let trailing):
             let line = lines[index]
-            let sung = index == current ? LyricsLayout.wordsSung(at: position, in: line) : 0
+            let lineSung = index == current ? sung : 0
             let hasChords = !trailing.isEmpty || cells.contains { $0.chord != nil }
             WordFlow(spacing: Space.sm, lineSpacing: Space.sm) {
                 ForEach(cells.indices, id: \.self) { cell in
@@ -169,11 +218,11 @@ struct LyricsView: View {
                                 .font(.title3.weight(.semibold))
                                 .foregroundStyle(Palette.accentText)
                                 // Over the letter it starts on.
-                                .padding(.leading, lead(cells[cell]))
+                                .padding(.leading, cell < leads.count ? leads[cell] : 0)
                         }
                         Text(cells[cell].text)
                             .font(.largeTitle.weight(.medium))
-                            .foregroundStyle(style(line: index, current: current, word: cell, sung: sung))
+                            .foregroundStyle(style(line: index, word: cell, sung: lineSung))
                     }
                 }
                 // Chords played after the line, before the next one, after its last word.
@@ -199,16 +248,9 @@ struct LyricsView: View {
         }
     }
 
-    /// How far into its word a cell's chord starts: the width of the letters before it.
-    private func lead(_ cell: LyricCell) -> CGFloat {
-        guard cell.letter > 0 else { return 0 }
-        let before = String(cell.text.prefix(cell.letter))
-        return NSAttributedString(string: before, attributes: [.font: LyricLineText.font]).size().width
-    }
-
     /// Sung words of the line being sung are bright, the rest of it a step back,
     /// other lines further back.
-    private func style(line: Int, current: Int?, word: Int, sung: Int) -> AnyShapeStyle {
+    private func style(line: Int, word: Int, sung: Int) -> AnyShapeStyle {
         guard line == current else { return AnyShapeStyle(.tertiary) }
         return word < sung ? AnyShapeStyle(.primary) : AnyShapeStyle(.secondary)
     }
@@ -219,19 +261,33 @@ struct WordFlow: Layout {
     var spacing: CGFloat
     var lineSpacing: CGFloat
 
-    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
-        let rows = arrange(subviews, width: proposal.width ?? .infinity)
+    struct Cache {
+        var sizes: [CGSize] = []
+    }
+
+    func makeCache(subviews: Subviews) -> Cache {
+        Cache(sizes: subviews.map { $0.sizeThatFits(.unspecified) })
+    }
+
+    func updateCache(_ cache: inout Cache, subviews: Subviews) {
+        cache.sizes = subviews.map { $0.sizeThatFits(.unspecified) }
+    }
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout Cache) -> CGSize {
+        if cache.sizes.count != subviews.count { cache.sizes = subviews.map { $0.sizeThatFits(.unspecified) } }
+        let rows = arrange(sizes: cache.sizes, width: proposal.width ?? .infinity)
         let width = rows.map(\.width).max() ?? 0
         let height = rows.map(\.height).reduce(0, +) + lineSpacing * CGFloat(max(rows.count - 1, 0))
         return CGSize(width: proposal.width ?? width, height: height)
     }
 
-    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout Cache) {
+        if cache.sizes.count != subviews.count { cache.sizes = subviews.map { $0.sizeThatFits(.unspecified) } }
         var y = bounds.minY
-        for row in arrange(subviews, width: bounds.width) {
+        for row in arrange(sizes: cache.sizes, width: bounds.width) {
             var x = bounds.minX
             for index in row.items {
-                let size = subviews[index].sizeThatFits(.unspecified)
+                let size = cache.sizes[index]
                 // Bottom-aligned: words share a baseline whether or not they carry a chord.
                 subviews[index].place(at: CGPoint(x: x, y: y + row.height - size.height), proposal: .unspecified)
                 x += size.width + spacing
@@ -246,10 +302,9 @@ struct WordFlow: Layout {
         var height: CGFloat = 0
     }
 
-    private func arrange(_ subviews: Subviews, width: CGFloat) -> [Row] {
+    private func arrange(sizes: [CGSize], width: CGFloat) -> [Row] {
         var rows: [Row] = [Row()]
-        for index in subviews.indices {
-            let size = subviews[index].sizeThatFits(.unspecified)
+        for (index, size) in sizes.enumerated() {
             let needed = rows[rows.count - 1].items.isEmpty ? size.width : rows[rows.count - 1].width + spacing + size.width
             if needed > width, !rows[rows.count - 1].items.isEmpty {
                 rows.append(Row())

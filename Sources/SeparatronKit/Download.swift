@@ -30,7 +30,7 @@ public enum MediaLink {
     /// True when the text is a YouTube link to a whole playlist or album, with no song in it.
     public static func isPlaylistOnly(_ text: String) -> Bool {
         var text = text.trimmingCharacters(in: .whitespacesAndNewlines)
-        if !text.lowercased().hasPrefix("http") { text = "https://" + text }
+        if !text.lowercased().hasPrefix("http://"), !text.lowercased().hasPrefix("https://") { text = "https://" + text }
         guard youTube(text) == nil, let parts = URLComponents(string: text),
               let host = parts.host?.lowercased(), hosts.contains(host) else { return false }
         return parts.queryItems?.contains { $0.name == "list" } == true || parts.path.hasPrefix("/browse")

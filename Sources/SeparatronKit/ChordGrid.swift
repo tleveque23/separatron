@@ -295,6 +295,8 @@ public struct ChordGridGeometry: Sendable, Equatable {
     public private(set) var rows: [Row] = []
     /// The empty places of a pickup bar.
     public private(set) var leads: [GridRect] = []
+    /// Beat indices grouped by row index, so hit-testing scans only one row (~16 cells) instead of all cells.
+    private var rowBeats: [[Int]] = []
 
     /// The width of a cell with `perRow` bars of `meter` beats in `width`.
     public static func cellWidth(width: Double, perRow: Int, meter: Int, metrics: ChordGridMetrics) -> Double {
@@ -318,6 +320,7 @@ public struct ChordGridGeometry: Sendable, Equatable {
                 if rowIndex > 0 { y += metrics.rowGap }
                 rows.append(Row(block: blockIndex, bars: row,
                                 rect: GridRect(x: left, y: y, width: width - left, height: metrics.rowHeight)))
+                var beatsInRow: [Int] = []
                 for (place, barIndex) in row.enumerated() {
                     let barX = left + Double(place) * (barWidth + metrics.barGap)
                     if place > 0 {
@@ -329,10 +332,13 @@ public struct ChordGridGeometry: Sendable, Equatable {
                         if slot < bar.lead {
                             leads.append(rect)
                         } else {
-                            cells[bar.cells[slot - bar.lead].beat] = rect
+                            let beat = bar.cells[slot - bar.lead].beat
+                            cells[beat] = rect
+                            beatsInRow.append(beat)
                         }
                     }
                 }
+                rowBeats.append(beatsInRow)
                 y += metrics.rowHeight
             }
             if let section = block.section {
@@ -345,17 +351,55 @@ public struct ChordGridGeometry: Sendable, Equatable {
 
     /// The beat whose cell is at a point, nil between cells.
     public func beat(atX x: Double, y: Double) -> Int? {
-        cells.first { $0.value.contains(x: x, y: y) }?.key
+        guard let rowIndex = rowIndex(atY: y), rowIndex < rowBeats.count else { return nil }
+        for beat in rowBeats[rowIndex] {
+            if let rect = cells[beat], rect.contains(x: x, y: y) { return beat }
+        }
+        return nil
     }
 
     /// The beat nearest to a point in a row, for a drag that crosses a gap or leaves the grid.
     public func nearestBeat(toX x: Double, y: Double) -> Int? {
         if let beat = beat(atX: x, y: y) { return beat }
-        let row = rows.min { distance($0.rect, y) < distance($1.rect, y) }
-        guard let row else { return nil }
+        guard let rowIndex = nearestRowIndex(toY: y), rowIndex < rowBeats.count else { return nil }
         // Of two as near, the earlier beat.
-        return cells.filter { $0.value.y == row.rect.y }
-            .min { (abs($0.value.x + $0.value.width / 2 - x), $0.key) < (abs($1.value.x + $1.value.width / 2 - x), $1.key) }?.key
+        return rowBeats[rowIndex].min { a, b in
+            guard let ra = cells[a], let rb = cells[b] else { return a < b }
+            return (abs(ra.x + ra.width / 2 - x), a) < (abs(rb.x + rb.width / 2 - x), b)
+        }
+    }
+
+    private func rowIndex(atY y: Double) -> Int? {
+        var low = 0
+        var high = rows.count
+        while low < high {
+            let mid = (low + high) / 2
+            let rect = rows[mid].rect
+            if y < rect.y {
+                high = mid
+            } else if y >= rect.maxY {
+                low = mid + 1
+            } else {
+                return mid
+            }
+        }
+        return nil
+    }
+
+    private func nearestRowIndex(toY y: Double) -> Int? {
+        guard !rows.isEmpty else { return nil }
+        var low = 0
+        var high = rows.count
+        while low < high {
+            let mid = (low + high) / 2
+            if rows[mid].rect.y <= y { low = mid + 1 } else { high = mid }
+        }
+        let candidate = min(max(low - 1, 0), rows.count - 1)
+        if candidate + 1 < rows.count,
+           distance(rows[candidate + 1].rect, y) < distance(rows[candidate].rect, y) {
+            return candidate + 1
+        }
+        return candidate
     }
 
     /// The bar at a point, for the menu of a right click.

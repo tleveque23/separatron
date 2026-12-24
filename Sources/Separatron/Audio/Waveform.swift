@@ -187,6 +187,11 @@ struct TimeRuler: View {
         .background { LoopBand() }
         .overlay { PlayheadHandle() }
         .modifier(ChoosesLoop())
+        .contextMenu {
+            Toggle("Loop", isOn: Binding(get: { model.player.isLooping }, set: { model.player.isLooping = $0 }))
+            Button("Clear Loop") { model.clearLoop() }
+                .disabled(model.player.loopRegion == nil)
+        }
         .help("Click to move the playhead, drag to choose a part to loop (⌥ to leave the beats)")
         .accessibilityHidden(true)
     }
@@ -203,6 +208,7 @@ struct HorizontalPan: ViewModifier {
         content
             .onHover { hovering = $0 }
             .onAppear {
+                guard monitor == nil else { return }
                 monitor = NSEvent.addLocalMonitorForEvents(matching: .scrollWheel) { event in
                     guard hovering, abs(event.scrollingDeltaX) > abs(event.scrollingDeltaY) else { return event }
                     onPan(event.scrollingDeltaX * (event.hasPreciseScrollingDeltas ? 1 : 10))

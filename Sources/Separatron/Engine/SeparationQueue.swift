@@ -166,8 +166,11 @@ final class SeparationQueue {
         let folder = song.folder
         let files = FileManager.default
         if parts.contains(.words), files.fileExists(atPath: folder.lyricsOriginal.path) {
-            try? files.removeItem(at: folder.lyrics)
-            try? files.moveItem(at: folder.lyricsOriginal, to: folder.lyrics)
+            if files.fileExists(atPath: folder.lyrics.path) {
+                _ = try? files.replaceItemAt(folder.lyrics, withItemAt: folder.lyricsOriginal)
+            } else {
+                try? files.moveItem(at: folder.lyricsOriginal, to: folder.lyrics)
+            }
             lyricsVersion += 1
         }
         if parts.contains(.chords), files.fileExists(atPath: folder.guitar.path) {
@@ -175,10 +178,14 @@ final class SeparationQueue {
             chordsVersion += 1
         }
         if parts.contains(.chords), files.fileExists(atPath: folder.chordsOriginal.path) {
-            try? files.removeItem(at: folder.chords)
             if ChordRules.load(from: folder.chordsOriginal)?.isEmpty == false {
-                try? files.moveItem(at: folder.chordsOriginal, to: folder.chords)
+                if files.fileExists(atPath: folder.chords.path) {
+                    _ = try? files.replaceItemAt(folder.chords, withItemAt: folder.chordsOriginal)
+                } else {
+                    try? files.moveItem(at: folder.chordsOriginal, to: folder.chords)
+                }
             } else {
+                try? files.removeItem(at: folder.chords)
                 try? files.removeItem(at: folder.chordsOriginal)
             }
             chordsVersion += 1
@@ -396,6 +403,7 @@ final class SeparationQueue {
                 throw Failure.worker(message ?? WorkerFailure.readable(result.errorTail))
             }
         } catch is CancellationError {
+            return
         } catch {
             tempoErrors[id] = error.localizedDescription
         }
@@ -469,6 +477,7 @@ final class SeparationQueue {
             }
             forgetOriginal(folder.chordsOriginal)
         } catch is CancellationError {
+            return
         } catch {
             chordErrors[id] = error.localizedDescription
         }
@@ -517,6 +526,8 @@ final class SeparationQueue {
             }
             forgetOriginal(folder.lyricsOriginal)
         } catch is CancellationError {
+            lyricsStage = ""
+            return
         } catch {
             lyricsErrors[id] = error.localizedDescription
         }

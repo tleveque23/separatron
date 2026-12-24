@@ -85,6 +85,10 @@ final class TunerModel {
         engine.needle = TunerNeedle(rawValue: Self.saved("tuner.needle") ?? "") ?? .smooth
     }
 
+    isolated deinit {
+        close()
+    }
+
     /// The seconds the engine counts in.
     static var now: TimeInterval { Date.now.timeIntervalSinceReferenceDate }
 
@@ -197,11 +201,14 @@ final class TunerModel {
         func hear(_ buffer: AVAudioPCMBuffer) -> [TunerReading] {
             guard let data = buffer.floatChannelData else { return [] }
             let frames = Int(buffer.frameLength)
-            var samples = [Float](repeating: 0, count: frames * channels)
-            for channel in 0..<channels {
-                for frame in 0..<frames { samples[frame * channels + channel] = data[channel][frame * buffer.stride] }
+            guard frames > 0 else { return [] }
+            if buffer.format.isInterleaved {
+                let count = frames * channels
+                let samples = Array(UnsafeBufferPointer(start: data[0], count: count))
+                return listener.add(samples)
             }
-            return listener.add(samples)
+            let channelCount = min(channels, Int(buffer.format.channelCount))
+            return listener.add(nonInterleaved: data, channelCount: channelCount, frames: frames, stride: buffer.stride)
         }
     }
 

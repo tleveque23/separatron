@@ -197,19 +197,59 @@ public struct SongFolder: Sendable, Equatable {
     public func peaks(_ kind: StemKind) -> URL { peaks.appending(path: "\(kind.rawValue).bin") }
 }
 
-/// A release of the app on GitHub: its tag ("v0.5.2") and its page, where it is downloaded.
-public struct AppRelease: Decodable, Equatable, Sendable {
+/// One version's release notes shown in the update dialog.
+public struct ReleaseNote: Equatable, Sendable, Identifiable {
+    public var id: String { version }
+    public let version: String
+    public let body: String
+
+    public init(version: String, body: String) {
+        self.version = version
+        self.body = body
+    }
+}
+
+/// A release of the app on GitHub: its tag ("v0.5.2"), its page, and its release notes.
+public struct AppRelease: Decodable, Equatable, Sendable, Identifiable {
+    public var id: String { tag }
     public let tag: String
     public let page: URL
+    public let body: String
+    public let draft: Bool
+    public let prerelease: Bool
+    /// Combined notes to show in the update dialog (newest first; for a patch release like 1.5.1,
+    /// includes 1.5.1 and the earlier releases in the same 1.5.x series down to 1.5.0).
+    public var notes: [ReleaseNote]
+
+    public var versionString: String {
+        String(tag.drop { $0 == "v" || $0 == "V" })
+    }
 
     enum CodingKeys: String, CodingKey {
         case tag = "tag_name"
         case page = "html_url"
+        case body
+        case draft
+        case prerelease
     }
 
-    public init(tag: String, page: URL) {
+    public init(tag: String, page: URL, body: String = "", draft: Bool = false, prerelease: Bool = false, notes: [ReleaseNote] = []) {
         self.tag = tag
         self.page = page
+        self.body = body
+        self.draft = draft
+        self.prerelease = prerelease
+        self.notes = notes
+    }
+
+    public init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        tag = try container.decode(String.self, forKey: .tag)
+        page = try container.decode(URL.self, forKey: .page)
+        body = (try? container.decodeIfPresent(String.self, forKey: .body)) ?? ""
+        draft = (try? container.decodeIfPresent(Bool.self, forKey: .draft)) ?? false
+        prerelease = (try? container.decodeIfPresent(Bool.self, forKey: .prerelease)) ?? false
+        notes = []
     }
 }
 
@@ -231,6 +271,11 @@ public enum UpdateRules {
     /// GitHub's answer for the latest release.
     public static var latestReleaseURL: URL {
         URL(string: "https://api.github.com/repos/\(repository)/releases/latest")!
+    }
+
+    /// GitHub's recent releases, newest first, so a patch release can also show the earlier notes in its x.y series.
+    public static var releasesURL: URL {
+        URL(string: "https://api.github.com/repos/\(repository)/releases?per_page=10")!
     }
 
     /// The numbers of a version or a tag: "v0.5.2" and "0.5.2" are [0, 5, 2]. Nil when it isn't one.
@@ -255,7 +300,53 @@ public enum UpdateRules {
 
     /// A release worth telling about: newer than the app, and its page on GitHub.
     public static func newer(_ release: AppRelease, than installed: String) -> Bool {
-        release.page.host() == "github.com" && isNewer(release.tag, than: installed)
+        release.page.scheme == "https" && release.page.host() == "github.com" && isNewer(release.tag, than: installed)
+    }
+
+    /// Keeps the "What's New" part of a GitHub release body, stopping before install tables or known limits.
+    public static func extractNotes(from body: String) -> String {
+        let stopPrefixes = ["## install", "## installer", "## download", "## télécharger", "## known", "## limites"]
+        var kept: [String] = []
+        for raw in body.components(separatedBy: .newlines) {
+            let trimmed = raw.trimmingCharacters(in: .whitespaces)
+            let lower = trimmed.lowercased()
+            if stopPrefixes.contains(where: { lower.hasPrefix($0) }) { break }
+            kept.append(raw)
+        }
+        return kept.joined(separator: "\n").trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+
+    /// Picks the latest published release newer than `installed` and attaches its release notes.
+    /// For a patch/minor update (e.g. 1.5.1), includes the notes of that version followed by the earlier
+    /// releases in the same major.minor series (e.g. 1.5.0), newest first.
+    public static func update(from releases: [AppRelease], installed: String) -> AppRelease? {
+        let published = releases.filter { !$0.draft && !$0.prerelease && $0.page.scheme == "https" && $0.page.host() == "github.com" }
+        let sorted = published.compactMap { release -> (AppRelease, [Int])? in
+            guard let v = version(release.tag) else { return nil }
+            return (release, v)
+        }.sorted { lhs, rhs in
+            let len = max(lhs.1.count, rhs.1.count)
+            let a = lhs.1 + Array(repeating: 0, count: len - lhs.1.count)
+            let b = rhs.1 + Array(repeating: 0, count: len - rhs.1.count)
+            return b.lexicographicallyPrecedes(a)
+        }
+        guard let (latest, latestVer) = sorted.first, isNewer(latest.tag, than: installed) else { return nil }
+        let padded = latestVer + Array(repeating: 0, count: max(0, 3 - latestVer.count))
+        let isPatch = padded[2] > 0
+        var notes: [ReleaseNote] = []
+        for (release, ver) in sorted {
+            let v = ver + Array(repeating: 0, count: max(0, 3 - ver.count))
+            let include = release.tag == latest.tag
+                || (isPatch && v[0] == padded[0] && v[1] == padded[1] && v[2] < padded[2])
+            guard include else { continue }
+            let text = extractNotes(from: release.body)
+            if !text.isEmpty {
+                notes.append(ReleaseNote(version: release.versionString, body: text))
+            }
+        }
+        var result = latest
+        result.notes = notes
+        return result
     }
 }
 

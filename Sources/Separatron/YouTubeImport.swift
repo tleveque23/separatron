@@ -102,6 +102,7 @@ extension AppModel {
                 youTubeImport = nil
             }
         } catch is CancellationError {
+            return
         } catch {
             youTubeImport?.phase = .failed(error.localizedDescription)
         }
@@ -134,7 +135,12 @@ extension AppModel {
         guard result.status == 0, let done, FileManager.default.fileExists(atPath: done) else {
             return .failure(.other, WorkerFailure.readable(result.errorTail))
         }
-        return .success(URL(fileURLWithPath: done))
+        let doneURL = URL(fileURLWithPath: done).resolvingSymlinksInPath().standardizedFileURL
+        let folderURL = folder.resolvingSymlinksInPath().standardizedFileURL
+        guard doneURL.path.hasPrefix(folderURL.path + "/") else {
+            return .failure(.other, String(localized: "The download wrote outside its temporary folder."))
+        }
+        return .success(doneURL)
     }
 
     /// The explanation, then yt-dlp's own words for the details.
@@ -145,10 +151,16 @@ extension AppModel {
 
     /// Names the file after the song, so the library shows where it came from.
     private static func rename(_ file: URL, title: String) -> URL {
-        let safe = title.components(separatedBy: CharacterSet(charactersIn: "/:\\")).joined(separator: "-")
-            .trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return file }
+        let safe = ExportNaming.safe(title)
         guard !safe.isEmpty else { return file }
-        let target = file.deletingLastPathComponent().appending(path: String(safe.prefix(120))).appendingPathExtension(file.pathExtension)
+        let directory = file.deletingLastPathComponent().resolvingSymlinksInPath().standardizedFileURL
+        var target = directory.appending(path: safe)
+        if !file.pathExtension.isEmpty {
+            target = target.appendingPathExtension(file.pathExtension)
+        }
+        target = target.standardizedFileURL
+        guard target.path.hasPrefix(directory.path + "/"), target != file else { return file }
         return (try? FileManager.default.moveItem(at: file, to: target)) != nil ? target : file
     }
 }

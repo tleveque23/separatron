@@ -260,8 +260,13 @@ struct ChordGridPDFSheet: View {
         }
         .frame(width: 920, height: 720)
         .noInitialFocus()
-        .task { render() }
-        .onChange(of: options) { render() }
+        .task(id: options) {
+            if document != nil {
+                try? await Task.sleep(for: .milliseconds(100))
+                guard !Task.isCancelled else { return }
+            }
+            render()
+        }
     }
 
     private var pagesText: String {

@@ -274,6 +274,28 @@ public struct ChordScale: Equatable, Sendable {
     var times: [Double]
     var xs: [Double]
 
+    /// Whether the timeline zoom is wide enough for every chord name to fit without scrolling on its own scale.
+    /// Independent of `position`, so views can decide layout without tracking 30 Hz playhead updates.
+    public static func canFollowTimeline(
+        spans: [ChordSpan],
+        window: TimelineWindow,
+        duration: Double,
+        width: Double,
+        minimumBox: Double = 44,
+        labelWidths: [Double] = []
+    ) -> Bool {
+        let visible = window.length(duration: duration)
+        let timeline = visible > 0 && width > 0 ? width / visible : 0
+        let lengths = spans.filter { $0.name != nil }.map { $0.end - $0.start }.sorted()
+        let typical = lengths.isEmpty ? 2 : max(lengths[lengths.count / 2], 0.5)
+        let readable = minimumBox / typical
+        guard timeline >= readable else { return false }
+        return spans.indices.allSatisfy { index in
+            let needed = spans[index].name != nil && index < labelWidths.count ? labelWidths[index] : 0
+            return (spans[index].end - spans[index].start) * timeline >= needed
+        }
+    }
+
     /// A typical chord gets at least `minimumBox` points. `labelWidths[i]`:
     /// the points chord i needs to show its name. With `allowsTimeline`
     /// false, always its own scale (a lane wider than the waveforms).
@@ -326,22 +348,39 @@ public struct ChordScale: Equatable, Sendable {
     }
 
     public func x(of time: Double) -> Double {
-        guard let first = times.first, let last = times.last, let firstX = xs.first, let lastX = xs.last else { return 0 }
+        guard time.isFinite, let first = times.first, let last = times.last, let firstX = xs.first, let lastX = xs.last else { return 0 }
         if time <= first { return firstX + (time - first) * pointsPerSecond }
         if time >= last { return lastX + (time - last) * pointsPerSecond }
-        let index = max((times.lastIndex { $0 <= time } ?? 0), 0)
+        guard times.count >= 2 else { return firstX }
+        let index = Self.upperBound(times, for: time) - 1
         let span = times[index + 1] - times[index]
         return xs[index] + (span > 0 ? (time - times[index]) / span : 0) * (xs[index + 1] - xs[index])
     }
 
     public func time(atX x: Double) -> Double {
         let speed = max(pointsPerSecond, 0.0001)
-        guard let first = times.first, let last = times.last, let firstX = xs.first, let lastX = xs.last else { return x / speed }
+        guard x.isFinite, let first = times.first, let last = times.last, let firstX = xs.first, let lastX = xs.last else { return 0 }
         if x <= firstX { return first + (x - firstX) / speed }
         if x >= lastX { return last + (x - lastX) / speed }
-        let index = max((xs.lastIndex { $0 <= x } ?? 0), 0)
+        guard xs.count >= 2 else { return first }
+        let index = Self.upperBound(xs, for: x) - 1
         let span = xs[index + 1] - xs[index]
         return times[index] + (span > 0 ? (x - xs[index]) / span : 0) * (times[index + 1] - times[index])
+    }
+
+    /// Binary search: first index where `array[index] > value` (clamped to `1..<array.count`).
+    private static func upperBound(_ array: [Double], for value: Double) -> Int {
+        var low = 0
+        var high = array.count
+        while low < high {
+            let mid = (low + high) / 2
+            if array[mid] <= value {
+                low = mid + 1
+            } else {
+                high = mid
+            }
+        }
+        return min(max(low, 1), array.count - 1)
     }
 }
 

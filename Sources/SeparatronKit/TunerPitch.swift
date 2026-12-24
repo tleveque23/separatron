@@ -124,7 +124,12 @@ public struct TunerFilter: Sendable {
     }
 
     public mutating func process(_ samples: inout [Float]) {
-        for index in samples.indices {
+        process(&samples, count: samples.count)
+    }
+
+    public mutating func process(_ samples: inout [Float], count: Int) {
+        let limit = min(count, samples.count)
+        for index in 0..<limit {
             samples[index] = Float(low.next(high.next(Double(samples[index]))))
         }
     }
@@ -155,17 +160,19 @@ public struct TunerListener: Sendable {
     private let size: Int
     private var frames: [[Float]]
     private var filters: [TunerFilter]
+    private var scratch: [Float] = []
     private var skipped = 0
     private var channel = 0
 
     public init(rate: Double, channels: Int) {
+        let safeRate = (rate.isFinite && rate > 1900) ? rate : 48000
         self.channels = max(1, channels)
-        step = max(1, Int(rate / 44100))
-        self.rate = rate / Double(step)
+        step = max(1, Int(safeRate / 44100))
+        self.rate = safeRate / Double(step)
         size = TunerPitch.frameSize(at: self.rate)
         // At most 8: the inputs of an audio interface.
         frames = Array(repeating: [], count: min(self.channels, 8))
-        filters = Array(repeating: TunerFilter(rate: rate), count: frames.count)
+        filters = Array(repeating: TunerFilter(rate: safeRate), count: frames.count)
     }
 
     /// Takes interleaved samples, of any length, and gives a reading for each full frame.
@@ -175,20 +182,56 @@ public struct TunerListener: Sendable {
         while start + channels <= samples.count {
             // Filtered at the device's rate, before samples are left out.
             let count = min((samples.count - start) / channels, (size - frames[0].count) * step - skipped)
+            if scratch.count < count { scratch = [Float](repeating: 0, count: count) }
             for channel in frames.indices {
-                var part = [Float](unsafeUninitializedCapacity: count) { buffer, length in
-                    for index in 0..<count { buffer[index] = samples[start + index * channels + channel] }
-                    length = count
-                }
-                filters[channel].process(&part)
+                for index in 0..<count { scratch[index] = samples[start + index * channels + channel] }
+                filters[channel].process(&scratch, count: count)
                 var index = step - 1 - skipped
                 while index < count {
-                    frames[channel].append(part[index])
+                    frames[channel].append(scratch[index])
                     index += step
                 }
             }
             skipped = (skipped + count) % step
             start += count * channels
+            if frames[0].count >= size {
+                readings.append(read())
+                for channel in frames.indices { frames[channel].removeAll(keepingCapacity: true) }
+            }
+        }
+        return readings
+    }
+
+    /// Takes non-interleaved channel pointers directly (no intermediate interleaved buffer allocation).
+    public mutating func add(
+        nonInterleaved data: UnsafePointer<UnsafeMutablePointer<Float>>,
+        channelCount: Int,
+        frames totalFrames: Int,
+        stride: Int = 1
+    ) -> [TunerReading] {
+        guard totalFrames > 0, channelCount > 0 else { return [] }
+        let activeChannels = min(frames.count, channelCount)
+        var readings: [TunerReading] = []
+        var start = 0
+        while start < totalFrames {
+            let count = min(totalFrames - start, (size - frames[0].count) * step - skipped)
+            if scratch.count < count { scratch = [Float](repeating: 0, count: count) }
+            for channel in 0..<activeChannels {
+                let ptr = data[channel]
+                if stride == 1 {
+                    for index in 0..<count { scratch[index] = ptr[start + index] }
+                } else {
+                    for index in 0..<count { scratch[index] = ptr[(start + index) * stride] }
+                }
+                filters[channel].process(&scratch, count: count)
+                var index = step - 1 - skipped
+                while index < count {
+                    frames[channel].append(scratch[index])
+                    index += step
+                }
+            }
+            skipped = (skipped + count) % step
+            start += count
             if frames[0].count >= size {
                 readings.append(read())
                 for channel in frames.indices { frames[channel].removeAll(keepingCapacity: true) }

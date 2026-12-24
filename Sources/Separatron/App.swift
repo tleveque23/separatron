@@ -443,11 +443,26 @@ nonisolated enum Store {
         return dir
     }
 
+    @MainActor
     static func makeContainer() -> ModelContainer {
         do {
             return try ModelContainer(for: Song.self, Stem.self, Playlist.self, configurations: ModelConfiguration(url: url))
         } catch {
-            fatalError("Could not open the database at \(url.path): \(error)")
+            let isAutomated = SelfTest.requested || !(ProcessInfo.processInfo.environment["APP_SNAPSHOT"] ?? "").isEmpty
+            if !isAutomated {
+                let alert = NSAlert()
+                alert.alertStyle = .critical
+                alert.messageText = String(localized: "Separatron couldn’t open its library database.")
+                alert.informativeText = error.localizedDescription
+                alert.addButton(withTitle: String(localized: "Continue Temporarily"))
+                alert.addButton(withTitle: String(localized: "Show in Finder"))
+                if alert.runModal() == .alertSecondButtonReturn {
+                    NSWorkspace.shared.activateFileViewerSelecting([url])
+                }
+            }
+            // Fall back to an in-memory container rather than crashing with fatalError.
+            return try! ModelContainer(for: Song.self, Stem.self, Playlist.self,
+                                       configurations: ModelConfiguration(isStoredInMemoryOnly: true))
         }
     }
 }

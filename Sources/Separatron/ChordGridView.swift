@@ -89,15 +89,33 @@ struct ChordGridView: View {
         }
     }
 
+    /// Caches `ChordGridGeometry` by `(grid, width)` so 30 Hz playhead ticks don't rebuild the grid layout.
+    private final class GeometryCache {
+        var grid: ChordGridData?
+        var width: Double = -1
+        var geometry: ChordGridGeometry?
+
+        func geometry(for grid: ChordGridData, width: Double, metrics: ChordGridMetrics) -> ChordGridGeometry {
+            if let geometry, self.width == width, self.grid == grid { return geometry }
+            let perRow = ChordGridRules.barsPerRow(width: width, meter: grid.meter, metrics: metrics)
+            let blocks = ChordGridRules.blocks(bars: grid.bars, sections: grid.sections, perRow: perRow)
+            let built = ChordGridGeometry(bars: grid.bars, blocks: blocks, meter: grid.meter, perRow: perRow,
+                                          width: width, metrics: metrics)
+            self.grid = grid
+            self.width = width
+            self.geometry = built
+            return built
+        }
+    }
+
+    @State private var geometryCache = GeometryCache()
+
     // MARK: The grid
 
     private func content(_ grid: ChordGridData) -> some View {
         GeometryReader { proxy in
             let width = min(Double(proxy.size.width) - 2 * Space.section, Self.maxWidth)
-            let perRow = ChordGridRules.barsPerRow(width: width, meter: grid.meter, metrics: Self.metrics)
-            let blocks = ChordGridRules.blocks(bars: grid.bars, sections: grid.sections, perRow: perRow)
-            let geometry = ChordGridGeometry(bars: grid.bars, blocks: blocks, meter: grid.meter, perRow: perRow,
-                                             width: width, metrics: Self.metrics)
+            let geometry = geometryCache.geometry(for: grid, width: width, metrics: Self.metrics)
             let playing = ChordGridRules.beat(at: model.player.position, in: grid.beats)
             let row = playing.flatMap { geometry.cells[$0] }.map(\.y)
             ScrollView {
@@ -156,11 +174,17 @@ struct ChordGridView: View {
         let loop = model.player.loopRegion
         let shown = model.player.isLooping ? loop : nil
         return Canvas { context, _ in
-            for line in geometry.barLines {
+            // Cull offscreen elements against the ScrollView's visible rect (with vertical margin).
+            let hasVisible = visible.height > 0
+            let minY = hasVisible ? Double(visible.minY - Space.xl - Self.metrics.rowHeight) : -Double.infinity
+            let maxY = hasVisible ? Double(visible.maxY + Self.metrics.rowHeight) : Double.infinity
+            for line in geometry.barLines where line.maxY >= minY && line.y <= maxY {
                 let rect = CGRect(x: line.x + (line.width - Self.barLineWidth) / 2, y: line.y, width: Self.barLineWidth, height: line.height)
                 context.fill(Path(roundedRect: rect, cornerRadius: Self.barLineWidth / 2), with: .style(.secondary))
             }
             for bar in grid.bars {
+                guard let firstBeat = bar.cells.first?.beat, let firstFrame = geometry.cells[firstBeat],
+                      firstFrame.maxY >= minY, firstFrame.y <= maxY else { continue }
                 for cell in bar.cells {
                     guard let frame = geometry.cells[cell.beat] else { continue }
                     let rect = CGRect(x: frame.x, y: frame.y, width: frame.width, height: frame.height)
@@ -177,6 +201,8 @@ struct ChordGridView: View {
             }
             // The names over every cell: a long one can go on over the empty cells after its own.
             for bar in grid.bars {
+                guard let firstBeat = bar.cells.first?.beat, let firstFrame = geometry.cells[firstBeat],
+                      firstFrame.maxY >= minY, firstFrame.y <= maxY else { continue }
                 for (place, cell) in bar.cells.enumerated() {
                     guard let label = cell.label, let frame = geometry.cells[cell.beat] else { continue }
                     let text = context.resolve(Text(label).font(.title2.weight(.medium))
@@ -192,7 +218,7 @@ struct ChordGridView: View {
                     scaled.draw(text, at: .zero, anchor: .leading)
                 }
             }
-            for label in geometry.labels {
+            for label in geometry.labels where label.rect.maxY >= minY && label.rect.y <= maxY {
                 let rect = CGRect(x: label.rect.x, y: label.rect.y, width: label.rect.width, height: label.rect.height)
                 let kind = grid.sections[label.section].kind
                 context.fill(Path(roundedRect: rect, cornerRadius: Space.xs, style: .continuous),
@@ -211,7 +237,8 @@ struct ChordGridView: View {
                 turned.draw(title, in: CGRect(x: -width / 2, y: -size.height / 2, width: width, height: size.height))
             }
             // A label dragged: a line before the bar the section would start on.
-            if let drag = sectionDrag, let bar = drag.bar, let beat = grid.bars[bar].cells.first?.beat, let frame = geometry.cells[beat] {
+            if let drag = sectionDrag, let bar = drag.bar, grid.bars.indices.contains(bar),
+               let beat = grid.bars[bar].cells.first?.beat, let frame = geometry.cells[beat] {
                 let rect = CGRect(x: frame.x - Self.barLineWidth * 2, y: frame.y - Space.xs, width: Self.barLineWidth * 2,
                                   height: frame.height + Space.xs * 2)
                 context.fill(Path(roundedRect: rect, cornerRadius: Self.barLineWidth), with: .color(Palette.accent))
