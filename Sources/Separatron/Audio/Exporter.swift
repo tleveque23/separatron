@@ -90,11 +90,12 @@ nonisolated enum Exporter {
             }
         }
         let skipped = key == 0 ? 0 : try pitchDelay(sampleRate: sampleRate, key: key)
-        try? FileManager.default.removeItem(at: destination)
-        let output = try AVAudioFile(forWriting: destination, settings: settings(format, sampleRate: sampleRate, channels: 2),
-                                     commonFormat: .pcmFormatFloat32, interleaved: false)
-        try render(players, sampleRate: sampleRate, key: key, skipping: skipped, frames: total, progress: progress) {
-            try output.write(from: $0)
+        try atomicWrite(to: destination) { temp in
+            let output = try AVAudioFile(forWriting: temp, settings: settings(format, sampleRate: sampleRate, channels: 2),
+                                         commonFormat: .pcmFormatFloat32, interleaved: false)
+            try render(players, sampleRate: sampleRate, key: key, skipping: skipped, frames: total, progress: progress) {
+                try output.write(from: $0)
+            }
         }
         progress(1)
     }
@@ -196,6 +197,7 @@ nonisolated enum Exporter {
         }
         let end = skipping + frames
         var lastReport = 0.0
+        var stalled = 0
         while engine.manualRenderingSampleTime < end {
             try Task.checkCancellation()
             let time = engine.manualRenderingSampleTime
@@ -203,8 +205,11 @@ nonisolated enum Exporter {
             let left = time < skipping ? skipping - time : end - time
             switch try engine.renderOffline(AVAudioFrameCount(min(Int64(buffer.frameCapacity), left)), to: buffer) {
             case .success:
+                stalled = 0
                 if time >= skipping { try write(buffer) }
             case .insufficientDataFromInputNode, .cannotDoInCurrentContext:
+                stalled += 1
+                if stalled > 16 { throw Failure.render(String(localized: "Audio engine error.")) }
                 continue
             case .error:
                 throw Failure.render(String(localized: "Audio engine error."))
