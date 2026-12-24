@@ -119,7 +119,7 @@ public enum ChordRules {
         return (root, quality ?? "maj", bass)
     }
 
-    private static func split(_ text: String, at separator: Character) -> (String, String?) {
+    static func split(_ text: String, at separator: Character) -> (String, String?) {
         guard let index = text.firstIndex(of: separator) else { return (text, nil) }
         return (String(text[..<index]), String(text[text.index(after: index)...]))
     }
@@ -196,8 +196,8 @@ public enum ChordRules {
     private static let sharpRoots = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"]
     private static let flatRoots = ["C", "Db", "D", "Eb", "E", "F", "Gb", "G", "Ab", "A", "Bb", "B"]
     /// Keys written with flats, by their tonic: F, B♭, E♭, A♭, D♭ major; D, G, C, F, B♭ minor.
-    private static let flatMajors: Set<Int> = [1, 3, 5, 8, 10]
-    private static let flatMinors: Set<Int> = [0, 2, 5, 7, 10]
+    static let flatMajors: Set<Int> = [1, 3, 5, 8, 10]
+    static let flatMinors: Set<Int> = [0, 2, 5, 7, 10]
 
     /// The chord `semitones` higher (lower when negative), its root spelled
     /// with flats or sharps. The bass is a degree, so it follows. "N", "X",
@@ -242,6 +242,7 @@ public enum ChordRules {
 
     /// The chords as played with a capo on `capo`: each one `capo` semitones
     /// lower (higher below 0), spelled in the key they make. With no capo, as they are.
+    /// In another key (`KeyRules`), `capo` is the capo's fret less the semitones the song is moved up.
     public static func shapes(_ spans: [ChordSpan], capo: Int) -> [ChordSpan] {
         guard capo % 12 != 0 else { return spans }
         let flats = usesFlats(spans, movedBy: -capo)

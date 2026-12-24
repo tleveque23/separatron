@@ -126,7 +126,7 @@ struct LyricsPDFSheet: View {
     }
 
     private func render() {
-        document = LyricsPDF.make(title: song.title, artist: song.artist, lines: lines, chords: chords, capo: song.capo, options: options)
+        document = LyricsPDF.make(title: song.title, artist: song.artist, lines: lines, chords: chords, capo: song.chordOffset, details: song.printedDetails, options: options)
     }
 
     private func export() {
@@ -137,7 +137,7 @@ struct LyricsPDFSheet: View {
         panel.nameFieldStringValue = ExportNaming.safe(song.title) + (word ? ".docx" : ".pdf")
         panel.canCreateDirectories = true
         guard panel.runModal() == .OK, let url = panel.url else { return }
-        let data = word ? LyricsPDF.makeDocx(title: song.title, artist: song.artist, lines: lines, chords: chords, capo: song.capo, options: options)
+        let data = word ? LyricsPDF.makeDocx(title: song.title, artist: song.artist, lines: lines, chords: chords, capo: song.chordOffset, details: song.printedDetails, options: options)
             : document.data
         do {
             try data.write(to: url, options: .atomic)

@@ -262,6 +262,21 @@ struct SeparatronApp: App {
                 Menu("Sections") { SectionMenu().environment(model) }
                     .disabled(!model.canChangeSections(model.selectedSong))
                 Divider()
+                Menu("Key") {
+                    KeyPicker(song: model.selectedSong)
+                        .environment(model)
+                }
+                .disabled(!model.canSetKey(model.selectedSong))
+                Button("Raise Key") { model.moveKey(by: 1) }
+                    .keyboardShortcut(.upArrow, modifiers: [.command, .option, .shift])
+                    .disabled(!model.canMoveKey(by: 1))
+                Button("Lower Key") { model.moveKey(by: -1) }
+                    .keyboardShortcut(.downArrow, modifiers: [.command, .option, .shift])
+                    .disabled(!model.canMoveKey(by: -1))
+                Button("Original Key") { model.setKey(0) }
+                    .keyboardShortcut("0", modifiers: [.command, .option, .shift])
+                    .disabled(!model.canSetKey(model.selectedSong) || model.selectedSong?.keyShift == 0)
+                Divider()
                 Menu("Capo") {
                     // The menu bar has no window environment: the picker gets the model here.
                     CapoPicker(song: model.selectedSong)

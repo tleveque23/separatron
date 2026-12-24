@@ -749,6 +749,9 @@ struct SongDetail: View {
                             .help(model.showsChords ? "Hide the chords (⇧⌘K)" : "Show the chords under the tracks (⇧⌘K)")
                     }
                     ToolbarItem {
+                        KeyMenu(song: song)
+                    }
+                    ToolbarItem {
                         CapoMenu(song: song)
                     }
                     ToolbarItem {
@@ -800,6 +803,10 @@ struct SongDetail: View {
                             .disabled(true)
                     }
                     ToolbarItem {
+                        Button("Key") {}
+                            .disabled(true)
+                    }
+                    ToolbarItem {
                         Button("No Capo") {}
                             .disabled(true)
                     }
@@ -822,6 +829,45 @@ private struct PlayerKey: Equatable {
         id = song.id
         state = song.state
         stems = song.stems.map(\.kindRaw).sorted()
+    }
+}
+
+/// Toolbar menu: how far the song is transposed ("Key", "Key +2"). The chords follow.
+struct KeyMenu: View {
+    @Environment(AppModel.self) private var model
+    let song: Song
+
+    var body: some View {
+        Menu {
+            KeyPicker(song: song)
+        } label: {
+            Text(song.keyShift == 0 ? String(localized: "Key") : String(localized: "Key \(KeyRules.label(song.keyShift))"))
+        }
+        .disabled(!model.canSetKey(song))
+        .help("Play the song in another key, its chords too; the drums stay as they are (⌥⇧⌘↑ ⌥⇧⌘↓)")
+    }
+}
+
+/// The semitones, highest first, each with the key it makes when the chords tell; in the toolbar menu and Song > Key.
+struct KeyPicker: View {
+    @Environment(AppModel.self) private var model
+    let song: Song?
+
+    var body: some View {
+        let recorded = song.flatMap(model.recordedKey)
+        Picker("Key", selection: Binding(get: { song?.keyShift ?? 0 }, set: { model.setKey($0, of: song) })) {
+            ForEach(KeyRules.range.reversed(), id: \.self) { semitones in
+                Text(title(semitones, recorded: recorded)).tag(semitones)
+            }
+        }
+        .pickerStyle(.inline)
+        .labelsHidden()
+    }
+
+    /// "+2 (A)", "Original Key (G)".
+    private func title(_ semitones: Int, recorded: (root: Int, minor: Bool)?) -> String {
+        let label = semitones == 0 ? String(localized: "Original Key") : KeyRules.label(semitones)
+        return recorded.map { "\(label) (\(KeyRules.name($0, movedBy: semitones)))" } ?? label
     }
 }
 

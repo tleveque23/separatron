@@ -193,6 +193,8 @@ enum SeedData {
             if seeded { model.selectedStem = song.orderedStems.dropFirst(2).first?.kind }
             // APP_SEED_CAPO=<fret> puts a capo on that song.
             if let fret = ProcessInfo.processInfo.environment["APP_SEED_CAPO"].flatMap(Int.init) { model.setCapo(fret, of: song) }
+            // APP_SEED_KEY=<semitones> transposes that song.
+            if let key = ProcessInfo.processInfo.environment["APP_SEED_KEY"].flatMap(Int.init) { model.setKey(key, of: song) }
             // APP_SEED_METRONOME=on turns the metronome on (APP_STORE runs don't keep it).
             if ProcessInfo.processInfo.environment["APP_SEED_METRONOME"] == "on" { model.player.metronomeOn = true }
             // APP_SEED_GRID_PDF=<file stem> writes the song's chord grid as a PDF in one and in two columns
@@ -202,7 +204,7 @@ enum SeedData {
                     try? await Task.sleep(for: .seconds(2))
                     for columns in [1, 2] {
                         let document = ChordGridPDFDocument.make(title: song.title, artist: song.artist, grid: model.chordGrid(of: song),
-                                                                 capo: song.capo, tempo: model.tempo(of: song),
+                                                                 details: song.printedDetails, tempo: model.tempo(of: song),
                                                                  options: ChordGridPDFOptions(columns: columns))
                         try? document.data.write(to: URL(fileURLWithPath: "\(stem)-\(columns).pdf"))
                         print("SEED grid PDF \(columns) column(s): \(document.pages) page(s)")

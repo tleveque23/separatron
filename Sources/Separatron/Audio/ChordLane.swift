@@ -60,7 +60,7 @@ struct ChordLane: View {
             .padding(.vertical, Space.sm)
         }
         .background(isEmbedded ? AnyShapeStyle(.clear) : AnyShapeStyle(.bar))
-        .task(id: "\(song.id.hashValue) \(queue.chordsVersion) \(song.capo)") {
+        .task(id: "\(song.id.hashValue) \(queue.chordsVersion) \(song.chordOffset)") {
             let loaded = song.shownChords()
             let displayNames = (loaded ?? []).map(\.name)
             spans = loaded

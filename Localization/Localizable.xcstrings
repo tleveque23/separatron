@@ -6865,6 +6865,96 @@
           }
         }
       }
+    },
+    "Key" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tonalité"
+          }
+        }
+      }
+    },
+    "Key %@" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tonalité %@"
+          }
+        }
+      }
+    },
+    "Original Key" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tonalité d’origine"
+          }
+        }
+      }
+    },
+    "Raise Key" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Monter la tonalité"
+          }
+        }
+      }
+    },
+    "Lower Key" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Baisser la tonalité"
+          }
+        }
+      }
+    },
+    "Transposed %@" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Transposé %@"
+          }
+        }
+      }
+    },
+    "Play the song in another key, its chords too; the drums stay as they are (⌥⇧⌘↑ ⌥⇧⌘↓)" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jouer le morceau dans une autre tonalité, avec ses accords ; la batterie reste telle quelle (⌥⇧⌘↑ ⌥⇧⌘↓)"
+          }
+        }
+      }
+    },
+    "Apply the key change (%@)" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Appliquer le changement de tonalité (%@)"
+          }
+        }
+      }
+    },
+    "The drums keep their pitch." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La batterie garde sa hauteur."
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

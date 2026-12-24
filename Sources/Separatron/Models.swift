@@ -25,6 +25,8 @@ final class Song {
     var processingSeconds: Double?
     /// The fret the capo is on, 0 without one, below 0 for a guitar tuned lower (ChordRules.capoFrets): the chords are shown as the shapes played with it.
     var capo: Int = 0
+    /// How far the song is transposed as it plays, in semitones (KeyRules.range); 0: as recorded. The chords shown follow.
+    var keyShift: Int = 0
     /// The tempo the person set, in beats per minute; nil: the tempo found (beats.json).
     var bpm: Double?
     /// The names the person gave the tracks, by kind, as JSON; nil without any. With the song and not
@@ -57,9 +59,20 @@ final class Song {
         ChordRules.load(from: folder.chords).map { ChordRules.clean($0) }
     }
 
-    /// The chords as they are shown: with the capo, the shapes played.
+    /// How far under the recorded chords the ones shown are: the capo, less the key change.
+    var chordOffset: Int { capo - keyShift }
+
+    /// The chords as they are shown: in the song's key, and with the capo, the shapes played.
     func shownChords() -> [ChordSpan]? {
-        chords().map { ChordRules.shapes($0, capo: capo) }
+        chords().map { ChordRules.shapes($0, capo: chordOffset) }
+    }
+
+    /// Printed under the artist: "Transposed +2 · Capo 3"; empty with neither.
+    var printedDetails: String {
+        var details: [String] = []
+        if keyShift != 0 { details.append(String(localized: "Transposed \(KeyRules.label(keyShift))")) }
+        if capo != 0 { details.append(String(localized: "Capo \(capo)")) }
+        return details.joined(separator: " · ")
     }
 
     /// The beats found in the song, nil until they are.
@@ -550,7 +563,7 @@ final class AppModel {
         guard let song = selectedSong, canEditLyrics(song), let lyrics = LyricsFile.load(from: song.folder.lyrics) else { return }
         let chords = song.chords() ?? []
         lyricsDraftSong = song.id
-        lyricsDraft = LyricsDraft(lyrics: lyrics, chords: chords, capo: song.capo)
+        lyricsDraft = LyricsDraft(lyrics: lyrics, chords: chords, capo: song.chordOffset)
         detailMode = .lyrics
     }
 
@@ -698,7 +711,7 @@ final class AppModel {
     func canChangeChord(_ song: Song?) -> Bool {
         guard let song, song.state == .separated, showsChords || detailMode == .grid, lyricsDraft == nil,
               !separation.isFindingChords(song) else { return false }
-        let key = "\(song.id.hashValue)-\(separation.chordsVersion)-\(song.capo)"
+        let key = "\(song.id.hashValue)-\(separation.chordsVersion)-\(song.chordOffset)"
         if chordPresenceCache.key == key { return chordPresenceCache.hasChords }
         let hasChords = !diagramChords(of: song).isEmpty
         chordPresenceCache = (key, hasChords)
@@ -753,13 +766,13 @@ final class AppModel {
         separation.saveChordChange(ChordEdit.remove(found, start: diagramChords(of: song)[index].start), position: nil, of: song)
     }
 
-    /// Saves a chord chosen in Change Chord: the chord in the song (as it sounds, with a capo),
+    /// Saves a chord chosen in Change Chord: the chord in the song (as recorded, whatever the capo and the key),
     /// here or everywhere, and its position when it isn't the one its diagrams would show anyway.
     func saveChordChange(_ change: ChordChange, chord: String, shape: GuitarChord?, everywhere: Bool) {
         guard let song = context.registeredModel(for: change.song) as Song?, !song.isDeleted else { return }
         var spans: [ChordSpan]?
         if !ChordRules.isSameChord(chord, change.chord) || change.adding, let found = song.chords() {
-            let sounding = ChordRules.transpose(chord, by: song.capo, flats: ChordRules.usesFlats(found))
+            let sounding = ChordRules.transpose(chord, by: song.chordOffset, flats: ChordRules.usesFlats(found))
             spans = change.adding
                 ? ChordEdit.insert(found, at: change.start, chord: sounding, length: change.length)
                 : ChordEdit.replace(found, at: change.start, with: sounding, everywhere: everywhere)
@@ -797,7 +810,7 @@ final class AppModel {
         // Read whatever the song: a grid drawn before its beats are read observes them, and is drawn again with them.
         let found = player.metronomeBeats
         let beats = song.id == beatsSong ? found : []
-        let key = "\(song.id.hashValue) \(separation.chordsVersion) \(separation.lyricsVersion) \(song.capo) \(sectionsVersion) "
+        let key = "\(song.id.hashValue) \(separation.chordsVersion) \(separation.lyricsVersion) \(song.chordOffset) \(sectionsVersion) "
             + "\(beats.count) \(beats.first?.time ?? 0) \(beats.last?.time ?? 0) \(separation.isFindingChords(song))"
         if let gridCache, gridCache.key == key { return gridCache.grid }
         let chords = separation.isFindingChords(song) ? nil : song.shownChords()
@@ -976,6 +989,39 @@ final class AppModel {
     func canMoveCapo(by frets: Int) -> Bool {
         guard let song = selectedSong, canSetCapo(song) else { return false }
         return ChordRules.capoFrets.contains(song.capo + frets)
+    }
+
+    // MARK: Key
+
+    /// The key can change on a song, but not while its lyrics are edited: the editor shows chords in it.
+    func canSetKey(_ song: Song?) -> Bool { canSetCapo(song) }
+
+    /// Song > Key: transposes the song, its chords with it (0: as recorded). It plays on in the new key.
+    func setKey(_ semitones: Int, of song: Song? = nil) {
+        guard let song = song ?? selectedSong, canSetKey(song) else { return }
+        song.keyShift = KeyRules.clamped(semitones)
+        if player.songID == song.id { player.key = song.keyShift }
+        try? context.save()
+    }
+
+    /// Song > Raise Key (+1) and Lower Key (-1).
+    func moveKey(by semitones: Int) {
+        guard let song = selectedSong, canMoveKey(by: semitones) else { return }
+        setKey(song.keyShift + semitones, of: song)
+    }
+
+    func canMoveKey(by semitones: Int) -> Bool {
+        guard let song = selectedSong, canSetKey(song) else { return false }
+        return KeyRules.range.contains(song.keyShift + semitones)
+    }
+
+    @ObservationIgnored private var keyCache: (id: String, key: (root: Int, minor: Bool)?) = ("", nil)
+
+    /// The key the song was recorded in, guessed from its chords; nil without them.
+    func recordedKey(of song: Song) -> (root: Int, minor: Bool)? {
+        let id = "\(song.id.hashValue)-\(separation.chordsVersion)"
+        if keyCache.id != id { keyCache = (id, song.chords().flatMap(KeyRules.key)) }
+        return keyCache.key
     }
 
     // MARK: Tempo, loop, and metronome
@@ -1596,7 +1642,7 @@ final class AppModel {
     /// The chord grid can be exported: the song shown, with its beats and its chords.
     func canExportChordGridPDF(_ song: Song?) -> Bool {
         guard let song, song.id == selectedSong?.id, song.state == .separated, lyricsDraft == nil else { return false }
-        let key = "\(song.id.hashValue)-\(separation.chordsVersion)-\(separation.tempoVersion)-\(separation.lyricsVersion)-\(song.capo)-\(song.bpm ?? -1)"
+        let key = "\(song.id.hashValue)-\(separation.chordsVersion)-\(separation.tempoVersion)-\(separation.lyricsVersion)-\(song.chordOffset)-\(song.bpm ?? -1)"
         if chordGridPresenceCache.key == key { return chordGridPresenceCache.canExport }
         let grid = chordGrid(of: song)
         let canExport = !grid.bars.isEmpty && grid.hasChords
@@ -1618,18 +1664,29 @@ final class AppModel {
         return song.state == .separated && !song.stems.isEmpty
     }
 
-    /// One file per track in a new folder inside `parent`. Returns the folder.
-    func exportTracks(of song: Song, kinds: [StemKind], into parent: URL, format: ExportFormat,
+    /// One file per track in a new folder inside `parent`, transposed by `key` semitones, the drums as
+    /// they are. Returns the folder.
+    func exportTracks(of song: Song, kinds: [StemKind], into parent: URL, format: ExportFormat, key: Int = 0,
                       progress: @escaping @MainActor (Double) -> Void) async -> Result<URL, Error> {
         let folder = Exporter.unique(ExportNaming.folder(song: song.title), in: parent)
         let title = song.title
         let names = ExportNaming.unique(kinds.map { song.trackName($0) ?? $0.displayName })
-        let sources = zip(kinds, names).map { (song.folder.stem($0), ExportNaming.trackFile(song: title, track: $1, format: format)) }
+        let sources = zip(kinds, names).map { ($0.keepsPitch ? 0 : key, song.folder.stem($0), ExportNaming.trackFile(song: title, track: $1, format: format)) }
         do {
             try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-            for (index, (source, name)) in sources.enumerated() {
+            for (index, (key, source, name)) in sources.enumerated() {
                 progress(Double(index) / Double(max(sources.count, 1)))
-                try await Exporter.convert(source, to: folder.appending(path: name), format: format)
+                let target = folder.appending(path: name)
+                if key == 0 {
+                    try await Exporter.convert(source, to: target, format: format)
+                } else {
+                    let moved = Exporter.temporaryFile()
+                    defer { try? FileManager.default.removeItem(at: moved) }
+                    try await Exporter.transpose(source, by: key, to: moved) { value in
+                        Task { @MainActor in progress((Double(index) + value * 0.9) / Double(max(sources.count, 1))) }
+                    }
+                    try await Exporter.convert(moved, to: target, format: format)
+                }
             }
             progress(1)
             return .success(folder)
@@ -1639,16 +1696,16 @@ final class AppModel {
         }
     }
 
-    /// The tracks as they sound now (volume, pan, tracks on or off) in one file.
-    func exportMix(of song: Song, to url: URL, format: ExportFormat,
+    /// The tracks as they sound now (volume, pan, tracks on or off) in one file, transposed by `key` semitones.
+    func exportMix(of song: Song, to url: URL, format: ExportFormat, key: Int = 0,
                    progress: @escaping @MainActor (Double) -> Void) async -> Result<URL, Error> {
         let tracks = song.orderedStems.compactMap { stem -> Exporter.MixTrack? in
             guard let kind = stem.kind else { return nil }
             let gain = MixRules.gain(volume: stem.volume, isMuted: stem.isMuted)
-            return Exporter.MixTrack(url: song.folder.stem(kind), gain: Float(gain), pan: Float(stem.pan))
+            return Exporter.MixTrack(url: song.folder.stem(kind), gain: Float(gain), pan: Float(stem.pan), keepsPitch: kind.keepsPitch)
         }
         do {
-            try await Exporter.renderMix(tracks, to: url, format: format) { value in
+            try await Exporter.renderMix(tracks, to: url, format: format, key: key) { value in
                 Task { @MainActor in progress(value) }
             }
             return .success(url)
@@ -1659,8 +1716,9 @@ final class AppModel {
     }
 
     /// What an Audacity project or a SoundCraft session of the tracks holds besides the audio: the
-    /// mixer's settings, the tempo, and the chords (as shown, with the capo) and lyrics when `labels`.
-    func dawProject(of song: Song, stems: [Stem], labels: Bool) -> DAWProject {
+    /// mixer's settings, the tempo, and the chords (as shown with the capo, in the
+    /// key exported) and lyrics when `labels`.
+    func dawProject(of song: Song, stems: [Stem], labels: Bool, key: Int = 0) -> DAWProject {
         let tempo = song.bpm ?? song.beatsFound().flatMap { TempoRules.bpm(of: $0.beats) }
         let chords = labels ? song.chords() ?? [] : []
         let lyrics = labels ? LyricsFile.load(from: song.folder.lyrics)?.lines ?? [] : []
@@ -1671,19 +1729,33 @@ final class AppModel {
             tracks: zip(known, names).compactMap { stem, name in
                 stem.kind.map { DAWTrack(name: name, kind: $0, volume: stem.volume, pan: stem.pan, muted: stem.isMuted) }
             },
-            chords: DAWProject.chordLabels(chords, capo: song.capo),
+            chords: DAWProject.chordLabels(chords, capo: song.capo - key),
             lyrics: DAWProject.lyricLabels(lyrics))
     }
 
     /// The chosen tracks as an Audacity project at `url`, or a SoundCraft session in a new folder in
-    /// `url`. Returns the project file or the session's folder.
-    func exportProject(of song: Song, stems: [Stem], kind: ExportKind, version: AudacityVersion, labels: Bool, to url: URL,
+    /// `url`, transposed by `key` semitones, the drums as they are. Returns the project file or the session's folder.
+    func exportProject(of song: Song, stems: [Stem], kind: ExportKind, version: AudacityVersion, labels: Bool, to url: URL, key: Int = 0,
                        progress: @escaping @MainActor (Double) -> Void) async -> Result<URL, Error> {
         let chosen = stems.filter { $0.kind != nil }
-        let project = dawProject(of: song, stems: chosen, labels: labels)
-        let files = chosen.compactMap(\.kind).map { song.folder.stem($0) }
-        let report: @Sendable (Double) -> Void = { value in Task { @MainActor in progress(value) } }
+        let project = dawProject(of: song, stems: chosen, labels: labels, key: key)
+        let kinds = chosen.compactMap(\.kind)
+        var files = kinds.map { song.folder.stem($0) }
+        // The transposed tracks are made first, in files of their own.
+        let moving = key == 0 ? [] : kinds.indices.filter { !kinds[$0].keepsPitch }
+        let share = moving.isEmpty ? 0 : 0.7
+        var temporary: [URL] = []
+        defer { for file in temporary { try? FileManager.default.removeItem(at: file) } }
+        let report: @Sendable (Double) -> Void = { value in Task { @MainActor in progress(share + value * (1 - share)) } }
         do {
+            for (done, index) in moving.enumerated() {
+                let moved = Exporter.temporaryFile()
+                temporary.append(moved)
+                try await Exporter.transpose(files[index], by: key, to: moved) { value in
+                    Task { @MainActor in progress(share * (Double(done) + value) / Double(moving.count)) }
+                }
+                files[index] = moved
+            }
             if kind == .soundCraft {
                 return .success(try await DAWExporter.soundCraft(project, tracks: files, in: url, progress: report))
             }

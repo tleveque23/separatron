@@ -46,7 +46,7 @@ private func line(_ text: String, _ chords: [(String, Int)], _ trailing: [String
 
 @Test func theDocumentIsAZipWithTheWordParts() {
     let blocks = [line("Hello <world> & you", [("C", 0)]), .blank, line("bye", [])]
-    let data = LyricsDocx.document(title: "Song", artist: "Band", capo: 2, capoLabel: "Capo 2", blocks: blocks, options: LyricsDocxOptions())
+    let data = LyricsDocx.document(title: "Song", artist: "Band", details: "Capo 2", blocks: blocks, options: LyricsDocxOptions())
     #expect(data.prefix(4) == Data([0x50, 0x4B, 0x03, 0x04]))
     let text = String(decoding: data, as: UTF8.self)
     for part in ["[Content_Types].xml", "word/document.xml", "word/styles.xml", "word/footer1.xml"] {
@@ -57,7 +57,7 @@ private func line(_ text: String, _ chords: [(String, Int)], _ trailing: [String
     #expect(text.contains("Capo 2"))
     #expect(text.contains("Courier New"))
     // The same lyrics make the same file.
-    #expect(data == LyricsDocx.document(title: "Song", artist: "Band", capo: 2, capoLabel: "Capo 2", blocks: blocks, options: LyricsDocxOptions()))
+    #expect(data == LyricsDocx.document(title: "Song", artist: "Band", details: "Capo 2", blocks: blocks, options: LyricsDocxOptions()))
 }
 
 @Test func theZipChecksumIsCRC32() {

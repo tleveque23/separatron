@@ -15,7 +15,7 @@ struct ChordGridPDFOptions: Hashable {
 }
 
 /// A song's chord grid as a PDF: its sections, bars and chords as in the Chord Grid view, in one or two
-/// columns, black on white, with the title, the artist, the capo and the tempo over the first page.
+/// columns, black on white, with the title, the artist, the key change, the capo and the tempo over the first page.
 enum ChordGridPDFDocument {
     /// The page's side margins and the room between two columns, in points.
     static let margin: CGFloat = 54
@@ -25,7 +25,7 @@ enum ChordGridPDFDocument {
     /// A section's title is made smaller to fit its label, down to this, then cut.
     private static let smallestLabel: CGFloat = 0.75
 
-    static func make(title: String, artist: String, grid: ChordGridData, capo: Int, tempo: Double?, options: ChordGridPDFOptions,
+    static func make(title: String, artist: String, grid: ChordGridData, details about: String, tempo: Double?, options: ChordGridPDFOptions,
                      paper: CGSize = NSPrintInfo.shared.paperSize) -> LyricsPDF.Document {
         let size = CGFloat(options.fontSize)
         let columns = max(options.columns, 1)
@@ -39,8 +39,7 @@ enum ChordGridPDFDocument {
         }
         let titleText = text(title, .systemFont(ofSize: max(size * 1.6, 16), weight: .bold))
         let artistText = text(artist, .systemFont(ofSize: max(size * 1.1, 11)))
-        var details: [String] = []
-        if capo != 0 { details.append(String(localized: "Capo \(capo)")) }
+        var details = about.isEmpty ? [] : [about]
         if let tempo { details.append("\(TempoRules.label(tempo)) BPM") }
         let detailsText = text(details.joined(separator: " · "), .systemFont(ofSize: max(size * 1.1, 11), weight: .bold))
         let header = titleText.size().height + (artist.isEmpty ? 0 : artistText.size().height)
@@ -275,7 +274,7 @@ struct ChordGridPDFSheet: View {
     }
 
     private func render() {
-        document = ChordGridPDFDocument.make(title: song.title, artist: song.artist, grid: model.chordGrid(of: song), capo: song.capo,
+        document = ChordGridPDFDocument.make(title: song.title, artist: song.artist, grid: model.chordGrid(of: song), details: song.printedDetails,
                                              tempo: model.tempo(of: song), options: options)
     }
 

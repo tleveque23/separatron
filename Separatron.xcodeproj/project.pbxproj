@@ -24,6 +24,7 @@
 		20C6A7EFBA2806F31B3ACF54 /* LyricsEdit.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA09BC613B45BF163879547B /* LyricsEdit.swift */; };
 		217A4F1F18517DE6727E057D /* ImportSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 179B3201AB8100DD6D002627 /* ImportSheet.swift */; };
 		2328EA0268F24B9CEB7C620C /* AppearanceSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = 62435B7AEDE2699B9909FEE3 /* AppearanceSettings.swift */; };
+		2BDAAFA1EE4540040B3126A1 /* KeyRulesTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 22396356F21D54FB340CAF1E /* KeyRulesTests.swift */; };
 		2E314348C859AFB00551C5B0 /* Tempo.swift in Sources */ = {isa = PBXBuildFile; fileRef = 95AE5A7D8D38566C49547325 /* Tempo.swift */; };
 		3016CBE734077597047A1896 /* Snapshot.swift in Sources */ = {isa = PBXBuildFile; fileRef = 88E54EC99BC32C022B49B1E3 /* Snapshot.swift */; };
 		3332BA09F950FC8E321CF41C /* TunerHeadstockPaths.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5FAA4FE42DD17608F032D202 /* TunerHeadstockPaths.swift */; };
@@ -65,6 +66,7 @@
 		7B1594F7C494CD185DA2696E /* separatron_beats.py in Resources */ = {isa = PBXBuildFile; fileRef = 5B9532D36A344D5AE10AF3F6 /* separatron_beats.py */; };
 		83602F58214E6371FBA4A49E /* LyricsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 43CEF859EFA112A372B2068E /* LyricsView.swift */; };
 		8362FB150BF0D2C8F71F13C3 /* Chords.swift in Sources */ = {isa = PBXBuildFile; fileRef = 221EE96D6E5CE53A0B64976F /* Chords.swift */; };
+		856A72B6CAA6795F1E755144 /* KeyRules.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8DA6D14B3CA8C5B3E97EA201 /* KeyRules.swift */; };
 		88AAE29AFA230166CB06C7AB /* GuitarChordTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2BE2090A5833298D86C7480A /* GuitarChordTests.swift */; };
 		89EF302432066567B3AD6D5B /* PlaybackSpeed.swift in Sources */ = {isa = PBXBuildFile; fileRef = B027B3A379C24D0934EE7B78 /* PlaybackSpeed.swift */; };
 		8B9E2CF12EEFB1FB216727A4 /* TunerHeadstock.swift in Sources */ = {isa = PBXBuildFile; fileRef = D197893FAC9C457FA3666B5D /* TunerHeadstock.swift */; };
@@ -180,6 +182,7 @@
 		179B3201AB8100DD6D002627 /* ImportSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ImportSheet.swift; sourceTree = "<group>"; };
 		1A7F71B58E73781C0715A9ED /* LyricsSearch.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LyricsSearch.swift; sourceTree = "<group>"; };
 		221EE96D6E5CE53A0B64976F /* Chords.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Chords.swift; sourceTree = "<group>"; };
+		22396356F21D54FB340CAF1E /* KeyRulesTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeyRulesTests.swift; sourceTree = "<group>"; };
 		231E5CC09112EAC757EB4582 /* DAWProject.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DAWProject.swift; sourceTree = "<group>"; };
 		24C76C8ECD124BA82DB5BCB1 /* Models.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Models.swift; sourceTree = "<group>"; };
 		25FFA4CC67EBB52424B76D6F /* AppLanguage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppLanguage.swift; sourceTree = "<group>"; };
@@ -223,6 +226,7 @@
 		88E54EC99BC32C022B49B1E3 /* Snapshot.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Snapshot.swift; sourceTree = "<group>"; };
 		89700014F923A76DDF213691 /* CountIn.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CountIn.swift; sourceTree = "<group>"; };
 		8972134BEF70569D92C1DBB9 /* Export.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Export.swift; sourceTree = "<group>"; };
+		8DA6D14B3CA8C5B3E97EA201 /* KeyRules.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeyRules.swift; sourceTree = "<group>"; };
 		8E720F72AD01C708547C4D91 /* FretBinder.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = FretBinder.png; sourceTree = "<group>"; };
 		90EEF36DE13B4C83A47FA5BF /* separatron_worker.py */ = {isa = PBXFileReference; lastKnownFileType = text.script.python; path = separatron_worker.py; sourceTree = "<group>"; };
 		913702DF2180637CB6567B32 /* PanSlider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PanSlider.swift; sourceTree = "<group>"; };
@@ -328,6 +332,7 @@
 				DF00D3B622DF6F32BAB9718D /* GuitarChords.swift */,
 				99A1C42035FCD5183B4217AF /* GuitarChordTable.swift */,
 				03A7D1BE4EB69DE6EE3A83FC /* GuitarSplit.swift */,
+				8DA6D14B3CA8C5B3E97EA201 /* KeyRules.swift */,
 				82713B840D7B78163757218B /* LevelMeter.swift */,
 				A65786453F4A0D55EFF018F3 /* Library.swift */,
 				E4329D77D8681109256310B2 /* Lyrics.swift */,
@@ -505,6 +510,7 @@
 				F103051E3FE3C5485694B424 /* GuitarChordEditTests.swift */,
 				2BE2090A5833298D86C7480A /* GuitarChordTests.swift */,
 				B9AD1E2D0810D14A8C7164E5 /* GuitarSplitTests.swift */,
+				22396356F21D54FB340CAF1E /* KeyRulesTests.swift */,
 				0EF9EA34D9AA6069D06E9262 /* LevelMeterTests.swift */,
 				5E05DFA4F9393E9EF9B6DC9A /* LibraryTests.swift */,
 				B81A8D612066E218C29CD644 /* LyricsDocxTests.swift */,
@@ -660,6 +666,7 @@
 				0A2ED1162B93CB7EEF44356B /* GuitarChordTable.swift in Sources */,
 				DBA380C342B7B04AF04BFD95 /* GuitarChords.swift in Sources */,
 				34297F9636FE6B8539A5467B /* GuitarSplit.swift in Sources */,
+				856A72B6CAA6795F1E755144 /* KeyRules.swift in Sources */,
 				AD9D67D2C94F600E01A07DE9 /* LevelMeter.swift in Sources */,
 				DFB0789D9CDC218D900D4B21 /* Library.swift in Sources */,
 				CD6C32C2CADB0B6517505AEC /* Lyrics.swift in Sources */,
@@ -752,6 +759,7 @@
 				6843E9F5EE5EDD85A00239AF /* GuitarChordEditTests.swift in Sources */,
 				88AAE29AFA230166CB06C7AB /* GuitarChordTests.swift in Sources */,
 				DFA84366E557947372FAF0D2 /* GuitarSplitTests.swift in Sources */,
+				2BDAAFA1EE4540040B3126A1 /* KeyRulesTests.swift in Sources */,
 				EAD783F734CD05C25DB77D9D /* LevelMeterTests.swift in Sources */,
 				7901D90AAE412759C35A06E1 /* LibraryTests.swift in Sources */,
 				F49466DCA0D701BBF61B76D5 /* LyricsDocxTests.swift in Sources */,
