@@ -297,6 +297,13 @@ Separatron splits a song into its instruments, finds its chords and its lyrics, 
 - Click a chord to rename it, move it, or delete it; drag a chord onto any letter. Save keeps the changes.
 - **Revert to Original Lyrics and Chords…** brings back the lyrics or the chords as they were found.
 
+## Tuner
+
+- **Tools > Tuner** (⇧⌘T, or the tuning fork in the toolbar) tunes a guitar or a ukulele with your computer's microphone or an audio interface. The song pauses, and the microphone is only on while the tuner is open: nothing is recorded.
+- Choose the tuning at the top: standard, drop D, DADGAD, open tunings, a half step down… and four for the ukulele. Play a string: the needle shows how far it is, in cents, and says whether to tighten or loosen it. While it is in tune, the zone in the middle fills up in green, then a bell rings.
+- With **Auto**, the tuner finds the string you play. Click a string beside the headstock to stay on it.
+- The gear chooses the microphone, the headstock drawn, how close counts as in tune, how long to hold the note, and how fast the needle moves.
+
 ## Export
 
 - **Export…** saves the tracks one by one or the mix of the tracks that are on, in WAV, FLAC, or AAC.
@@ -381,6 +388,13 @@ Separatron sépare un morceau en ses instruments, trouve ses accords et ses paro
 - **Modifier** (sur la page des paroles) ouvre l’éditeur. Cliquez sur une ligne pour y écrire ; Retour coupe une ligne, Effacer à son début la joint à la précédente.
 - Cliquez sur un accord pour le renommer, le déplacer ou le supprimer ; glissez un accord sur n’importe quelle lettre. Enregistrer garde les changements.
 - **Revenir aux paroles et accords d’origine…** remet les paroles ou les accords tels qu’ils ont été trouvés.
+
+## Accordeur
+
+- **Outils > Accordeur** (⇧⌘T, ou le diapason dans la barre d’outils) accorde une guitare ou un ukulélé avec le micro de l’ordinateur ou une interface audio. Le morceau se met en pause, et le micro n’est ouvert que pendant que l’accordeur est affiché : rien n’est enregistré.
+- Choisissez l’accordage en haut : standard, drop D, DADGAD, accordages ouverts, un demi-ton plus bas… et quatre pour le ukulélé. Jouez une corde : l’aiguille montre l’écart, en cents, et l’accordeur dit s’il faut tendre ou détendre la corde. Quand elle est juste, la zone du milieu se remplit en vert, puis une cloche sonne.
+- Avec **Auto**, l’accordeur trouve la corde que vous jouez. Cliquez sur une corde à côté de la tête pour rester sur elle.
+- La roue dentée choisit le micro, la tête dessinée, la précision demandée, la durée à tenir la note et la vitesse de l’aiguille.
 
 ## Exporter
 
@@ -497,6 +511,9 @@ struct ShortcutsView: View {
             .init(action: "Zoom Out", keys: "⌘-"),
             .init(action: "Show Whole Song", keys: "⌘0"),
             .init(action: "Show Inspector", keys: "⌥⌘I"),
+        ]),
+        Group(menu: String(localized: "Tools"), items: [
+            .init(action: "Tuner", keys: "⇧⌘T"),
         ]),
         Group(menu: String(localized: "menu.help", defaultValue: "Help"), items: [
             .init(action: "Separatron Help", keys: "⌘?"),

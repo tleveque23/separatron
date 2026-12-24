@@ -62,6 +62,7 @@ enum SelfTest {
 
             await libraryChecks(model: model)
             await separationChecks(model: model)
+            tunerChecks(model: model)
             await youTubeChecks(model: model)
             await playerChecks(model: model)
 
@@ -1244,6 +1245,26 @@ enum SelfTest {
         }
         let file = try AVAudioFile(forWriting: url, settings: settings)
         try file.write(from: buffer)
+    }
+
+    /// Tools > Tuner, fed as if a string was played; the microphone and the bell stay off here.
+    private static func tunerChecks(model: AppModel) {
+        let tuner = model.tuner
+        func play(_ frequency: Double, _ readings: Int) {
+            for index in 0..<readings {
+                tuner.take([TunerReading(level: 0.1, frequency: frequency)], at: 100 + Double(index) * 0.085)
+            }
+        }
+        play(108.7, 8)
+        check("the tuner says a low A string is too low", tuner.engine.string?.id == "5_A2" && tuner.engine.advice == .low)
+        tuner.stop()
+        play(110, 16)
+        check("the tuner locks a string held in tune", tuner.engine.isTuned)
+        tuner.tuning = InstrumentTuning.ukulele[0]
+        check("the ukulele has its own headstock", tuner.shownHeadstock == .ukulele && tuner.engine.string == nil)
+        tuner.tuning = .standard
+        tuner.stop()
+        check("the tuner closed hears nothing", tuner.state == .stopped && !tuner.engine.isHearing)
     }
 
     /// File > Import from YouTube. With SEPARATRON_TEST_YOUTUBE=<song link>,

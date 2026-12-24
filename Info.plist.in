@@ -15,5 +15,6 @@
 <key>LSMinimumSystemVersion</key><string>26.0</string>
 <key>LSApplicationCategoryType</key><string>public.app-category.productivity</string>
 <key>NSHighResolutionCapable</key><true/>
+<key>NSMicrophoneUsageDescription</key><string>The tuner listens to your guitar or ukulele. Nothing is recorded.</string>
 <key>NSPrincipalClass</key><string>NSApplication</string>
 </dict></plist>

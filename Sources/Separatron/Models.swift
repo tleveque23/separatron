@@ -429,6 +429,8 @@ final class AppModel {
     let engine: EngineRuntime
     let separation: SeparationQueue
     let player = MultitrackPlayer()
+    /// Tools > Tuner.
+    let tuner = TunerModel()
     let peaks = PeakStore()
     /// The part of the song the waveforms show. Reset when another song loads.
     var timeline = TimelineWindow()
@@ -453,6 +455,7 @@ final class AppModel {
         separation = SeparationQueue(container: container, engine: engine)
         separation.resetInterrupted()
         separation.findsChordsAfterSeparating = { [weak self] in self?.showsChords ?? false }
+        tuner.chimeVolume = { [weak self] in self?.player.masterVolume ?? 1 }
         separation.searchesLyricsOnline = { UserDefaults.standard.object(forKey: "lyrics.online") as? Bool ?? true }
     }
 

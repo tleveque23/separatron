@@ -294,6 +294,7 @@ struct SeparatronApp: App {
                     .keyboardShortcut("e", modifiers: [.command, .option, .shift])
                     .disabled(!(model.selectedSong.map { model.separation.hasOriginal($0) } ?? false))
             }
+            ToolsCommands()
             CommandGroup(after: .toolbar) {
                 Toggle("Tracks", isOn: Binding(get: { model.detailMode == .tracks }, set: { if $0 { model.detailMode = .tracks } }))
                     .keyboardShortcut("1")
@@ -339,6 +340,19 @@ struct SeparatronApp: App {
                 .themed()
         }
         .windowResizability(.contentSize)
+
+        Window("Tuner", id: "tuner") {
+            TunerView()
+                .environment(model)
+                .themed()
+        }
+        .defaultSize(width: 480, height: 720)
+        .windowLevel(.floating)
+        // Never open by itself at launch: it turns the microphone on.
+        .restorationBehavior(.disabled)
+        .defaultLaunchBehavior(.suppressed)
+        // In the Tools menu, not twice.
+        .commandsRemoved()
 
         Window("Separatron Help", id: "help") {
             HelpView()
