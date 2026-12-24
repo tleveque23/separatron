@@ -25,6 +25,15 @@ final class SeparationQueue {
     /// What is found in a separated song after the separation.
     enum Analysis: Sendable, Equatable {
         case tempo, chords, lyrics
+        /// The guitar track split into acoustic and electric, when the person asks.
+        case guitars
+    }
+
+    /// What splitting a song's guitars ended with, when it isn't a split.
+    enum GuitarNews: Equatable {
+        /// One sort of guitar only: the guitar track stays.
+        case single(StemKind?)
+        case failed(String)
     }
 
     private struct AnalysisJob: Equatable {
@@ -45,6 +54,10 @@ final class SeparationQueue {
     /// Go up each time a chords or lyrics file is written, so the views read it again.
     private(set) var chordsVersion = 0
     private(set) var lyricsVersion = 0
+    /// Told once, when the song is on screen (`takeGuitarNews`).
+    private(set) var guitarNews: [PersistentIdentifier: GuitarNews] = [:]
+    /// What the split of the guitars is doing now, empty while the model runs.
+    private(set) var guitarStage = ""
     /// What the lyrics job is doing now, for its progress.
     private(set) var lyricsStage = ""
     /// How far the chords or lyrics job that runs is in its step, 0...1; nil until it says.
@@ -73,6 +86,9 @@ final class SeparationQueue {
 
     /// True while the lyrics of the song are waiting or being found.
     func isFindingLyrics(_ song: Song) -> Bool { isAnalyzing(song, .lyrics) }
+
+    /// True while the song's guitar track is waiting or being split.
+    func isSplittingGuitars(_ song: Song) -> Bool { isAnalyzing(song, .guitars) }
 
     /// True when the lyrics or chords can be edited: both are not being found or saved.
     func canEdit(_ song: Song) -> Bool {
@@ -208,6 +224,24 @@ final class SeparationQueue {
         startNext()
     }
 
+    /// Splits the guitar track into acoustic and electric, after the separations waiting.
+    func splitGuitars(_ song: Song) {
+        guard song.state == .separated, !isBusy(with: song), !isSplittingGuitars(song),
+              song.stems.contains(where: { $0.kind == .guitar }) else { return }
+        guitarNews[song.id] = nil
+        analysisWaiting.append(AnalysisJob(kind: .guitars, id: song.id))
+        startNext()
+    }
+
+    /// Stops splitting the song's guitars, and nothing else of the song.
+    func cancelGuitars(_ song: Song) {
+        let job = AnalysisJob(kind: .guitars, id: song.id)
+        if analysisCurrent == job { analysisTask?.cancel() }
+        analysisWaiting.removeAll { $0 == job }
+    }
+
+    func takeGuitarNews(of song: Song) -> GuitarNews? { guitarNews.removeValue(forKey: song.id) }
+
     /// Queues a song. The old tracks stay until the new ones are ready.
     func separate(_ song: Song, preset: SeparationPreset) {
         guard !isBusy(with: song) else { return }
@@ -293,11 +327,13 @@ final class SeparationQueue {
             song.processingSeconds = seconds
             song.state = .separated
             // New tracks, new chords and lyrics.
-            for file in [song.folder.chords, song.folder.lyrics, song.folder.chordsOriginal, song.folder.lyricsOriginal] {
+            for file in [song.folder.chords, song.folder.lyrics, song.folder.chordsOriginal, song.folder.lyricsOriginal,
+                         song.folder.guitarSplit] {
                 try? FileManager.default.removeItem(at: file)
             }
             chordErrors[song.id] = nil
             lyricsErrors[song.id] = nil
+            guitarNews[song.id] = nil
             chordsVersion += 1
             lyricsVersion += 1
             // The tempo first: it takes seconds, and the metronome needs it.
@@ -331,6 +367,7 @@ final class SeparationQueue {
             case .tempo: await findTempoNow(song)
             case .chords: await findChordsNow(song)
             case .lyrics: await findLyricsNow(song)
+            case .guitars: await splitGuitarsNow(song)
             }
             analysisCurrent = nil
             analysisProgress = nil
@@ -363,6 +400,51 @@ final class SeparationQueue {
             tempoErrors[id] = error.localizedDescription
         }
         tempoVersion += 1
+    }
+
+    /// Splits the guitar track into acoustic, electric, and remainder, beside it in the song's tracks.
+    private func splitGuitarsNow(_ song: Song) async {
+        let id = song.id
+        guitarStage = ""
+        do {
+            if engine.status != .ready {
+                guitarStage = String(localized: "Preparing the separation engine…")
+                try await engine.ensureReady()
+                guitarStage = ""
+            }
+            let folder = song.folder
+            // The levels are written last: an older file would make a failed split look done.
+            try? FileManager.default.removeItem(at: folder.guitarSplit)
+            var message: String?
+            let job = WorkerJob(splittingGuitarsIn: folder, modelDir: EngineRuntime.models)
+            let result = try await engine.runWorker(job) { event in
+                switch event {
+                case .failed(let text): message = text
+                case .downloading: guitarStage = String(localized: "Downloading the model…")
+                case .step(_, _, _, let onCPU):
+                    guitarStage = onCPU ? String(localized: "On the processor (slower)…") : ""
+                    analysisProgress = nil
+                case .progress(let fraction): analysisProgress = fraction
+                default: break
+                }
+            }
+            try Task.checkCancellation()
+            guard isAlive(song) else { return }
+            guard result.status == 0, message == nil, let split = GuitarSplit.saved(in: folder) else {
+                throw Failure.worker(message ?? WorkerFailure.readable(result.errorTail))
+            }
+            switch split.result {
+            case .split(let parts):
+                song.splitGuitar(into: parts)
+                try? context.save()
+            case .single(let kind):
+                guitarNews[id] = .single(kind)
+            }
+        } catch is CancellationError {
+        } catch {
+            guitarNews[id] = .failed(error.localizedDescription)
+        }
+        guitarStage = ""
     }
 
     /// Mixes every track but vocals and drums and finds its chords (lv-chordia, on the CPU).

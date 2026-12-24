@@ -42,6 +42,9 @@ enum SeedData {
             case .backingVocals: section >= 2 ? 0.4 * max(0, sin(.pi * t / 8)) : 0
             case .bass: 0.5 + 0.15 * sin(t * 2)
             case .guitar: section == 0 ? 0.2 : 0.55 * (0.7 + 0.3 * sin(t * 0.7))
+            case .acousticGuitar: 0.4 * pulse(t, every: 0.5, decay: 5)
+            case .electricGuitar: section == 0 ? 0 : 0.5 * (0.7 + 0.3 * sin(t * 0.7))
+            case .otherGuitar: 0.08 + 0.05 * sin(t * 0.3)
             case .piano: section == 1 ? 0.6 * pulse(t, every: 1.5, decay: 2) : 0.1 * pulse(t, every: 3, decay: 2)
             case .other, .instrumental: 0.15 + 0.1 * sin(t * 0.2)
             }
@@ -135,6 +138,13 @@ enum SeedData {
                     if preset == .maximum && kind == .guitar { stem.volume = 0.6; stem.pan = -0.5 }
                     if preset == .standard && (kind == .drums || kind == .other) { stem.isMuted = true }
                     writeSampleTrack(kind, seconds: sample.seconds, to: song.folder.stem(kind))
+                }
+                // APP_SEED_GUITARS=on splits the first song's guitar track, as the model leaves it.
+                if index == 0, ProcessInfo.processInfo.environment["APP_SEED_GUITARS"] == "on" {
+                    for part in GuitarSplit.parts { writeSampleTrack(part, seconds: sample.seconds, to: song.folder.stem(part)) }
+                    let split = GuitarSplit(loudest: ["guitar": -18, "acousticGuitar": -24, "electricGuitar": -21, "otherGuitar": -26])
+                    try? JSONEncoder().encode(split).write(to: song.folder.guitarSplit)
+                    song.splitGuitar(into: split.shownParts)
                 }
                 writeSampleChords(seconds: sample.seconds, to: song.folder.chords)
                 writeSampleLyrics(seconds: sample.seconds, to: song.folder.lyrics)

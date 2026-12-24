@@ -17,6 +17,8 @@ public struct WorkerJob: Codable, Sendable, Equatable {
     public var steps: [Step]
     /// Track kinds copied to `stemsDir` at the end.
     public var keep: [String]
+    /// Where the levels of a split guitar track go (`GuitarSplit`), nil for a separation.
+    public var levels: String?
 
     public init(input: URL, folder: SongFolder, modelDir: URL, preset: SeparationPreset) {
         self.input = input.path
@@ -28,6 +30,17 @@ public struct WorkerJob: Codable, Sendable, Equatable {
                  stems: step.modelStems.reduce(into: [:]) { $0[$1.key] = $1.value.rawValue })
         }
         keep = preset.finalStems.map(\.rawValue)
+    }
+
+    /// Splits the song's guitar track into acoustic, electric, and remainder (`GuitarSplit`).
+    public init(splittingGuitarsIn folder: SongFolder, modelDir: URL) {
+        input = folder.stem(.guitar).path
+        workDir = folder.url.appending(path: "work", directoryHint: .isDirectory).path
+        stemsDir = folder.stems.path
+        self.modelDir = modelDir.path
+        steps = [Step(input: nil, model: GuitarSplit.model, stems: GuitarSplit.modelStems.mapValues(\.rawValue))]
+        keep = GuitarSplit.parts.map(\.rawValue)
+        levels = folder.guitarSplit.path
     }
 }
 

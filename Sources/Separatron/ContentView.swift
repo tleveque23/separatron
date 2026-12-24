@@ -116,6 +116,7 @@ struct ContentView: View {
             Text("Your changes are lost if you don’t save them.")
         }
         .modifier(UpdateAlert())
+        .modifier(TrackAlerts())
         .onChange(of: undoManager, initial: true) { _, manager in model.undoManager = manager }
         .task { await model.checkForUpdate() }
         .task { if model.takeWhatsNewAtLaunch() { openWindow(id: "whatsnew") } }
@@ -657,10 +658,21 @@ struct SongDetail: View {
             }
             // Reload the player when the song, its state, or its tracks change.
             .onChange(of: PlayerKey(song: song), initial: true) { old, new in
-                model.player.load(song)
+                // The same song with other tracks (its guitars split or joined): it plays on from where it is.
+                let player = model.player
+                let playsOn = old.id == new.id && old.state == .separated && new.state == .separated && old.stems != new.stems
+                let (position, wasPlaying, loop, looping) = (player.position, player.isPlaying, player.loopRegion, player.isLooping)
+                player.load(song)
                 model.refreshBeats()
-                if old.id != new.id || old.stems != new.stems { model.timeline.showAll() }
-                if old.id != new.id { model.selectedStem = nil }
+                if playsOn {
+                    player.isLooping = looping
+                    player.loopRegion = loop
+                    player.seek(to: position)
+                    if wasPlaying { player.play() }
+                } else if old.id != new.id || old.stems != new.stems {
+                    model.timeline.showAll()
+                }
+                if old.id != new.id || model.selectedStemRecord == nil { model.selectedStem = nil }
             }
             // The beats found, or a tempo set from the menu.
             .onChange(of: model.separation.tempoVersion) { model.refreshBeats() }
@@ -701,12 +713,12 @@ struct SongDetail: View {
 private struct PlayerKey: Equatable {
     let id: PersistentIdentifier
     let state: SeparationState
-    let stems: Int
+    let stems: [String]
 
     init(song: Song) {
         id = song.id
         state = song.state
-        stems = song.stems.count
+        stems = song.stems.map(\.kindRaw).sorted()
     }
 }
 
@@ -879,14 +891,12 @@ struct StemList: View {
                     .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { model.rulerFrame = $0 }
             }
             .listRowSeparator(.hidden)
-            let drumParts = song.orderedStems.filter { $0.kind?.isDrumPart == true }
-            ForEach(song.orderedStems) { stem in
-                let isDrumPart = stem.kind?.isDrumPart == true
-                if isDrumPart && stem === drumParts.first {
-                    DrumGroupRow(parts: drumParts, song: song)
+            ForEach(song.mixerLines) { line in
+                if case .group(let group) = line {
+                    TrackGroupRow(group: group, song: song)
                 }
-                if !isDrumPart || model.drumsExpanded {
-                    StemRow(stem: stem, song: song, isIndented: isDrumPart,
+                if case .track(let stem) = line, model.isShown(stem) {
+                    StemRow(stem: stem, song: song, isIndented: stem.group != nil,
                             isSelected: stem.kind != nil && stem.kind == model.selectedStem)
                 }
             }
@@ -935,13 +945,13 @@ private struct TimelineFollower: View {
 
 struct StemRow: View {
     /// On/off switch, solo, label, volume, and pan. The ruler leaves this much room so times line up.
-    static let headerWidth: CGFloat = 392
-    static let labelWidth: CGFloat = 120
+    static let headerWidth: CGFloat = 408
+    static let labelWidth: CGFloat = 136
 
     @Environment(AppModel.self) private var model
     @Bindable var stem: Stem
     let song: Song
-    /// A drum part, under the Drums group.
+    /// A part of a group (the drums, the split guitars), under its row.
     var isIndented = false
     /// The track the M key turns on or off.
     let isSelected: Bool
@@ -950,13 +960,18 @@ struct StemRow: View {
         let audible = !stem.isMuted
         HStack(spacing: Space.md) {
             header(audible: audible)
-            if let kind = stem.kind {
+            if stem.kind == .guitar, model.separation.isSplittingGuitars(song) {
+                GuitarSplitProgress(song: song)
+                    .frame(minWidth: 80, maxWidth: .infinity, minHeight: 48, maxHeight: 48)
+            } else if let kind = stem.kind {
                 WaveformLane(audio: song.folder.stem(kind), cache: song.folder.peaks(kind), color: kind.color, title: stem.title)
                     .frame(minWidth: 80, maxWidth: .infinity, minHeight: 48, maxHeight: 48)
                     .opacity(audible ? 1 : 0.35)
             }
         }
         .padding(.vertical, Space.xs)
+        .contentShape(Rectangle())
+        .contextMenu { TrackMenu(stem: stem, song: song) }
         .listRowBackground(
             RoundedRectangle(cornerRadius: Space.sm, style: .continuous)
                 .fill(isSelected ? AnyShapeStyle(Palette.accent.opacity(0.14)) : AnyShapeStyle(.clear))
@@ -976,16 +991,25 @@ struct StemRow: View {
                 .help("Turn the track on or off (M on the chosen track)")
             SoloButton(stems: [stem], title: stem.title)
                 .help("Solo: only this track on, click again for all (S on the chosen track)")
-            Label(stem.title, systemImage: stem.kind?.symbol ?? "waveform")
-                .lineLimit(1)
-                .padding(.leading, isIndented ? DrumGroupRow.indent : 0)
-                .frame(width: Self.labelWidth, alignment: .leading)
-                .opacity(audible ? 1 : 0.45)
-                .contentShape(Rectangle())
-                .onTapGesture { model.selectedStem = stem.kind }
-                .help("Click to choose the track for the M key")
-                .accessibilityAddTraits(.isButton)
-                .accessibilityHint("Chooses the track for the M key")
+            HStack(spacing: 0) {
+                Label(stem.mixerTitle, systemImage: stem.kind?.symbol ?? "waveform")
+                    .lineLimit(1)
+                    .padding(.leading, isIndented ? TrackGroupRow.indent : 0)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .opacity(audible ? 1 : 0.45)
+                    .contentShape(Rectangle())
+                    .onTapGesture { model.selectedStem = stem.kind }
+                    // Beside the click, not before it: the track is chosen without waiting for a second click.
+                    .simultaneousGesture(TapGesture(count: 2).onEnded { model.startRenaming(stem) })
+                    .help("Click to choose the track for the M key, double-click to rename it, right-click for more")
+                    .accessibilityAddTraits(.isButton)
+                    .accessibilityHint("Chooses the track for the M key")
+                    .accessibilityAction(named: "Rename Track…") { model.startRenaming(stem) }
+                if stem.kind == .guitar, model.canSplitGuitars {
+                    SplitGuitarsButton(song: song)
+                }
+            }
+            .frame(width: Self.labelWidth, alignment: .leading)
             Slider(value: $stem.volume, in: 0...1)
                 .frame(width: 96)
                 .accessibilityLabel("Volume \(stem.title)")
@@ -1020,37 +1044,94 @@ struct SoloButton: View {
     }
 }
 
-/// The Drums row above the drum parts: a switch for all of them, and a chevron that shows or hides them.
-/// Folded, its lane shows the drum parts that are on, drawn over each other.
-struct DrumGroupRow: View {
-    /// How far the drum parts' labels move in, so their icons line up with the group's.
+/// The texts of a group's row.
+extension TrackGroup {
+    /// The person's name for the group, else its own.
+    func title(in song: Song) -> String { song.trackName(whole) ?? ownName }
+
+    var ownName: String {
+        switch self {
+        case .drums: String(localized: "Drums")
+        case .guitars: String(localized: "Guitars")
+        }
+    }
+
+    var symbol: String {
+        switch self {
+        case .drums: StemKind.drums.symbol
+        case .guitars: StemKind.guitar.symbol
+        }
+    }
+
+    var switchLabel: LocalizedStringKey {
+        switch self {
+        case .drums: "Drum Tracks On"
+        case .guitars: "Guitar Tracks On"
+        }
+    }
+
+    var switchHelp: LocalizedStringKey {
+        switch self {
+        case .drums: "Turn every drum track on or off (⌥⇧⌘D)"
+        case .guitars: "Turn every guitar track on or off"
+        }
+    }
+
+    var soloHelp: LocalizedStringKey {
+        switch self {
+        case .drums: "Solo: only the drum tracks on, click again for all"
+        case .guitars: "Solo: only the guitar tracks on, click again for all"
+        }
+    }
+
+    func foldHelp(expanded: Bool) -> LocalizedStringKey {
+        switch self {
+        case .drums: expanded ? "Hide the drum tracks (⇧⌘D)" : "Show the drum tracks (⇧⌘D)"
+        case .guitars: expanded ? "Hide the guitar tracks (⇧⌘J)" : "Show the guitar tracks (⇧⌘J)"
+        }
+    }
+
+    func foldLabel(expanded: Bool) -> LocalizedStringKey {
+        switch self {
+        case .drums: expanded ? "Hide Drum Tracks" : "Show Drum Tracks"
+        case .guitars: expanded ? "Hide Guitar Tracks" : "Show Guitar Tracks"
+        }
+    }
+}
+
+/// The row above a group's tracks (the drum parts, the split guitars): a switch for all of them, and a
+/// chevron that shows or hides them. Folded, its lane shows the tracks that are on, drawn over each other.
+struct TrackGroupRow: View {
+    /// How far the parts' labels move in, so their icons line up with the group's.
     static let indent: CGFloat = 24
 
     @Environment(AppModel.self) private var model
-    let parts: [Stem]
+    let group: TrackGroup
     let song: Song
 
     var body: some View {
+        let parts = song.parts(of: group)
         let anyOn = parts.contains { !$0.isMuted }
+        let expanded = model.isExpanded(group)
         HStack(spacing: Space.md) {
             HStack(spacing: Space.md) {
-                Toggle("Drum Tracks On", isOn: Binding(get: { anyOn }, set: { on in parts.forEach { $0.isMuted = !on } }))
+                Toggle(group.switchLabel, isOn: Binding(get: { anyOn }, set: { on in parts.forEach { $0.isMuted = !on } }))
                     .toggleStyle(.switch)
                     .controlSize(.small)
                     .labelsHidden()
-                    .help("Turn every drum track on or off (⌥⇧⌘D)")
-                SoloButton(stems: parts, title: String(localized: "Drums"))
-                    .help("Solo: only the drum tracks on, click again for all")
+                    .help(group.switchHelp)
+                SoloButton(stems: parts, title: group.title(in: song))
+                    .help(group.soloHelp)
                 Button {
-                    withAnimation { model.drumsExpanded.toggle() }
+                    withAnimation { model.toggle(group) }
                 } label: {
                     HStack(spacing: Space.sm) {
                         Image(systemName: "chevron.right")
                             .font(.caption.weight(.semibold))
                             .foregroundStyle(.secondary)
-                            .rotationEffect(.degrees(model.drumsExpanded ? 90 : 0))
+                            .rotationEffect(.degrees(expanded ? 90 : 0))
                             .frame(width: Space.lg)
-                        Label("Drums", systemImage: StemKind.drums.symbol)
+                        Label(group.title(in: song), systemImage: group.symbol)
                             .lineLimit(1)
                     }
                     .contentShape(Rectangle())
@@ -1058,14 +1139,21 @@ struct DrumGroupRow: View {
                 .buttonStyle(.plain)
                 .frame(width: StemRow.labelWidth, alignment: .leading)
                 .opacity(anyOn ? 1 : 0.45)
-                .help(model.drumsExpanded ? "Hide the drum tracks (⇧⌘D)" : "Show the drum tracks (⇧⌘D)")
-                .accessibilityLabel(model.drumsExpanded ? "Hide Drum Tracks" : "Show Drum Tracks")
-                Text("\(parts.count) tracks")
+                .help(group.foldHelp(expanded: expanded))
+                .accessibilityLabel(group.foldLabel(expanded: expanded))
+                Text(parts.count == 1 ? "1 track" : "\(parts.count) tracks")
                     .font(.callout)
                     .foregroundStyle(.secondary)
+                if group == .guitars {
+                    Button("Join the Guitars", systemImage: "arrow.triangle.merge") { model.joinGuitars(of: song) }
+                        .labelStyle(.iconOnly)
+                        .buttonStyle(.borderless)
+                        .disabled(!model.canJoinGuitars)
+                        .help("Join the guitars: back to one Guitar track (⌥⇧⌘G)")
+                }
             }
             .frame(width: StemRow.headerWidth, alignment: .leading)
-            if model.drumsExpanded {
+            if expanded {
                 Spacer(minLength: 0)
             } else {
                 ZStack {
@@ -1080,8 +1168,195 @@ struct DrumGroupRow: View {
             }
         }
         .padding(.vertical, Space.xs)
+        .contentShape(Rectangle())
+        .contextMenu { TrackGroupMenu(group: group, song: song) }
         .accessibilityElement(children: .contain)
-        .accessibilityLabel("Drums")
+        .accessibilityLabel(group.title(in: song))
+    }
+}
+
+/// The menu of a right click on a track: rename it, take it out of its group or put it back.
+struct TrackMenu: View {
+    @Environment(AppModel.self) private var model
+    let stem: Stem
+    let song: Song
+
+    var body: some View {
+        Button("Rename Track…") { model.startRenaming(stem) }
+        if let kind = stem.kind, let group = TrackGroup.of(kind) {
+            let name = group.title(in: song)
+            if stem.group == nil {
+                Button("Put Back in “\(name)”") { model.setGrouped([kind], true, in: song) }
+            } else {
+                Button("Take Out of “\(name)”") { model.setGrouped([kind], false, in: song) }
+            }
+        }
+        if stem.kind == .guitar, model.canSplitGuitars {
+            Divider()
+            Button("Split the Guitars…") { model.splitOrJoinGuitars() }
+        }
+        if stem.kind?.isGuitarPart == true, model.canJoinGuitars {
+            Divider()
+            Button("Join the Guitars") { model.joinGuitars(of: song) }
+        }
+    }
+}
+
+/// The menu of a right click on a group's row.
+struct TrackGroupMenu: View {
+    @Environment(AppModel.self) private var model
+    let group: TrackGroup
+    let song: Song
+
+    var body: some View {
+        let out = song.allParts(of: group).filter { $0.group == nil }.compactMap(\.kind)
+        Button("Rename Group…") { model.startRenaming(group, of: song) }
+        if !out.isEmpty {
+            Button("Put All Tracks Back") { model.setGrouped(out, true, in: song) }
+        }
+        if group == .guitars, model.canJoinGuitars {
+            Divider()
+            Button("Join the Guitars") { model.joinGuitars(of: song) }
+        }
+    }
+}
+
+/// The small button beside the guitar track, with what it does in a popover: it splits the track
+/// into acoustic and electric. A song split before is split again at once.
+private struct SplitGuitarsButton: View {
+    @Environment(AppModel.self) private var model
+    let song: Song
+
+    var body: some View {
+        @Bindable var model = model
+        Button("Split the Guitars…", systemImage: "arrow.triangle.branch") {
+            if !model.splitSavedGuitars(of: song) { model.showingGuitarSplit = true }
+        }
+        .labelStyle(.iconOnly)
+        .buttonStyle(.borderless)
+        .help("Split the acoustic and electric guitars (⌥⇧⌘G)")
+        .popover(isPresented: $model.showingGuitarSplit, arrowEdge: .trailing) {
+            VStack(alignment: .leading, spacing: Space.md) {
+                Text("Split the guitars?")
+                    .font(.headline)
+                GuitarSplitExplanation()
+                HStack(spacing: Space.md) {
+                    Spacer()
+                    Button("Cancel", role: .cancel) { model.showingGuitarSplit = false }
+                        .keyboardShortcut(.cancelAction)
+                    Button("Split") { model.startSplittingGuitars(of: song) }
+                        .buttonStyle(.borderedProminent)
+                        .keyboardShortcut(.defaultAction)
+                }
+            }
+            .padding(Space.lg)
+            .frame(width: 340)
+        }
+    }
+}
+
+/// What splitting the guitars does, in the popover.
+private struct GuitarSplitExplanation: View {
+    @Environment(AppModel.self) private var model
+
+    var body: some View {
+        Group {
+            Text("The Guitar track becomes an acoustic track and an electric track. What belongs to neither goes in a third one, Remainder, when it can be heard.")
+            Text("It takes a few minutes. You can listen to the song meanwhile, and join the guitars again at any time.")
+            if model.guitarModelIsMissing {
+                Text("The first time, the model is downloaded (about 100 MB).")
+                    .font(.callout)
+            }
+        }
+        .foregroundStyle(.secondary)
+        .fixedSize(horizontal: false, vertical: true)
+    }
+}
+
+/// The guitar track's lane while it is split: how far it is, and Cancel.
+private struct GuitarSplitProgress: View {
+    @Environment(AppModel.self) private var model
+    let song: Song
+
+    var body: some View {
+        let queue = model.separation
+        let running = queue.isRunning(.guitars, for: song)
+        HStack(spacing: Space.md) {
+            AnalysisProgress(label: !running ? String(localized: "Waiting to split the guitars…")
+                                : queue.guitarStage.isEmpty ? String(localized: "Splitting the guitars…") : queue.guitarStage,
+                             fraction: running ? queue.analysisProgress : nil, barWidth: 160)
+            Button("Cancel") { queue.cancelGuitars(song) }
+                .controlSize(.small)
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(.quaternary.opacity(0.5), in: RoundedRectangle(cornerRadius: Space.xs))
+    }
+}
+
+/// The questions and the news about the guitars, and Rename Track.
+private struct TrackAlerts: ViewModifier {
+    @Environment(AppModel.self) private var model
+
+    private var title: String {
+        switch model.guitarQuestion {
+        case .split, nil: String(localized: "Split the guitars?")
+        case .failed: String(localized: "The guitars couldn’t be split")
+        case .single(_, .acousticGuitar): String(localized: "Only acoustic guitar was found")
+        case .single(_, .electricGuitar): String(localized: "Only electric guitar was found")
+        case .single: String(localized: "No acoustic or electric guitar was recognized")
+        }
+    }
+
+    /// What the queue has to say about the song on screen.
+    private var news: SeparationQueue.GuitarNews? {
+        model.selectedSong.flatMap { model.separation.guitarNews[$0.id] }
+    }
+
+    func body(content: Content) -> some View {
+        @Bindable var model = model
+        content
+            .alert(title, isPresented: Binding(get: { model.guitarQuestion != nil }, set: { if !$0 { model.guitarQuestion = nil } }),
+                   presenting: model.guitarQuestion) { question in
+                switch question {
+                case .split(let song):
+                    Button("Split") { model.startSplittingGuitars(of: song) }
+                    Button("Cancel", role: .cancel) {}
+                case .single(let song, _):
+                    Button("Keep the Guitar Track", role: .cancel) {}
+                    Button("Split Anyway") { model.splitGuitarsAnyway(of: song) }
+                case .failed(let song, _):
+                    Button("Try Again") { model.startSplittingGuitars(of: song) }
+                    Button("Cancel", role: .cancel) {}
+                }
+            } message: { question in
+                switch question {
+                case .split:
+                    let parts = String(localized: "The Guitar track becomes an acoustic track and an electric track. What belongs to neither goes in a third one, Remainder, when it can be heard.")
+                    let time = String(localized: "It takes a few minutes. You can listen to the song meanwhile, and join the guitars again at any time.")
+                    Text(verbatim: "\(parts)\n\n\(time)")
+                case .single: Text("The Guitar track stays as it is: the other tracks would be nearly silent.")
+                case .failed(_, let error): Text(verbatim: error)
+                }
+            }
+            .alert(model.renamingTrack?.isGroup == true ? "Rename Group" : "Rename Track", isPresented: Binding(get: { model.renamingTrack != nil }, set: { if !$0 { model.renamingTrack = nil } })) {
+                TextField(model.renamingTrack?.ownName ?? "", text: $model.trackNameDraft)
+                Button("Rename") { model.finishRenamingTrack() }
+                Button("Cancel", role: .cancel) { model.renamingTrack = nil }
+            } message: {
+                if model.renamingTrack?.isGroup == true {
+                    Text("Leave it empty for the group’s own name.")
+                } else {
+                    Text("The name is also used in exports. Leave it empty for the track’s own name.")
+                }
+            }
+            .onChange(of: news, initial: true) { _, news in
+                guard news != nil, let song = model.selectedSong else { return }
+                switch model.separation.takeGuitarNews(of: song) {
+                case .single(let kind): model.guitarQuestion = .single(song, kind)
+                case .failed(let error): model.guitarQuestion = .failed(song, error)
+                case nil: break
+                }
+            }
     }
 }
 

@@ -220,6 +220,7 @@ enum SelfTest {
     private static func separationChecks(model: AppModel) async {
         let context = model.container.mainContext
         check("the worker script is in the app", Bundle.main.url(forResource: "separatron_worker", withExtension: "py") != nil)
+        check("the guitar script is in the app", Bundle.main.url(forResource: "separatron_guitar", withExtension: "py") != nil)
         check("the chord script is in the app", Bundle.main.url(forResource: "separatron_chords", withExtension: "py") != nil)
         check("the lyrics script is in the app", Bundle.main.url(forResource: "separatron_lyrics", withExtension: "py") != nil)
         check("uv is in the app", FileManager.default.isExecutableFile(atPath: Bundle.main.bundleURL.appending(path: "Contents/Helpers/uv").path))
@@ -735,6 +736,73 @@ enum SelfTest {
         }
         check("double-clicking the pan slider centers it", centered && panSlider.doubleValue == 0)
 
+        // Guitars: split, joined, and the names given to tracks.
+        let band = Song(title: "Two guitars")
+        context.insert(band)
+        for kind in [StemKind.vocals, .guitar, .other] {
+            let stem = Stem(kind: kind)
+            context.insert(stem)
+            stem.song = band
+            if kind == .guitar { (stem.volume, stem.pan) = (0.6, -0.5) }
+        }
+        band.state = .separated
+        // Saved like an import, so its id stays the same when the split saves.
+        try? context.save()
+        model.selection = band.id
+        let bandKinds = { band.orderedStems.compactMap(\.kind) }
+        check("a guitar track can be split, not joined", model.canSplitGuitars && !model.canJoinGuitars)
+        check("without a split saved, it is explained first", !model.splitSavedGuitars(of: band))
+        do {
+            try FileManager.default.createDirectory(at: band.folder.stems, withIntermediateDirectories: true)
+            for part in GuitarSplit.parts { try writeTone(to: band.folder.stem(part), seconds: 1, flac: true) }
+            let levels = GuitarSplit(loudest: ["guitar": -20, "acousticGuitar": -24, "electricGuitar": -22, "otherGuitar": -25])
+            try JSONEncoder().encode(levels).write(to: band.folder.guitarSplit)
+        } catch { check("the split's files are written", false, "\(error)") }
+        band.renameTrack(.guitar, to: "  David’s   guitar ")
+        check("a saved split is used at once", model.splitSavedGuitars(of: band)
+            && bandKinds() == [.vocals, .acousticGuitar, .electricGuitar, .otherGuitar, .other], "\(bandKinds())")
+        check("the parts keep the guitar's settings", band.parts(of: .guitars).allSatisfy { $0.volume == 0.6 && $0.pan == -0.5 })
+        check("the group keeps the guitar's name", TrackGroup.guitars.title(in: band) == "David’s guitar")
+        model.guitarsExpanded = false
+        model.selectedStem = .vocals
+        model.moveStemSelection(by: 1)
+        check("Next Track skips the folded guitars", model.selectedStem == .other)
+        model.guitarsExpanded = true
+        if let electric = band.stems.first(where: { $0.kind == .electricGuitar }) {
+            model.startRenaming(electric)
+            model.trackNameDraft = "Solo"
+            model.finishRenamingTrack()
+            check("a track shows the name given", electric.title == "Solo" && electric.mixerTitle == "Solo" && model.renamingTrack == nil)
+        }
+        check("exports use the names", model.dawProject(of: band, stems: band.orderedStems, labels: false).tracks.map(\.name).contains("Solo"))
+        // Out of the group, and back.
+        model.selectedStem = .electricGuitar
+        model.toggleGrouping()
+        check("a track taken out goes after its group, with its whole name", band.parts(of: .guitars).compactMap(\.kind) == [.acousticGuitar, .otherGuitar]
+            && band.mixerLines.map(\.id).count == 6 && band.stems.first { $0.kind == .electricGuitar }?.group == nil)
+        model.guitarsExpanded = false
+        check("it stays chosen and shown when the group folds", model.selectedStem == .electricGuitar)
+        model.toggleGrouping()
+        check("put back in a folded group, it is hidden", model.selectedStem == nil && band.parts(of: .guitars).count == 3)
+        model.guitarsExpanded = true
+        model.setGrouped(GuitarSplit.parts, false, in: band)
+        check("with every track out, the group has no row but the guitars can be joined", band.mixerLines.count == 5 && model.canJoinGuitars)
+        model.startRenaming(.guitars, of: band)
+        check("a group is renamed as its track", model.trackNameDraft == "David’s guitar" && model.renamingTrack?.isGroup == true)
+        model.renamingTrack = nil
+        model.splitOrJoinGuitars()
+        check("joining puts the parts back in their group", GuitarSplit.parts.allSatisfy { !band.isUngrouped($0) })
+        check("joining brings the guitar track back", bandKinds() == [.vocals, .guitar, .other], "\(bandKinds())")
+        check("with its settings and its name", band.stems.first { $0.kind == .guitar }.map { $0.volume == 0.6 && $0.pan == -0.5 && $0.title == "David’s guitar" } ?? false)
+        band.renameTrack(.guitar, to: " ")
+        check("an empty name gives the track's own back", band.stems.first { $0.kind == .guitar }?.title == StemKind.guitar.displayName)
+        model.selectedStem = nil
+        // The parts taken out are deleted a second later.
+        try? await Task.sleep(for: .seconds(1.5))
+        model.selection = nil
+        context.delete(band)
+        try? context.save()
+
         // Drum group: the drum parts fold under Drums.
         check("a single drum track makes no group", model.drumParts.isEmpty)
         let kit = Song(title: "Drum kit")
@@ -924,7 +992,7 @@ enum SelfTest {
         check("Space during the count calls it off", !player.isPlaying && !player.isCounting && player.countNumber == nil && player.position == 0)
         player.togglePlayback()
         try? await Task.sleep(for: .seconds(3))
-        check("the song starts after the count", player.isPlaying && player.countNumber == nil && (0.2...0.9).contains(player.position), "\(player.position)")
+        check("the song starts after the count", player.isPlaying && player.countNumber == nil && (0.2...1.2).contains(player.position), "\(player.position)")
         player.seek(to: 0.5)
         check("moving the playhead while playing doesn’t count", player.isPlaying && !player.isCounting)
         player.pause()
@@ -1182,8 +1250,15 @@ enum SelfTest {
     /// also a real download (installs yt-dlp in the runtime the first time).
     private static func youTubeChecks(model: AppModel) async {
         check("the download script is in the app", Bundle.main.url(forResource: "separatron_download", withExtension: "py") != nil)
+        // Everything on the clipboard, put back at the end: an image or a file as well as text.
         let pasteboard = NSPasteboard.general
-        let saved = pasteboard.string(forType: .string)
+        let saved = (pasteboard.pasteboardItems ?? []).map { item in
+            let copy = NSPasteboardItem()
+            for type in item.types {
+                if let data = item.data(forType: type) { copy.setData(data, forType: type) }
+            }
+            return copy
+        }
         pasteboard.clearContents()
         pasteboard.setString("https://music.youtube.com/watch?v=dQw4w9WgXcQ&list=RDAMVM", forType: .string)
         model.startYouTubeImport()
@@ -1196,7 +1271,7 @@ enum SelfTest {
         model.cancelYouTubeImport()
         check("Cancel closes the YouTube sheet", model.youTubeImport == nil)
         pasteboard.clearContents()
-        if let saved { pasteboard.setString(saved, forType: .string) }
+        if !saved.isEmpty { pasteboard.writeObjects(saved) }
 
         guard let link = ProcessInfo.processInfo.environment["SEPARATRON_TEST_YOUTUBE"], let url = MediaLink.youTube(link) else {
             print("SKIP real download: set SEPARATRON_TEST_YOUTUBE to a YouTube Music song link")

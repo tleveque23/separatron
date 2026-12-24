@@ -101,9 +101,10 @@ public struct DAWProject: Sendable, Equatable {
         case .drums, .kick, .snare, .toms: [255, 149, 0]
         case .hihat, .ride, .crash: [255, 204, 0]
         case .bass: [88, 86, 214]
-        case .guitar: [52, 199, 89]
+        case .guitar, .acousticGuitar: [52, 199, 89]
+        case .electricGuitar: [0, 199, 190]
         case .piano: [48, 176, 199]
-        case .other: [142, 142, 147]
+        case .other, .otherGuitar: [142, 142, 147]
         }
     }
 }

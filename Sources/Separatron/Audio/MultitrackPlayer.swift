@@ -131,7 +131,9 @@ final class MultitrackPlayer {
     private var storedMasterVolume: Double = MultitrackPlayer.savedMasterVolume
 
     private static var savedMasterVolume: Double {
-        let saved = Store.isOverridden ? 1 : UserDefaults.standard.object(forKey: "master.volume") as? Double ?? 1
+        // APP_VOLUME=0 with a test library: a test on someone's Mac makes no sound.
+        let saved = Store.isOverridden ? ProcessInfo.processInfo.environment["APP_VOLUME"].flatMap(Double.init) ?? 1
+            : UserDefaults.standard.object(forKey: "master.volume") as? Double ?? 1
         return min(max(saved, 0), MixRules.maxMasterVolume)
     }
 
