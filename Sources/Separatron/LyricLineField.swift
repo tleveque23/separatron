@@ -83,24 +83,40 @@ nonisolated enum LinePlace: LayoutValueKey {
 struct LyricLineLayout: Layout {
     let text: String
 
+    struct Cache {
+        var text: String = ""
+        var width: CGFloat = -1
+        var measure: LyricLineText.Measure?
+    }
+
+    func makeCache(subviews: Subviews) -> Cache { Cache() }
+
     // SwiftUI lays out on the main thread.
-    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout Cache) -> CGSize {
         let width = proposal.width ?? 10_000
-        let height = MainActor.assumeIsolated { arrange(subviews, width: width).height }
+        let height = MainActor.assumeIsolated { arrange(subviews, width: width, cache: &cache).height }
         return CGSize(width: width, height: height)
     }
 
-    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
-        let arranged = MainActor.assumeIsolated { arrange(subviews, width: bounds.width) }
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout Cache) {
+        let arranged = MainActor.assumeIsolated { arrange(subviews, width: bounds.width, cache: &cache) }
         for (index, point) in arranged.points.enumerated() {
             let size = index == arranged.textIndex ? ProposedViewSize(width: bounds.width, height: arranged.textHeight) : .unspecified
             subviews[index].place(at: CGPoint(x: bounds.minX + point.x, y: bounds.minY + point.y), proposal: size)
         }
     }
 
-    @MainActor private func arrange(_ subviews: Subviews, width: CGFloat) -> (points: [CGPoint], height: CGFloat, textIndex: Int?, textHeight: CGFloat) {
+    @MainActor private func arrange(_ subviews: Subviews, width: CGFloat, cache: inout Cache) -> (points: [CGPoint], height: CGFloat, textIndex: Int?, textHeight: CGFloat) {
         let band = LyricLineText.chordBand
-        let measure = LyricLineText.measure(text, width: width)
+        let measure: LyricLineText.Measure
+        if let cached = cache.measure, cache.text == text, cache.width == width {
+            measure = cached
+        } else {
+            measure = LyricLineText.measure(text, width: width)
+            cache.text = text
+            cache.width = width
+            cache.measure = measure
+        }
         var points = Array(repeating: CGPoint.zero, count: subviews.count)
         var textIndex: Int?
         // How far the chords reach in each band, by the band's top.

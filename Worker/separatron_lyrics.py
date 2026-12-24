@@ -139,12 +139,14 @@ def main():
                 raise
             # The GPU failed on the way (an operation MPS lacks): the CPU, from the start.
             print(f"whisper on the GPU failed, using the CPU: {error}", file=sys.stderr)
+            import gc
             del model
+            gc.collect()
             model = stable_whisper.load_model(MODEL, download_root=folder, device="cpu")
             lyrics = find_lyrics(model, job)
         output = job["output"]
         partial = output + ".part"
-        with open(partial, "w") as file:
+        with open(partial, "w", encoding="utf-8") as file:
             json.dump(lyrics, file, ensure_ascii=False)
         os.replace(partial, output)
         emit(event="done", seconds=round(time.monotonic() - started, 1))
@@ -161,6 +163,7 @@ def find_lyrics(model, job):
     source = "transcribed"
     language = None
     lines = []
+    audio = None
     if text:
         emit(event="step", index=0, count=1, model="align")
         audio = stable_whisper.audio.prep_audio(job["vocals"])
@@ -186,7 +189,7 @@ def find_lyrics(model, job):
     if not lines:
         emit(event="step", index=0, count=1, model="transcribe")
         result = model.transcribe(
-            job["vocals"],
+            audio if audio is not None else job["vocals"],
             word_timestamps=True,
             condition_on_previous_text=False,
             verbose=None,

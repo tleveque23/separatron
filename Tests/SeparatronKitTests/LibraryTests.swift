@@ -120,3 +120,23 @@ func newerRelease() throws {
     #expect(titles(.dateAdded, false) == ["Song 10", "Été", "song 2"])
     #expect(!SongSortField.dateAdded.startsAscending && SongSortField.title.startsAscending)
 }
+
+@Test("Patch releases include earlier notes in the same x.y series and strip install tables")
+func releaseNotesAggregation() {
+    let url = URL(string: "https://github.com/tleveque23/separatron/releases/tag/v1.5.1")!
+    let releases = [
+        AppRelease(tag: "v1.5.1", page: url, body: "Fix metronome.\n\n## Installer\n| OS | File |"),
+        AppRelease(tag: "v1.5.0", page: url, body: "## Nouveau\n- Accordeur\n\n## Limites connues\n- None"),
+        AppRelease(tag: "v1.4.1", page: url, body: "Older series"),
+        AppRelease(tag: "v1.6.0-beta", page: url, body: "Prerelease", prerelease: true),
+    ]
+    let update = UpdateRules.update(from: releases, installed: "1.5.0")
+    #expect(update?.tag == "v1.5.1")
+    #expect(update?.notes.map(\.version) == ["1.5.1", "1.5.0"])
+    #expect(update?.notes[0].body == "Fix metronome.")
+    #expect(update?.notes[1].body == "## Nouveau\n- Accordeur")
+
+    let major = UpdateRules.update(from: Array(releases.dropFirst()), installed: "1.4.1")
+    #expect(major?.tag == "v1.5.0")
+    #expect(major?.notes.map(\.version) == ["1.5.0"])
+}

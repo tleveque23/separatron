@@ -111,7 +111,12 @@ struct LyricsPDFSheet: View {
             chords = song.chords() ?? []
             render()
         }
-        .onChange(of: options) { render() }
+        .task(id: options) {
+            guard document != nil else { return }
+            try? await Task.sleep(for: .milliseconds(100))
+            guard !Task.isCancelled else { return }
+            render()
+        }
     }
 
     private var pagesText: String {

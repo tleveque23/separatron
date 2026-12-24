@@ -206,17 +206,114 @@ private struct UpdateAlert: ViewModifier {
     @Environment(AppModel.self) private var model
 
     func body(content: Content) -> some View {
+        @Bindable var model = model
         content
-            .alert(
-                "Separatron \(String((model.availableRelease?.tag ?? "").drop { $0 == "v" || $0 == "V" })) is available",
-                isPresented: Binding(get: { model.availableRelease != nil }, set: { if !$0 { model.availableRelease = nil } }),
-                presenting: model.availableRelease
-            ) { release in
-                Button("Download") { NSWorkspace.shared.open(release.page) }
-                Button("Later", role: .cancel) {}
-            } message: { _ in
-                Text("You have version \(AppModel.installedVersion). Download the new one from its page on GitHub.")
+            .sheet(item: $model.availableRelease) { release in
+                UpdateSheet(release: release) {
+                    model.availableRelease = nil
+                }
             }
+    }
+}
+
+/// Shown at launch when a newer GitHub release is available, with its release notes (and, for a
+/// patch release like 1.5.1, the earlier notes of the same x.y series).
+private struct UpdateSheet: View {
+    let release: AppRelease
+    let dismiss: () -> Void
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            VStack(alignment: .leading, spacing: Space.xs) {
+                Text("Separatron \(release.versionString) is available")
+                    .font(.title2.weight(.semibold))
+                Text("You have version \(AppModel.installedVersion). Download the new one from its page on GitHub.")
+                    .foregroundStyle(.secondary)
+            }
+            .padding(Space.xl)
+
+            if !release.notes.isEmpty {
+                Divider()
+                ScrollView {
+                    VStack(alignment: .leading, spacing: Space.lg) {
+                        ForEach(release.notes) { note in
+                            VStack(alignment: .leading, spacing: Space.sm) {
+                                if release.notes.count > 1 {
+                                    Text("Version \(note.version)")
+                                        .font(.headline)
+                                }
+                                ReleaseNotesBody(markdown: note.body)
+                            }
+                        }
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(Space.xl)
+                }
+                .frame(maxHeight: 340)
+            }
+
+            Divider()
+            HStack(spacing: Space.md) {
+                Spacer()
+                Button("Later", role: .cancel) { dismiss() }
+                    .keyboardShortcut(.cancelAction)
+                Button("Download") {
+                    NSWorkspace.shared.open(release.page)
+                    dismiss()
+                }
+                .buttonStyle(.borderedProminent)
+                .keyboardShortcut(.defaultAction)
+            }
+            .padding(Space.xl)
+        }
+        .frame(width: 520)
+        .noInitialFocus()
+    }
+}
+
+/// Renders the markdown lines (headings, bullet points, inline bold/links) of a GitHub release body.
+private struct ReleaseNotesBody: View {
+    let markdown: String
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: Space.sm) {
+            ForEach(Array(lines.enumerated()), id: \.offset) { _, line in
+                if line.hasPrefix("## ") {
+                    Text(String(line.dropFirst(3)))
+                        .font(.subheadline.weight(.semibold))
+                        .padding(.top, Space.xs)
+                } else if line.hasPrefix("### ") {
+                    Text(String(line.dropFirst(4)))
+                        .font(.subheadline.weight(.semibold))
+                        .padding(.top, Space.xs)
+                } else if line.hasPrefix("- ") || line.hasPrefix("* ") {
+                    HStack(alignment: .firstTextBaseline, spacing: Space.sm) {
+                        Text(verbatim: "•")
+                            .foregroundStyle(.secondary)
+                        inlineText(String(line.dropFirst(2)))
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                    }
+                } else {
+                    inlineText(line)
+                }
+            }
+        }
+        .font(.callout)
+        .textSelection(.enabled)
+    }
+
+    private var lines: [String] {
+        markdown
+            .components(separatedBy: .newlines)
+            .map { $0.trimmingCharacters(in: .whitespaces) }
+            .filter { !$0.isEmpty }
+    }
+
+    private func inlineText(_ text: String) -> Text {
+        if let attributed = try? AttributedString(markdown: text, options: .init(interpretedSyntax: .inlineOnlyPreservingWhitespace)) {
+            return Text(attributed)
+        }
+        return Text(verbatim: text)
     }
 }
 

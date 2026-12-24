@@ -60,11 +60,12 @@ nonisolated enum DAWExporter {
         /// The track's length at the project's rate, in frames.
         var expectedFrames: Double { max(Double(file.length) * rate / file.processingFormat.sampleRate, 1) }
 
-        /// The next frames, left and right; empty at the end.
-        func read() throws -> (left: [Float], right: [Float]) {
+        /// Reads the next chunk into `output` and returns the frame count and raw channel pointers (zero copy).
+        func readPointers() throws -> (left: UnsafePointer<Float>, right: UnsafePointer<Float>, frames: Int)? {
             if let converter {
-                guard !ended else { return ([], []) }
+                guard !ended else { return nil }
                 var error: NSError?
+                var readError: Error?
                 let status = converter.convert(to: output, error: &error) { [self] _, outStatus in
                     do {
                         guard file.framePosition < file.length else {
@@ -75,26 +76,24 @@ nonisolated enum DAWExporter {
                         outStatus.pointee = input.frameLength > 0 ? .haveData : .endOfStream
                         return input
                     } catch {
+                        readError = error
                         outStatus.pointee = .endOfStream
                         return nil
                     }
                 }
+                if let readError { throw Failure.read(readError.localizedDescription) }
                 if let error { throw Failure.read(error.localizedDescription) }
                 if status == .endOfStream { ended = true }
                 if status == .error { throw Failure.read(file.url.lastPathComponent) }
             } else {
-                guard file.framePosition < file.length else { return ([], []) }
+                guard file.framePosition < file.length else { return nil }
                 try file.read(into: input, frameCount: DAWExporter.chunk)
             }
-            return channels(of: output)
-        }
-
-        private func channels(of buffer: AVAudioPCMBuffer) -> ([Float], [Float]) {
-            let frames = Int(buffer.frameLength)
-            guard frames > 0, let data = buffer.floatChannelData else { return ([], []) }
-            let left = Array(UnsafeBufferPointer(start: data[0], count: frames))
-            let right = buffer.format.channelCount > 1 ? Array(UnsafeBufferPointer(start: data[1], count: frames)) : left
-            return (left, right)
+            let frames = Int(output.frameLength)
+            guard frames > 0, let data = output.floatChannelData else { return nil }
+            let left = UnsafePointer(data[0])
+            let right = output.format.channelCount > 1 ? UnsafePointer(data[1]) : left
+            return (left, right, frames)
         }
     }
 
@@ -120,12 +119,14 @@ nonisolated enum DAWExporter {
         let (readers, rate) = try open(urls)
         var project = project
         project.sampleRate = rate
-        try? FileManager.default.removeItem(at: destination)
-        do {
-            try writeAudacity(project, readers: readers, to: destination, version: version, progress: progress)
-        } catch {
-            try? FileManager.default.removeItem(at: destination)
-            throw error
+        let temp = destination.deletingLastPathComponent()
+            .appending(path: ".\(destination.lastPathComponent).tmp-\(UUID().uuidString)")
+        defer { try? FileManager.default.removeItem(at: temp) }
+        try writeAudacity(project, readers: readers, to: temp, version: version, progress: progress)
+        if FileManager.default.fileExists(atPath: destination.path) {
+            _ = try FileManager.default.replaceItemAt(destination, withItemAt: temp)
+        } else {
+            try FileManager.default.moveItem(at: temp, to: destination)
         }
     }
 
@@ -134,14 +135,16 @@ nonisolated enum DAWExporter {
     private static func writeAudacity(_ project: DAWProject, readers: [StereoReader], to destination: URL,
                                       version: AudacityVersion, progress: @Sendable (Double) -> Void) throws {
         var db: OpaquePointer?
-        guard sqlite3_open_v2(destination.path, &db, SQLITE_OPEN_READWRITE | SQLITE_OPEN_CREATE, nil) == SQLITE_OK, let db else {
+        let opened = sqlite3_open_v2(destination.path, &db, SQLITE_OPEN_READWRITE | SQLITE_OPEN_CREATE, nil)
+        guard opened == SQLITE_OK, let db else {
+            if let db { sqlite3_close_v2(db) }
             throw Failure.write(destination.lastPathComponent)
         }
         defer { sqlite3_close_v2(db) }
         func exec(_ sql: String) throws {
             guard sqlite3_exec(db, sql, nil, nil, nil) == SQLITE_OK else { throw Failure.write(String(cString: sqlite3_errmsg(db))) }
         }
-        try exec("PRAGMA page_size = 65536; PRAGMA application_id = \(AudacityFormat.applicationID); PRAGMA user_version = \(version.userVersion);")
+        try exec("PRAGMA journal_mode = OFF; PRAGMA synchronous = OFF; PRAGMA page_size = 65536; PRAGMA application_id = \(AudacityFormat.applicationID); PRAGMA user_version = \(version.userVersion);")
         try exec(AudacityFormat.schema)
         try exec("BEGIN")
 
@@ -178,13 +181,12 @@ nonisolated enum DAWExporter {
             var frames = 0
             while true {
                 try Task.checkCancellation()
-                let (l, r) = try reader.read()
-                if l.isEmpty { break }
+                guard let chunk = try reader.readPointers() else { break }
                 var at = 0
-                while at < l.count {
-                    let take = min(size - leftSamples.count, l.count - at)
-                    leftSamples += l[at..<at + take]
-                    rightSamples += r[at..<at + take]
+                while at < chunk.frames {
+                    let take = min(size - leftSamples.count, chunk.frames - at)
+                    leftSamples.append(contentsOf: UnsafeBufferPointer(start: chunk.left + at, count: take))
+                    rightSamples.append(contentsOf: UnsafeBufferPointer(start: chunk.right + at, count: take))
                     at += take
                     if leftSamples.count == size {
                         left.blocks.append(try store(leftSamples))
@@ -193,7 +195,7 @@ nonisolated enum DAWExporter {
                         rightSamples.removeAll(keepingCapacity: true)
                     }
                 }
-                frames += l.count
+                frames += chunk.frames
                 progress(min((Double(index) + min(Double(frames) / reader.expectedFrames, 1)) / Double(readers.count), 0.99))
             }
             if !leftSamples.isEmpty {
@@ -265,19 +267,18 @@ nonisolated enum DAWExporter {
             var frames = 0
             while true {
                 try Task.checkCancellation()
-                let (left, right) = try reader.read()
-                if left.isEmpty { break }
+                guard let chunk = try reader.readPointers() else { break }
                 var at = 0
-                while at < left.count {
-                    let take = min(Int(buffer.frameCapacity), left.count - at)
+                while at < chunk.frames {
+                    let take = min(Int(buffer.frameCapacity), chunk.frames - at)
                     guard let data = buffer.floatChannelData else { break }
-                    left.withUnsafeBufferPointer { data[0].update(from: $0.baseAddress! + at, count: take) }
-                    right.withUnsafeBufferPointer { data[1].update(from: $0.baseAddress! + at, count: take) }
+                    data[0].update(from: chunk.left + at, count: take)
+                    data[1].update(from: chunk.right + at, count: take)
                     buffer.frameLength = AVAudioFrameCount(take)
                     try output.write(from: buffer)
                     at += take
                 }
-                frames += left.count
+                frames += chunk.frames
                 progress(min((Double(index) + min(Double(frames) / reader.expectedFrames, 1)) / Double(readers.count), 0.99))
             }
             sources.append(SoundCraftSource(file: file, channels: 2, frames: frames))

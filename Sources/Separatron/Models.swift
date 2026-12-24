@@ -107,8 +107,15 @@ final class Song {
         }
     }
 
+    @Transient private var cachedTrackNamesJSON: String?
+    @Transient private var cachedTrackNames: [String: String] = [:]
+
     private var trackNames: [String: String] {
-        trackNamesJSON.flatMap { try? JSONDecoder().decode([String: String].self, from: Data($0.utf8)) } ?? [:]
+        if cachedTrackNamesJSON == trackNamesJSON { return cachedTrackNames }
+        let decoded = trackNamesJSON.flatMap { try? JSONDecoder().decode([String: String].self, from: Data($0.utf8)) } ?? [:]
+        cachedTrackNamesJSON = trackNamesJSON
+        cachedTrackNames = decoded
+        return decoded
     }
 
     /// The name the person gave this kind of track, nil for its own.
@@ -151,10 +158,10 @@ final class Song {
         setGrouped(GuitarSplit.parts, true)
         for part in parts.dropFirst() {
             part.song = nil
-            // Out of the song first: a row still on screen can't read a deleted track.
+            // Detach from the song first, then delete on the next runloop turn once views have updated.
             let context = modelContext
             Task { @MainActor in
-                try? await Task.sleep(for: .seconds(1))
+                await Task.yield()
                 context?.delete(part)
                 try? context?.save()
             }
@@ -628,12 +635,23 @@ final class AppModel {
         }
     }
 
+    @ObservationIgnored private var heightSaveTask: Task<Void, Never>?
+
     /// The height of the chord diagrams, set with the mouse. Kept between launches.
     var chordDiagramsHeight: Double = {
         let saved = Store.isOverridden ? 0 : UserDefaults.standard.double(forKey: "chordDiagrams.height")
         return saved > 0 ? saved : ChordDiagramPanel.defaultHeight
     }() {
-        didSet { if !Store.isOverridden { UserDefaults.standard.set(chordDiagramsHeight, forKey: "chordDiagrams.height") } }
+        didSet {
+            guard !Store.isOverridden else { return }
+            let value = chordDiagramsHeight
+            heightSaveTask?.cancel()
+            heightSaveTask = Task {
+                try? await Task.sleep(for: .milliseconds(150))
+                guard !Task.isCancelled else { return }
+                UserDefaults.standard.set(value, forKey: "chordDiagrams.height")
+            }
+        }
     }
 
     /// Where the time ruler is on screen, so the chord lane lines up with the waveforms.
@@ -672,11 +690,19 @@ final class AppModel {
         song.shownChords().map(ChordDiagramStrip.chords) ?? []
     }
 
+    @ObservationIgnored private var chordPresenceCache: (key: String, hasChords: Bool) = ("", false)
+    @ObservationIgnored private var chordGridPresenceCache: (key: String, canExport: Bool) = ("", false)
+    @ObservationIgnored private var lyricsPresenceCache: (key: String, hasLyrics: Bool) = ("", false)
+
     /// Change Chord can open: the chords and their diagrams shown (or the chord grid), not being found or edited.
     func canChangeChord(_ song: Song?) -> Bool {
         guard let song, song.state == .separated, showsChords || detailMode == .grid, lyricsDraft == nil,
               !separation.isFindingChords(song) else { return false }
-        return !diagramChords(of: song).isEmpty
+        let key = "\(song.id.hashValue)-\(separation.chordsVersion)-\(song.capo)"
+        if chordPresenceCache.key == key { return chordPresenceCache.hasChords }
+        let hasChords = !diagramChords(of: song).isEmpty
+        chordPresenceCache = (key, hasChords)
+        return hasChords
     }
 
     /// Song > Change Chord…, or a double click in the chord lane: the chord at `index` of the diagrams,
@@ -1530,8 +1556,13 @@ final class AppModel {
     /// Puts a deleted song back, with its folder from the Trash.
     func restore(_ saved: DeletedSong, from trashed: URL?) {
         let song = saved.makeSong()
-        if let trashed, FileManager.default.fileExists(atPath: trashed.path) {
-            try? FileManager.default.moveItem(at: trashed, to: song.folder.url)
+        if let trashed {
+            guard FileManager.default.fileExists(atPath: trashed.path) else { return }
+            do {
+                try FileManager.default.moveItem(at: trashed, to: song.folder.url)
+            } catch {
+                return
+            }
         }
         context.insert(song)
         for stem in saved.makeStems() {
@@ -1565,13 +1596,21 @@ final class AppModel {
     /// The chord grid can be exported: the song shown, with its beats and its chords.
     func canExportChordGridPDF(_ song: Song?) -> Bool {
         guard let song, song.id == selectedSong?.id, song.state == .separated, lyricsDraft == nil else { return false }
+        let key = "\(song.id.hashValue)-\(separation.chordsVersion)-\(separation.tempoVersion)-\(separation.lyricsVersion)-\(song.capo)-\(song.bpm ?? -1)"
+        if chordGridPresenceCache.key == key { return chordGridPresenceCache.canExport }
         let grid = chordGrid(of: song)
-        return !grid.bars.isEmpty && grid.hasChords
+        let canExport = !grid.bars.isEmpty && grid.hasChords
+        chordGridPresenceCache = (key, canExport)
+        return canExport
     }
 
     func canExportLyricsPDF(_ song: Song?) -> Bool {
         guard let song, lyricsDraftSong != song.id else { return false }
-        return FileManager.default.fileExists(atPath: song.folder.lyrics.path)
+        let key = "\(song.id.hashValue)-\(separation.lyricsVersion)"
+        if lyricsPresenceCache.key == key { return lyricsPresenceCache.hasLyrics }
+        let hasLyrics = FileManager.default.fileExists(atPath: song.folder.lyrics.path)
+        lyricsPresenceCache = (key, hasLyrics)
+        return hasLyrics
     }
 
     func canExport(_ song: Song?) -> Bool {
@@ -1686,12 +1725,12 @@ extension AppModel {
     /// or self-test run (APP_STORE).
     func checkForUpdate() async {
         guard !Store.isOverridden else { return }
-        var request = URLRequest(url: UpdateRules.latestReleaseURL, timeoutInterval: 15)
+        var request = URLRequest(url: UpdateRules.releasesURL, timeoutInterval: 15)
         request.setValue("application/vnd.github+json", forHTTPHeaderField: "Accept")
         guard let (data, response) = try? await URLSession.shared.data(for: request),
               (response as? HTTPURLResponse)?.statusCode == 200,
-              let release = try? JSONDecoder().decode(AppRelease.self, from: data),
-              UpdateRules.newer(release, than: Self.installedVersion) else { return }
+              let releases = try? JSONDecoder().decode([AppRelease].self, from: data),
+              let release = UpdateRules.update(from: releases, installed: Self.installedVersion) else { return }
         availableRelease = release
     }
 }

@@ -84,7 +84,8 @@ public struct MeterChannel: Equatable, Sendable {
     public mutating func update(peak: Double, now: Double) {
         let elapsed = last.map { max(now - $0, 0) } ?? 0
         last = now
-        let heard = LevelMeterRules.decibels(peak)
+        let safePeak = peak.isFinite ? peak : 0
+        let heard = LevelMeterRules.decibels(safePeak)
         let fallen = level - LevelMeterRules.fallDBPerSecond * elapsed
         level = Self.quietBelowFloor(max(heard, fallen))
         if heard >= hold {

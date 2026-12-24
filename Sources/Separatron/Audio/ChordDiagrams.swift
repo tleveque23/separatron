@@ -15,6 +15,8 @@ struct ChordDiagramPanel: View {
     let song: Song
     /// The chords with a name, from the song's chords.json. Nil when there is no file.
     @State private var chords: [ChordSpan]?
+    /// Precomputed display names for `chords`.
+    @State private var names: [String] = []
     /// The position each chord's diagram shows: the one chosen in the song, else the first one.
     @State private var shapes: [GuitarChord?] = []
     /// The height when the drag on the top edge started.
@@ -41,9 +43,17 @@ struct ChordDiagramPanel: View {
             }
         }
         .task(id: "\(song.id.hashValue) \(model.separation.chordsVersion) \(song.capo) \(model.guitarLibraryVersion)") {
-            chords = song.shownChords().map(ChordDiagramStrip.chords)
+            let loaded = song.shownChords().map(ChordDiagramStrip.chords)
+            chords = loaded
+            names = (loaded ?? []).map { $0.name ?? "" }
             let guitar = SongGuitarChords.load(from: song.folder.guitar)
-            shapes = (chords ?? []).map { model.guitarLibrary.shape(for: $0.chord, in: guitar) }
+            var cache: [String: GuitarChord?] = [:]
+            shapes = (loaded ?? []).map { span in
+                if let cached = cache[span.chord] { return cached }
+                let shape = model.guitarLibrary.shape(for: span.chord, in: guitar)
+                cache[span.chord] = shape
+                return shape
+            }
         }
     }
 
@@ -69,7 +79,7 @@ struct ChordDiagramPanel: View {
     @ViewBuilder private var content: some View {
         let queue = model.separation
         if let chords, !chords.isEmpty, !queue.isFindingChords(song) {
-            ChordDiagramStripView(chords: chords, shapes: shapes)
+            ChordDiagramStripView(chords: chords, names: names, shapes: shapes)
         } else {
             Group {
                 if queue.isFindingChords(song) {
@@ -95,6 +105,7 @@ struct ChordDiagramPanel: View {
 private struct ChordDiagramStripView: View {
     @Environment(AppModel.self) private var model
     let chords: [ChordSpan]
+    let names: [String]
     let shapes: [GuitarChord?]
 
     var body: some View {
@@ -109,12 +120,19 @@ private struct ChordDiagramStripView: View {
                 let room = Double((size.width / 2 - layout.width / 2) / layout.pitch).rounded(.down)
                 for item in ChordDiagramStrip.visible(focus: focus, count: chords.count, room: room) {
                     var diagram = context
-                    diagram.opacity = ChordDiagramStrip.opacity(distance: item.offset)
+                    let opacity = ChordDiagramStrip.opacity(distance: item.offset)
+                    diagram.opacity = opacity
                     diagram.translateBy(x: size.width / 2 + CGFloat(item.offset) * layout.pitch - layout.width / 2, y: 0)
-                    // In a layer, so a faded diagram fades as a whole: no string seen through its dots.
-                    diagram.drawLayer { layer in
-                        layout.draw(name: chords[item.index].name ?? "", shape: shapes.indices.contains(item.index) ? shapes[item.index] : nil,
-                                    isPlaying: abs(item.offset) < 0.5, in: &layer)
+                    let name = names.indices.contains(item.index) ? names[item.index] : (chords[item.index].name ?? "")
+                    let shape = shapes.indices.contains(item.index) ? shapes[item.index] : nil
+                    let isPlaying = abs(item.offset) < 0.5
+                    if opacity < 0.999 {
+                        // In a layer, so a faded diagram fades as a whole: no string seen through its dots.
+                        diagram.drawLayer { layer in
+                            layout.draw(name: name, shape: shape, isPlaying: isPlaying, in: &layer)
+                        }
+                    } else {
+                        layout.draw(name: name, shape: shape, isPlaying: isPlaying, in: &diagram)
                     }
                 }
             }
@@ -128,7 +146,7 @@ private struct ChordDiagramStripView: View {
         }
         .accessibilityElement()
         .accessibilityLabel("Chord Diagrams")
-        .accessibilityValue(chords.indices.contains(middle) ? chords[middle].name ?? "" : "")
+        .accessibilityValue(names.indices.contains(middle) ? names[middle] : "")
     }
 }
 

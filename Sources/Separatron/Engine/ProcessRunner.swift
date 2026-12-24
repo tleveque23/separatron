@@ -43,27 +43,58 @@ nonisolated enum ProcessRunner {
         process.standardError = stderr
         process.standardInput = input == nil ? FileHandle.nullDevice : stdin
 
-        let tail = Tail()
-        stderr.fileHandleForReading.readabilityHandler = { handle in
-            let data = handle.availableData
-            if data.isEmpty { handle.readabilityHandler = nil } else { tail.append(data) }
-        }
         let box = ProcessBox(process)
+        let exitCode = ExitWaiter()
+        process.terminationHandler = { proc in
+            exitCode.finish(proc.terminationStatus)
+        }
         try process.run()
         running.insert(box)
         defer { running.remove(box) }
-        if let input {
-            try stdin.fileHandleForWriting.write(contentsOf: input)
-            try stdin.fileHandleForWriting.close()
-        }
-        return try await withTaskCancellationHandler {
-            for try await line in stdout.fileHandleForReading.bytes.lines {
-                lines?.yield(line)
+
+        // Write stdin asynchronously so payloads > 64 KB cannot deadlock before stdout is read.
+        let stdinTask: Task<Void, Never>? = input.map { data in
+            Task.detached {
+                do {
+                    try stdin.fileHandleForWriting.write(contentsOf: data)
+                } catch {
+                    // Child may have exited early (EPIPE); exit status and stderr will report it.
+                }
+                try? stdin.fileHandleForWriting.close()
             }
-            box.process.waitUntilExit()
-            stderr.fileHandleForReading.readabilityHandler = nil
+        }
+
+        // Drain stderr asynchronously so we never lose buffered tail bytes on exit.
+        let stderrTask = Task.detached { () -> String in
+            var data = Data()
+            do {
+                for try await byte in stderr.fileHandleForReading.bytes {
+                    data.append(byte)
+                    if data.count > 8_192 { data = Data(data.suffix(4_096)) }
+                }
+            } catch {
+            }
+            let tail = data.count > 4_096 ? Data(data.suffix(4_096)) : data
+            return String(decoding: tail, as: UTF8.self).trimmingCharacters(in: .whitespacesAndNewlines)
+        }
+
+        return try await withTaskCancellationHandler {
+            do {
+                for try await line in stdout.fileHandleForReading.bytes.lines {
+                    lines?.yield(line)
+                }
+            } catch {
+                box.terminate()
+                stdinTask?.cancel()
+                _ = await exitCode.wait()
+                _ = await stderrTask.value
+                throw error
+            }
+            let status = await exitCode.wait()
+            await stdinTask?.value
+            let errorTail = await stderrTask.value
             try Task.checkCancellation()
-            return Result(status: box.process.terminationStatus, errorTail: tail.text)
+            return Result(status: status, errorTail: errorTail)
         } onCancel: {
             box.terminate()
         }
@@ -74,10 +105,47 @@ nonisolated enum ProcessRunner {
         running.terminateAll()
     }
 
+    private final class ExitWaiter: @unchecked Sendable {
+        private let lock = NSLock()
+        private var status: Int32?
+        private var continuation: CheckedContinuation<Int32, Never>?
+
+        func finish(_ code: Int32) {
+            let cont: CheckedContinuation<Int32, Never>? = lock.withLock {
+                status = code
+                let c = continuation
+                continuation = nil
+                return c
+            }
+            cont?.resume(returning: code)
+        }
+
+        func wait() async -> Int32 {
+            await withCheckedContinuation { cont in
+                let existing: Int32? = lock.withLock {
+                    if let status { return status }
+                    continuation = cont
+                    return nil
+                }
+                if let existing { cont.resume(returning: existing) }
+            }
+        }
+    }
+
     private final class ProcessBox: @unchecked Sendable, Hashable {
         let process: Process
         init(_ process: Process) { self.process = process }
-        func terminate() { if process.isRunning { process.terminate() } }
+        func terminate() {
+            guard process.isRunning else { return }
+            let pid = process.processIdentifier
+            process.terminate()
+            // Escalate to SIGKILL if the worker ignores SIGTERM (e.g., stuck in a GPU kernel).
+            DispatchQueue.global(qos: .utility).asyncAfter(deadline: .now() + 3) { [process] in
+                if process.isRunning, pid > 0 {
+                    kill(pid, SIGKILL)
+                }
+            }
+        }
         static func == (a: ProcessBox, b: ProcessBox) -> Bool { a === b }
         func hash(into hasher: inout Hasher) { hasher.combine(ObjectIdentifier(self)) }
     }
@@ -88,20 +156,5 @@ nonisolated enum ProcessRunner {
         func insert(_ box: ProcessBox) { lock.withLock { _ = boxes.insert(box) } }
         func remove(_ box: ProcessBox) { lock.withLock { _ = boxes.remove(box) } }
         func terminateAll() { lock.withLock { boxes }.forEach { $0.terminate() } }
-    }
-
-    /// The last 4 KB of a stream.
-    private final class Tail: @unchecked Sendable {
-        private let lock = NSLock()
-        private var data = Data()
-        func append(_ more: Data) {
-            lock.withLock {
-                data.append(more)
-                if data.count > 4_096 { data = data.suffix(4_096) }
-            }
-        }
-        var text: String {
-            lock.withLock { String(decoding: data, as: UTF8.self) }.trimmingCharacters(in: .whitespacesAndNewlines)
-        }
     }
 }

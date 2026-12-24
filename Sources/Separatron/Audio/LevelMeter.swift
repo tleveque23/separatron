@@ -14,8 +14,8 @@ nonisolated final class LevelTap: Sendable {
     private let right = Atomic<UInt32>(0)
 
     func record(left newLeft: Float, right newRight: Float) {
-        left.max(abs(newLeft).bitPattern, ordering: .relaxed)
-        right.max(abs(newRight).bitPattern, ordering: .relaxed)
+        if newLeft.isFinite { left.max(abs(newLeft).bitPattern, ordering: .relaxed) }
+        if newRight.isFinite { right.max(abs(newRight).bitPattern, ordering: .relaxed) }
     }
 
     /// The highest amplitude of each channel since the last call (1 is full scale), and starts again from silence.
@@ -26,6 +26,11 @@ nonisolated final class LevelTap: Sendable {
     /// Measures what `unit` renders from now on. The tap must live as long as the unit (the player keeps both).
     func attach(to unit: AudioUnit) {
         AudioUnitAddRenderNotify(unit, levelTapCallback, Unmanaged.passUnretained(self).toOpaque())
+    }
+
+    /// Stops measuring `unit` (called when the player tears down).
+    func detach(from unit: AudioUnit) {
+        AudioUnitRemoveRenderNotify(unit, levelTapCallback, Unmanaged.passUnretained(self).toOpaque())
     }
 }
 
@@ -116,10 +121,16 @@ struct LevelMeterView: View {
     var body: some View {
         let player = model.player
         let playing = player.isPlaying
-        TimelineView(.animation(minimumInterval: 1.0 / 30, paused: !playing)) { context in
+        ZStack {
+            // Static scale ticks and L/R labels drawn once, outside the 30 Hz TimelineView.
             Canvas { graphics, size in
-                meter.advance(playing: playing, tap: player.levels, at: context.date.timeIntervalSinceReferenceDate)
-                draw(in: &graphics, size: size)
+                drawStaticChrome(in: &graphics, size: size)
+            }
+            TimelineView(.animation(minimumInterval: 1.0 / 30, paused: !playing)) { context in
+                Canvas { graphics, size in
+                    meter.advance(playing: playing, tap: player.levels, at: context.date.timeIntervalSinceReferenceDate)
+                    drawBars(in: &graphics, size: size)
+                }
             }
         }
         .frame(width: Self.width)
@@ -147,7 +158,26 @@ struct LevelMeterView: View {
         }
     }
 
-    private func draw(in graphics: inout GraphicsContext, size: CGSize) {
+    private func drawStaticChrome(in graphics: inout GraphicsContext, size: CGSize) {
+        let top = Self.light + Space.sm
+        let bottom = max(size.height - Self.foot, top + 1)
+        for index in 0..<2 {
+            let x = CGFloat(index) * (Self.bar + Self.barGap)
+            let letter = index == 0
+                ? Text("L", comment: "One letter under the level meter's left bar")
+                : Text("R", comment: "One letter under the level meter's right bar")
+            graphics.draw(letter.font(.caption2).foregroundStyle(.secondary),
+                          at: CGPoint(x: x + Self.bar / 2, y: bottom + Space.xs), anchor: .top)
+        }
+        let labelsX = 2 * Self.bar + Self.barGap + Space.xs
+        for tick in LevelMeterRules.ticks {
+            let label = Text(verbatim: LevelMeterRules.tickLabel(tick)).font(.caption2).monospacedDigit()
+                .foregroundStyle(tick == LevelMeterRules.overDB ? .primary : .secondary)
+            graphics.draw(label, at: CGPoint(x: labelsX, y: y(tick, top: top, bottom: bottom)), anchor: .leading)
+        }
+    }
+
+    private func drawBars(in graphics: inout GraphicsContext, size: CGSize) {
         let top = Self.light + Space.sm
         let bottom = max(size.height - Self.foot, top + 1)
         let overY = y(LevelMeterRules.overDB, top: top, bottom: bottom)
@@ -174,19 +204,6 @@ struct LevelMeterView: View {
                 graphics.fill(Path(CGRect(x: x, y: markY, width: Self.bar, height: 2)),
                               with: .color(color(LevelMeterRules.zone(channel.hold))))
             }
-            let letter = index == 0
-                ? Text("L", comment: "One letter under the level meter's left bar")
-                : Text("R", comment: "One letter under the level meter's right bar")
-            graphics.draw(letter.font(.caption2).foregroundStyle(.secondary),
-                          at: CGPoint(x: x + Self.bar / 2, y: bottom + Space.xs), anchor: .top)
-        }
-
-        // The scale.
-        let labelsX = 2 * Self.bar + Self.barGap + Space.xs
-        for tick in LevelMeterRules.ticks {
-            let label = Text(verbatim: LevelMeterRules.tickLabel(tick)).font(.caption2).monospacedDigit()
-                .foregroundStyle(tick == LevelMeterRules.overDB ? .primary : .secondary)
-            graphics.draw(label, at: CGPoint(x: labelsX, y: y(tick, top: top, bottom: bottom)), anchor: .leading)
         }
     }
 }

@@ -151,7 +151,7 @@ public struct TunerEngine: Sendable {
             return false
         }
         silentFrames = 0
-        guard let heard = reading.frequency else {
+        guard let heard = reading.frequency, heard.isFinite, heard > 0 else {
             guard isHearing else {
                 onset = nil
                 return false

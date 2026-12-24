@@ -869,7 +869,7 @@ enum SelfTest {
         model.setLoopEdge(start: false)
         check("O sets the loop end at the playhead", player.loopRegion?.start == 1.2 && player.loopRegion?.end == 1.6)
         player.isLooping = false
-        check("turning Loop off takes the loop region away", player.loopRegion == nil)
+        check("turning Loop off keeps the loop region visible without looping", player.loopRegion != nil && player.activeLoop == nil)
         player.loopRegion = LoopRegion(from: 0.5, to: 1.0, duration: player.duration)
         model.clearLoop()
         check("Clear Loop takes the loop region away", player.loopRegion == nil)

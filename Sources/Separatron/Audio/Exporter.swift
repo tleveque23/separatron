@@ -34,24 +34,41 @@ nonisolated enum Exporter {
         }
     }
 
+    /// Writes to a temporary file next to `destination` and atomically replaces `destination` on success,
+    /// so an error or cancellation never destroys an existing file.
+    private static func atomicWrite(to destination: URL, body: (URL) throws -> Void) throws {
+        let dir = destination.deletingLastPathComponent()
+        let temp = dir.appending(path: ".\(destination.lastPathComponent).tmp-\(UUID().uuidString)")
+        defer { try? FileManager.default.removeItem(at: temp) }
+        try body(temp)
+        if FileManager.default.fileExists(atPath: destination.path) {
+            _ = try FileManager.default.replaceItemAt(destination, withItemAt: temp)
+        } else {
+            try FileManager.default.moveItem(at: temp, to: destination)
+        }
+    }
+
     /// Copies a track into the chosen format. A FLAC track exported as FLAC is copied as is.
     @concurrent
     static func convert(_ source: URL, to destination: URL, format: ExportFormat) async throws {
-        try? FileManager.default.removeItem(at: destination)
-        if format == .flac, source.pathExtension.lowercased() == "flac" {
-            try FileManager.default.copyItem(at: source, to: destination)
-            return
-        }
-        let input = try AVAudioFile(forReading: source)
-        let layout = input.processingFormat
-        let output = try AVAudioFile(forWriting: destination, settings: settings(format, sampleRate: layout.sampleRate, channels: layout.channelCount),
-                                     commonFormat: .pcmFormatFloat32, interleaved: false)
-        guard let buffer = AVAudioPCMBuffer(pcmFormat: layout, frameCapacity: 65_536) else { return }
-        while input.framePosition < input.length {
-            try Task.checkCancellation()
-            try input.read(into: buffer)
-            guard buffer.frameLength > 0 else { break }
-            try output.write(from: buffer)
+        try atomicWrite(to: destination) { temp in
+            if format == .flac, source.pathExtension.lowercased() == "flac" {
+                try FileManager.default.copyItem(at: source, to: temp)
+                return
+            }
+            let input = try AVAudioFile(forReading: source)
+            let layout = input.processingFormat
+            let output = try AVAudioFile(forWriting: temp, settings: settings(format, sampleRate: layout.sampleRate, channels: layout.channelCount),
+                                         commonFormat: .pcmFormatFloat32, interleaved: false)
+            guard let buffer = AVAudioPCMBuffer(pcmFormat: layout, frameCapacity: 65_536) else {
+                throw Failure.render(String(localized: "Not enough memory."))
+            }
+            while input.framePosition < input.length {
+                try Task.checkCancellation()
+                try input.read(into: buffer)
+                guard buffer.frameLength > 0 else { break }
+                try output.write(from: buffer)
+            }
         }
     }
 
@@ -82,31 +99,36 @@ nonisolated enum Exporter {
         nodes.forEach { $0.play() }
 
         let total = files.map { AVAudioFramePosition(Double($0.length) * sampleRate / $0.processingFormat.sampleRate) }.max() ?? 0
-        try? FileManager.default.removeItem(at: destination)
-        let output = try AVAudioFile(forWriting: destination, settings: settings(format, sampleRate: sampleRate, channels: 2),
-                                     commonFormat: .pcmFormatFloat32, interleaved: false)
-        guard let buffer = AVAudioPCMBuffer(pcmFormat: engine.manualRenderingFormat, frameCapacity: engine.manualRenderingMaximumFrameCount) else {
-            throw Failure.render(String(localized: "Not enough memory."))
-        }
-        var lastReport = 0.0
-        while engine.manualRenderingSampleTime < total {
-            try Task.checkCancellation()
-            let left = total - engine.manualRenderingSampleTime
-            let frames = AVAudioFrameCount(min(Int64(buffer.frameCapacity), left))
-            switch try engine.renderOffline(frames, to: buffer) {
-            case .success:
-                try output.write(from: buffer)
-            case .insufficientDataFromInputNode, .cannotDoInCurrentContext:
-                continue
-            case .error:
-                throw Failure.render(String(localized: "Audio engine error."))
-            @unknown default:
-                throw Failure.render(String(localized: "Unknown result."))
+        try atomicWrite(to: destination) { temp in
+            let output = try AVAudioFile(forWriting: temp, settings: settings(format, sampleRate: sampleRate, channels: 2),
+                                         commonFormat: .pcmFormatFloat32, interleaved: false)
+            guard let buffer = AVAudioPCMBuffer(pcmFormat: engine.manualRenderingFormat, frameCapacity: engine.manualRenderingMaximumFrameCount) else {
+                throw Failure.render(String(localized: "Not enough memory."))
             }
-            let done = Double(engine.manualRenderingSampleTime) / Double(max(total, 1))
-            if done - lastReport > 0.01 {
-                lastReport = done
-                progress(done)
+            var lastReport = 0.0
+            var stalled = 0
+            while engine.manualRenderingSampleTime < total {
+                try Task.checkCancellation()
+                let left = total - engine.manualRenderingSampleTime
+                let frames = AVAudioFrameCount(min(Int64(buffer.frameCapacity), left))
+                switch try engine.renderOffline(frames, to: buffer) {
+                case .success:
+                    stalled = 0
+                    try output.write(from: buffer)
+                case .insufficientDataFromInputNode, .cannotDoInCurrentContext:
+                    stalled += 1
+                    if stalled > 16 { throw Failure.render(String(localized: "Audio engine error.")) }
+                    continue
+                case .error:
+                    throw Failure.render(String(localized: "Audio engine error."))
+                @unknown default:
+                    throw Failure.render(String(localized: "Unknown result."))
+                }
+                let done = Double(engine.manualRenderingSampleTime) / Double(max(total, 1))
+                if done - lastReport > 0.01 {
+                    lastReport = done
+                    progress(done)
+                }
             }
         }
         progress(1)

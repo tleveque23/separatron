@@ -46,11 +46,19 @@ struct TransportBar: View {
             .labelStyle(.iconOnly)
             .font(.largeTitle)
             .help(player.isPlaying ? "Pause (Space)" : "Play (Space)")
-            Toggle("Loop", systemImage: "repeat", isOn: Binding(get: { player.isLooping }, set: { player.isLooping = $0 }))
-                .toggleStyle(.button)
-                .labelStyle(.iconOnly)
-                .font(.title2)
-                .help(model.player.loopRegion == nil ? "Loop the song (⌘L). Drag on the time ruler to loop a part." : "Loop \(model.player.loopRegion?.label ?? "") (⌘L)")
+            Group {
+                if compact {
+                    Toggle("Loop", systemImage: "repeat", isOn: Binding(get: { player.isLooping }, set: { player.isLooping = $0 }))
+                        .toggleStyle(.button)
+                        .labelStyle(.iconOnly)
+                        .font(.title2)
+                } else {
+                    Toggle("Loop", isOn: Binding(get: { player.isLooping }, set: { player.isLooping = $0 }))
+                        .toggleStyle(.checkbox)
+                }
+            }
+            .fixedSize()
+            .help(model.player.loopRegion == nil ? "Loop the song (⌘L). Drag on the time ruler to loop a part." : "Loop \(model.player.loopRegion?.label ?? "") (⌘L)")
             PlaybackPosition(duration: duration, minWidth: compact ? 0 : 120)
             Text(MixRules.timecode(duration))
                 .monospacedDigit()

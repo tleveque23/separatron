@@ -298,13 +298,20 @@ public enum LyricsDocx {
 
     static func escape(_ text: String) -> String {
         var out = ""
-        for character in text {
-            switch character {
+        out.reserveCapacity(text.utf8.count)
+        for scalar in text.unicodeScalars {
+            switch scalar {
             case "&": out += "&amp;"
             case "<": out += "&lt;"
             case ">": out += "&gt;"
             case "\"": out += "&quot;"
-            default: out.append(character)
+            default:
+                let v = scalar.value
+                // Strip illegal XML 1.0 control characters and non-characters.
+                if (v < 0x20 && v != 0x09 && v != 0x0A && v != 0x0D) || v == 0xFFFE || v == 0xFFFF {
+                    continue
+                }
+                out.unicodeScalars.append(scalar)
             }
         }
         return out

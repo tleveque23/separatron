@@ -44,7 +44,7 @@ nonisolated enum LibraryFiles {
         let seconds = duration.seconds
         guard playable, seconds.isFinite, seconds > 0 else { throw Failure.unreadable }
         var info = AudioFileInfo(duration: seconds)
-        for item in metadata {
+        for item in metadata where item.commonKey == .commonKeyTitle || item.commonKey == .commonKeyArtist {
             let value = try? await item.load(.stringValue)
             let text = value?.trimmingCharacters(in: .whitespacesAndNewlines)
             guard let text, !text.isEmpty else { continue }
