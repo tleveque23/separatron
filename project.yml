@@ -73,7 +73,7 @@ targets:
       base:
         PRODUCT_NAME: Separatron
         PRODUCT_BUNDLE_IDENTIFIER: com.separatron.app
-        MARKETING_VERSION: "1.5.0"
+        MARKETING_VERSION: "1.5.1"
         CURRENT_PROJECT_VERSION: "1"
         GENERATE_INFOPLIST_FILE: YES
         SWIFT_EMIT_LOC_STRINGS: YES

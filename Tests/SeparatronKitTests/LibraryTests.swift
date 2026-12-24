@@ -140,3 +140,21 @@ func releaseNotesAggregation() {
     #expect(major?.tag == "v1.5.0")
     #expect(major?.notes.map(\.version) == ["1.5.0"])
 }
+
+@Test("Release notes in two languages: the app's own only")
+func releaseNotesLanguage() {
+    let body = "- Tuner\n\n## Install\nTable\n\n---\n\n- Accordeur\n\n## Installer\nTableau"
+    #expect(UpdateRules.extractNotes(from: body) == "- Tuner")
+    #expect(UpdateRules.extractNotes(from: body, french: true) == "- Accordeur")
+    #expect(UpdateRules.extractNotes(from: "- Accordeur") == "- Accordeur")
+}
+
+@Test("A patch release whose notes already have the earlier versions shows them once")
+func releaseNotesOnce() {
+    let url = URL(string: "https://github.com/tleveque23/separatron/releases/tag/v1.5.1")!
+    let releases = [
+        AppRelease(tag: "v1.5.1", page: url, body: "## New in 1.5.1\n- Loop\n\n## New in 1.5.0\n- Tuner"),
+        AppRelease(tag: "v1.5.0", page: url, body: "- Tuner"),
+    ]
+    #expect(UpdateRules.update(from: releases, installed: "1.4.1")?.notes.map(\.version) == ["1.5.1"])
+}

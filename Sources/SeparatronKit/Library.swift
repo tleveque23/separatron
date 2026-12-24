@@ -304,10 +304,15 @@ public enum UpdateRules {
     }
 
     /// Keeps the "What's New" part of a GitHub release body, stopping before install tables or known limits.
-    public static func extractNotes(from body: String) -> String {
+    /// A body in two languages has the English first, then a line `---`, then the French.
+    public static func extractNotes(from body: String, french: Bool = false) -> String {
         let stopPrefixes = ["## install", "## installer", "## download", "## télécharger", "## known", "## limites"]
         var kept: [String] = []
-        for raw in body.components(separatedBy: .newlines) {
+        var lines = body.components(separatedBy: .newlines)[...]
+        if let middle = lines.firstIndex(where: { $0.trimmingCharacters(in: .whitespaces) == "---" }) {
+            lines = french ? lines[(middle + 1)...] : lines[..<middle]
+        }
+        for raw in lines {
             let trimmed = raw.trimmingCharacters(in: .whitespaces)
             let lower = trimmed.lowercased()
             if stopPrefixes.contains(where: { lower.hasPrefix($0) }) { break }
@@ -316,10 +321,17 @@ public enum UpdateRules {
         return kept.joined(separator: "\n").trimmingCharacters(in: .whitespacesAndNewlines)
     }
 
+    /// True when a heading of the notes names this version ("## New in 1.5.0").
+    static func hasHeading(_ notes: String, for version: String) -> Bool {
+        notes.split(whereSeparator: \.isNewline).contains { line in
+            line.hasPrefix("#") && line.split(separator: " ").contains { $0 == version }
+        }
+    }
+
     /// Picks the latest published release newer than `installed` and attaches its release notes.
     /// For a patch/minor update (e.g. 1.5.1), includes the notes of that version followed by the earlier
     /// releases in the same major.minor series (e.g. 1.5.0), newest first.
-    public static func update(from releases: [AppRelease], installed: String) -> AppRelease? {
+    public static func update(from releases: [AppRelease], installed: String, french: Bool = false) -> AppRelease? {
         let published = releases.filter { !$0.draft && !$0.prerelease && $0.page.scheme == "https" && $0.page.host() == "github.com" }
         let sorted = published.compactMap { release -> (AppRelease, [Int])? in
             guard let v = version(release.tag) else { return nil }
@@ -339,7 +351,9 @@ public enum UpdateRules {
             let include = release.tag == latest.tag
                 || (isPatch && v[0] == padded[0] && v[1] == padded[1] && v[2] < padded[2])
             guard include else { continue }
-            let text = extractNotes(from: release.body)
+            // Notes that already have the earlier versions, each under its heading: not twice.
+            if notes.contains(where: { hasHeading($0.body, for: release.versionString) }) { continue }
+            let text = extractNotes(from: release.body, french: french)
             if !text.isEmpty {
                 notes.append(ReleaseNote(version: release.versionString, body: text))
             }
